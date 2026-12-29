@@ -38,6 +38,7 @@ import { siegeCamp, siegeStage } from './siegeCamp.ts';
 import { Precipitation, setSquallScale } from './weatherFx.ts';
 import { townMood } from './townMood.ts';
 import { makePost } from './post.ts';
+import { Sharpness } from './sharpness.ts';
 import { makeSky } from './sky.ts';
 import { swayTime, wholeWorldBall } from './geometry.ts';
 import { buildSmoke, smokeScale, smokeShow, smokeTime } from './smoke.ts';
@@ -171,40 +172,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   const deviceScale = Math.max(1, window.devicePixelRatio || 1);
   const maxScale = Math.min(2, deviceScale);
   const minScale = 0.7;
-  let renderScale = Math.min(maxScale, 1.5);
-  let scaleCeiling = maxScale;
-  let scaleFrames = 0;
-  let scaleTime = 0;
-  let scaleCalm = 0;
-  function adaptScale(frameMs: number): void {
-    scaleFrames++;
-    scaleTime += frameMs;
-    if (scaleFrames < 45) return;
-    const avg = scaleTime / scaleFrames;
-    scaleFrames = 0;
-    scaleTime = 0;
-    let next = renderScale;
-    if (avg > 18.5 && renderScale > minScale) {
-      next = Math.max(minScale, renderScale - 0.125);
-      // Remember where it was too slow, so the scale does not keep bouncing back up to it.
-      scaleCeiling = Math.max(minScale, renderScale - 0.125);
-      scaleCalm = 0;
-    } else if (avg < 17.3) {
-      // Quick frames for a while: try a little sharper, up to the last level that was too slow.
-      scaleCalm++;
-      if (scaleCalm >= 6 && renderScale < Math.min(maxScale, scaleCeiling + 0.125)) {
-        next = Math.min(maxScale, renderScale + 0.125);
-        scaleCalm = 0;
-        // Every so often the ceiling is lifted again, in case the slow moment has passed.
-        scaleCeiling = Math.min(maxScale, scaleCeiling + 0.125);
-      }
-    } else scaleCalm = 0;
-    if (next !== renderScale) {
-      renderScale = next;
-      post.setSize(width, height, renderScale);
-      smokeScale.value = (height * renderScale) / (2 * Math.tan((FOV * Math.PI) / 360));
-    }
-  }
+  const sharpness = new Sharpness(minScale, maxScale, Math.min(maxScale, 1.5));
+  /** How long the page worked on the last picture. */
+  let lastWork = 0;
   const sunDir = new THREE.Vector3(-0.55, 0.62, 0.48).normalize();
   // The shadow camera's own right and up (as three.js aims it), to move it by whole pixels.
   const shadowU = new THREE.Vector3(0, 1, 0).cross(sunDir).normalize();
@@ -664,9 +634,13 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     canvas.style.height = `${height}px`;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    post.setSize(width, height, renderScale);
-    smokeScale.value = (height * renderScale) / (2 * Math.tan((FOV * Math.PI) / 360));
+    setSharpness();
     dirty = true;
+  }
+  /** Gives the image the size that goes with its sharpness. */
+  function setSharpness(): void {
+    post.setSize(width, height, sharpness.value);
+    smokeScale.value = (height * sharpness.value) / (2 * Math.tan((FOV * Math.PI) / 360));
   }
   const ro = new ResizeObserver(resize);
   ro.observe(host);
@@ -1549,7 +1523,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     sun.shadow.map?.dispose();
     sun.shadow.map = null;
     autoScale = graphics === 'auto';
-    renderScale =
+    sharpness.reset(
       graphics === 'high'
         ? maxScale
         : graphics === 'medium'
@@ -1558,8 +1532,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
             ? struggling
               ? minScale
               : 1
-            : Math.min(maxScale, 1.5);
-    scaleCeiling = maxScale;
+            : Math.min(maxScale, 1.5),
+    );
     resize();
   }
   function frame(now: number): void {
@@ -1571,8 +1545,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     }
     worst = Math.max(worst, now - last);
     watchSpeed(now - last);
-    if (autoScale) adaptScale(now - last);
+    if (autoScale && sharpness.picture(now - last, lastWork)) setSharpness();
     last = now;
+    const began = performance.now();
     frames++;
     if (flight) stepFlight(now);
     // Keyboard panning, rotation and tilt.
@@ -1701,6 +1676,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       lastMinimap = now;
       drawMinimap();
     }
+    lastWork = performance.now() - began;
   }
   updateCamera();
   raf = requestAnimationFrame(frame);
@@ -1799,7 +1775,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       if (o.dpr !== undefined) {
         // A fixed render scale (the automatic one is switched off while measuring).
         autoScale = false;
-        renderScale = o.dpr;
+        sharpness.reset(o.dpr);
         resize();
       }
       if (o.post !== undefined) post.setQuality(o.post ? 'high' : 'low');
