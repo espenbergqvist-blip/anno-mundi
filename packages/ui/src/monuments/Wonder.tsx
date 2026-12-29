@@ -10,6 +10,7 @@ import ui from '../ui.module.css';
 import css from './wonder.module.css';
 import { monumentCardSvg, type CardState, type MonumentRank } from './card.ts';
 import { loadMonumentArt } from './load.ts';
+import { stepOrder, stepPrice } from './moment.ts';
 import type { WonderEffectView, WonderState, WonderView } from './view.ts';
 
 export type WonderAction = 'build' | 'repair' | 'undo';
@@ -226,18 +227,11 @@ export function WonderCard({
               onClick={() => onAction(n.action)}
               data-testid="wonder-build"
             >
-              {t(
-                n.action === 'repair'
-                  ? 'wonder.do.repair'
-                  : `wonder.do.${w.standing ? 'old' : 'new'}.${n.stage}`,
-              )}
+              {stepOrder(w, n)}
             </button>
           )}
           <p className={css.price}>
-            {t(n.turns ? 'wonder.price' : 'wonder.priceOnly', {
-              cost: n.cost.toLocaleString('en'),
-              turns: n.turns,
-            })}
+            {stepPrice(n)}
             {n.credit > 0 && ` ${t('wonder.credit', { n: n.credit.toLocaleString('en') })}`}
           </p>
           {n.why && (

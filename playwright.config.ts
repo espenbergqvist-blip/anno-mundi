@@ -1,12 +1,16 @@
 import { defineConfig, devices } from '@playwright/test';
 
+/** The ports of the page and of the stand-in relay (others, so that two working copies can test at once). */
+const PORT = Number(process.env['E2E_PORT'] ?? 4173);
+const RELAY_PORT = Number(process.env['E2E_RELAY_PORT'] ?? 8788);
+
 /** Browser storage that chooses the map (Phase 10 settings). */
 function mapSetting(map: '2d' | '3d') {
   return {
     cookies: [],
     origins: [
       {
-        origin: 'http://localhost:4173',
+        origin: `http://localhost:${PORT}`,
         localStorage: [
           {
             name: 'anno-mundi.settings',
@@ -79,7 +83,7 @@ export default defineConfig({
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: `http://localhost:${PORT}`,
     viewport: { width: 1920, height: 1080 },
     trace: 'retain-on-failure',
     launchOptions: {
@@ -112,16 +116,16 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'npx vite preview --config packages/app/vite.config.ts --port 4173 --strictPort',
-      url: 'http://localhost:4173',
+      command: `npx vite preview --config packages/app/vite.config.ts --port ${PORT} --strictPort`,
+      url: `http://localhost:${PORT}`,
       reuseExistingServer: !process.env['CI'],
       timeout: 60_000,
     },
     {
       // Multiplayer (19 December 2026): the stand-in relay for the online tests.
       command: 'npx tsx tools/relay-local.ts',
-      env: { RELAY_PORT: '8788' },
-      url: 'http://localhost:8788',
+      env: { RELAY_PORT: String(RELAY_PORT) },
+      url: `http://localhost:${RELAY_PORT}`,
       reuseExistingServer: !process.env['CI'],
       timeout: 30_000,
     },

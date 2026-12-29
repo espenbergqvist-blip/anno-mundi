@@ -56,3 +56,4 @@ Ideas that are out of scope for the current phase. Each needs owner approval bef
 - **From Phase 19 (28 December 2026):**
   - *Computer realms hoard coin:* in 500-year games a middle realm holds about 25 million coin by 1450, wonders or not. They could spend on armies, gifts or patronage.
   - *Wonders in independent towns* are never worked on, since those towns keep no accounts; one could rise there by itself when history says so.
+  - *A count on the Wonders button* (from the visits to the wonders, 29 December 2026): how many steps could be ordered now, as the Idle button counts idle towns and armies.

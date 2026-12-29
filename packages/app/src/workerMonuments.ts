@@ -13,11 +13,12 @@ import {
   monumentReach,
   monumentUpkeepYear,
   rankIndex,
+  type GameEvent,
   type GameState,
   type Monument,
   type World,
 } from '@anno/sim';
-import type { WonderEffectView, WonderState, WonderView } from '@anno/ui';
+import type { WonderEffectView, WonderNews, WonderState, WonderView } from '@anno/ui';
 import { factionColor } from './colors.ts';
 import { factionById, religionById, settlementById } from './staticData.ts';
 import { knowsTown, seenBy } from './workerVis.ts';
@@ -55,6 +56,26 @@ function effectsAt(world: World, s: GameState, m: Monument, stage: number): Wond
   }));
 }
 
+/** What a wonder of `me` needs next; null while work goes on, once it is whole, and for others. */
+function nextStep(world: World, s: GameState, m: Monument, me: string): WonderView['next'] {
+  const st = s.settlements[m.settlement];
+  if (!st || st.owner !== me || st.monument?.works?.by === me) return null;
+  const damaged = st.monument?.damaged === true;
+  if (st.monument?.stage === 3 && !damaged) return null;
+  const action = damaged ? 'repair' : 'build';
+  const c = checkMonument(world, s, m.settlement, action);
+  const rich = (s.factions[me]?.treasury ?? 0) >= c.cost;
+  return {
+    action,
+    stage: c.stage,
+    cost: c.cost,
+    credit: c.ok ? c.credit : 0,
+    turns: c.ok ? c.turns : 0,
+    ok: c.ok && rich,
+    why: !c.ok ? whyNot(world, m, c.reason) : rich ? null : { key: 'wonder.why.coin', params: {} },
+  };
+}
+
 function view(
   world: World,
   s: GameState,
@@ -69,25 +90,7 @@ function view(
   const working = !!works && works.by === st.owner;
   const stage = inSight ? (st.monument?.stage ?? 0) : null;
   const damaged = inSight && st.monument?.damaged === true;
-  let next: WonderView['next'] = null;
-  if (mine && !working && (stage !== 3 || damaged)) {
-    const action = damaged ? 'repair' : 'build';
-    const c = checkMonument(world, s, m.settlement, action);
-    const rich = (s.factions[st.owner]?.treasury ?? 0) >= c.cost;
-    next = {
-      action,
-      stage: c.stage,
-      cost: c.cost,
-      credit: c.ok ? c.credit : 0,
-      turns: c.ok ? c.turns : 0,
-      ok: c.ok && rich,
-      why: !c.ok
-        ? whyNot(world, m, c.reason)
-        : rich
-          ? null
-          : { key: 'wonder.why.coin', params: {} },
-    };
-  }
+  const next = mine ? nextStep(world, s, m, st.owner) : null;
   let state: WonderState;
   if (!inSight) state = 'unknown';
   else if (damaged && !working) state = 'damaged';
@@ -177,6 +180,54 @@ export function wondersView(world: World, s: GameState, me: string | null): Wond
     rows.push(view(world, s, m, me, believed?.[m.settlement] ?? st.owner, inSight));
   }
   return { rows, hidden, year: dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year };
+}
+
+/**
+ * What the start of a turn has to say of the player's own wonders (owner, 29 December 2026: "make
+ * it easier to stay on top of the wonders and build them at a steady rate"), in id order: a step, a
+ * repair or a whole wonder finished; a next step that can be ordered now and could not when the
+ * last turn began (coin, year, learning, a siege over, a town won); and the ones that wait for an
+ * order they could have had before. `before` is the game as the last turn began.
+ */
+export function wonderNews(
+  world: World,
+  before: GameState,
+  after: GameState,
+  events: readonly GameEvent[],
+  me: string,
+): WonderNews[] {
+  const done = new Map<string, WonderNews['what']>();
+  for (const e of events)
+    if (e.type === 'MonumentRepaired' && e.owner === me) done.set(e.monument, 'repaired');
+    else if (e.type === 'MonumentStage' && e.owner === me)
+      done.set(e.monument, e.stage === 3 ? 'finished' : 'stage');
+  const out: WonderNews[] = [];
+  for (const m of world.monuments) {
+    const st = after.settlements[m.settlement];
+    if (st?.owner !== me) continue;
+    const next = nextStep(world, after, m, me);
+    let what = done.get(m.id);
+    if (!what && next?.ok) {
+      const was = nextStep(world, before, m, me);
+      const same = was?.ok && was.action === next.action && was.stage === next.stage;
+      what = same ? 'waiting' : 'ready';
+    }
+    if (!what) continue;
+    out.push({
+      what,
+      id: m.id,
+      name: m.name,
+      rank: m.rank,
+      standing: m.standing,
+      town: m.settlement,
+      townName: nameOf(m.settlement),
+      stage: st.monument?.stage ?? 0,
+      // More stands than in the year 1000, or it lies damaged.
+      begun: !!st.monument?.damaged || (st.monument?.stage ?? 0) > (m.standing ? 1 : 0),
+      next,
+    });
+  }
+  return out;
 }
 
 /** What a town's monument costs to keep, coin a year (for the money figures). */
