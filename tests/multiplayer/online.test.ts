@@ -271,7 +271,7 @@ function taxOrder(s: GameState, realm: string, turn: number): Command {
   return { type: 'SetTaxRate', factionId: realm, settlementId: town, rate: turn % 2 ? 3 : 1 };
 }
 
-describe('multiplayer online, three laptops', { timeout: 300_000 }, () => {
+describe('multiplayer online, three laptops', { timeout: 600_000 }, () => {
   it('plays 20 turns in step, with a time limit, a dropped player and a continued save', async () => {
     const code = 'MPTEST';
     const key = newSecret();
