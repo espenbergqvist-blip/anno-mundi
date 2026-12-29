@@ -176,6 +176,67 @@ function fleetAt(state: GameState): Map<number, string> {
 }
 
 /**
+ * Which body of water each square belongs to (0 = land), worked out once per map: a lake or an
+ * enclosed sea can't be reached from the ocean, and searching every square of the sea to find that
+ * out took over a second. (Land bridges are ignored: they can only close a way, never open one.)
+ */
+const waters = new WeakMap<object, Uint16Array>();
+export function watersOf(world: World): Uint16Array {
+  const map = world.map!;
+  const known = waters.get(map);
+  if (known) return known;
+  const { cols, rows } = map;
+  const out = new Uint16Array(cols * rows);
+  const queue = new Int32Array(cols * rows);
+  let body = 0;
+  for (let start = 0; start < out.length; start++) {
+    if (out[start] || !isSea(world, start)) continue;
+    out[start] = ++body;
+    let head = 0;
+    let tail = 0;
+    queue[tail++] = start;
+    while (head < tail) {
+      const t = queue[head++]!;
+      const col = t % cols;
+      const row = Math.floor(t / cols);
+      for (let dr = -1; dr <= 1; dr++) {
+        if (row + dr < 0 || row + dr >= rows) continue;
+        for (let dc = -1; dc <= 1; dc++) {
+          const n = (row + dr) * cols + ((col + dc + cols) % cols);
+          if (out[n] || !isSea(world, n)) continue;
+          out[n] = body;
+          queue[tail++] = n;
+        }
+      }
+    }
+  }
+  waters.set(map, out);
+  return out;
+}
+
+/**
+ * Working memory for the search at sea (speed pass 4, as the search on land has had since the first
+ * pass): number arrays indexed by tile, kept between searches. `stamp`: `gen` = cost known,
+ * `gen + 1` = expanded, `gen + 2` = no water for this fleet (asked once a search).
+ */
+let seaMemory: { g: Int32Array; parent: Int32Array; stamp: Uint32Array; gen: number } | null = null;
+function seaScratch(n: number): NonNullable<typeof seaMemory> {
+  if (!seaMemory || seaMemory.g.length !== n)
+    seaMemory = {
+      g: new Int32Array(n),
+      parent: new Int32Array(n),
+      stamp: new Uint32Array(n),
+      gen: 0,
+    };
+  seaMemory.gen += 3;
+  if (seaMemory.gen > 0xfffffff0) {
+    seaMemory.stamp.fill(0);
+    seaMemory.gen = 3;
+  }
+  return seaMemory;
+}
+
+/**
  * Cheapest sea route for a fleet (A*, deterministic). Other fleets are sailed past (owner request,
  * 27 December 2026: one ship used to close a strait). Waters beyond the realm's ships (open ocean
  * without deep-water skill, closed ocean basins: Phase 17c-2) are avoided unless `beyond` is set,
@@ -195,6 +256,9 @@ export function findSeaPath(
   if (!map || start === goal || !isSea(world, goal)) return null;
   const year = currentSnow(state).year;
   if (bridgeOpen(map, goal, year)) return null;
+  // (Speed pass 4: another body of water is never reached; every square used to be tried first.)
+  const water = watersOf(world);
+  if (water[start] && water[start] !== water[goal]) return null;
   const closedTo = beyondShipsOf(world, state, faction);
   const cols = map.cols;
   const gc = goal % cols;
@@ -205,8 +269,11 @@ export function findSeaPath(
     const dy = Math.abs(Math.floor(t / cols) - gr);
     return 100 * Math.max(dx, dy) + 41 * Math.min(dx, dy);
   };
-  const g = new Map<number, number>([[start, 0]]);
-  const parent = new Map<number, number>();
+  const { g, parent, stamp, gen } = seaScratch(cols * map.rows);
+  const DONE = gen + 1;
+  const SHUT = gen + 2;
+  g[start] = 0;
+  stamp[start] = gen;
   // Speed pass 2: the open list is a binary heap ordered by (priority, tile), so each step takes
   // the same entry the scan of the whole list used to take (the smallest priority, then the
   // smallest tile), without scanning thousands of entries on a long voyage.
@@ -254,33 +321,40 @@ export function findSeaPath(
     return top;
   };
   push(h(start), start);
-  const closed = new Set<number>();
   let expanded = 0;
   while (heapF.length) {
     const t = pop();
-    if (closed.has(t)) continue;
+    if (stamp[t] === DONE) continue;
     if (t === goal) break;
-    closed.add(t);
+    stamp[t] = DONE;
     if (++expanded > maxExpansions) return null;
     const c = t % cols;
     const r = Math.floor(t / cols);
-    for (let dr = -1; dr <= 1; dr++)
+    const cost = g[t]!;
+    for (let dr = -1; dr <= 1; dr++) {
+      if (r + dr < 0 || r + dr >= map.rows) continue;
       for (let dc = -1; dc <= 1; dc++) {
-        if ((dr === 0 && dc === 0) || r + dr < 0 || r + dr >= map.rows) continue;
+        if (dr === 0 && dc === 0) continue;
         const n = tileOf(map, c + dc, r + dr);
-        if (closed.has(n) || !isSea(world, n) || bridgeOpen(map, n, year)) continue;
-        if (!beyond && closedTo(n)) continue;
-        const ng = g.get(t)! + seaStep(world, t, n);
-        if (ng < (g.get(n) ?? Infinity)) {
-          g.set(n, ng);
-          parent.set(n, t);
+        const mark = stamp[n]!;
+        if (mark === DONE || mark === SHUT) continue;
+        if (mark !== gen && (!water[n] || bridgeOpen(map, n, year) || (!beyond && closedTo(n)))) {
+          stamp[n] = SHUT;
+          continue;
+        }
+        const ng = cost + (dr !== 0 && dc !== 0 ? 141 : 100);
+        if (mark !== gen || ng < g[n]!) {
+          g[n] = ng;
+          parent[n] = t;
+          stamp[n] = gen;
           push(ng + h(n), n);
         }
       }
+    }
   }
-  if (!parent.has(goal)) return null;
+  if (stamp[goal] !== gen) return null;
   const tiles: number[] = [];
-  for (let t = goal; t !== start; t = parent.get(t)!) tiles.push(t);
+  for (let t = goal; t !== start; t = parent[t]!) tiles.push(t);
   tiles.reverse();
   const costs = tiles.map((t, i) => seaStep(world, i === 0 ? start : tiles[i - 1]!, t));
   return { tiles, costs };
@@ -676,16 +750,14 @@ export function fleetUpkeep(
     events.push(...r.events);
   }
   const settlements = { ...s.settlements };
+  // (Speed pass 4: the fleets listed once, and the distance asked before the war.)
+  const afloat = sortedIds(s.fleets).map((id) => s.fleets[id]!);
   for (const sid of stableIds(settlements)) {
     const st = settlements[sid]!;
     const h = harbourTile(world, sid);
     const blockaded =
       h !== null &&
-      sortedIds(s.fleets).some(
-        (id) =>
-          isHostile(s, st.owner, s.fleets[id]!.owner) &&
-          chebyshev(world, s.fleets[id]!.tile, h) <= 2,
-      );
+      afloat.some((f) => chebyshev(world, f.tile, h) <= 2 && isHostile(s, st.owner, f.owner));
     if (blockaded !== Boolean(st.blockaded)) {
       settlements[sid] = { ...st, blockaded };
       if (blockaded) events.push({ type: 'PortBlockaded', settlementId: sid, owner: st.owner });

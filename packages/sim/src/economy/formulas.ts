@@ -93,6 +93,22 @@ export interface TradeLinkValue {
   value: number;
 }
 
+/** Per town: what the goods of its region are worth together (they never change). */
+const goodsWorth = new WeakMap<World, Map<string, number>>();
+function regionGoods(world: World, id: string): number {
+  let byTown = goodsWorth.get(world);
+  if (!byTown) goodsWorth.set(world, (byTown = new Map()));
+  let sum = byTown.get(id);
+  if (sum === undefined) {
+    sum = (world.settlements[id]?.resources ?? []).reduce(
+      (n, res) => n + (world.resources[res]?.baseValue ?? 0),
+      0,
+    );
+    byTown.set(id, sum);
+  }
+  return sum;
+}
+
 /** Active trade links of a settlement and the yearly value of each (before tradeBp and castle factor). */
 export function tradeLinks(
   world: World,
@@ -109,6 +125,11 @@ export function tradeLinks(
   const port = effect(world, st, 'portLevel');
   const out: TradeLinkValue[] = [];
   for (const link of world.tradeLinks[id] ?? []) {
+    // (Speed pass 4: most links are simply too long for the town's own road, or need a harbour it
+    // has not got or cannot use: asked first, these cost nothing.)
+    if (link.kind === 'land') {
+      if (link.steps !== undefined && link.steps > r.tradeLinkMaxSteps + road) continue;
+    } else if (port < 1 || st.blockaded) continue;
     const other = settlements[link.to];
     if (!other) continue;
     if (canTrade && !canTrade(st.owner, other.owner)) continue;
@@ -121,11 +142,7 @@ export function tradeLinks(
       !other.techBonus?.['deepWater']
     )
       continue;
-    const partnerResources = (world.settlements[link.to]?.resources ?? []).reduce(
-      (sum, res) => sum + (world.resources[res]?.baseValue ?? 0),
-      0,
-    );
-    const base = r.tradeBaseCoin + Math.trunc(partnerResources / 2);
+    const base = r.tradeBaseCoin + Math.trunc(regionGoods(world, link.to) / 2);
     const marketPct = 100 + market * r.marketTradePctPerLevel;
     let value: number;
     if (link.kind === 'land') {

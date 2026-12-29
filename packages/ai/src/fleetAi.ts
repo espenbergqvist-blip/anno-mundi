@@ -64,9 +64,9 @@ export function decideFleets(
     let near = settings.fleetHuntTiles + 1;
     for (const o of stableIds(state.fleets)) {
       const e = state.fleets[o]!;
-      if (!isHostile(state, faction, e.owner)) continue;
       const d = chebyshev(world, f.tile, e.tile);
       if (d >= near || d <= 1) continue;
+      if (!isHostile(state, faction, e.owner)) continue;
       if (fleetStrength(world, f) * 100 < fleetStrength(world, e) * settings.fleetAttackRatioPct)
         continue;
       near = d;

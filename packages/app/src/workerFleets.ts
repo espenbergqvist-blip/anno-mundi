@@ -22,6 +22,7 @@ import {
   settlementsOn,
   sortedIds,
   validateFleetCommand,
+  watersOf,
   type Command,
   type FleetState,
   type GameState,
@@ -108,45 +109,6 @@ function voyage(world: World, from: number, path: readonly number[], left: numbe
     tiles: path.map((t) => ({ col: t % cols, row: Math.floor(t / cols) })),
     stepTurns: turnsAlong(costs, left, world.army.fleetMovement),
   };
-}
-
-/**
- * Which body of water each square belongs to (0 = land), worked out once per map: a lake or an
- * enclosed sea can't be reached from the ocean, and searching every square of the sea to find that
- * out took over a second. (Land bridges are ignored: they can only close a way, never open one.)
- */
-const waters = new WeakMap<object, Uint16Array>();
-function watersOf(world: World): Uint16Array {
-  const map = world.map!;
-  const known = waters.get(map);
-  if (known) return known;
-  const { cols, rows } = map;
-  const out = new Uint16Array(cols * rows);
-  const queue = new Int32Array(cols * rows);
-  let body = 0;
-  for (let start = 0; start < out.length; start++) {
-    if (out[start] || !isSea(world, start)) continue;
-    out[start] = ++body;
-    let head = 0;
-    let tail = 0;
-    queue[tail++] = start;
-    while (head < tail) {
-      const t = queue[head++]!;
-      const col = t % cols;
-      const row = Math.floor(t / cols);
-      for (let dr = -1; dr <= 1; dr++) {
-        if (row + dr < 0 || row + dr >= rows) continue;
-        for (let dc = -1; dc <= 1; dc++) {
-          const n = (row + dr) * cols + ((col + dc + cols) % cols);
-          if (out[n] || !isSea(world, n)) continue;
-          out[n] = body;
-          queue[tail++] = n;
-        }
-      }
-    }
-  }
-  waters.set(map, out);
-  return out;
 }
 
 /**
