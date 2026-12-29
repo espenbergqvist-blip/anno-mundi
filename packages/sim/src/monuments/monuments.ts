@@ -14,8 +14,8 @@ import { stepsFrom, type World } from '../economy/world.ts';
 import { buildingEffects, settlementsOf } from '../indexes.ts';
 import { religionOf } from '../religion/realmReligion.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds } from '../util/sortedIds.ts';
-import { derivedCache, remembered } from '../util/verify.ts';
+import { sameKeysAs, sameNumbers, sortedIds } from '../util/sortedIds.ts';
+import { derivedCache, remembered, sameList } from '../util/verify.ts';
 import { EFFECTS_BY_RANK, LENT_KINDS, STEP_KINDS, rankIndex } from './rules.ts';
 
 const Id = z.string().min(1);
@@ -345,15 +345,39 @@ export function monumentEffects(world: World, m: Monument, stage: number): Monum
   return out;
 }
 
-/** The other towns of the holder a monument reaches, in id order. */
-export function monumentReach(world: World, settlements: Settlements, m: Monument): string[] {
+const reaches = new WeakMap<World, Map<string, WeakMap<object, readonly string[]>>>();
+
+/**
+ * The other towns of the holder a monument reaches, in id order (shared and frozen).
+ * (Speed pass 5: it depends on the towns the holder has, and that list stays the same one until a
+ * town of his changes hands; so the answer is remembered by the list. When a town is captured only
+ * the wonders of its old and its new holder are asked again.)
+ */
+export function monumentReach(
+  world: World,
+  settlements: Settlements,
+  m: Monument,
+): readonly string[] {
   const owner = settlements[m.settlement]?.owner;
   if (!owner || owner === 'independent') return [];
-  const towns = settlementsOf(settlements, owner).filter((id) => id !== m.settlement);
-  if (m.rank === 'realm') return towns;
-  const steps = world.monumentRules?.reachSteps[rankIndex(m.rank)] ?? 0;
-  const from = stepsFrom(world, m.settlement);
-  return towns.filter((id) => (from?.get(id) ?? Infinity) <= steps);
+  let byWonder = reaches.get(world);
+  if (!byWonder) reaches.set(world, (byWonder = new Map()));
+  let byTowns = byWonder.get(m.id);
+  if (!byTowns) byWonder.set(m.id, (byTowns = new WeakMap()));
+  const held = settlementsOf(settlements, owner);
+  return remembered(
+    byTowns,
+    held,
+    () => {
+      const towns = held.filter((id) => id !== m.settlement);
+      if (m.rank === 'realm') return Object.freeze(towns);
+      const steps = world.monumentRules?.reachSteps[rankIndex(m.rank)] ?? 0;
+      const from = stepsFrom(world, m.settlement);
+      return Object.freeze(towns.filter((id) => (from?.get(id) ?? Infinity) <= steps));
+    },
+    sameList,
+    'reach of a monument',
+  );
 }
 
 /** Whether an effect works for the present holder: the religious part rests under another faith. */
@@ -386,7 +410,7 @@ export function monumentShares(
     const st = state.settlements[m.settlement];
     const stage = monumentStage(st);
     if (!st || stage === 0 || st.monument?.damaged) continue;
-    let reach: string[] | undefined;
+    let reach: readonly string[] | undefined;
     for (const e of monumentEffects(world, m, stage)) {
       if (effectRests(world, state, m, e.kind)) continue;
       if (e.home > 0)
@@ -432,11 +456,8 @@ export function refreshMonuments(world: World, state: GameState): GameState {
     const row = sums.get(id);
     const old = st.wonderBonus;
     if (!row && !old) continue;
-    if (row && old) {
-      const a = sortedIds(row);
-      if (a.length === sortedIds(old).length && a.every((k) => row[k] === old[k])) continue;
-    }
-    settlements ??= { ...state.settlements };
+    if (row && old && sameNumbers(row, old)) continue;
+    settlements ??= sameKeysAs({ ...state.settlements }, state.settlements);
     const { wonderBonus: _old, ...rest } = st;
     void _old;
     settlements[id] = row

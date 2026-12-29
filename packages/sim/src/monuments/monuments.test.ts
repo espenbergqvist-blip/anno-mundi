@@ -19,6 +19,7 @@ import {
   monumentEffects,
   monumentFromYear,
   monumentPrestige,
+  monumentReach,
   monumentShares,
   monumentUpkeepYear,
   refreshMonuments,
@@ -281,6 +282,58 @@ describe('monuments: effects', () => {
     const b = s.settlements['bb']!;
     const walled = town(s, 'bb', { buildings: { ...b.buildings, walls: 1 } });
     expect(refreshMonuments(w, walled).settlements['bb']!.wonderBonus).toEqual({ wallLevel: 1 });
+  });
+});
+
+describe('monuments: whom they reach (speed pass 5: remembered by the holder’s towns)', () => {
+  const m = testMonument('aa', { rank: 'regional' });
+  const w = monumentWorld([m]);
+  const s = standing(testGame(w), 'aa', { stage: 3 });
+  const reach = (x: GameState, world = w) => monumentReach(world, x.settlements, m);
+
+  it('the towns the holder has near by; a town won or lost counts at once', () => {
+    expect(reach(s)).toEqual(['bb']);
+    const won = town(s, 'cc', { owner: 'alpha' });
+    expect(reach(won)).toEqual(['bb', 'cc']);
+    expect(refreshMonuments(w, won).settlements['cc']!.wonderBonus).toEqual({ orderBp: 300 });
+    const lost = town(won, 'bb', { owner: 'beta' });
+    expect(reach(lost)).toEqual(['cc']);
+    expect(refreshMonuments(w, lost).settlements['bb']!.wonderBonus).toBeUndefined();
+    // The old states still have their own answers.
+    expect(reach(won)).toEqual(['bb', 'cc']);
+    expect(reach(s)).toEqual(['bb']);
+  });
+  it('the town of the monument itself changes hands: the new holder’s towns', () => {
+    const taken = town(s, 'aa', { owner: 'beta' });
+    expect(reach(taken)).toEqual(['dd']);
+    const near = town(taken, 'bb', { owner: 'beta' });
+    expect(reach(near)).toEqual(['bb', 'dd']);
+    expect(reach(town(s, 'aa', { owner: 'independent' }))).toEqual([]);
+  });
+  it('is the same list while nobody’s towns change, and each world has its own', () => {
+    const grown = town(s, 'bb', { population: 9999 });
+    const list = reach(grown);
+    expect(list).toEqual(['bb']);
+    expect(reach(town(grown, 'bb', { population: 12 }))).toBe(list);
+    const near = { ...w, monumentRules: { ...w.monumentRules!, reachSteps: [0, 0, 0] } };
+    expect(reach(s, near)).toEqual([]);
+    expect(reach(s)).toEqual(['bb']);
+  });
+  it('a refresh that changes nothing hands back the state it was given', () => {
+    const done = refreshMonuments(w, s);
+    expect(done).not.toBe(s);
+    expect(refreshMonuments(w, done)).toBe(done);
+    // A bonus kept in another order is the same bonus.
+    const two = monumentWorld([
+      testMonument('aa', { effects: { main: 'orderBp', minor: 'healthBp' } }),
+    ]);
+    const full = refreshMonuments(two, s);
+    const kept = full.settlements['aa']!.wonderBonus!;
+    expect(Object.keys(kept)).toEqual(['healthBp', 'orderBp']);
+    const turned = town(full, 'aa', {
+      wonderBonus: Object.fromEntries(Object.entries(kept).reverse()),
+    });
+    expect(refreshMonuments(two, turned)).toBe(turned);
   });
 });
 

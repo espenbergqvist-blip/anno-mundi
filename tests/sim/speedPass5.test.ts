@@ -3,11 +3,15 @@
  * short way with the long one it replaced. (The test suite runs with `setVerifyCaches`, so every
  * remembered answer used on the way is worked out afresh and compared as well.)
  */
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
+  ambitionBonus,
   convert,
+  crisisBonus,
   effect,
   effectiveAttrs,
+  faithBonus,
   faithOf,
   faithPressure,
   figureEffect,
@@ -18,10 +22,17 @@ import {
   orderBreakdown,
   orderTotal,
   pilgrimPull,
+  realmFaith,
+  refreshTechBonus,
   religionOf,
   resolveSieges,
+  rulingBonus,
   rulingPull,
+  sameEntries,
+  sameNumbers,
+  settlementsOf,
   stableIds,
+  townFaithBonus,
   townSqualorBp,
   warKey,
   worshipOrderBp,
@@ -417,5 +428,155 @@ describe('the yearly change of faith with each main faith worked out once', () =
       }
     }
     expect(moved).toBeGreaterThan(200);
+  });
+});
+
+describe('the lasting bonuses of a realm added up once', () => {
+  it('two lists of numbers are the same when their texts were', () => {
+    const list = fc.array(
+      fc.tuple(fc.constantFrom('a', 'b', 'c', 'taxBp', 'orderBp'), fc.integer({ min: -3, max: 3 })),
+      { maxLength: 4 },
+    );
+    fc.assert(
+      fc.property(list, list, (x, y) => {
+        const a = Object.fromEntries(x);
+        const b = Object.fromEntries(y);
+        expect(sameEntries(a, b)).toBe(JSON.stringify(a) === JSON.stringify(b));
+        const sorted = (r: Record<string, number>) => Object.entries(r).sort();
+        expect(sameNumbers(a, b)).toBe(JSON.stringify(sorted(a)) === JSON.stringify(sorted(b)));
+      }),
+      { numRuns: 500 },
+    );
+    expect(sameEntries({ a: 1, b: 2 }, { b: 2, a: 1 })).toBe(false);
+    expect(sameNumbers({ a: 1, b: 2 }, { b: 2, a: 1 })).toBe(true);
+  });
+
+  /** Every town's bonus as it was added up before: all the owner's technologies for each town. */
+  function bonusReference(s: GameState): Record<string, string | undefined> {
+    const towns = townFaithBonus(world, s);
+    const ruled = rulingBonus(world, s);
+    const out: Record<string, string | undefined> = {};
+    for (const id of stableIds(s.settlements)) {
+      const owner = s.settlements[id]!.owner;
+      const bonus: Record<string, number> = {};
+      const add = (to: Record<string, number>, more: Record<string, number> = {}) => {
+        for (const k of Object.keys(more).sort()) to[k] = (to[k] ?? 0) + more[k]!;
+      };
+      for (const t of s.factions[owner]?.techs ?? [])
+        for (const e of world.technologies[t]?.effects ?? [])
+          bonus[e.kind] = (bonus[e.kind] ?? 0) + e.value;
+      const realm = ambitionBonus(world, s, owner);
+      add(realm, crisisBonus(world, s, owner));
+      add(realm, faithBonus(world, s, owner));
+      add(bonus, realm);
+      add(bonus, towns.get(id));
+      add(bonus, ruled.get(id));
+      out[id] = Object.keys(bonus).length ? JSON.stringify(bonus) : undefined;
+    }
+    return out;
+  }
+
+  /** Realms with technologies in different orders, orders of monks, church lands and policies. */
+  function learned(): GameState {
+    const s = startOf(6);
+    const techs = stableIds(world.technologies);
+    const factions = { ...s.factions };
+    const realms: GameState['faith']['realms'] = { ...s.faith.realms };
+    const ids = stableIds(s.factions);
+    ids.forEach((f, i) => {
+      const list = [0, 1, 2, 3, 4].map((k) => techs[(i * 3 + k * 5) % techs.length]!);
+      factions[f] = { ...factions[f]!, techs: i % 4 === 3 ? [] : [...new Set(list)] };
+      if (f === 'independent') return;
+      realms[f] = {
+        ...realmFaith(s, f),
+        orders: i % 2 ? [world.religiousOrders[i % world.religiousOrders.length]!.id] : [],
+        bishops: i % 3 === 0,
+        policies: i % 2 ? { [world.factions[ids[(i + 1) % ids.length]!]!.religion]: 'taxed' } : {},
+      };
+    });
+    const towns = stableIds(s.settlements);
+    const figures = [2, 9].map((k) => ({
+      id: `fig_${k}`,
+      kind: k === 2 ? ('scholar' as const) : ('healer' as const),
+      name: 'Test',
+      faith: 'latin_christianity',
+      place: towns[k]!,
+      stance: 'support' as const,
+      sinceTurn: 0,
+      untilTurn: 99,
+    }));
+    return { ...s, factions, faith: { ...s.faith, realms, figures } };
+  }
+
+  it('every town gets what it got before, written in the same order', () => {
+    const s = learned();
+    freeze(s.settlements);
+    const want = bonusReference(s);
+    const next = refreshTechBonus(world, s);
+    const kinds = new Set<string>();
+    for (const id of stableIds(s.settlements)) {
+      const got = next.settlements[id]!.techBonus;
+      expect(got && JSON.stringify(got)).toBe(want[id]);
+      if (want[id]) kinds.add(want[id]);
+    }
+    expect(kinds.size).toBeGreaterThan(4);
+    // Nothing left to do: the very same state comes back, and no town is copied.
+    expect(refreshTechBonus(world, next)).toBe(next);
+    // (No two towns share one list: whoever changed one in place would change the other.)
+    const lists = stableIds(next.settlements).flatMap((id) => {
+      const list = next.settlements[id]!.techBonus;
+      return list ? [list] : [];
+    });
+    expect(new Set(lists).size).toBe(lists.length);
+  });
+
+  it('a town that changes hands or a new technology rewrites those towns only', () => {
+    const s = refreshTechBonus(world, learned());
+    const [f, g] = stableIds(s.factions).filter(
+      (x) => x !== 'independent' && settlementsOf(s.settlements, x).length > 1,
+    );
+    const town = settlementsOf(s.settlements, f!)[0]!;
+    const taken = {
+      ...s,
+      settlements: { ...s.settlements, [town]: { ...s.settlements[town]!, owner: g! } },
+    };
+    const after = refreshTechBonus(world, taken);
+    for (const id of stableIds(s.settlements))
+      if (id !== town) expect(after.settlements[id]).toBe(s.settlements[id]);
+    expect(JSON.stringify(after.settlements[town]!.techBonus)).toBe(bonusReference(taken)[town]);
+    const extra = stableIds(world.technologies).find(
+      (t) => world.technologies[t]!.effects?.length && !(s.factions[g!]!.techs ?? []).includes(t),
+    )!;
+    const wiser = {
+      ...s,
+      factions: {
+        ...s.factions,
+        [g!]: { ...s.factions[g!]!, techs: [...(s.factions[g!]!.techs ?? []), extra] },
+      },
+    };
+    const spread = refreshTechBonus(world, wiser);
+    const held = new Set(settlementsOf(s.settlements, g!));
+    for (const id of stableIds(s.settlements)) {
+      expect(spread.settlements[id] === s.settlements[id]).toBe(!held.has(id));
+      const got = spread.settlements[id]!.techBonus;
+      expect(got && JSON.stringify(got)).toBe(bonusReference(wiser)[id]);
+    }
+  });
+
+  it('a list kept in another order is written anew, as before', () => {
+    const s = refreshTechBonus(world, learned());
+    const id = stableIds(s.settlements).find(
+      (x) => Object.keys(s.settlements[x]!.techBonus ?? {}).length > 1,
+    )!;
+    const st = s.settlements[id]!;
+    const turned = {
+      ...s,
+      settlements: {
+        ...s.settlements,
+        [id]: { ...st, techBonus: Object.fromEntries(Object.entries(st.techBonus!).reverse()) },
+      },
+    };
+    const next = refreshTechBonus(world, turned);
+    expect(JSON.stringify(next.settlements[id])).toBe(JSON.stringify(st));
   });
 });

@@ -134,6 +134,35 @@ export function maxKey(record: Readonly<Record<string, number>>): string {
 }
 
 /**
+ * Speed pass 5: whether two lists of whole numbers have the same keys, in the same order, with the
+ * same values: what comparing their JSON texts told, without writing the texts. The order counts
+ * because a save writes the keys in it.
+ */
+export function sameEntries(
+  a: Readonly<Record<string, number>>,
+  b: Readonly<Record<string, number>>,
+): boolean {
+  const keys = Object.keys(b);
+  let i = 0;
+  for (const key in a) if (key !== keys[i++] || a[key] !== b[key]) return false;
+  return i === keys.length;
+}
+
+/** Speed pass 5: whether two lists of whole numbers have the same values, in whatever order. */
+export function sameNumbers(
+  a: Readonly<Record<string, number>>,
+  b: Readonly<Record<string, number>>,
+): boolean {
+  const keys = Object.keys(b);
+  let n = 0;
+  for (const key in a) {
+    if (a[key] !== b[key]) return false;
+    n++;
+  }
+  return n === keys.length;
+}
+
+/**
  * Sorts keys in place, skipping the sort when they already are in order: a record copied from one
  * that was built in id order (most state records are) keeps that order.
  */
