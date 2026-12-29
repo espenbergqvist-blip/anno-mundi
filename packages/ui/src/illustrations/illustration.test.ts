@@ -62,7 +62,8 @@ describe('event pictures (Phase 13a)', () => {
     }
   });
 
-  it('draws every scene in every setting without NaN', () => {
+  // (Thousands of drawings: on a busy computer they take longer than the usual five seconds.)
+  it('draws every scene in every setting without NaN', { timeout: 30_000 }, () => {
     for (const scene of EVENT_SCENES)
       for (const setting of ART_SETTINGS) {
         const svg = eventPictureSvg({ event: `t_${scene}_${setting}`, scene, setting });

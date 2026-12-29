@@ -72,3 +72,19 @@ export interface WonderView {
   /** Other towns of the holder it reaches now. */
   reaches: number;
 }
+
+/**
+ * What the start of a turn has to say of one of the player's wonders. stage, finished, repaired:
+ * work was completed this turn; ready: nothing was completed, but the next step can be ordered now
+ * and could not a turn ago; waiting: begun, and its next step could be ordered already before.
+ */
+export interface WonderNews extends Pick<
+  WonderView,
+  'id' | 'name' | 'rank' | 'standing' | 'town' | 'townName' | 'next'
+> {
+  what: 'stage' | 'finished' | 'repaired' | 'ready' | 'waiting';
+  /** Finished steps now. */
+  stage: number;
+  /** A ruler of this game has worked on it, or it lies damaged. */
+  begun: boolean;
+}

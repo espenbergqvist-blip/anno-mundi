@@ -7,6 +7,7 @@ import { t } from './i18n.ts';
 import { RealmMark } from './emblems/RealmMark.tsx';
 import { RulerPortrait, rulerName } from './portraits/PortraitOf.tsx';
 import fd from './frontdoor.module.css';
+import ui from './ui.module.css';
 import {
   LobbyBox,
   type LobbyOptionsView,
@@ -702,6 +703,12 @@ export interface CinematicCaptionProps {
   text: string;
   /** A comet or a new star drawn in the sky above the caption. */
   sky?: 'comet' | 'star' | undefined;
+  /** An order that can be given right here (a wonder's next step). */
+  action?: { label: string; onDo: () => void } | undefined;
+  /** "1 of 3", when the camera visits several places. */
+  count?: string | undefined;
+  /** More places follow: the skip goes on to the next. */
+  more?: boolean | undefined;
   onSkip: () => void;
 }
 
@@ -746,21 +753,41 @@ export function CinematicCaption(p: CinematicCaptionProps) {
         </svg>
       )}
       <div className={fd.tour}>
-        <div className={fd.tourBox}>
+        <div
+          className={fd.tourBox}
+          // With an order to give, a click beside its button must not skip it.
+          onClick={p.action ? (e) => e.stopPropagation() : undefined}
+        >
           <p className={fd.tourRealm} style={{ borderColor: p.color }}>
             {p.kicker}
           </p>
           <h2 className={fd.tourPlace}>{p.title}</h2>
           {p.text && <p className={fd.tourText}>{p.text}</p>}
+          {p.action && (
+            <button
+              type="button"
+              className={`${ui.primary} ${fd.cineAction}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                p.action!.onDo();
+              }}
+              data-testid="cinematic-action"
+            >
+              {p.action.label}
+            </button>
+          )}
           <div className={fd.tourFoot}>
-            <span />
+            <span className={fd.cineCount}>{p.count}</span>
             <button
               type="button"
               className={fd.linkButton}
-              onClick={p.onSkip}
+              onClick={(e) => {
+                e.stopPropagation();
+                p.onSkip();
+              }}
               data-testid="cinematic-skip"
             >
-              {t('cinematic.skip')}
+              {t(p.more ? 'cinematic.next' : 'cinematic.skip')}
             </button>
           </div>
         </div>

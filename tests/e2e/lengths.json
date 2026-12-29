@@ -75,6 +75,8 @@
     "uisize.spec.ts › the interface is usable at 200%": 37,
     "uisize.spec.ts › the interface is usable at 75%": 57,
     "update.spec.ts › the stored game opens on a dead-slow network, and updates itself in the background": 63,
+    "wonders.3d.spec.ts › on one computer, a visit without an answer does not stay for the next player": 55,
+    "wonders.3d.spec.ts › the camera visits finished steps of wonders, and the next is ordered there": 53,
     "wonders.spec.ts › a wonder is restored from the town window and found in the Wonders window": 24,
     "world.spec.ts › the world scenario opens by default, plays a turn, and the slice can be chosen": 36
   }
