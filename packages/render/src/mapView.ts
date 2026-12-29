@@ -75,16 +75,14 @@ export interface MapViewOptions {
   start?: { col: number; row: number; ppt: number } | undefined;
   /** Frame-rate cap; used by measurements to emulate a 60 Hz display. 0 = the display's own rate. */
   maxFps?: number | undefined;
-  /** 3D map (speed pass 5): the graphics level it is opened at. Only for Low must its canvas smooth. */
-  graphics?: 'auto' | 'high' | 'medium' | 'low' | undefined;
   /**
    * Phase 12b: the camera action a key press stands for (the player's key map). Without it the
    * keys are WASD and the arrows, + and −, [ and ], Page Up and Page Down.
    */
   cameraKey?: ((e: KeyboardEvent) => CameraKey | null) | undefined;
   /**
-   * The graphics level to begin with (2D map, speed pass 5): edges are smoothed or not from the
-   * start on, the rest follows `setGraphics`. Without it, as 'high'.
+   * The graphics level to begin with; the rest follows `setGraphics`. (Speed pass 5: at Low the 3D
+   * map's canvas smooths by itself and the 2D map's does not. Without it 'auto' in 3D, 'high' in 2D.)
    */
   graphics?: GraphicsLevel | undefined;
 }
