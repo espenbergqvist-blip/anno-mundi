@@ -5,9 +5,11 @@
  *
  * At most one per turn, the most important first: the player's capital taken, a capital the
  * player took, a new ruler of the player's realm, the player's town grown into a great city, a
- * world event with a place, then a comet or a new star in the sky.
+ * world event with a place, then a comet or a new star in the sky. After it, the player's own
+ * wonders that want an order or are finished (`pickWonders`).
  */
 import type { GameEvent } from '@anno/sim';
+import type { WonderNews } from '@anno/ui';
 
 export type CinematicKind =
   'capitalLost' | 'capitalTaken' | 'coronation' | 'greatCity' | 'world' | 'sky';
@@ -74,4 +76,49 @@ export function pickCinematic(
       if (s.year > c.yearBefore && s.year <= c.yearAfter)
         return { kind: 'sky', place: c.myCapital, event: s.id, sky: s.kind };
   return null;
+}
+
+/** So many wonders at most are visited at the start of a turn; the turn report names the others. */
+export const WONDER_STOPS = 3;
+/** The same step is not shown again for so many turns, however often the coin for it comes and goes. */
+export const WONDER_AGAIN = 10;
+
+const stepKey = (game: string, n: WonderNews) =>
+  `${game}|${n.id}|${n.next?.action ?? ''}|${n.next?.stage ?? n.stage}`;
+/** Smaller comes first: finished, a step done with the next to order, a step now possible, the rest. */
+const wonderRank = (n: WonderNews) =>
+  n.what === 'finished' ? 0 : n.what === 'ready' ? 2 : n.next?.ok ? 1 : 3;
+
+/**
+ * The wonders the camera visits at the start of a turn, in the order of the visit (owner, 29
+ * December 2026: "make it easier to stay on top of the wonders and build them at a steady rate").
+ * What was completed this turn is always shown; a step that has become possible, once; and when
+ * there is nothing else to show, one wonder that was begun and lies waiting for an order. Finished
+ * ones come last, for their own card follows. `told` holds the turn each step was last shown and is
+ * brought up to date; `game` tells games and players apart in it.
+ */
+export function pickWonders(
+  news: readonly WonderNews[],
+  told: Map<string, number>,
+  turn: number,
+  game = '',
+): WonderNews[] {
+  const lately = (n: WonderNews) => {
+    const last = told.get(stepKey(game, n));
+    return last !== undefined && turn > last && turn - last < WONDER_AGAIN;
+  };
+  const byWeight = (a: WonderNews, b: WonderNews) =>
+    wonderRank(a) - wonderRank(b) || b.stage - a.stage || (a.id < b.id ? -1 : 1);
+  const fresh = news
+    .filter((n) => n.what !== 'waiting' && (n.what !== 'ready' || !lately(n)))
+    .sort(byWeight)
+    .slice(0, WONDER_STOPS);
+  const stops = fresh.length
+    ? [...fresh.filter((n) => n.what !== 'finished'), ...fresh.filter((n) => n.what === 'finished')]
+    : news
+        .filter((n) => n.what === 'waiting' && !lately(n))
+        .sort(byWeight)
+        .slice(0, 1);
+  for (const n of stops) if (n.next?.ok) told.set(stepKey(game, n), turn);
+  return stops;
 }

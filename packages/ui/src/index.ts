@@ -103,7 +103,8 @@ export {
   stateText as wonderStateText,
   type WonderAction,
 } from './monuments/Wonder.tsx';
-export type { WonderEffectView, WonderState, WonderView } from './monuments/view.ts';
+export { stepPrice, wonderCaption, type WonderCaption } from './monuments/moment.ts';
+export type { WonderEffectView, WonderNews, WonderState, WonderView } from './monuments/view.ts';
 export { AmbitionsWindow, type AmbitionsView } from './Ambitions.tsx';
 export { EndScreen } from './EndScreen.tsx';
 export {

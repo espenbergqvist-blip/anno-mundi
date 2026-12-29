@@ -616,6 +616,16 @@
 .cine .tour {
   bottom: calc(11vh / var(--ui-scale, 1));
 }
+/* An order that can be given in the moment itself (a wonder's next step). */
+.cineAction {
+  display: block;
+  margin: 10px 0 2px;
+  font-size: 16px;
+}
+.cineCount {
+  font-size: 14px;
+  opacity: 0.75;
+}
 .cineNight {
   position: absolute;
   inset: 0;

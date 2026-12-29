@@ -186,11 +186,11 @@ import {
 import { factionColor, INDEPENDENT_COLOR, setColourBlind } from './colors.ts';
 import { knowsTown, mapKnowledge, seenBy } from './workerVis.ts';
 import type { SettlementLook } from '@anno/render';
-import { townWonder, wondersView, wonderUpkeepYear } from './workerMonuments.ts';
+import { townWonder, wonderNews, wondersView, wonderUpkeepYear } from './workerMonuments.ts';
 import { chronicleStart, chronicleView, recordChronicle } from './chronicle.ts';
 import { achievementFacts, humanRealms, metAchievements } from './achievements.ts';
 import type { HallFacts } from './hall.ts';
-import type { ChronicleView } from '@anno/ui';
+import type { ChronicleView, WonderNews } from '@anno/ui';
 
 /** Game-wide view sent to the screen after every change. */
 export interface WorkerGameView {
@@ -1966,6 +1966,10 @@ function resolveTurn(away: ReadonlySet<string>) {
     // Phase 13b: the Chronicle notes what this turn changed (display only, outside the state).
     chronicle.push(...recordChronicle(world, turnStart, r.state, r.events));
     chronicle.push(...chronicleStart(r.state, chronicle));
+    // Owner, 29 December 2026: the wonders of every human realm that want its attention.
+    const wonders: Record<string, WonderNews[]> = {};
+    for (const f of humanRealms(r.state))
+      wonders[f] = wonderNews(world, turnStart, r.state, r.events, f);
     noteScars(r.events, turnStart.meta.turn);
     scars = trimScars(scars, r.state.meta.turn);
     // Phase 14b: everyone's marches this turn, from where the map shows them now (the players'
@@ -1990,6 +1994,7 @@ function resolveTurn(away: ReadonlySet<string>) {
       events: r.events,
       aiWork: r.aiWork,
       labels: { ...labelsFor(r.events), policy: policy.notes },
+      wonders,
       handover: seat === null && live > 1,
       difficulty: r.state.rules.difficulty,
       // Every human realm that took part, including one that fell this turn (Phase 16b).
@@ -2385,6 +2390,8 @@ const api = {
     events: GameEvent[];
     aiWork: Record<string, number>;
     labels: EventLabels;
+    /** What the turn brought each human realm's wonders. */
+    wonders: Record<string, WonderNews[]>;
     /** Hot-seat: the computer must be handed to the (now active) next player. */
     handover: boolean;
     /** Phase 16b: the achievements each human realm met at the end of this turn. */
@@ -2403,6 +2410,7 @@ const api = {
         events: [],
         aiWork: {},
         labels: labelsFor([]),
+        wonders: {},
         handover: true,
         achievements: {},
         difficulty: game().rules.difficulty,
