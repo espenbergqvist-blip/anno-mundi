@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sameBytes, sameRows, sameUnknown } from './same.ts';
+import { sameBytes, sameData, sameRows, sameUnknown } from './same.ts';
 
 describe('what is new on the map (speed pass 4)', () => {
   it('tells two layers apart by a single byte, wherever it is', () => {
@@ -36,5 +36,37 @@ describe('what is new on the map (speed pass 4)', () => {
     expect(sameRows(a, [a[0]!, { ...a[1]!, level: 2 }])).toBe(false);
     expect(sameRows(a, [a[0]!])).toBe(false);
     expect(sameRows<object>([{ a: 1 }], [{ a: 1, b: undefined }])).toBe(false);
+  });
+
+  it('compares armies with the way they walked, and routes with their squares', () => {
+    const army = () => ({
+      id: 'a1',
+      col: 5,
+      row: 6,
+      units: 4,
+      spent: false,
+      kinds: ['spear', 'archer'],
+      trail: [
+        { col: 4, row: 6 },
+        { col: 5, row: 6 },
+      ] as { col: number; row: number }[] | undefined,
+    });
+    expect(sameData([army(), army()], [army(), army()])).toBe(true);
+    for (const change of [
+      { col: 6 },
+      { spent: true },
+      { kinds: ['spear'] },
+      { kinds: ['archer', 'spear'] },
+      { trail: [{ col: 4, row: 6 }] },
+      { trail: undefined },
+      { ghost: true },
+    ])
+      expect(sameData([army()], [{ ...army(), ...change }])).toBe(false);
+    expect(sameData([army()], [])).toBe(false);
+    expect(sameData(null, { tiles: [] })).toBe(false);
+    expect(sameData(null, null)).toBe(true);
+    // A field that one has and the other lacks counts, also when it holds nothing.
+    expect(sameData({ a: undefined }, { b: 1 })).toBe(false);
+    expect(sameData([], {})).toBe(false);
   });
 });
