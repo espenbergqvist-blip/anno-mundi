@@ -46,6 +46,7 @@ import {
 } from './graphics.ts';
 import { namesThatFit, type NameWish } from './names.ts';
 import { packTint, paintTint, TintPieces } from './tint.ts';
+import { surplus } from './pieces.ts';
 import { sameBytes, sameData, sameUnknown } from './same.ts';
 import type {
   AgentMarker,
@@ -224,7 +225,10 @@ export interface MapView {
 }
 
 const MAX_NEW_TEXTURES_PER_FRAME = 1;
-/** Texture cache caps per level (about 50 MB of mid and 64 MB of near textures). */
+/**
+ * Texture cache caps per level (about 50 MB of mid and 64 MB of near textures). A screen that needs
+ * more has them all.
+ */
 const CACHE_LIMIT: Readonly<Record<Lod, number>> = { far: Infinity, mid: 88, near: 16 };
 const PAN_SPEED_PX = 700;
 const HIT_RADIUS_PX = 14;
@@ -378,16 +382,9 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     if (lod !== 'far') {
       const order = lruOrder[lod];
       order.push(k);
-      // Evict least-recently-used textures, but never one that is on screen.
-      for (let i = 0; order.length > CACHE_LIMIT[lod] && i < order.length;) {
-        const old = order[i]!;
-        const oldTex = textures.get(old);
-        if (oldTex && inUse.has(oldTex)) {
-          i++;
-          continue;
-        }
-        order.splice(i, 1);
-        oldTex?.destroy(true);
+      const needed = (key: string) => inUse.has(textures.get(key)!);
+      for (const old of surplus(order, CACHE_LIMIT[lod], needed)) {
+        textures.get(old)?.destroy(true);
         textures.delete(old);
       }
     }
