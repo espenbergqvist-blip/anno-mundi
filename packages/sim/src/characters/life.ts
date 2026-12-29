@@ -7,7 +7,7 @@ import type { CharacterRecord } from '../data/schemas.ts';
 import type { World } from '../economy/world.ts';
 import type { ArmyState, FactionState, PlayerSlot, SettlementState } from '../state.ts';
 import { nextInt, rollBp, type RngState } from '../rng.ts';
-import { sortedIds, stableIds } from '../util/sortedIds.ts';
+import { compareIds, sortedIds, stableIds } from '../util/sortedIds.ts';
 import { runSteps, type Steps } from '../util/steps.ts';
 import type { Attributes, CharacterState, Court } from './state.ts';
 import { effectiveLifespan, runTriggers, type TraitEvent } from './traits.ts';
@@ -443,12 +443,13 @@ function childrenIndex(characters: Record<string, CharacterState>): Map<string, 
       idx.set(p, list);
     }
   }
-  for (const list of idx.values())
-    list.sort(
-      (x, y) =>
-        Number(x.female) - Number(y.female) || x.birthYear - y.birthYear || (x.id < y.id ? -1 : 1),
-    );
+  for (const list of idx.values()) list.sort(bySexAndAge);
   return idx;
+}
+
+/** Sons before daughters, elder before younger. */
+function bySexAndAge(x: CharacterState, y: CharacterState): number {
+  return Number(x.female) - Number(y.female) || x.birthYear - y.birthYear || (x.id < y.id ? -1 : 1);
 }
 
 /** Can this character take the throne of `faction` under `law` in `year`? */
@@ -471,7 +472,7 @@ export function primogenitureOrder(
   characters: Record<string, CharacterState>,
   rulerId: string,
   /** The children index of `characters`, when the caller already has it. */
-  kids: Map<string, CharacterState[]> = childrenIndex(characters),
+  kids: Lookup = childrenIndex(characters),
 ): CharacterState[] {
   const out: CharacterState[] = [];
   const seen = new Set<string>([rulerId]);
@@ -498,25 +499,89 @@ function electiveWeight(c: CharacterState): number {
   return 1 + c.attrs.influence * 2 + Math.max(0, c.attrs.renown + 5);
 }
 
-/**
- * The characters grouped by the realm they serve (in id order), and who is whose child: worked out
- * once and handed to `expectedHeir` when it is asked for every court in a row (speed pass). Only
- * valid while the characters record is not changed.
- */
-export interface FamilyIndex {
-  byFaction: Map<string, CharacterState[]>;
-  kids: Map<string, CharacterState[]>;
+/** People by an id: a realm's servants, a parent's children. */
+export interface Lookup {
+  get(id: string): readonly CharacterState[] | undefined;
 }
 
-export function familyIndex(characters: Record<string, CharacterState>): FamilyIndex {
-  const byFaction = new Map<string, CharacterState[]>();
-  for (const id of sortedIds(characters)) {
-    const c = characters[id]!;
-    const list = byFaction.get(c.faction);
-    if (list) list.push(c);
-    else byFaction.set(c.faction, [c]);
-  }
-  return { byFaction, kids: childrenIndex(characters) };
+/**
+ * The people who serve each realm (in id order; the living are enough, for only they inherit), and
+ * who is whose child: handed to `expectedHeir` when it is asked for every court in a row (speed
+ * pass). Only valid while the characters record is not changed.
+ */
+export interface FamilyIndex {
+  byFaction: Lookup;
+  kids: Lookup;
+}
+
+/**
+ * The register of people as one New Year goes through it (speed pass 4). The dead of all centuries
+ * stay in the register (five in six of it after four hundred turns), and nothing here concerns
+ * them but whose children they were. So the living are listed once, and the children of every
+ * parent, and both are kept up with those who join: everyone who joins gets the next number
+ * (`newCharacter`). Each question is answered as a walk through the whole register would.
+ */
+export interface YearBook {
+  /** Those alive now, in id order. */
+  living(): readonly string[];
+  /** A person's children, dead ones too: sons first, then by age. */
+  children(id: string): CharacterState[];
+  /** The living who serve a realm now, in id order. */
+  servants(faction: string): CharacterState[];
+  /** The living by the realm they serve, as they are at this moment. */
+  byFaction(): Map<string, CharacterState[]>;
+}
+
+export function yearBook(life: LifeState): YearBook {
+  const all = sortedIds(life.characters);
+  let next = life.nextCharacterId;
+  let alive = all.filter((id) => isAlive(life.characters[id]!));
+  const kids = new Map<string, string[]>();
+  const enter = (id: string): void => {
+    const c = life.characters[id]!;
+    for (const p of [c.father, c.mother]) {
+      if (!p) continue;
+      const list = kids.get(p);
+      if (list) list.push(id);
+      else kids.set(p, [id]);
+    }
+  };
+  for (const id of all) enter(id);
+  /** Those who have joined and are not in the list of the living yet. */
+  let joined: string[] = [];
+  const update = (): void => {
+    for (; next < life.nextCharacterId; next++) {
+      joined.push(`ch_${next}`);
+      enter(`ch_${next}`);
+    }
+  };
+  const living = (): readonly string[] => {
+    update();
+    const now = joined.length ? [...alive, ...joined].sort(compareIds) : alive;
+    joined = [];
+    return (alive = now.filter((id) => isAlive(life.characters[id]!)));
+  };
+  return {
+    living,
+    children: (id) => {
+      update();
+      return (kids.get(id) ?? []).map((k) => life.characters[k]!).sort(bySexAndAge);
+    },
+    servants: (faction) =>
+      living()
+        .map((id) => life.characters[id]!)
+        .filter((c) => c.faction === faction),
+    byFaction: () => {
+      const out = new Map<string, CharacterState[]>();
+      for (const id of living()) {
+        const c = life.characters[id]!;
+        const list = out.get(c.faction);
+        if (list) list.push(c);
+        else out.set(c.faction, [c]);
+      }
+      return out;
+    },
+  };
 }
 
 /** Who would inherit now (no dice): used for the displayed heir and as the base of every law. */
@@ -526,7 +591,7 @@ export function expectedHeir(
   court: Court,
   faction: string,
   year: number,
-  /** `familyIndex(characters)`, when the caller asks for many courts in a row. */
+  /** When the caller has it (the New Year asks for many courts in a row). */
   index?: FamilyIndex,
 ): string | null {
   const law = lawOf(world, faction);
@@ -580,16 +645,20 @@ export function chooseSuccessor(
   faction: string,
   year: number,
   rngIn: RngState,
+  index?: FamilyIndex,
 ): { heir: string | null; disputed: boolean; rng: RngState } {
   let rng = rngIn;
   const law = lawOf(world, faction);
-  const expected = expectedHeir(world, characters, court, faction, year);
+  const expected = expectedHeir(world, characters, court, faction, year, index);
+  // Only the living who serve the realm are ever eligible.
+  const people = (): readonly CharacterState[] =>
+    index
+      ? (index.byFaction.get(faction) ?? [])
+      : sortedIds(characters).map((id) => characters[id]!);
   if (!expected) return { heir: null, disputed: false, rng };
   if (law === 'elective') {
     // The council weighs qualified relatives by Influence and Renown.
-    const pool = sortedIds(characters)
-      .map((id) => characters[id]!)
-      .filter((c) => isEligible(world, c, faction, law, year));
+    const pool = people().filter((c) => isEligible(world, c, faction, law, year));
     if (pool.length === 0) return { heir: expected, disputed: false, rng };
     const total = pool.reduce((t, c) => t + electiveWeight(c), 0);
     const [roll, r15] = nextInt(rng, total);
@@ -609,8 +678,7 @@ export function chooseSuccessor(
     rng = r16;
     if (disputed) {
       // A rival with more standing seizes the throne.
-      const rival = sortedIds(characters)
-        .map((id) => characters[id]!)
+      const rival = people()
         .filter((c) => c.id !== expected && isEligible(world, c, faction, 'seniority', year))
         .sort((a, b) => electiveWeight(b) - electiveWeight(a) || (a.id < b.id ? -1 : 1))[0];
       if (rival && electiveWeight(rival) > electiveWeight(heir))
@@ -651,8 +719,10 @@ function destroyFaction(world: World, life: LifeState, faction: string): void {
  * inherit, but their branches are no longer followed, which keeps families
  * to a believable size.
  */
-export function courtCircle(life: LifeState): Set<string> {
-  const kids = childrenIndex(life.characters);
+export function courtCircle(
+  life: LifeState,
+  kids: Lookup = childrenIndex(life.characters),
+): Set<string> {
   const out = new Set<string>();
   const add = (id: string | null | undefined) => {
     if (!id || !life.characters[id]) return;
@@ -698,7 +768,10 @@ export function* yearlyLifeSteps(
   let rng = rngIn;
   const events: (LifeEvent | TraitEvent)[] = [];
   const r = world.characterRules;
-  const ids = () => sortedIds(life.characters);
+  const book = yearBook(life);
+  const ids = book.living;
+  const kidsNow: Lookup = { get: book.children };
+  yield;
 
   // 1. Natural deaths.
   for (const id of ids()) {
@@ -731,7 +804,7 @@ export function* yearlyLifeSteps(
   }
 
   // 2b. Marriages for unmarried adults of the dynasty at court.
-  const circle = courtCircle(life);
+  const circle = courtCircle(life, kidsNow);
   for (const id of ids()) {
     const c = life.characters[id]!;
     if (!isAlive(c) || c.spouse || !c.family || c.dynasty === null || !life.factions[c.faction])
@@ -753,8 +826,6 @@ export function* yearlyLifeSteps(
 
   yield;
   // 3. Births.
-  const kids = childrenIndex(life.characters);
-  yield;
   const [fertileFrom = 16, fertileTo = 42] = r.fertileYears;
   for (const id of ids()) {
     const wife = life.characters[id]!;
@@ -765,7 +836,7 @@ export function* yearlyLifeSteps(
     if (!circle.has(husband.id) && !circle.has(wife.id)) continue;
     const age = ageOf(wife, year);
     if (age < fertileFrom || age > fertileTo) continue;
-    const born = (kids.get(wife.id) ?? []).filter((k) => k.father === husband.id).length;
+    const born = book.children(wife.id).filter((k) => k.father === husband.id).length;
     const [yes, r18] = rollBp(
       rng,
       Math.max(0, r.birthChanceBp - born * r.birthChanceDropPerChildBp),
@@ -785,7 +856,6 @@ export function* yearlyLifeSteps(
 
   yield;
   // 3b. Yearly trait triggers and retinue offers for adults (brief §5.6).
-  const living = childrenIndex(life.characters);
   // (Speed pass: counted once here, not for every character. Neither the settlements nor the
   // wars change while the triggers run.)
   const heldBy = new Map<string, number>();
@@ -807,7 +877,7 @@ export function* yearlyLifeSteps(
       ruler: court?.ruler === id ? 1 : 0,
       heir: court?.heir === id ? 1 : 0,
       married: c.spouse ? 1 : 0,
-      children: (living.get(id) ?? []).filter(isAlive).length,
+      children: book.children(id).filter(isAlive).length,
       atWar: fighting.has(c.faction) ? 1 : 0,
       settlements: heldBy.get(c.faction) ?? 0,
     };
@@ -820,6 +890,7 @@ export function* yearlyLifeSteps(
 
   yield;
   // 4. Successions, and families for factions that have none.
+  const heirsNow: FamilyIndex = { byFaction: { get: book.servants }, kids: kidsNow };
   for (const f of sortedIds(life.factions)) {
     const court = life.courts[f] ?? { ruler: null, heir: null };
     life.courts[f] = court;
@@ -829,7 +900,7 @@ export function* yearlyLifeSteps(
       rng = generateFamily(world, life, f, year, rng);
       continue;
     }
-    const chosen = chooseSuccessor(world, life.characters, court, f, year, rng);
+    const chosen = chooseSuccessor(world, life.characters, court, f, year, rng, heirsNow);
     rng = chosen.rng;
     if (chosen.heir) {
       life.courts[f] = { ruler: chosen.heir, heir: null };
@@ -862,7 +933,7 @@ export function* yearlyLifeSteps(
   // 4b. A dynasty down to fewer than two possible heirs: a distant relative may come forward.
   // (Speed pass: the characters grouped by realm once. A relative found below joins his own
   // realm, whose heirs have been counted by then, so the groups stay right for the others.)
-  const servants = familyIndex(life.characters).byFaction;
+  const servants = book.byFaction();
   for (const f of sortedIds(life.courts)) {
     const court = life.courts[f]!;
     if (!court.ruler || world.factions[f]?.tier === 'religious_authority') continue;
@@ -881,7 +952,7 @@ export function* yearlyLifeSteps(
 
   yield;
   // 5. The expected heir, for display and for designation.
-  const families = familyIndex(life.characters);
+  const families: FamilyIndex = { byFaction: book.byFaction(), kids: kidsNow };
   for (const f of sortedIds(life.courts)) {
     const court = life.courts[f]!;
     const heir = expectedHeir(world, life.characters, court, f, year, families);

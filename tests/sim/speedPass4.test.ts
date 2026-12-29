@@ -24,6 +24,11 @@ import {
 } from '@anno/sim';
 import { loadWorld } from '../../tools/lib/world.ts';
 import { worshipLevel } from '../../packages/sim/src/agents/clerics.ts';
+import {
+  generateFamily,
+  yearBook,
+  type LifeState,
+} from '../../packages/sim/src/characters/life.ts';
 import { traitAllowed, triggersOf } from '../../packages/sim/src/characters/traits.ts';
 
 const { world, data } = loadWorld();
@@ -115,5 +120,61 @@ describe('short lists instead of long searches', () => {
       );
       expect(worshipLevel(world, { buildings }, faith)).toBe(found ? buildings[found] : 0);
     }
+  });
+
+  it('the New Year’s book of the living and their children answers as the whole register does', () => {
+    const s = newGame(world, {
+      scenarioId: scenario.id,
+      seed: 9,
+      pacing: 2,
+      startYear: 1000,
+      winterSeverityBp: data.balance['climate.winterSeverityBp']!.value as number[],
+      players: [{ id: 'p1', factionId: null }],
+      startingTreasury: scenario.startingTreasury,
+    });
+    const life: LifeState = {
+      characters: { ...s.characters },
+      courts: { ...s.courts },
+      factions: { ...s.factions },
+      settlements: { ...s.settlements },
+      armies: { ...s.armies },
+      wars: [],
+      players: [],
+      nextCharacterId: s.meta.nextCharacterId,
+    };
+    const book = yearBook(life);
+    const check = () => {
+      const all = Object.keys(life.characters)
+        .sort()
+        .map((id) => life.characters[id]!);
+      const alive = all.filter((c) => c.deathYear === null);
+      expect(book.living()).toEqual(alive.map((c) => c.id));
+      const byFaction = book.byFaction();
+      for (const f of stableIds(s.factions)) {
+        expect(book.servants(f)).toEqual(alive.filter((c) => c.faction === f));
+        expect(byFaction.get(f) ?? []).toEqual(book.servants(f));
+      }
+      for (const c of all)
+        expect(book.children(c.id)).toEqual(
+          all
+            .filter((k) => k.father === c.id || k.mother === c.id)
+            .sort(
+              (a, b) =>
+                Number(a.female) - Number(b.female) ||
+                a.birthYear - b.birthYear ||
+                (a.id < b.id ? -1 : 1),
+            ),
+        );
+    };
+    check();
+    // Deaths, a change of realm, and a new family come to court.
+    const [one, two, three] = book.living();
+    life.characters[one!] = { ...life.characters[one!]!, deathYear: 1001 };
+    life.characters[three!] = { ...life.characters[three!]!, faction: 'elsewhere' };
+    const realm = stableIds(s.factions)[0]!;
+    generateFamily(world, life, realm, 1001, s.rng);
+    check();
+    life.characters[two!] = { ...life.characters[two!]!, deathYear: 1002 };
+    check();
   });
 });

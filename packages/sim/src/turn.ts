@@ -91,7 +91,7 @@ import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
 import type { GameState } from './state.ts';
 import { forgetIndexes } from './util/verify.ts';
-import { compareIds, sameKeysAs, sortedIds, stableIds } from './util/sortedIds.ts';
+import { compareIds, keysWith, sameKeysAs, sortedIds, stableIds } from './util/sortedIds.ts';
 import { runSteps, type Steps } from './util/steps.ts';
 import { cultureKinship } from './culture.ts';
 import { advanceMonuments, monumentUpkeepYear, refreshMonuments } from './monuments/monuments.ts';
@@ -1025,7 +1025,14 @@ export function* resolveTurnSteps(
   // only copied, so any lookup worked out while they were changing is dropped now (speed pass).
   for (const record of [life.settlements, life.factions, life.armies, life.courts])
     forgetIndexes(record);
-  if (newYear) forgetIndexes(life.characters);
+  if (newYear) {
+    forgetIndexes(life.characters);
+    // (Speed pass 4: everybody who joined got the next number, so the register's sorted ids need
+    // no sorting anew.)
+    const joined: string[] = [];
+    for (let n = state.meta.nextCharacterId; n < life.nextCharacterId; n++) joined.push(`ch_${n}`);
+    keysWith(life.characters, state.characters, joined);
+  }
   const [winterSeverity, rngAfter] = rollWinterSeverity(rng, state.rules.winterSeverityBp);
   const next: GameState = {
     ...state,

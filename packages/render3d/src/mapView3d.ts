@@ -60,6 +60,9 @@ import { Atmosphere } from './atmosphere.ts';
 import { linkRivers, riverMesh, riverMin, riverTime } from './rivers.ts';
 import { tradeRoutes, tradeTime } from './trade.ts';
 
+/** A river that changes its course moves the ground within so many tiles of its banks (generous). */
+const RIVERSIDE = 4;
+
 const MIN_DIST = 2.2;
 const MAX_DIST = 420;
 const FOV = 38;
@@ -2085,7 +2088,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       selectedArmy = id;
       dirty = true;
     },
-    refreshRivers() {
+    refreshRivers(tiles) {
       // Phase 17c-1 (J1): rebuilt from the map's flags as chunks come near again; since Phase 18a
       // the valleys move with the rivers, so the ground near the camera is built again too.
       if (!setRivers(map, field)) return;
@@ -2103,6 +2106,16 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       wildlife.forgetTowns();
       wildlife.setTowns(markers);
       roads.relay();
+      // Speed pass 4: the map shows sooner than it did, so towns beside such a river may already
+      // stand on the ground as it was; they are built again.
+      const beside = new Set<number>();
+      for (const t of tiles)
+        for (let dr = -RIVERSIDE; dr <= RIVERSIDE; dr++)
+          for (let dc = -RIVERSIDE; dc <= RIVERSIDE; dc++) beside.add(t + dr * cols + dc);
+      for (const [, o] of markerObjs) {
+        const mk = o.obj.userData['marker'] as Marker;
+        if (beside.has(mk.row * cols + mk.col)) dropModel(o);
+      }
       dirty = true;
     },
     setYear(now) {

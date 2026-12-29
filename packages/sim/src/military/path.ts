@@ -54,7 +54,7 @@ interface Scratch {
   /** Cheapest known cost to each tile (valid when the stamp is this search's). */
   g: Float64Array;
   parent: Int32Array;
-  /** `gen` = cost known (open), `gen + 1` = expanded (closed). */
+  /** `gen` = cost known (open), `gen + 1` = expanded (closed), `gen + 2` = something in the way. */
   stamp: Uint32Array;
   gen: number;
   /** Binary heap of (priority, tile), smallest first; ties by tile. */
@@ -83,10 +83,10 @@ function scratchFor(n: number): Scratch {
       heapT: new Int32Array(1 << 15),
       closedList: new Int32Array(1 << 15),
     };
-  scratch.gen += 2;
+  scratch.gen += 3;
   if (scratch.gen > 0xfffffff0) {
     scratch.stamp.fill(0);
-    scratch.gen = 2;
+    scratch.gen = 3;
   }
   // A very long search can leave a very large heap behind: start small again.
   if (scratch.heapT.length > 1 << 20) {
@@ -324,6 +324,9 @@ export function findPath(
     const stamp = sc.stamp;
     const OPEN = sc.gen;
     const CLOSED = sc.gen + 1;
+    // (Speed pass 4: a tile is asked once in a search whether something stands in the way, not once
+    // from each of its neighbours.)
+    const SHUT = sc.gen + 2;
     let heapF = sc.heapF;
     let heapT = sc.heapT;
     let size = 0;
@@ -422,11 +425,16 @@ export function findPath(
         for (let dc = -1; dc <= 1; dc++) {
           if (dr === 0 && dc === 0) continue;
           const n = tileOf(map, c + dc, r + dr);
-          if (stamp[n] === CLOSED || blocked(n)) continue;
+          const seen = stamp[n]!;
+          if (seen === CLOSED || seen === SHUT) continue;
+          if (seen !== OPEN && blocked(n)) {
+            stamp[n] = SHUT;
+            continue;
+          }
           const cost = step(c, r, dc, dr);
           if (cost === IMPASSABLE) continue;
           const ng = gt + cost;
-          if (stamp[n] !== OPEN || ng < g[n]!) {
+          if (seen !== OPEN || ng < g[n]!) {
             g[n] = ng;
             stamp[n] = OPEN;
             parent[n] = t;
