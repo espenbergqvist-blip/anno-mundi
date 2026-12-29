@@ -10,6 +10,7 @@ import {
   rgb,
   type CameraKey,
   type MapClick,
+  type MapCover,
   type MapInput,
   type MapView,
   type Marker,
@@ -4360,6 +4361,29 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   }, [screen, tour, endTour]);
   const inGame = screen === 'game';
 
+  // The card of a finished wonder comes after the turn's alarms and the camera's visits.
+  const momentDue = !cine && !visits.length && !alarmed && !handover && inGame;
+  const moment = momentDue && moments[0] && monumentById.has(moments[0]) ? moments[0] : null;
+
+  // Speed pass 5: what now lies over the map, which draws fewer pictures behind a window's veil and
+  // none under a card that hides it whole. Side panels and the town window leave it free to use.
+  const mapCover: MapCover =
+    loading || (handover && inGame)
+      ? 'all'
+      : dialog ||
+          battle ||
+          report ||
+          problem ||
+          recover ||
+          (game?.outcome && !endSeen && inGame) ||
+          moment
+        ? 'veil'
+        : 'no';
+  // (A layout effect: the map is drawn anew before the page is painted without the card.)
+  useLayoutEffect(() => {
+    if (mapReady) viewRef.current?.setCovered?.(mapCover);
+  }, [mapCover, mapReady]);
+
   // Multiplayer: the time left this turn, online (the host's clock) or on one computer.
   const localLimit =
     !netRole && game?.hotseat.session?.mode === 'local' ? game.hotseat.session.turnLimitSec : 0;
@@ -4910,15 +4934,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onClose={() => setDialog(null)}
         />
       )}
-      {moments[0] &&
-        !cine &&
-        !visits.length &&
-        !alarmed &&
-        !handover &&
-        inGame &&
-        monumentById.get(moments[0]) && (
-          <WonderMoment key={moments[0]} w={momentView(moments[0])} onClose={closeMoment} />
-        )}
+      {moment && <WonderMoment key={moment} w={momentView(moment)} onClose={closeMoment} />}
       {dialog === 'ambitions' && ambitions && (
         <AmbitionsWindow v={ambitions} onClose={() => setDialog(null)} />
       )}

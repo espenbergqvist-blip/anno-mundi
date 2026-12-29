@@ -38,6 +38,7 @@ import { siegeCamp, siegeStage } from './siegeCamp.ts';
 import { Precipitation, setSquallScale } from './weatherFx.ts';
 import { townMood } from './townMood.ts';
 import { makePost } from './post.ts';
+import { Rhythm, wakeOnCalls } from './rhythm.ts';
 import { Sharpness } from './sharpness.ts';
 import { makeSky } from './sky.ts';
 import { swayTime, wholeWorldBall } from './geometry.ts';
@@ -68,8 +69,8 @@ const MIN_DIST = 2.2;
 const MAX_DIST = 420;
 const FOV = 38;
 const PAN_SPEED = 0.9; // screen heights per second
-/** A capped frame may come this much early (screen timings are uneven). Measurement only. */
-const FRAME_CAP_SLACK_MS = 2;
+/** Time between two shadow pictures while only walkers, carts and ships move (every third picture). */
+const SHADOW_MS = 48;
 /** Near detail for chunks closer than this (world units); far detail beyond. */
 const NEAR_LOD = 70;
 /** Settlement models and trees show from this camera distance in; dots beyond. */
@@ -77,6 +78,8 @@ const MODEL_DIST = 90;
 const TREE_DIST = 45;
 /** Undergrowth and stones show only this close (they are many and small). */
 const SMALL_DIST = 16;
+/** Pilgrims and market carts are looked after from this distance in. */
+const WAYS_DIST = 45;
 
 function smoothstep(a: number, b: number, x: number): number {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -163,6 +166,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.02;
+  sun.shadow.autoUpdate = false; // (drawn when `frame` asks for it)
   scene.add(sun, sun.target);
   // A lower afternoon sun from the south-west draws longer shadows across the relief.
   const post = makePost(renderer, scene, camera, 'high');
@@ -175,6 +179,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   const sharpness = new Sharpness(minScale, maxScale, Math.min(maxScale, 1.5));
   /** How long the page worked on the last picture. */
   let lastWork = 0;
+  /** Which refreshes of the screen get a picture (`?maxfps=`, tests: at most so many a second). */
+  const rhythm = new Rhythm(opts.maxFps ? 1000 / opts.maxFps : 0);
   const sunDir = new THREE.Vector3(-0.55, 0.62, 0.48).normalize();
   // The shadow camera's own right and up (as three.js aims it), to move it by whole pixels.
   const shadowU = new THREE.Vector3(0, 1, 0).cross(sunDir).normalize();
@@ -877,6 +883,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   };
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
+  for (const hand of ['pointerdown', 'pointermove', 'pointerup', 'wheel'] as const)
+    canvas.addEventListener(hand, () => rhythm.touch(), { passive: true });
   let pendingHover: { x: number; y: number } | null = null;
   let lastHoverKey = '';
 
@@ -1041,6 +1049,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     for (const [, o] of markerObjs) dropModel(o);
     dirty = true;
   });
+  renderer.domElement.addEventListener('webglcontextrestored', () => rhythm.call());
   function trimModels(): void {
     if (modelsBuilt <= MODELS_KEPT) return;
     const far = [...markerObjs.values()]
@@ -1250,7 +1259,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
 
   /** No tree hides an agent at work near the camera: a clearing opens where one stands. */
   let cleared = 0;
-  function clearWoods(): void {
+  function clearWoods(since: number): void {
     if (cam.dist >= COMPANY_DIST) {
       if (cleared) setClearings([]);
       cleared = 0;
@@ -1264,9 +1273,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         u['clear'] = 1;
         continue;
       }
-      // Opening and closing over about half a second.
+      // Opening and closing over about half a second. (Speed pass 5: by the clock, for a map at rest
+      // is drawn less often; 0.12 of the way in a sixtieth of a second, as before.)
       const was = (u['clear'] as number | undefined) ?? 0;
-      const open = was + ((u['walking'] === true ? 0 : 1) - was) * 0.12;
+      const goal = u['walking'] === true ? 0 : 1;
+      const left = (goal - was) * 0.88 ** (since * 60);
+      const open = Math.abs(left) < 0.004 ? goal : goal - left;
       u['clear'] = open;
       const s = o.obj.scale.x;
       // (A little nearer to the viewer than the agent: that is where a tree would hide them.)
@@ -1341,7 +1353,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       if (!el) {
         el = document.createElement('span');
         el.style.cssText =
-          'position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:12px;line-height:15px;padding:0 5px;border-radius:3px;border:1px solid rgba(0,0,0,0.55);';
+          'position:absolute;left:0;top:0;white-space:nowrap;font-size:12px;line-height:15px;padding:0 5px;border-radius:3px;border:1px solid rgba(0,0,0,0.55);';
         labelLayer.appendChild(el);
         labelPool.push(el);
         labelState.push({ t: '', k: '', x: NaN, y: NaN, on: true });
@@ -1371,13 +1383,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       }
       const x = Math.round(w.x);
       const y = Math.round(w.y);
-      if (st.x !== x) {
+      if (st.x !== x || st.y !== y) {
         st.x = x;
-        el.style.left = `${x}px`;
-      }
-      if (st.y !== y) {
         st.y = y;
-        el.style.top = `${y}px`;
+        // Speed pass 5: moved by `transform` alone; with `left` and `top` the browser laid the page
+        // out again for every picture of a moving map. (No layer for each plate: there are 220.)
+        el.style.transform = `translate(calc(${x}px - 50%), ${y}px)`;
       }
       // A nameplate in the owner's colour, so who holds a town is clear at every zoom.
       // (Styles change only when the label's owner, selection or rank changes: rewriting them
@@ -1452,17 +1463,15 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   // ---- frame loop ----
   let raf = 0;
   let last = performance.now();
+  /** The last refresh of the screen, with a picture or without. */
+  let refreshed = last;
   let frames = 0;
   let worst = 0;
   let statStart = performance.now();
   let lastMinimap = 0;
-  const minFrameMs = opts.maxFps ? 1000 / opts.maxFps : 0;
-  /**
-   * When the next capped frame is due. Phase 16a: kept on a steady schedule; comparing each
-   * frame with the one before dropped frames that came a millisecond early, and the frame after
-   * them, so a 60 fps cap measured about 45 fps on a 120 Hz screen or with uneven timings.
-   */
-  let due = 0;
+  let lastShadows = 0;
+  /** Roads were being worked out in the last picture: there may be more to do. */
+  let roadsBusy = false;
   let autoScale = true;
   // Graphics level (Settings): 'auto' is the full look with the render scale following the frame
   // rate; the fixed levels trade detail for speed.
@@ -1538,15 +1547,42 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   }
   function frame(now: number): void {
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.1, (now - last) / 1000);
-    if (minFrameMs) {
-      if (now < due - FRAME_CAP_SLACK_MS) return;
-      due = Math.max(due + minFrameMs, now);
+    const gap = now - refreshed;
+    refreshed = now;
+    // Speed pass 5: the screen is asked for its own pace now and then (a few pictures are left out,
+    // unless the app has just changed something: that is shown at once).
+    if (autoScale && sharpness.refresh(gap, rhythm.resting)) setSharpness();
+    if (sharpness.listening) {
+      if (!rhythm.called) return rhythm.passOver();
+      if (sharpness.unheard()) setSharpness();
     }
-    worst = Math.max(worst, now - last);
-    watchSpeed(now - last);
-    if (autoScale && sharpness.picture(now - last, lastWork)) setSharpness();
+    // Speed pass 5: at rest most refreshes pass by without a picture. What is still to be built and
+    // what moves the whole view must be named here; all other changes wake the map by themselves.
+    if (keys.size) rhythm.touch();
+    const working =
+      dirty ||
+      roadsBusy ||
+      borderWork !== null ||
+      trafficStale ||
+      (waysStale && cam.dist < WAYS_DIST);
+    const judged = autoScale && !isLow();
+    const moving =
+      flight !== null ||
+      cinematic !== null ||
+      marches.active ||
+      atmosphere.blending ||
+      (judged && rhythm.covered === 'no' && sharpness.settling);
+    if (!rhythm.draws(now, working, moving)) return;
+    const since = now - last;
     last = now;
+    // (After a rest the keys move the map on from now, not from the last picture.)
+    const dt = Math.min(0.1, (rhythm.steady ? since : gap) / 1000);
+    // Pictures left out on purpose say nothing about the computer.
+    if (rhythm.steady) {
+      worst = Math.max(worst, since);
+      watchSpeed(since);
+      if (autoScale && !rhythm.resting && sharpness.picture(since, lastWork)) setSharpness();
+    }
     const began = performance.now();
     frames++;
     if (flight) stepFlight(now);
@@ -1612,6 +1648,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     // Roads are routed a few at a time; travellers walk their routes close in. (Speed pass 5: their
     // ways are old only when one has been found, not in every step of drawing the roads.)
     const roadNews = roads.work(3);
+    roadsBusy = roadNews !== null;
     if (roadNews?.ways) trafficStale = waysStale = true;
     if (roadNews?.drawn) dirty = true;
     if (borderWork) {
@@ -1630,8 +1667,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       trafficBuilt = now;
       rebuildTraffic();
       tradeLines.roadsChanged();
+      roadsBusy = true; // (New sea routes may have been asked for.)
     }
-    if (waysStale && cam.dist < 45 && now - waysBuilt > 900) {
+    if (waysStale && cam.dist < WAYS_DIST && now - waysBuilt > 900) {
       waysBuilt = now;
       rebuildWays();
     }
@@ -1640,7 +1678,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     wildlife.setStill(calm?.matches === true);
     wildlife.update(lifeT, cam.tx, cam.tz, cam.dist, !politicalOn);
     tradeTime.value = now / 1000;
-    clearWoods();
+    clearWoods(since / 1000);
     const pulse = (Math.sin(now / 260) + 1) / 2;
     for (const [, a] of alertObjs) {
       if (a.kind === 'siege') {
@@ -1664,6 +1702,19 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       ring.scale.setScalar(1 + ((Math.sin(now / 420) + 1) / 2) * 0.35);
       const close = Math.min(1, Math.max(0, (cam.dist - MODEL_DIST * 0.35) / (MODEL_DIST * 0.5)));
       (ring.material as THREE.MeshBasicMaterial).opacity = 0.15 + close * 0.6;
+    }
+    // Speed pass 5: the sun's shadows are drawn again whenever anything has changed. While only
+    // walkers, carts and ships move, fewer do, but not while the sharpness is being judged: lighter
+    // pictures now and then would mislead it.
+    if (
+      dirty ||
+      !rhythm.still ||
+      (judged && !rhythm.resting && !sharpness.proved) ||
+      now - lastShadows > SHADOW_MS ||
+      !sun.shadow.map
+    ) {
+      lastShadows = now;
+      sun.shadow.needsUpdate = true;
     }
     if (dirty) {
       // Cleared first: the steps below may ask for another pass (work spread over frames).
@@ -2406,6 +2457,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       graphics = level;
       applyGraphics();
     },
+    setCovered(by) {
+      rhythm.covered = by;
+      lastMinimap = 0;
+    },
     setScrollSpeed(pct) {
       scrollPct = Math.max(10, Math.min(400, pct));
     },
@@ -2468,6 +2523,29 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       labelLayer.remove();
     },
   };
+  // Speed pass 5: every call wakes the map but these, which only ask it something.
+  wakeOnCalls(
+    view,
+    [
+      'screenPositionOf',
+      'screenPositionOfArmy',
+      'screenPositionOfAgent',
+      'screenPositionOfTile',
+      'tileAt',
+      'alerts',
+      'flying',
+      'getCamera',
+      'getStats',
+      'resetStats',
+      'debugPath',
+      'debugTrade',
+      'debugArmies',
+      'debugAgents',
+      'debugMarches',
+      'debugPuffs',
+    ],
+    () => rhythm.call(),
+  );
   return view;
 }
 

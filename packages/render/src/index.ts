@@ -10,6 +10,7 @@ export type {
   ArmyMarker,
   FrameStats,
   MapClick,
+  MapCover,
   MapInput,
   Marker,
   PathPreview,

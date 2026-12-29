@@ -52,6 +52,7 @@ import type {
   ArmyMarker,
   FrameStats,
   MapClick,
+  MapCover,
   MapInput,
   Marker,
   PathPreview,
@@ -194,6 +195,12 @@ export interface MapView {
   setScrollSpeed(pct: number): void;
   /** The graphics level (graphics pass); on the 2D map only 'low' differs (speed pass 5). */
   setGraphics?(level: 'auto' | 'high' | 'medium' | 'low'): void;
+  /**
+   * Speed pass 5 (3D map): what now lies over the map, so that it draws fewer pictures behind a
+   * window and none under something that hides it. Panels that leave the map free to use do not
+   * count. (The 2D map rests by itself.)
+   */
+  setCovered?(by: MapCover): void;
   /** Phase 10b: trade routes (3D map only; the 2D map ignores them). */
   setTradeRoutes?(routes: readonly TradeRouteView[] | null): void;
   /** 3D map (Phase 10c): owner colour per region, for realm borders drawn at all times. */
