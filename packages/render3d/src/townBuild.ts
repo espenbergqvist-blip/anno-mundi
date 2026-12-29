@@ -216,6 +216,8 @@ export function drawHouse(
       }
       const dp = d * 1.12;
       const top = pal.ground;
+      /** The parapet round a flat roof. */
+      const e = 0.0018;
       if (w > 0.034 && u() < 0.5) {
         // Rooms round a small court.
         const c = [w * 0.24, dp * 0.24] as const;
@@ -231,13 +233,12 @@ export function drawHouse(
         );
       } else if (pen.far) {
         // The parapet as a rim round the roof, level with it (speed pass 5).
-        base(h, w, dp, wall, wall);
-        const [a, b, f] = [w / 2 - 0.0016, dp / 2 - 0.0016, h + 0.0006];
+        base(h + e, w, dp, wall, wall);
+        const [a, b, f] = [w / 2 - 0.0016, dp / 2 - 0.0016, h + e + 0.0006];
         pen.quad(local(-a, f, b), local(a, f, b), local(a, f, -b), local(-a, f, -b), top, kw);
       } else {
         // A flat roof behind a low parapet.
         base(h, w, dp, wall, top);
-        const e = 0.0018;
         for (const s of [1, -1]) {
           pen.box(local(0, h, (dp / 2 - 0.0008) * s), w, e, 0.0016, rot, wall, wall, kw);
           pen.box(local((w / 2 - 0.0008) * s, h, 0), 0.0016, e, dp, rot, wall, wall, kw);
@@ -257,7 +258,9 @@ export function drawHouse(
     }
     case 'tibetan': {
       const h = 0.012 + u() * 0.007;
-      base(h, w * 0.94, d * 1.05, wall, under);
+      // (Its lid lies as high as the roof over it and shows through in patches; so it is drawn in a
+      // town seen from far away too, which would otherwise have other roofs.)
+      base(h, w * 0.94, d * 1.05);
       pen.box(
         roofAt(h - 0.0028),
         w * 0.955,
@@ -1231,7 +1234,7 @@ export function drawBeast(pen: Pen, at: P3, rot: number, c: RGB, k: number): voi
 export function drawPalm(pen: Pen, at: P3, h: number): void {
   const c: RGB = TREE;
   // (From far away one leafy roof, as large as its leaves together: speed pass 5.)
-  if (pen.far) return pen.drum([at[0], at[1] + h * 0.88, at[2]], h * 0.27, 0, h * 0.14, 8, c);
+  if (pen.far) return pen.crown([at[0], at[1] + h * 0.88, at[2]], h * 0.27, h * 0.14, c);
   pen.drum(at, 0.0013, 0.0009, h, 4, TIMBER);
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * TAU;

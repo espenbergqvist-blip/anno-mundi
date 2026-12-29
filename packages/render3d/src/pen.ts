@@ -287,10 +287,21 @@ export class Pen {
     }
   }
 
+  /**
+   * A tree or palm seen from far away: a leafy roof. Its underside is not seen, but it throws the
+   * shadow (the sun's picture is drawn of the faces turned away from it).
+   */
+  crown(at: P3, r: number, h: number, c: RGB, k = 1): void {
+    this.drum(at, r, 0, h, 4, c, undefined, k);
+    const [x, y, z] = at;
+    const s = r * 0.886;
+    this.quad([x - s, y, z - s], [x + s, y, z - s], [x + s, y, z + s], [x - s, y, z + s], c, k);
+  }
+
   /** A small bushy tree. */
   tree(at: P3, r: number, h: number, c: RGB, trunk: RGB, k = 1): void {
     const [x, y, z] = at;
-    if (this.far) return this.drum([x, y + h * 0.55, z], r, 0, h * 0.47, 6, c, undefined, k * 1.05);
+    if (this.far) return this.crown([x, y + h * 0.55, z], r, h * 0.47, c, k * 1.05);
     this.drum([x, y, z], r * 0.14, r * 0.1, h * 0.5, 4, trunk);
     this.drum([x, y + h * 0.32, z], r * 0.55, r, h * 0.26, 6, c, undefined, k * 0.8);
     this.drum([x, y + h * 0.58, z], r, r * 0.62, h * 0.26, 6, c, undefined, k);

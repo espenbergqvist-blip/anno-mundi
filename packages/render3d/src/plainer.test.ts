@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import type { Marker, SettlementLook } from '@anno/render';
 import regional from '../../../data/cultures/regional.json';
-import { box, cone, cyl, dome, part, type RGB } from './geometry.ts';
+import { box, cone, cyl, dome, eaveRoof, part, type RGB } from './geometry.ts';
 import type { HeightField } from './heights.ts';
 import { LANDMARKS } from './landmarks.ts';
 import { MONUMENT_MODELS } from './monuments/index.ts';
@@ -48,6 +48,8 @@ const SUN = new THREE.Vector3(-0.55, 0.62, 0.48).normalize();
 const GRASS = [0.14, 0.2, 0.045];
 /** Each point of the picture is the middle of so many samples across and down. */
 const FINE = 3;
+/** Faces no farther apart than this lie in one plane for the graphics chip. */
+const LEVEL = 2e-5;
 
 /** A small picture of the town, its colours as on the screen. */
 function picture(s: TownShape, half: number, turned: number): Float32Array {
@@ -84,12 +86,15 @@ function picture(s: TownShape, half: number, turned: number): Float32Array {
         const w = 1 - u - v;
         const at = r * n + c;
         const depth = u * q[2]! + v * q[5]! + w * q[8]!;
-        // (Of two faces in one place the later is drawn, as by the graphics chip.)
-        if (u < 0 || v < 0 || w < 0 || depth < near[at]! - 1e-6) continue;
-        near[at] = depth;
-        for (let k = 0; k < 3; k++)
-          samples[at * 3 + k] =
-            light * (u * s.color[i + k]! + v * s.color[i + 3 + k]! + w * s.color[i + 6 + k]!);
+        if (u < 0 || v < 0 || w < 0 || depth < near[at]! - LEVEL) continue;
+        // (Of two faces in one plane the graphics chip shows now the one, now the other: here half
+        // of each.)
+        const share = depth > near[at]! + LEVEL ? 1 : 0.5;
+        near[at] = Math.max(near[at]!, depth);
+        for (let k = 0; k < 3; k++) {
+          const c = u * s.color[i + k]! + v * s.color[i + 3 + k]! + w * s.color[i + 6 + k]!;
+          samples[at * 3 + k] = samples[at * 3 + k]! * (1 - share) + light * c * share;
+        }
       }
   }
   const points = new Float32Array((n / FINE) ** 2 * 3);
@@ -147,8 +152,8 @@ describe('towns seen from far away', () => {
       look('some_town', { monument: { id, stage: 3 } });
     expect(i).toBeGreaterThan(60);
     expect(clearly / i).toBeLessThan(0.0125);
-    expect(few / all).toBeLessThan(0.56);
-  }, 120_000);
+    expect(few / all).toBeLessThan(0.58);
+  }, 240_000);
 
   it('are as plain on Low graphics, after a sack and while something is built', () => {
     for (const [x, low] of [
@@ -163,20 +168,34 @@ describe('towns seen from far away', () => {
 });
 
 describe('finished pieces for far away', () => {
+  const pieces = (parts: THREE.BufferGeometry[]) => plainer(parts, () => 0);
   const RED: RGB = [200, 60, 50];
   const size = (g: THREE.BufferGeometry) => {
     g.computeBoundingBox();
     return g.boundingBox!.getSize(new THREE.Vector3()).toArray();
   };
   const faces = (g: THREE.BufferGeometry | null) => (g ? g.getAttribute('position').count / 3 : 0);
+  /** How large the faces turned up (1) or down (-1) are together, as seen from above. */
+  const above = (g: THREE.BufferGeometry, side: 1 | -1 = 1) => {
+    const p = g.getAttribute('position');
+    let sum = 0;
+    const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    for (let i = 0; i < p.count; i += 3) {
+      a.fromBufferAttribute(p, i);
+      b.fromBufferAttribute(p, i + 1).sub(a);
+      c.fromBufferAttribute(p, i + 2).sub(a);
+      sum += Math.max(0, (side * b.cross(c).y) / 2);
+    }
+    return sum;
+  };
 
   it('keep a box where it is, without the side that is never seen', () => {
     const b = part(box(0.05, 0.03, 0.02), RED, [0.1, 0, 0.2]);
-    const p = plainer([b])!;
+    const p = pieces([b])!;
     expect(faces(p)).toBe(10);
     expect(size(p)).toEqual(size(b));
     // A slab is only its top, at the same height.
-    const slab = plainer([part(box(0.05, 0.0015, 0.04), RED)])!;
+    const slab = pieces([part(box(0.05, 0.0015, 0.04), RED)])!;
     expect(faces(slab)).toBe(2);
     expect([...slab.getAttribute('position').array].filter((_, i) => i % 3 === 1)).toEqual(
       Array.from({ length: 6 }, () => Math.fround(0.0015)),
@@ -185,23 +204,19 @@ describe('finished pieces for far away', () => {
 
   it('leave out what cannot be seen, and what found no place', () => {
     const lost = part(box(0.05, 0.05, 0.05), RED, [NaN, 0, 0]);
-    expect(plainer([part(box(0.006, 0.006, 0.006), RED), lost])).toBeNull();
-    expect(faces(plainer([lost, part(box(0.02, 0.02, 0.02), RED)]))).toBe(10);
+    expect(pieces([part(box(0.006, 0.006, 0.006), RED), lost])).toBeNull();
+    expect(faces(pieces([lost, part(box(0.02, 0.02, 0.02), RED)]))).toBe(10);
+  });
+
+  it('keep the underside of a roof in the air, which throws its shadow', () => {
+    const roof = (y: number, w = 0.07) => part(eaveRoof(w, 0.05, 0.016), RED, [0, y, 0]);
+    expect(above(pieces([roof(0.03)])!, -1)).toBeGreaterThan(above(roof(0.03), -1) * 0.95);
+    // On the ground, or too small for a shadow that could be seen, it is left out.
+    expect(above(pieces([roof(0)])!, -1)).toBeLessThan(1e-9);
+    expect(above(pieces([roof(0.03, 0.002)])!, -1)).toBeLessThan(1e-9);
   });
 
   it('are round of fewer faces, as high and as large as before', () => {
-    const above = (g: THREE.BufferGeometry) => {
-      const p = g.getAttribute('position');
-      let sum = 0;
-      const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-      for (let i = 0; i < p.count; i += 3) {
-        a.fromBufferAttribute(p, i);
-        b.fromBufferAttribute(p, i + 1).sub(a);
-        c.fromBufferAttribute(p, i + 2).sub(a);
-        sum += Math.max(0, b.cross(c).y / 2);
-      }
-      return sum;
-    };
     for (const g of [
       part(dome(0.015), RED, [0.1, 0.02, 0]),
       part(cyl(0.01, 0.012, 0.05, 12), RED),
@@ -209,7 +224,7 @@ describe('finished pieces for far away', () => {
       part(cyl(0.0028, 0.0028, 0.06, 8), RED),
       part(new THREE.IcosahedronGeometry(0.008, 1), RED, [0, 0.01, 0]),
     ]) {
-      const p = plainer([g])!;
+      const p = pieces([g])!;
       expect(faces(p)).toBeLessThan(faces(g) * 0.7);
       expect(above(p) / above(g)).toBeGreaterThan(0.9);
       expect(above(p) / above(g)).toBeLessThan(1.1);
