@@ -11,7 +11,7 @@ import { effect } from '../economy/formulas.ts';
 import type { GameState, SettlementState } from '../state.ts';
 import { leadershipOf } from '../characters/posts.ts';
 import { activeSanctionedWarAgainst } from '../religion/holyWar.ts';
-import { sameKeysAs, sortedIds, stableIds } from '../util/sortedIds.ts';
+import { replacedOne, sameKeysAs, sortedIds, stableIds } from '../util/sortedIds.ts';
 import { armiesByTile } from '../indexes.ts';
 import { alliesOf } from '../diplomacy/relations.ts';
 import {
@@ -561,9 +561,11 @@ function capture(
         }
       : {}),
   };
-  const factions = { ...state.factions };
-  const fs = factions[army.owner]!;
-  factions[army.owner] = { ...fs, treasury: fs.treasury + coin };
+  const fs = state.factions[army.owner]!;
+  const factions = sameKeysAs(
+    { ...state.factions, [army.owner]: { ...fs, treasury: fs.treasury + coin } },
+    state.factions,
+  );
   const culture = world.settlements[settlementId]?.culture ?? '';
   const sackMemory = sack
     ? [
@@ -583,7 +585,13 @@ function capture(
       ...state,
       factions,
       sackMemory,
-      settlements: { ...state.settlements, [settlementId]: settled },
+      // (Speed pass 5: the copy says which town changed, so the lists of every other realm's towns
+      // stay the ones they were, and with them what those realms' monuments give.)
+      settlements: replacedOne(
+        { ...state.settlements, [settlementId]: settled },
+        state.settlements,
+        settlementId,
+      ),
       armies: { ...state.armies, [armyId]: { ...army, tile } },
     }),
     events: [

@@ -23,7 +23,7 @@ import { postsOf, settlementsOf, withPeople } from '../indexes.ts';
 import { endWar, warKeyOf } from '../military/war.ts';
 import { deriveRng, nextInt, rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
-import { sameKeysAs, sortedIds, stableIds } from '../util/sortedIds.ts';
+import { replacedSome, sameKeysAs, sortedIds, stableIds } from '../util/sortedIds.ts';
 import { runSteps, type Steps } from '../util/steps.ts';
 import {
   ACCESS,
@@ -40,7 +40,7 @@ import {
   type SiteAccess,
 } from './faithState.ts';
 import { calmBpOf } from './faithRules.ts';
-import { rulingOrder, startRulings, upheavalBp } from './rulings.ts';
+import { faithsUnderPolicy, rulingOrder, startRulings, upheavalBp } from './rulings.ts';
 import { religionOf } from './realmReligion.ts';
 
 const yearOf = (s: GameState) => dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year;
@@ -64,7 +64,10 @@ export function shiftStanding(s: GameState, f: string, delta: number, kind: stri
   const fs = s.factions[f];
   if (!fs || delta === 0) return s;
   const next = Math.max(-100, Math.min(100, (fs.standing ?? 0) + delta));
-  const moved = { ...s, factions: { ...s.factions, [f]: { ...fs, standing: next } } };
+  const moved = {
+    ...s,
+    factions: sameKeysAs({ ...s.factions, [f]: { ...fs, standing: next } }, s.factions),
+  };
   const causes = [...realmFaith(s, f).causes, { kind, amount: delta, turn: s.meta.turn }];
   return withRealm(moved, f, { causes: causes.slice(-CAUSES_KEPT) });
 }
@@ -470,7 +473,11 @@ export function realmFaithOrder(
   return parts;
 }
 
-/** Caches the order each town and realm draws from religious life (read by `orderBreakdown`). */
+/**
+ * Caches the order each town and realm draws from religious life (read by `orderBreakdown`). Worked
+ * out whole after every religious order, not only for the realm that gave it: towns change hands
+ * and faith by other ways too, and later realms read these values in the same turn.
+ */
 export function refreshFaith(world: World, s: GameState): GameState {
   const q = world.faith;
   const town = new Map<string, number>();
@@ -499,15 +506,16 @@ export function refreshFaith(world: World, s: GameState): GameState {
     if (s.settlements[id]) add(id, calmBpOf(q, faithOf(s).calm[id], s.meta.turn));
   // Phase 18d: movements, and the crown's policy towards other faiths.
   const ruled = new Set(faithOf(s).movements.flatMap((m) => sortedIds(m.towns)));
-  for (const f of sortedIds(faithOf(s).realms)) {
-    const rf = faithOf(s).realms[f]!;
-    if (sortedIds(rf.policies).length || sortedIds(rf.wronged).length)
+  for (const f of sortedIds(faithOf(s).realms))
+    if (faithsUnderPolicy(faithOf(s).realms[f]!).length)
       for (const id of settlementsOf(s.settlements, f)) ruled.add(id);
-  }
-  for (const id of [...ruled].sort())
+  // (Speed pass 5: not sorted; each town's whole numbers are added up by themselves.)
+  for (const id of ruled)
     if (s.settlements[id]) for (const p of rulingOrder(world, s, id)) add(id, p.value);
-  // (Speed pass 4: the two registers are copied only when something in them really changes.)
+  // (Speed pass 4: the two registers are copied only when something in them really changes. Speed
+  // pass 5: and the copy says which towns changed, so that who holds and governs what is known.)
   let settlements: Record<string, SettlementState> | null = null;
+  const changed: string[] = [];
   for (const id of stableIds(s.settlements)) {
     const st = s.settlements[id]!;
     const want = town.get(id) ?? 0;
@@ -516,6 +524,7 @@ export function refreshFaith(world: World, s: GameState): GameState {
     const { holyOrderBp: _old, ...rest } = st;
     void _old;
     settlements[id] = want !== 0 ? { ...rest, holyOrderBp: want } : rest;
+    changed.push(id);
   }
   let factions: Record<string, FactionState> | null = null;
   for (const f of stableIds(s.factions)) {
@@ -529,7 +538,9 @@ export function refreshFaith(world: World, s: GameState): GameState {
   return settlements || factions
     ? {
         ...s,
-        settlements: settlements ? sameKeysAs(settlements, s.settlements) : s.settlements,
+        settlements: settlements
+          ? replacedSome(settlements, s.settlements, changed)
+          : s.settlements,
         factions: factions ? sameKeysAs(factions, s.factions) : s.factions,
       }
     : s;
@@ -1278,7 +1289,10 @@ export function applyFaithCommand(
   const fs = s0.factions[f]!;
   let s: GameState = {
     ...s0,
-    factions: { ...s0.factions, [f]: { ...fs, treasury: fs.treasury - cost } },
+    factions: sameKeysAs(
+      { ...s0.factions, [f]: { ...fs, treasury: fs.treasury - cost } },
+      s0.factions,
+    ),
   };
   s = withRealm(s, f, {
     used: {
@@ -1290,15 +1304,16 @@ export function applyFaithCommand(
   const rf = realmFaith(s, f);
   const rng = deriveRng(s.rng, salt(`${f}|${cmd.action}|${cmd.target ?? ''}|${s.meta.turn}`));
   const until = (years: number) => s.meta.turn + turnsForYears(years, s.meta.pacing);
-  const winTown = (id: string, bp: number) => {
-    const st = s.settlements[id]!;
-    s = {
-      ...s,
-      settlements: {
-        ...s.settlements,
-        [id]: { ...st, religion: convert(st.religion, religion, bp) },
-      },
-    };
+  // (Speed pass 5: one copy of the towns for all that are won; a rite of the monasteries made one
+  // for each town of the realm.)
+  const winTowns = (ids: readonly string[], bp: number) => {
+    if (!ids.length) return;
+    const settlements = { ...s.settlements };
+    for (const id of ids) {
+      const st = settlements[id]!;
+      settlements[id] = { ...st, religion: convert(st.religion, religion, bp) };
+    }
+    s = { ...s, settlements: replacedSome(settlements, s.settlements, ids) };
   };
   let good = true;
   switch (cmd.action) {
@@ -1306,7 +1321,7 @@ export function applyFaithCommand(
       s = shiftStanding(s, f, q.giftStanding, 'gift');
       break;
     case 'endow':
-      winTown(cmd.target!, q.endowConversionBp);
+      winTowns([cmd.target!], q.endowConversionBp);
       s = shiftStanding(s, f, q.endowStanding, 'endowment');
       break;
     case 'invite': {
@@ -1341,8 +1356,7 @@ export function applyFaithCommand(
       if (form === 'ancestors') s = shiftStanding(s, f, q.endowStanding, 'rite');
       if (form === 'royal_cult') s = shiftStanding(s, f, q.riteBadStanding, 'rite');
       if (form === 'monasteries')
-        for (const id of settlementsOf(s.settlements, f))
-          winTown(id, Math.trunc(q.endowConversionBp / 5));
+        winTowns(settlementsOf(s.settlements, f), Math.trunc(q.endowConversionBp / 5));
       if (form === 'temples') {
         const damage = { ...faithOf(s).damage };
         for (const x of world.holySites)

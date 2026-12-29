@@ -12,6 +12,7 @@ import type { ArmyState } from './military/state.ts';
 import type { CharacterState } from './characters/state.ts';
 import { keysWith, stableIds } from './util/sortedIds.ts';
 import {
+  CARRY_BACK,
   changeOf,
   derivedCache,
   forgetDerived,
@@ -70,9 +71,9 @@ function rememberedIndex<R extends object, E, V>(
     cache,
     record,
     () => {
-      // Speed pass 3: a copy with one entry replaced (`replacedOne`) of a record whose index is
-      // known: look at that entry only.
-      const carried = carriedOver(cache, entries, keyOf, patch, 8);
+      // Speed pass 3: a copy with one entry replaced (`replacedOne`; or a few, `replacedSome`) of a
+      // record whose index is known: look at those entries only.
+      const carried = carriedOver(cache, entries, keyOf, patch, CARRY_BACK);
       if (carried !== undefined) {
         if (verifyingCaches() && !same(carried, build()))
           throw new Error(
@@ -138,7 +139,7 @@ export function replacedInPlace(record: object, id: string, before: unknown): vo
 }
 
 /**
- * The index of `entries` from the index of the record it was copied from with one entry replaced
+ * The index of `entries` from the index of the record it was copied from with a few entries replaced
  * (following up to `depth` such copies back to one whose index is remembered), or undefined.
  */
 function carriedOver<E, V>(
@@ -158,10 +159,15 @@ function carriedOver<E, V>(
     if (prev === undefined) return undefined;
     cache.set(from, prev);
   }
-  const before = keyOf(from[change.id]!);
-  const after = keyOf(entries[change.id]!);
-  if (before === after) return prev;
-  return patch ? patch(prev, change.id, before, after) : undefined;
+  let index: V = prev;
+  for (const id of change.ids) {
+    const before = keyOf(from[id]!);
+    const after = keyOf(entries[id]!);
+    if (before === after) continue;
+    if (!patch) return undefined;
+    index = patch(index, id, before, after);
+  }
+  return index;
 }
 
 /** An id-list index with one id moved from the list under `before` to the list under `after`. */

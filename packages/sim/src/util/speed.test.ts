@@ -11,8 +11,15 @@ import {
   withPeople,
 } from '../indexes.ts';
 import { testGame, testWorld } from '../testing/fixtures.ts';
-import { compareIds, maxKey, replacedOne, sortedIds, stableIds } from './sortedIds.ts';
-import { forgetDerived, setVerifyCaches } from './verify.ts';
+import {
+  compareIds,
+  maxKey,
+  replacedOne,
+  replacedSome,
+  sortedIds,
+  stableIds,
+} from './sortedIds.ts';
+import { CARRY_BACK, changeOf, forgetDerived, setVerifyCaches } from './verify.ts';
 
 afterEach(() => setVerifyCaches(true));
 
@@ -152,6 +159,36 @@ describe('lookups by state record', () => {
     expect(step('c', 8)).toEqual(['12', '8']);
     expect(step('d', 1)).toEqual(['1', '12']);
     expect(merchantTiles(agents).get(12)).toBe(2);
+  });
+
+  it('carry over a copy with several entries replaced, and forget copies long past (speed pass 5)', () => {
+    // (With the checks on, a lookup carried over is also compared with one worked out afresh.)
+    const held = (r: typeof s.settlements, x: string) =>
+      sortedIds(r).filter((id) => r[id]!.owner === x);
+    const [a, b] = settlementsOf(s.settlements, 'alpha') as [string, string];
+    const [c] = settlementsOf(s.settlements, 'beta') as [string];
+    const others = settlementsOf(s.settlements, 'independent');
+    const next = { ...s.settlements };
+    next[a] = { ...next[a]!, owner: 'beta' };
+    next[b] = { ...next[b]!, population: 5 };
+    next[c] = { ...next[c]!, owner: 'alpha' };
+    const copy = replacedSome(next, s.settlements, [a, b, c]);
+    expect(settlementsOf(copy, 'alpha')).toEqual(held(next, 'alpha'));
+    expect(settlementsOf(copy, 'beta')).toEqual(held(next, 'beta'));
+    expect(settlementsOf(copy, 'beta')).toContain(a);
+    expect(settlementsOf(copy, 'independent')).toBe(others);
+    expect(stableIds(copy)).toBe(stableIds(s.settlements));
+
+    // A turn makes hundreds of copies: only as many are held on to as a lookup looks back.
+    let last: typeof s.settlements = copy;
+    for (let i = 0; i < 40; i++) {
+      const id = i % 2 ? a : c;
+      last = replacedOne({ ...last, [id]: { ...last[id]!, population: i } }, last, id);
+    }
+    let back = 0;
+    for (let at = changeOf(last); at; at = changeOf(at.from)) back++;
+    expect(back).toBe(CARRY_BACK + 1);
+    expect(settlementsOf(last, 'beta')).toEqual(held(last, 'beta'));
   });
 
   it('add up a town’s building effects by kind', () => {

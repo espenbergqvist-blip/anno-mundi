@@ -7,22 +7,31 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   ambitionBonus,
+  applyFaithCommand,
+  applyFaithRuling,
+  beginMovement,
+  calmBpOf,
   convert,
   crisisBonus,
   effect,
   effectiveAttrs,
+  FAITH_POLICIES,
   faithBonus,
   faithOf,
   faithPressure,
+  faithsUnderPolicy,
   figureEffect,
   hashState,
   majorityReligion,
+  movementOrder,
   neighbourPullBp,
   newGame,
   orderBreakdown,
   orderTotal,
   pilgrimPull,
   realmFaith,
+  realmShares,
+  refreshFaith,
   refreshTechBonus,
   religionOf,
   resolveSieges,
@@ -31,6 +40,7 @@ import {
   sameEntries,
   sameNumbers,
   settlementsOf,
+  sitesAt,
   stableIds,
   townFaithBonus,
   townSqualorBp,
@@ -578,5 +588,164 @@ describe('the lasting bonuses of a realm added up once', () => {
     };
     const next = refreshTechBonus(world, turned);
     expect(JSON.stringify(next.settlements[id])).toBe(JSON.stringify(st));
+  });
+});
+
+describe('what a religious order refreshes', () => {
+  const q = world.faith;
+
+  /** Every town's order from religious life as it was added up before, town by town. */
+  function orderReference(s: GameState): Record<string, number | undefined> {
+    const year = 1000 + Math.trunc(s.meta.turn / 2);
+    const out: Record<string, number | undefined> = {};
+    for (const id of stableIds(s.settlements)) {
+      const st = s.settlements[id]!;
+      let sum = 0;
+      for (const site of sitesAt(world, id, year)) {
+        const faith = religionOf(world, s, st.owner) ?? majorityReligion(st.religion);
+        const whole = 100 - (s.faith.damage[site.id] ?? 0);
+        if (site.faiths.includes(faith))
+          sum += Math.trunc((site.rank * q.siteOrderBp * whole) / 100);
+      }
+      for (const x of s.faith.figures) {
+        const e = figureEffect(world, x);
+        if (x.place === id && e.kind === 'orderBp') sum += e.value;
+      }
+      for (const f of Object.keys(s.faith.realms))
+        if (s.faith.realms[f]!.relicAt === id) sum += q.relicOrderBp;
+      sum += calmBpOf(q, s.faith.calm[id], s.meta.turn);
+      for (const m of s.faith.movements)
+        if (m.towns[id]) sum += movementOrder(world, s, m, id) || 0;
+      // Policy towards other faiths, and what is left of an old wrong (25 years; two turns each).
+      const rf = s.faith.realms[st.owner];
+      for (const faith of Object.keys({ ...rf?.policies, ...rf?.wronged })) {
+        const share = st.religion[faith] ?? 0;
+        if (!rf || !share || faith === religionOf(world, s, st.owner)) continue;
+        const policy = rf.policies[faith] ?? 'tolerated';
+        sum += Math.trunc((share * q.policyOrderBp[FAITH_POLICIES.indexOf(policy)]!) / 10000);
+        const left = Math.max(0, (rf.wronged[faith] ?? 0) - s.meta.turn);
+        const felt = Math.min(100, Math.trunc((left * 100) / (q.wrongYears * 2)));
+        if (policy !== 'pressed') sum -= Math.trunc((share * q.wrongOrderBp * felt) / 1000000);
+      }
+      out[id] = sum || undefined;
+    }
+    return out;
+  }
+
+  /** Mixed towns under every kind of policy, a movement, figures, a relic, calm, a harmed site. */
+  function divided(): GameState {
+    const s = startOf(4);
+    const ids = stableIds(s.settlements);
+    const faiths = [...new Set(stableIds(world.factions).map((f) => world.factions[f]!.religion))];
+    const settlements = { ...s.settlements };
+    ids.forEach((id, i) => {
+      const [a, b] = [faiths[i % faiths.length]!, faiths[(i * 3 + 1) % faiths.length]!];
+      settlements[id] = {
+        ...settlements[id]!,
+        religion: a === b ? { [a]: 10000 } : { [a]: 6100, [b]: 3900 },
+      };
+    });
+    const realms: GameState['faith']['realms'] = {};
+    stableIds(s.factions).forEach((f, i) => {
+      if (f === 'independent' || i % 3 === 2) return;
+      const [x, y] = [faiths[i % faiths.length]!, faiths[(i + 2) % faiths.length]!];
+      realms[f] = {
+        ...realmFaith(s, f),
+        policies: i % 2 ? { [y]: FAITH_POLICIES[i % 5]!, [x]: FAITH_POLICIES[(i * 3) % 5]! } : {},
+        wronged: i % 4 ? { [faiths[(i + 1) % faiths.length]!]: s.meta.turn + 7 * i } : {},
+        relicAt: i === 1 ? ids[4]! : null,
+      };
+    });
+    const site = world.holySites.find((x) => settlements[x.settlement])!;
+    const movement = world.movementDefs[0]!.id;
+    const figures = [6, 7].map((k) => ({
+      id: `fig_${k}`,
+      kind: k === 6 ? ('mystic' as const) : ('reformer' as const),
+      name: 'Test',
+      faith: faiths[0]!,
+      place: ids[k]!,
+      stance: 'ignore' as const,
+      sinceTurn: 0,
+      untilTurn: 99,
+    }));
+    const faith = {
+      ...s.faith,
+      realms,
+      figures,
+      calm: { [ids[9]!]: [3, 4, 5] },
+      damage: { [site.id]: 40 },
+    };
+    return beginMovement(
+      beginMovement({ ...s, settlements, faith } as GameState, movement, ids[2]!, 60),
+      world.movementDefs[1]!.id,
+      ids[2]!,
+      30,
+    );
+  }
+  const orders = (s: GameState) =>
+    Object.fromEntries(stableIds(s.settlements).map((id) => [id, s.settlements[id]!.holyOrderBp]));
+
+  it('gives every town what it got before, and nothing twice', () => {
+    const s = divided();
+    freeze(s);
+    const want = orderReference(s);
+    expect(new Set(Object.values(want)).size).toBeGreaterThan(8);
+    const next = refreshFaith(world, s);
+    expect(orders(next)).toEqual(want);
+    // Nothing left to do: the very same state, no copy.
+    expect(refreshFaith(world, next)).toBe(next);
+    // Who holds what is known without asking all the towns again.
+    for (const f of stableIds(s.factions))
+      expect(settlementsOf(next.settlements, f)).toBe(settlementsOf(s.settlements, f));
+  });
+
+  it('a new policy counts at once, and is forgotten at once when it is taken back', () => {
+    let s = refreshFaith(world, divided());
+    const f = stableIds(s.factions).find(
+      (x) => s.faith.realms[x] && settlementsOf(s.settlements, x).length > 1,
+    )!;
+    const crown = religionOf(world, s, f)!;
+    const other = realmShares(s, f).find((x) => x.faith !== crown)!.faith;
+    const seen = new Set<string>();
+    for (const choice of [
+      'pressed',
+      'tolerated',
+      FAITH_POLICIES[0],
+      FAITH_POLICIES[3],
+      'tolerated',
+    ]) {
+      s = applyFaithRuling(world, s, {
+        type: 'FaithRuling',
+        factionId: f,
+        ruling: 'policy',
+        target: other,
+        choice,
+      }).state;
+      expect(orders(s)).toEqual(orderReference(s));
+      expect(faithsUnderPolicy(s.faith.realms[f]!)).toContain(other);
+      seen.add(JSON.stringify(orders(s)));
+    }
+    expect(seen.size).toBeGreaterThan(3);
+  });
+
+  it('a rite of the monasteries wins every town as much as town by town', () => {
+    const faith = world.faithForms.find((x) => x.form === 'monasteries')!.religion;
+    const s0 = divided();
+    const f = stableIds(s0.factions).find((x) => settlementsOf(s0.settlements, x).length > 2)!;
+    const s: GameState = {
+      ...s0,
+      factions: { ...s0.factions, [f]: { ...s0.factions[f]!, religion: faith, treasury: 9999 } },
+    };
+    freeze(s.settlements);
+    const held = settlementsOf(s.settlements, f);
+    const done = applyFaithCommand(world, s, { type: 'FaithAction', factionId: f, action: 'rite' });
+    expect(done.events).toContainEqual(expect.objectContaining({ type: 'FaithDone', good: true }));
+    for (const id of stableIds(s.settlements)) {
+      const was = s.settlements[id]!.religion;
+      expect(done.state.settlements[id]!.religion).toEqual(
+        held.includes(id) ? convert(was, faith, Math.trunc(q.endowConversionBp / 5)) : was,
+      );
+    }
+    expect(settlementsOf(done.state.settlements, f)).toBe(held);
   });
 });
