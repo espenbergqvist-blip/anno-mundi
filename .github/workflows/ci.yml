@@ -76,13 +76,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/tools
-      # (Side by side. Only the small browser without a window: the tests use no other.)
-      - name: Build, and install the test browser
+      # Side by side. Only the small browser without a window: the tests use no other. The machine
+      # has all it needs; should something be missing one day, it is installed then (that takes 10
+      # to 120 seconds, depending on how busy the servers with the packages are).
+      - name: Build, and fetch the test browser
         run: |
-          npx playwright install --with-deps --only-shell chromium > browser.txt 2>&1 &
+          npx playwright install --only-shell chromium > browser.txt 2>&1 &
           browser=$!
           npm run build
           wait $browser || { cat browser.txt; exit 1; }
+          node --input-type=module -e "
+            import { chromium } from '@playwright/test';
+            await (await chromium.launch()).close();
+          " || npx playwright install-deps chromium
       - name: Browser smoke test (part ${{ matrix.share }} of 12)
         run: npx tsx tools/e2e-share.ts ${{ matrix.share }}/12
       - name: Keep the smoke-test report when it fails

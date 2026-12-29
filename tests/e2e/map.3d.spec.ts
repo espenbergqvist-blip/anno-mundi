@@ -15,11 +15,8 @@ type Hooks = {
 const anno = (page: Page) =>
   page.evaluate(() => Boolean((window as unknown as { __anno?: Hooks }).__anno));
 
-/** Phase 10: the 3D map does everything the 2D map does (select, order, political view, turns). */
-test('the 3D map: select a city, form and march an army, political view, end a turn', async ({
-  page,
-}) => {
-  test.setTimeout(600_000);
+/** Starts the Mediterranean game as Byzantium on the 3D map; hands back the list errors go to. */
+async function start(page: Page): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
@@ -35,6 +32,18 @@ test('the 3D map: select a city, form and march an army, political view, end a t
   expect(
     await page.evaluate(() => !!document.querySelector('canvas[aria-label="World map"]')),
   ).toBe(true);
+  return errors;
+}
+
+/**
+ * Phase 10: the 3D map does everything the 2D map does (select, order, political view, turns).
+ * (Speed pass 5: two tests instead of one, which run side by side.)
+ */
+test('the 3D map: select a city, form and march an army, end a turn, an agent walks', async ({
+  page,
+}) => {
+  test.setTimeout(600_000);
+  const errors = await start(page);
 
   // Select Constantinople by clicking it on the map.
   await expect(async () => {
@@ -72,37 +81,6 @@ test('the 3D map: select a city, form and march an army, political view, end a t
     )
     .toBeGreaterThan(0);
   await expect(army).not.toContainText('100%', { timeout: 15_000 });
-
-  // The political view and back.
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('p');
-  await expect(page.getByTestId('political')).toHaveAttribute('aria-pressed', 'true');
-  await page.keyboard.press('p');
-
-  // Town names sit on a plate in the owner's colour (Phase 10c).
-  const plate = await page.evaluate(() => {
-    const el = [...document.querySelectorAll('span')].find(
-      (e) => e.textContent === 'Constantinople' && e.style.background !== '',
-    );
-    return el ? el.style.background : '';
-  });
-  expect(plate).not.toBe('');
-
-  // Trade routes (Phase 10b): the R key and the top-bar button switch them on and off.
-  const trade = page.getByTestId('trade-button');
-  await expect(trade).toHaveAttribute('aria-pressed', 'false');
-  await page.keyboard.press('r');
-  await expect(trade).toHaveAttribute('aria-pressed', 'true');
-  const routes = () =>
-    page.evaluate(() =>
-      (
-        window as unknown as { __anno: { view: { debugTrade(): number } } }
-      ).__anno.view.debugTrade(),
-    );
-  await expect.poll(routes, { timeout: 15_000 }).toBeGreaterThan(0);
-  await trade.click();
-  await expect(trade).toHaveAttribute('aria-pressed', 'false');
-  await expect.poll(routes).toBe(0);
 
   // End a turn on the 3D map.
   const turn = await page.getByTestId('turn').textContent();
@@ -145,6 +123,47 @@ test('the 3D map: select a city, form and march an army, political view, end a t
     .toBe(false);
   const after = (await agents()).find((x) => x.id === merchant)!;
   expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeGreaterThan(1);
+  expect(errors).toEqual([]);
+});
+
+test('the 3D map: political view, trade routes, cinematics, graphics levels, the 2D map and back', async ({
+  page,
+}) => {
+  test.setTimeout(600_000);
+  const errors = await start(page);
+
+  // The political view and back.
+  await page.evaluate(() =>
+    (window as unknown as { __anno: Hooks }).__anno.view.centerOn(830, 123, 40),
+  );
+  await page.keyboard.press('p');
+  await expect(page.getByTestId('political')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('p');
+
+  // Town names sit on a plate in the owner's colour (Phase 10c).
+  const plate = await page.evaluate(() => {
+    const el = [...document.querySelectorAll('span')].find(
+      (e) => e.textContent === 'Constantinople' && e.style.background !== '',
+    );
+    return el ? el.style.background : '';
+  });
+  expect(plate).not.toBe('');
+
+  // Trade routes (Phase 10b): the R key and the top-bar button switch them on and off.
+  const trade = page.getByTestId('trade-button');
+  await expect(trade).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.press('r');
+  await expect(trade).toHaveAttribute('aria-pressed', 'true');
+  const routes = () =>
+    page.evaluate(() =>
+      (
+        window as unknown as { __anno: { view: { debugTrade(): number } } }
+      ).__anno.view.debugTrade(),
+    );
+  await expect.poll(routes, { timeout: 15_000 }).toBeGreaterThan(0);
+  await trade.click();
+  await expect(trade).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(routes).toBe(0);
 
   // Event cinematics (Phase 14b): a comet in 1066 and a world event, skipped by Escape and by a click.
   type Cine = { __anno: { cinematic(e: unknown[], a?: number, b?: number, ms?: number): void } };

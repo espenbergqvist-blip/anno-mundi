@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test';
 
+// Speed pass 5: a smaller window, since the map is drawn without a graphics chip on the machines
+// that run the tests, and 60 hand-overs wait for it. (The layout at full size has its own tests.)
+test.use({ viewport: { width: 1280, height: 800 } });
+
 /**
  * Phase 8 acceptance: hot-seat with 3 humans plays 20 turns, and the hand-over screen hides the
  * previous player's view each time (brief §10).
