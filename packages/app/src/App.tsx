@@ -801,6 +801,19 @@ function initialScreen(): Screen {
   return q.has('notitle') || q.has('tutorial') || q.has('resume') ? 'game' : 'title';
 }
 
+/**
+ * Speed pass 5: the year of the newest autosave, which Continue opens. (Not waited for long: it only
+ * spares the map some work.)
+ */
+const savedYear = (): Promise<number | undefined> =>
+  Promise.race([
+    getSave(AUTOSAVE).then(
+      (s) => s?.year,
+      () => undefined,
+    ),
+    new Promise<undefined>((go) => setTimeout(go, 300)),
+  ]);
+
 /** The square under the pointer, and the town whose houses stand there. */
 type HoverTile = { col: number; row: number; town?: { col: number; row: number } };
 
@@ -840,6 +853,10 @@ export function App({
   const [selected, setSelected] = useState<string | null>(null);
   const [econ, setEcon] = useState<SettlementDetail | null>(null);
   const [screen, setScreen] = useState<Screen>(initialScreen);
+  /** A game is on the screen, not only behind the title or the choice of a realm. */
+  const gameShown = screen === 'game' || screen === 'tour';
+  const gameShownRef = useRef(gameShown);
+  gameShownRef.current = gameShown;
   const [dialog, setDialog] = useState<Dialog>(() => (initialScreen() === 'game' ? 'new' : null));
   // Phase 17a (M14): the names already saved, so a new save's default name is never one of them.
   const [saveSlots, setSaveSlots] = useState<string[] | null>(null);
@@ -1072,15 +1089,7 @@ export function App({
     const standIn = mapStandIn(start);
     viewRef.current = standIn.view;
     delete host.dataset.map;
-    // The rivers as they run in the year on the map, or in the first year of a game: the game may
-    // come only after the map has been made, and all rivers would be laid a second time.
-    applyCourses(
-      map.flags,
-      riverTracks,
-      gameRef.current?.year ?? balanceNumber('calendar.startYear'),
-      map.flagBits.riverEast,
-      map.flagBits.riverSouth,
-    );
+    const saved = savedYear();
     const viewOpts = {
       map,
       onClick: (c: MapClick) => clickRef.current(c),
@@ -1099,6 +1108,17 @@ export function App({
       settings.map === '3d' && new URLSearchParams(window.location.search).get('map') !== '2d';
     const make = async (): Promise<MapView> => {
       await painted();
+      // The rivers as they run in the year on the map, or behind the title in the year that Continue
+      // leads to: when a game's rivers run elsewhere, all of them have to be laid anew.
+      applyCourses(
+        map.flags,
+        riverTracks,
+        (gameShownRef.current ? gameRef.current?.year : null) ??
+          (await saved) ??
+          balanceNumber('calendar.startYear'),
+        map.flagBits.riverEast,
+        map.flagBits.riverSouth,
+      );
       if (want3d) {
         const r3 = await import('@anno/render3d').catch((err: unknown) => {
           console.error('3D map failed', err);
@@ -1582,9 +1602,10 @@ export function App({
     // Phase 17a (M5): the causeway to Sri Lanka, until the sea breaks it.
     viewRef.current?.setCauseways?.(game.causeways);
     viewRef.current?.setYear?.(game.year); // (Phase 18c: famous buildings of the time)
-    // Phase 17c-1 (J1): rivers that change course run where they ran in this year.
+    // Phase 17c-1 (J1): rivers that change course run where they ran in this year. (Speed pass 5:
+    // behind the title they stay as the map was made with them.)
     const key = riverTracks.map((r) => courseIn(r, game.year).id).join('|');
-    if (key !== riverKeyRef.current) {
+    if (gameShown && key !== riverKeyRef.current) {
       riverKeyRef.current = key;
       applyCourses(
         map.flags,
@@ -1598,7 +1619,7 @@ export function App({
       );
       viewRef.current?.refreshRivers?.(tiles);
     }
-  }, [game, mapReady, map, riverTracks]);
+  }, [game, gameShown, mapReady, map, riverTracks]);
 
   // First game on page load (the New game dialog opens over it to choose a faction), or the
   // save that brought us here from the other scenario.
@@ -3745,6 +3766,8 @@ export function App({
     if (screen === 'title') return settling.done();
     if (!mapReady) return;
     let live = true;
+    // (The map may build in bigger pieces from here on: nobody sees it.)
+    void viewRef.current?.settled(true);
     // The worker answers in the order it is asked, so with this answer the map knows everything.
     void worker
       .seats()

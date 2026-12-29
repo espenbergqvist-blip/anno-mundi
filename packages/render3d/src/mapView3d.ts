@@ -563,6 +563,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   function wrapX(x: number): number {
     return x + Math.round((cam.tx - x) / cols) * cols;
   }
+  const spot = new THREE.Vector3();
+  /** Speed pass 5: a place on the ground is in the picture as it is now, or close beside it. */
+  function inSight(x: number, z: number): boolean {
+    spot.set(wrapX(x), 0, z).project(camera);
+    return Math.abs(spot.x) < 1.2 && Math.abs(spot.y) < 1.2 && spot.z < 1;
+  }
   function updateCamera(): void {
     cam.tz = Math.min(rows - 2, Math.max(2, cam.tz));
     cam.tx = ((cam.tx % cols) + cols) % cols;
@@ -1210,11 +1216,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     for (const [, o] of armyObjs) {
       o.obj.position.x = wrapX(o.x);
       const build = o.obj.userData['build'] as ((low: boolean) => void) | undefined;
-      // (Speed pass 4: not while they are hidden behind the title, whose camera sees nearly all.)
+      // (Speed pass 4: not while they are hidden behind the title, whose camera sees nearly all.
+      // Speed pass 5: a loading picture waits only for those that will be seen when it goes.)
       if (
         build &&
         armyRoot.visible &&
-        Math.hypot(o.obj.position.x - cam.tx, o.z - cam.tz) < cam.dist * 2.2 + 8
+        (settling.covered
+          ? inSight(o.x, o.z)
+          : Math.hypot(o.obj.position.x - cam.tx, o.z - cam.tz) < cam.dist * 2.2 + 8)
       ) {
         const ms = settling.covered ? COVERED_MS : 3;
         if (builds === 0 ? timeToBuild() : performance.now() - armiesBegan < ms) {
@@ -1590,6 +1599,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     worst = Math.max(worst, now - last);
     // (Pictures that are built in big pieces say nothing about the computer's speed.)
     const measured = !settling.covered && !wasCovered;
+    // (What is out of sight was left for later while a loading picture was in front.)
+    if (wasCovered && !settling.covered) dirty = true;
     wasCovered = settling.covered;
     if (measured) watchSpeed(now - last);
     if (measured && autoScale && sharpness.picture(now - last, lastWork)) setSharpness();
@@ -1657,9 +1668,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       !isLow() && !calm?.matches && !politicalOn && !cinematic,
     );
     setSquallScale(smokeScale.value);
-    // Roads are routed a few at a time; travellers walk their routes close in.
-    const roadsShow = roadShow.value > 0.05;
-    if (roads.work(settling.covered && roadsShow ? COVERED_MS : 3)) trafficStale = waysStale = true;
+    // Roads are routed a few at a time; travellers walk their routes close in. (Speed pass 5: a
+    // loading picture waits for the first ones in sight.)
+    const roadsMissing =
+      settling.covered && roadShow.value > 0.05 && roads.hurry(inSight, COVERED_MS);
+    if (roadsMissing || (!settling.covered && roads.work(3))) trafficStale = waysStale = true;
     if (borderWork) {
       // (More of a slow computer's long pictures, or its borders would lag seconds behind.)
       const until = performance.now() + (settling.covered ? COVERED_MS : Math.max(3, dt * 250));
@@ -1721,14 +1734,13 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     post.render();
     for (const f of fading)
       if (!f.drawn && f.o.visible && f.o.children.some((o) => o.visible)) f.drawn = true;
-    if (now - lastMinimap > 250) {
+    const whole = !dirty && !borderWork && photosThere && !roadsMissing;
+    if (now - lastMinimap > 250 || (whole && settling.covered)) {
       lastMinimap = now;
       drawMinimap();
     }
     lastWork = performance.now() - began;
-    // (While the player looks on, the roads come when they are ready, as they always did.)
-    const roadsMissing = settling.covered && roadsShow && roads.coming;
-    settling.drawn(!dirty && !borderWork && photosThere && !roadsMissing);
+    settling.drawn(whole);
   }
   updateCamera();
   /**
