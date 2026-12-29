@@ -74,8 +74,17 @@ function office(open?: () => PackerWorker) {
   return { workers, background, packing, ask };
 }
 
-beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
-afterEach(() => vi.useRealTimers());
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  // Every look at the clock takes long, so that a bite is one piece of a job, however quick the
+  // computer is. (A fast one wrote a whole save's text within the first bite.)
+  let clock = 0;
+  vi.spyOn(performance, 'now').mockImplementation(() => (clock += 1000));
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe('packing with the browser’s own packer', () => {
   it('makes files that every version of the game can read', async () => {
