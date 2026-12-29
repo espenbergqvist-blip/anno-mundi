@@ -3795,8 +3795,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   useLayoutEffect(() => {
     if (!visits.length || cine || alarmed || covered || handover || screen !== 'game') return;
     setVisits([]);
-    playStops(visits);
-  }, [visits, cine, alarmed, covered, handover, screen, playStops]);
+    // (Not in the tutorial, whose own steps lead the way.)
+    if (!tutorial || tutorial.hidden) playStops(visits);
+  }, [visits, cine, alarmed, covered, handover, screen, tutorial, playStops]);
   // The words of a visit to a wonder follow the treasury. A moment ends by itself, but one with an
   // order to give waits for the answer.
   const coin = (me && game?.factions[me]?.treasury) || 0;
@@ -4683,6 +4684,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         <AttackAlerts
           items={attacks}
           onShow={(a) => {
+            setVisits([]);
             viewRef.current?.centerOn(a.col, a.row);
             if (a.settlement) setFlashes((f) => ({ ...f, [a.settlement!]: ATTACK_RED }));
           }}
@@ -4831,6 +4833,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       {moments[0] &&
         !cine &&
         !visits.length &&
+        !alarmed &&
         !handover &&
         inGame &&
         monumentById.get(moments[0]) && (
