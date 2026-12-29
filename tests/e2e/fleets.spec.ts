@@ -57,6 +57,12 @@ test('a fleet can be selected and sailed', async ({ page }) => {
     page.evaluate(() => ({
       ...(window as unknown as { __anno: Anno }).__anno.view.debugLayouts(),
     }));
+  const still = async () => {
+    const a = JSON.stringify(await layouts());
+    await page.waitForTimeout(300);
+    return JSON.stringify(await layouts()) === a;
+  };
+  await expect.poll(still).toBe(true); // (the fleet has arrived, and all ground is painted)
   const was = await layouts();
   await hover(846, 118);
   await expect.poll(async () => (await layouts())['route']).toBeGreaterThan(was['route']!);

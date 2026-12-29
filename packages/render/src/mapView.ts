@@ -229,8 +229,6 @@ const TURN_COLORS = ['#7ee07e', '#f4e36b', '#f5a54a', '#e8604f', '#c25bd6', '#6f
 /** Speed pass 4: after a change the map is drawn for this long, and a still one this often (ms). */
 const DRAW_ON_MS = 500;
 const DRAW_STILL_MS = 1000;
-/** Speed pass 5: the ground around the view is prepared once nothing has changed for this long (ms). */
-const WARM_AFTER_MS = 1000;
 /** Snow opacity while the political map is shown (owner feedback: snow hid the colours). */
 const POLITICAL_SNOW_ALPHA = 0.3;
 /** Zoom (pixels per tile) from which every city name is shown; capitals always are. */
@@ -1601,11 +1599,12 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   let stillSince = performance.now();
   let warming = 0;
   /**
-   * Speed pass 5: a piece of ground around the view, when the browser has time to spare. It used to
-   * be a piece in every picture from the first on, in the same seconds in which a game is opened.
+   * Speed pass 5: a piece of ground around the view, once the map has come to rest and the browser
+   * has time to spare. It used to be one in every picture in which nothing changed, also in the
+   * seconds in which a game is opened.
    */
   function warmUp(now: number): void {
-    if (!warmPending || warming || now - stillSince < WARM_AFTER_MS) return;
+    if (!warmPending || warming || now - stillSince < DRAW_ON_MS) return;
     const paint = () => {
       warming = 0;
       // (The map has moved on meanwhile: later.)
