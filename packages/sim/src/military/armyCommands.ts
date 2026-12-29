@@ -229,9 +229,13 @@ export function moveArmy(
   state: GameState,
   armyId: string,
   path: readonly number[],
+  /**
+   * The army as its new order leaves it, when that is not in the state yet. (Speed pass 5: writing
+   * it there first cost every march a second copy of all the armies.)
+   */
+  army: ArmyState = state.armies[armyId]!,
 ): MoveOutcome {
   const map = world.map!;
-  const army = state.armies[armyId]!;
   const snow = currentSnow(state);
   const zoc = hostileZocLazy(world, state, army.owner, true);
   const { armyAt, settlementAt } = occupancyOf(world, state);
@@ -487,15 +491,8 @@ export function applyArmyCommand(world: World, state: GameState, cmd: ArmyComman
       const { garrisonAt: _old, ...army } = state.armies[cmd.armyId]!;
       void _old;
       const target = cmd.garrison ? settlementAtTile(world, cmd.path[cmd.path.length - 1]!) : null;
-      const ordered = {
-        ...state,
-        armies: replacedOne(
-          { ...state.armies, [cmd.armyId]: target ? { ...army, garrisonAt: target } : army },
-          state.armies,
-          cmd.armyId,
-        ),
-      };
-      return moveArmy(world, ordered, cmd.armyId, cmd.path).state;
+      const ordered = target ? { ...army, garrisonAt: target } : army;
+      return moveArmy(world, state, cmd.armyId, cmd.path, ordered).state;
     }
     case 'GarrisonArmy': {
       const army = state.armies[cmd.armyId]!;

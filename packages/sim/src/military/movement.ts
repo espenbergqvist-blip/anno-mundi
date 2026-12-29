@@ -10,7 +10,7 @@ import type { World, WorldMap } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
 import { compareIds, sortedIds, stableIds } from '../util/sortedIds.ts';
 import { remembered, sameList, sameMap } from '../util/verify.ts';
-import { armiesByOwner, armiesByTile } from '../indexes.ts';
+import { armiesByTile } from '../indexes.ts';
 
 /** Terrain keys in the order of the `army.terrainCost` balance list. */
 export const LAND_COST_ORDER = [
@@ -351,7 +351,11 @@ export function hostileZocLazy(
   world: World,
   state: GameState,
   faction: string,
-  /** Speed pass 3: the armies record is complete (not a working copy edited in place). */
+  /**
+   * The armies record is complete (not a working copy edited in place), so the armies near a tile
+   * can be looked up by square. (Speed pass 5: a march used to list the squares of every hostile
+   * army first, to ask about the few on its way.)
+   */
   complete = false,
 ): { has(tile: number): boolean } {
   const map = world.map!;
@@ -361,18 +365,18 @@ export function hostileZocLazy(
     if (h === undefined) hostile.set(owner, (h = isHostile(state, faction, owner)));
     return h;
   };
-  const foeArmyTiles = new Set<number>();
+  let foeArmyOn: (tile: number) => boolean;
   if (complete) {
-    // Speed pass 3: by owner (a remembered lookup), so only hostile realms' armies are visited.
-    for (const [owner, ids] of armiesByOwner(state.armies)) {
-      if (!foe(owner)) continue;
-      for (const id of ids) foeArmyTiles.add(state.armies[id]!.tile);
-    }
-  } else
+    const byTile = armiesByTile(state.armies);
+    foeArmyOn = (t) => byTile.get(t)?.some((id) => foe(state.armies[id]!.owner)) ?? false;
+  } else {
+    const tiles = new Set<number>();
     for (const id of sortedIds(state.armies)) {
       const a = state.armies[id]!;
-      if (foe(a.owner)) foeArmyTiles.add(a.tile);
+      if (foe(a.owner)) tiles.add(a.tile);
     }
+    foeArmyOn = (t) => tiles.has(t);
+  }
   return {
     has(tile: number): boolean {
       const col = tile % map.cols;
@@ -381,7 +385,7 @@ export function hostileZocLazy(
         if (row + dr < 0 || row + dr >= map.rows) continue;
         for (let dc = -1; dc <= 1; dc++) {
           const t = tileOf(map, col + dc, row + dr);
-          if (foeArmyTiles.has(t)) return true;
+          if (foeArmyOn(t)) return true;
           for (const sid of settlementsOn(world, t)) {
             const st = state.settlements[sid];
             if (st && st.garrison.length > 0 && foe(st.owner)) return true;

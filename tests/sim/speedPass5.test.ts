@@ -14,6 +14,8 @@ import {
   applyCommandsStep,
   applyFaithCommand,
   applyFaithRuling,
+  armiesByTile,
+  armiesOf,
   beginMovement,
   calmBpOf,
   clericTaskChance,
@@ -34,9 +36,12 @@ import {
   figureEffect,
   findPath,
   hashState,
+  hostileZoc,
+  hostileZocLazy,
   isAlive,
   majorityReligion,
   merchantTiles,
+  moveArmy,
   movementOrder,
   neighbourPullBp,
   newCommandBatch,
@@ -1080,5 +1085,139 @@ describe('the agents’ orders in the batch’s own copies', () => {
     );
     const quiet: GameState = { ...s, agents: idle };
     expect(clericTasks(world, quiet, seedRng(1)).state).toBe(quiet);
+  });
+});
+
+describe('a march with one copy of the armies', () => {
+  /**
+   * Every realm at war with the next one, and armies wherever they matter: beside and inside its
+   * own towns and the enemy's, on the road, two on one square; some with an old order still in
+   * force (a plan, or the wish to join a garrison).
+   */
+  function campaign(): GameState {
+    const s = startOf(8);
+    const armies: Record<string, ArmyState> = { ...s.armies };
+    const settlements = { ...s.settlements };
+    const wars = [...s.wars];
+    const realms = stableIds(s.factions).filter(
+      (f) => f !== 'independent' && settlementsOf(s.settlements, f).length > 1,
+    );
+    let n = 0;
+    const put = (owner: string, tile: number, more: Partial<ArmyState> = {}): void => {
+      const id = `army_t${String(++n).padStart(4, '0')}`;
+      const general = null;
+      const units = [{ unit: stableIds(world.units)[n % 3]!, men: 40 + n, exp: n % 4 }];
+      const captain = { command: 1 + (n % 3) };
+      armies[id] = {
+        id,
+        owner,
+        tile,
+        units,
+        captain,
+        general,
+        landed: false,
+        movement: 700 + 400 * (n % 5),
+        ...more,
+      };
+    };
+    realms.forEach((f, i) => {
+      const next = realms[(i + 1) % realms.length]!;
+      if (i % 2 === 0) wars.push(warKey(f, next));
+      const own = settlementsOf(s.settlements, f).filter((id) => world.settlementTile[id]);
+      own.slice(0, 5).forEach((id, k) => {
+        const t = world.settlementTile[id]!;
+        put(f, t + (k % 3), k % 2 ? { garrisonAt: own[0]! } : { plan: [t + 1, t + 2] });
+        if (k === 1) put(f, t + 1);
+        if (k === 2) put(next, t - 1);
+        if (k === 3) put('independent', t + world.map!.cols);
+        // Some towns hold no soldiers: no zone of control around them.
+        if (k === 4) settlements[id] = { ...settlements[id]!, garrison: [] };
+      });
+    });
+    return { ...s, settlements, armies, wars: [...new Set(wars)].sort() };
+  }
+
+  it('the zone of control asked square by square is the one marked around every enemy', () => {
+    const s = campaign();
+    const cols = world.map!.cols;
+    let inside = 0;
+    let outside = 0;
+    for (const f of [...stableIds(s.factions), 'independent']) {
+      const all = hostileZoc(world, s, f);
+      const ways = [hostileZocLazy(world, s, f, true), hostileZocLazy(world, s, f)];
+      const tiles = new Set<number>();
+      for (const id of stableIds(s.armies))
+        for (const dr of [-2, -1, 0, 1, 2])
+          for (const dc of [-2, 0, 1]) tiles.add(s.armies[id]!.tile + dr * cols + dc);
+      for (const t of tiles) {
+        for (const zone of ways) expect(zone.has(t)).toBe(all.has(t));
+        if (all.has(t)) inside++;
+        else outside++;
+      }
+    }
+    expect(inside).toBeGreaterThan(500);
+    expect(outside).toBeGreaterThan(500);
+  });
+
+  it('ends as when the new order was first written into the state', () => {
+    const s = campaign();
+    freeze(s);
+    /** What a march left different, as text: who is gone, and every army and town rewritten. */
+    const changed = (after: GameState): string => {
+      const out: unknown[] = [Object.keys(after)];
+      for (const k of ['armies', 'settlements'] as const) {
+        const now: Record<string, unknown> = after[k];
+        out.push(Object.keys(s[k]).filter((id) => !(id in now)));
+        for (const id of Object.keys(now)) if (now[id] !== s[k][id]) out.push(id, now[id]);
+      }
+      return JSON.stringify(out);
+    };
+    const ends: Record<string, number> = {};
+    const spots = [...new Set(stableIds(s.armies).map((id) => s.armies[id]!.tile))];
+    for (const f of stableIds(s.factions)) {
+      const towns = settlementsOf(s.settlements, f).filter((id) => world.settlementTile[id]);
+      const places = [...towns.slice(0, 3).map((id) => world.settlementTile[id]!), ...spots];
+      for (const armyId of armiesOf(s.armies, f).slice(0, 6)) {
+        const from = s.armies[armyId]!.tile;
+        const near = places
+          .filter((t) => t !== from)
+          .sort((a, b) => Math.abs(a - from) - Math.abs(b - from) || a - b)
+          .slice(0, 3);
+        for (const goal of near) {
+          const path = findPath(world, s, f, from, goal, 4000)?.tiles;
+          if (!path) continue;
+          for (const garrison of [false, true]) {
+            const cmd: Command = {
+              type: 'MoveArmy',
+              factionId: f,
+              armyId,
+              path,
+              ...(garrison ? { garrison } : {}),
+            };
+            const done = applyCommands(world, s, [cmd]);
+            if (done.events.length) continue;
+            const { garrisonAt: _old, ...army } = s.armies[armyId]!;
+            void _old;
+            const town = towns.find((id) => world.settlementTile[id] === goal);
+            const ordered = garrison && town ? { ...army, garrisonAt: town } : army;
+            const armies = { ...s.armies, [armyId]: ordered };
+            const want = moveArmy(world, { ...s, armies }, armyId, path);
+            expect(changed(done.state)).toBe(changed(want.state));
+            expect({ ...done.state, armies: 0, settlements: 0 }).toEqual({
+              ...s,
+              armies: 0,
+              settlements: 0,
+            });
+            // (Worked out afresh and compared as well: verify mode.)
+            const at = done.state.armies[armyId]?.tile;
+            if (at !== undefined) expect(armiesByTile(done.state.armies).get(at)).toContain(armyId);
+            ends[want.stop] = (ends[want.stop] ?? 0) + 1;
+          }
+        }
+      }
+    }
+    // Every way a march can end was tried.
+    for (const stop of ['arrived', 'movement', 'zoc', 'contact', 'merged', 'garrisoned'])
+      expect(ends[stop], stop).toBeGreaterThan(0);
   });
 });
