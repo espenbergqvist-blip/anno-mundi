@@ -127,6 +127,7 @@ interface S4 {
   frames: [number, number][];
   glFrames: Record<string, number>[];
   bufferBytes: number;
+  imageWidth: number;
   t0: number;
   count: boolean;
   pauseMap: boolean;
@@ -593,6 +594,13 @@ async function frameStats(page: Page) {
       workWorstMs: r(w[w.length - 1]),
       redraws: S.commits.length,
       asks: S.req.length,
+      // Image points per screen point of the 3D map (0: drawn straight onto the screen).
+      sharp:
+        Math.round(
+          (S.imageWidth /
+            (document.querySelector('canvas[aria-label="World map"]')?.clientWidth || 1)) *
+            100,
+        ) / 100,
       ...(g.length
         ? {
             draws: mean('draws'),
@@ -1637,6 +1645,59 @@ async function partBattle(page: Page, f: Facts | null) {
   }
 }
 
+/**
+ * The memory of the game's worker after a clean-up: what it uses, and what the browser holds ready
+ * for it. (A worker cannot tell itself; Chrome's own protocol can.)
+ */
+async function workerHeap(
+  page: Page,
+): Promise<{ workerMb: number | null; workerHeldMb: number | null }> {
+  const none = { workerMb: null, workerHeldMb: null };
+  const s = await page.context().newCDPSession(page);
+  try {
+    // (The page has small workers besides, for unpacking: the game's is the largest.)
+    const ids: string[] = [];
+    s.on('Target.attachedToTarget', (e) => {
+      if (e.targetInfo.type === 'worker') ids.push(e.sessionId);
+    });
+    await s.send('Target.setAutoAttach', {
+      autoAttach: true,
+      waitForDebuggerOnStart: false,
+      flatten: false,
+    });
+    await page.waitForTimeout(300);
+    let n = 0;
+    const waiting = new Map<number, (r: { usedSize?: number; totalSize?: number }) => void>();
+    s.on('Target.receivedMessageFromTarget', (e) => {
+      const m = JSON.parse(e.message) as { id?: number; result?: { usedSize?: number } };
+      waiting.get(m.id ?? 0)?.(m.result ?? {});
+    });
+    const ask = (id: string, method: string) =>
+      new Promise<{ usedSize?: number; totalSize?: number }>((ok, no) => {
+        const k = ++n;
+        waiting.set(k, ok);
+        setTimeout(() => no(new Error(`${method}: no answer`)), 15_000);
+        void s.send('Target.sendMessageToTarget', {
+          sessionId: id,
+          message: JSON.stringify({ id: k, method }),
+        });
+      });
+    let best = none as { workerMb: number | null; workerHeldMb: number | null };
+    const mb = (x: number | undefined) => Math.round((x ?? 0) / 1048576);
+    for (const id of ids) {
+      await ask(id, 'HeapProfiler.collectGarbage');
+      const u = await ask(id, 'Runtime.getHeapUsage');
+      if (mb(u.usedSize) >= (best.workerMb ?? 0))
+        best = { workerMb: mb(u.usedSize), workerHeldMb: mb(u.totalSize) };
+    }
+    return best;
+  } catch {
+    return none;
+  } finally {
+    await s.detach().catch(() => {});
+  }
+}
+
 /** A long session: does memory grow, is the map slower at the end? */
 async function partSession(page: Page, f: Facts | null) {
   const home = f ? placeOf(f.towns[0]!)! : placeOf('constantinople')!;
@@ -1653,16 +1714,7 @@ async function partSession(page: Page, f: Facts | null) {
         sentToChipMb: Math.round(S.bufferBytes / 1048576),
       };
     });
-    const w = page.workers()[0];
-    const workerMb = w
-      ? await w
-          .evaluate(() => {
-            (globalThis as { gc?: () => void }).gc?.();
-            const m = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
-            return m ? Math.round(m.usedJSHeapSize / 1048576) : null;
-          })
-          .catch(() => null)
-      : null;
+    const { workerMb, workerHeldMb } = await workerHeap(page);
     const s = await browser.newBrowserCDPSession();
     const info = (await s.send('SystemInfo.getProcessInfo')) as {
       processInfo: { type: string; id: number }[];
@@ -1693,13 +1745,15 @@ async function partSession(page: Page, f: Facts | null) {
       round: 0,
       ms: null,
       settledMs: null,
-      extra: { ...mem, workerMb, rss, ...g },
+      extra: { ...mem, workerMb, workerHeldMb, rss, ...g },
     });
     console.log(
-      `${name.padEnd(26)} ${JSON.stringify({ ...mem, workerMb, rss })} · map ${JSON.stringify(g)}`,
+      `${name.padEnd(26)} ${JSON.stringify({ ...mem, workerMb, workerHeldMb, rss })} · map ${JSON.stringify(g)}`,
     );
   };
   await snap('at the start');
+  // (`--every 4`: look at the memory after every fourth turn.)
+  const every = Number(arg('every', '15'));
   const times: number[] = [];
   for (let i = 1; i <= turns; i++) {
     await clearCards(page);
@@ -1726,10 +1780,10 @@ async function partSession(page: Page, f: Facts | null) {
       const p = placeOf((f?.towns ?? ['constantinople'])[i % (f?.towns.length ?? 1)]!)!;
       await centre(page, p.col, p.row, 20);
     }
-    if (i % 15 === 0) {
+    if (i % every === 0) {
       await clearCards(page);
       await snap(`after ${i} turns`);
-      console.log(`   turns: ${times.slice(-15).join(' ')}`);
+      console.log(`   turns: ${times.slice(-every).join(' ')}`);
     }
   }
 }

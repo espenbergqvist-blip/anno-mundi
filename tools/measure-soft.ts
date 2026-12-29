@@ -3,9 +3,10 @@
  * software renderer of the browser tests). A stand-in for a very weak computer: it shows which
  * parts of the picture cost most. Serves dist/ (run `npm run build` first); about a minute.
  *   --port 4221 · --graphics low|medium|high|auto · --parts (switch parts off one at a time)
+ *   --dist <folder> (another build than dist/)
  */
 import { chromium } from '@playwright/test';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { preview } from 'vite';
 import { ROOT } from './lib/loadData.ts';
 
@@ -17,6 +18,7 @@ const port = Number(arg('port', '4221'));
 const graphics = arg('graphics', 'auto');
 const server = await preview({
   configFile: join(ROOT, 'packages/app/vite.config.ts'),
+  build: { outDir: resolve(arg('dist', join(ROOT, 'dist'))) },
   preview: { port, strictPort: true },
 });
 const browser = await chromium.launch({

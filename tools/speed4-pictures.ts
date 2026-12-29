@@ -2,7 +2,7 @@
  * Speed search 4: do two builds draw the same pictures? Loads the same save in both, stops the
  * map's clock, photographs the same places and counts the points that differ.
  *   npx tsx tools/speed4-pictures.ts --save file.json.gz --old folder --new folder --to folder
- *     [--map 2d] [--graphics high] [--places 5]
+ *     [--map 2d] [--graphics high] [--view trade] [--only home-wide,alps]
  */
 import { chromium, type Page } from '@playwright/test';
 import { preview } from 'vite';
@@ -19,6 +19,9 @@ const save = resolve(arg('save', ''));
 const to = resolve(arg('to', '.'));
 const map = arg('map', '3d');
 const graphics = arg('graphics', 'high');
+const only = arg('only', '');
+/** The keys of the map views (political, faith, trade). */
+const VIEWS: Record<string, string> = { political: 'p', faith: 'q', trade: 'r' };
 const base = Number(arg('port', '4392'));
 mkdirSync(to, { recursive: true });
 const st = (
@@ -87,12 +90,19 @@ async function shoot(name: string, dist: string, port: number): Promise<Record<s
     { timeout: 120_000 },
   );
   await page.waitForTimeout(3500);
+  const key = VIEWS[arg('view', '')];
+  if (key) {
+    await page.locator('canvas[aria-label="World map"]').focus();
+    await page.keyboard.press(key);
+    await page.waitForTimeout(1500);
+  }
   await page.addStyleTag({
     content:
       '.app > *:not(.mapHost) { visibility: hidden !important; } .app > *:not(.mapHost) * { visibility: hidden !important; }',
   });
   const pics: Record<string, Buffer> = {};
   const at = async (label: string, go: () => Promise<unknown>, ms = 2200) => {
+    if (only && !only.split(',').includes(label)) return;
     await go();
     await page.waitForTimeout(ms / 2);
     for (let i = 0; i < 6; i++) {

@@ -1,6 +1,6 @@
 # Speed search 4: the ledger
 
-Every source file of the game (330), who read it, and what came of it. Finding numbers (R1–R126) are those of [findings-readers.md](findings-readers.md); the final list in [../SPEED_SEARCH_4.md](../SPEED_SEARCH_4.md) says what became of each.
+Every source file of the game (337, seven of them written in this pass), who read it, and what came of it. Finding numbers (R1–R126) are those of [findings-readers.md](findings-readers.md); the final list in [../SPEED_SEARCH_4.md](../SPEED_SEARCH_4.md) says what became of each.
 
 Files that hold only pictures, shapes or lists are judged as a group and say so.
 
@@ -42,15 +42,16 @@ Files that hold only pictures, shapes or lists are judged as a group and say so.
 | `src/rulingsAi.ts` | 3 computer realms | – | Nothing found: 0.2% of a turn, weighed once in four turns. |
 | `src/settings.ts` | 3 computer realms | – | Nothing found: read once when the game starts. |
 
-## packages/app (49 files)
+## packages/app (52 files)
 
 | File | Read by | Findings | Result |
 |---|---|---|---|
 | `index.html` | 10 opening | R92 | Finding: Files fetched one after another (no early requests for the worker, the 3D map or the land files; only 2D-library parts are preloaded) |
-| `src/App.tsx` | 5 page logic, 9 2D map, 10 opening, 11 saves and long games, 12 online and sound | R17, R34, R35, R36, R40, R42, R43, R44, R45, R46, R47, R48, R49, R51, R52, R53, R54, R64, R69, R84, R86, R87, R90, R91, R92, R93, R96, R97, R100, R103, R104, R108, R109, R111, R112, R116, R117, R119 | Read in full (4,809 lines). Findings 1-6 and 8; the rest is under lookedAt. / Finding 2 (showPlan clears the route on every square the mouse crosses), finding 4 (fog sent on after every order), finding 5 (faith and political colours sent again) / Findings: Files fetched one after another (1057-1076); Continue held 1.5 s (4071). … |
 | `src/achievements.ts` | 4 worker answers | – | nothing found: inside the 12-18 ms of work around the turn, no part of its own seen |
 | `src/advisor.ts` | 4 worker answers | R39 | pickCounsellor (149) is the lead's finding 1; advisorFacts (254-262) runs its own 'can this town build' pass, in the pile of small repeats |
+| `src/App.tsx` | 5 page logic, 9 2D map, 10 opening, 11 saves and long games, 12 online and sound | R17, R34, R35, R36, R40, R42, R43, R44, R45, R46, R47, R48, R49, R51, R52, R53, R54, R64, R69, R84, R86, R87, R90, R91, R92, R93, R96, R97, R100, R103, R104, R108, R109, R111, R112, R116, R117, R119 | Read in full (4,809 lines). Findings 1-6 and 8; the rest is under lookedAt. / Finding 2 (showPlan clears the route on every square the mouse crosses), finding 4 (fog sent on after every order), finding 5 (faith and political colours sent again) / Findings: Files fetched one after another (1057-1076); Continue held 1.5 s (4071). … |
 | `src/audioDirector.ts` | 5 page logic, 12 online and sound | – | Nothing worth doing. The twice-a-second listener scans all 1,516 towns twice, but the recording shows about 2 ms of page work in 4 seconds. / Nothing found worth doing: listenerFor and regionNear go through every town twice a second; about 1.3 ms of sound work on the page in 4 s (recorded). |
+| `src/background.ts` | new in this pass; page and worker reviewer | – | Runs work in bites between the page's questions; the reviewer's find (saves could wait behind quick End turns) is mended |
 | `src/battlePage.ts` | 4 worker answers | – | nothing found |
 | `src/causeway.ts` | 5 page logic | – | Nothing found: a few tiles; the worker keeps its answer (causewayCache, worker.ts:530). |
 | `src/chronicle.ts` | 4 worker answers, 11 saves and long games | R107 | nothing found: the window's answer is about 0.3-0.4 ms / Nothing worth doing: one pass over the turn's events per turn, plus eraOf and goalProgress twice per human realm. Entries are tiny; chronicleView asked 4-16 ms in the test games. |
@@ -78,6 +79,7 @@ Files that hold only pictures, shapes or lists are judged as a group and say so.
 | `src/net/session.ts` | 11 saves and long games, 12 online and sound | R40, R50, R105, R108, R109, R110, R111, R112, R113, R114, R126 | Finding: 'Online: the host's new turn waits for the fingerprint'. / Findings: 'Other players' orders redraw your whole screen', 'The host checks the game before showing the new turn', 'A returning player always gets the whole game', 'Lost connections are noticed late and retried late', 'A guest's own order travels to the host an… |
 | `src/prosperity.ts` | 4 worker answers | – | nothing found |
 | `src/pwa.ts` | 10 opening | R95 | Finding: After an update the old version starts first (useStoredUpdate, line 46) |
+| `src/saveBytes.ts` | new in this pass; page and worker reviewer | – | Packs saves in pieces; the browser's own packer would be quicker: G3, no. 14 on the list |
 | `src/saves.ts` | 11 saves and long games | R104 | Finding: 'Every save file is read in full just to show its name'. putAutosave rewrites four older saves each turn (lead no. 8, agreed; numbers in lookedAt). |
 | `src/settings.ts` | 5 page logic | – | Nothing found: one read of localStorage at start, one write per change. |
 | `src/staticData.ts` | 10 opening | R93 | Finding: Data checked twice and carrying unread source notes. buildGameWorld and the lookup maps are built once per thread |
@@ -86,10 +88,11 @@ Files that hold only pictures, shapes or lists are judged as a group and say so.
 | `src/tutorial.ts` | 5 page logic | – | Nothing found: 11 steps, used only in the tutorial. |
 | `src/worker.ts` | 4 worker answers, 10 opening, 11 saves and long games, 12 online and sound | R15, R17, R34, R35, R36, R37, R38, R39, R40, R41, R42, R44, R45, R47, R54, R85, R91, R100, R102, R105, R108, R109, R110, R113 | Findings: Who knows whom after every town order; The open window waits behind ten questions; The map is told everything again; Packing the save blocks the worker; Pile of small repeats; Online fingerprint made twice; Orders of the whole session stay in memory / World built at start and the map added in init (1879), as speed pass… |
 | `src/workerAmbitions.ts` | 4 worker answers | – | nothing felt: the whole window costs about 0.3 ms at turn 400 (lines 135-139 measure every step although the comment says only the current one) |
+| `src/workerContacts.ts` | new in this pass; page and worker reviewer | R15 | Keeps the list of known realms until something it depends on changes |
 | `src/workerCourt.ts` | 4 worker answers | R11, R17, R37, R39, R45, R107 | agentOptions (500) triggers the temple look-up finding; candidates (207) and nearestTown (461) are in the pile of small repeats; characterView (84) is the lead's adviser and family findings |
 | `src/workerDiplomacy.ts` | 4 worker answers | – | nothing felt: relations cost 3.4 ms at turn 400; dealOptions 154-165 scans all people twice |
 | `src/workerFaith.ts` | 4 worker answers | – | nothing felt: 4.2 ms in the worker when the religion window opens at turn 400 |
-| `src/workerFleets.ts` | 4 worker answers | R17 | nothing that repeats: watersOf (119-150) costs 16 ms once per session, at the first right-click with a fleet |
+| `src/workerFleets.ts` | 4 worker answers, gap round | R17, G2 | watersOf costs 16 ms once per session; a loaded fleet asked the same squares of water many times (built) |
 | `src/workerMonuments.ts` | 4 worker answers | – | nothing felt: 3.3 ms when the wonders window opens at turn 400 |
 | `src/workerRulings.ts` | 4 worker answers | – | nothing felt: part of the 2-5 ms stories answer |
 | `src/workerVis.ts` | 4 worker answers | R39 | Sight is remembered once per state, but fog.ts updateIntel works it out separately first; in the pile of small repeats |
@@ -117,7 +120,7 @@ Files that hold only pictures, shapes or lists are judged as a group and say so.
 | `src/local.ts` | 12 online and sound | – | Nothing found (development and tests only). |
 | `src/room.ts` | 12 online and sound | – | Nothing found worth doing: each message is unpacked and packed again, small except for a sent game (lookedAt). |
 
-## packages/render (11 files)
+## packages/render (12 files)
 
 | File | Read by | Findings | Result |
 |---|---|---|---|
@@ -129,11 +132,12 @@ Files that hold only pictures, shapes or lists are judged as a group and say so.
 | `src/minimap.ts` | 7 map each frame, 9 2D map | R84, R86, R88 | Nothing found: about 4 ms per 4 s (measured), 4 times a second / Finding 2 (the minimap is repainted in up to three full layers for changes that do not move the camera), finding 4 (paintUnknown), finding 6 (its base repaints all 184 ground pieces) |
 | `src/palette.ts` | 9 2D map | – | Nothing found: colour tables and a cheap hash |
 | `src/patterns.ts` | 9 2D map | – | Nothing found: only used in colour-blind mode; its cost is in finding 5 |
+| `src/same.ts` | new in this pass; maps and tools reviewer | R48 | Compares answers, so that the map is told only what is new |
 | `src/snow.ts` | 9 2D map | R87 | Finding 5 (paintPoliticalChunk). Snow pieces are remembered per snow level; the minimap's snow is painted again each season (lookedAt) |
 | `src/types.ts` | 9 2D map | – | Nothing found: types only |
 | `src/uncharted.ts` | 9 2D map | R86, R88 | Finding 4 (knownField, measured 12-18 ms; its column pass jumps through memory). beastGrid runs with it. The picture code itself is fine |
 
-## packages/render3d (59 files)
+## packages/render3d (60 files)
 
 | File | Read by | Findings | Result |
 |---|---|---|---|
@@ -175,6 +179,7 @@ Files that hold only pictures, shapes or lists are judged as a group and say so.
 | `src/rivers.ts` | 7 map each frame, 8 map building | – | Town models, armies and agents are part of 'Positions of still things'. No per-picture work of their own beyond that / nothing found: river strips are made once per map block and kept |
 | `src/roads.ts` | 7 map each frame, 8 map building | R60, R61, R73, R74 | Findings 'Roads, borders and smoke drawn twice' (:476-504) and 'Travellers' routes rebuilt for ever' (:194-232, :374-406) / All roads redrawn for one; Trade traffic worked out again |
 | `src/seasons.ts` | 7 map each frame | – | Nothing found: numbers change only during a season blend |
+| `src/sharpness.ts` | the lead, while measuring | G4, G6 | Written in this pass: automatic graphics rested at a sharpness where the graphics chip left out pictures; built. At 30 pictures a second (energy saver) it still goes down for nothing: no. 24 |
 | `src/settlements.ts` | 7 map each frame, 8 map building | R67, R69, R70, R81, R82 | Town models, armies and agents are part of 'Positions of still things'. No per-picture work of their own beyond that / Towns built on the page; Whole town rebuilt for a small change; Same churches and ships made from scratch; Town memory |
 | `src/ships.ts` | 8 map building | – | Same churches and ships made from scratch |
 | `src/shore.ts` | 8 map building | – | Refilled whole (15 ms at t150) when a river moves; belongs to the lead's river finding |
@@ -189,7 +194,7 @@ Files that hold only pictures, shapes or lists are judged as a group and say so.
 | `src/townPlan.ts` | 8 map building | – | nothing found: the plan is small beside the drawing (up to about 290 houses) |
 | `src/townSigns.ts` | 7 map each frame | R64 | Part of 'Memory not given back': :100-139 makes new shapes and materials on every setMarkers and frees only the InstancedMesh. Its per-picture place() already skips unchanged signs |
 | `src/townSurfaces.ts` | 8 map building | – | nothing found: photographs load once, after the map shows, never on Low |
-| `src/trade.ts` | 7 map each frame | – | Nothing found: only drawn with the trade view on |
+| `src/trade.ts` | 7 map each frame, gap round | G1 | With the trade view on, every route was made anew at each step of the zoom (up to 0.77 s in one picture); built |
 | `src/treeImpostors.ts` | 7 map each frame, 8 map building | – | Town models, armies and agents are part of 'Positions of still things'. No per-picture work of their own beyond that / nothing found: one card and one material for all trees |
 | `src/wakes.ts` | 7 map each frame | R62, R75 | Part of 'Empty lists': :190-195 sends the full list each picture even when there are no wakes |
 | `src/water.ts` | 7 map each frame | R66, R97 | Nothing found on the page side. Water is one of the few things that really moves on a still map. Its cost on the graphics chip was not measured separately |
@@ -197,13 +202,13 @@ Files that hold only pictures, shapes or lists are judged as a group and say so.
 | `src/weatherFx.ts` | 7 map each frame | – | Nothing found worth a change: a few numbers per picture |
 | `src/wildlife.ts` | 7 map each frame | R62, R75, R76 | Part of 'Empty lists': :523-533 sends herds, birds and boats even when none are shown |
 
-## packages/sim (75 files)
+## packages/sim (77 files)
 
 | File | Read by | Findings | Result |
 |---|---|---|---|
 | `src/agents/agents.ts` | 1b faith wonders agents | R3, R7, R10, R11, R12, R14, R27, R28, R37 | 'Agents' orders copy whole registers' (575-739), 'Who serves where is listed again' (targetOf, 401), recruitCap (325-328) in the place-of-worship finding, assassination (725) in the people-register finding |
-| `src/agents/clericTasks.ts` | 1b faith wonders agents | R14 | Part of 'Agents' orders copy whole registers' (skill gain copies all agents, 80-83 and 110) |
 | `src/agents/clerics.ts` | 1b faith wonders agents | R11, R28, R37 | 'The town window searches the building list hundreds of times for a place of worship' (worshipLevel, 23-33) |
+| `src/agents/clericTasks.ts` | 1b faith wonders agents | R14 | Part of 'Agents' orders copy whole registers' (skill gain copies all agents, 80-83 and 110) |
 | `src/battle/preview.ts` | 2 armies and routes | – | Nothing found: real fights only for close calls, capped by a budget. |
 | `src/battle/resolver.ts` | 2 armies and routes | – | Nothing worth listing: 11-13 ms a turn for all battles and previews; it rebuilds lists each round, but gains would be a few ms. |
 | `src/calendar.ts` | 1a turn rules | – | Nothing found: small sums and tables |
@@ -248,6 +253,7 @@ Files that hold only pictures, shapes or lists are judged as a group and say so.
 | `src/military/movement.ts` | 2 armies and routes, 3 computer realms | R21, R22, R25 | stepCoster and crossesRiver are part of the tighter loop. hostileZocLazy builds a set of every hostile army's square for each march (part of the 'each march copies' finding). / Followed from the planners (the called functions, not every line of these files); findings below. |
 | `src/military/oceans.ts` | 2 armies and routes | – | Nothing found: table lookups, per-realm answer remembered per search. |
 | `src/military/path.ts` | 2 armies and routes, 3 computer realms | R16, R21, R25, R33, R45 | Two findings: searches for routes that cannot exist; tighter inner loop. Failure memory is lost with every order. / Followed from the planners (the called functions, not every line of these files); findings below. |
+| `src/military/pockets.ts` | new in this pass; rules reviewer | R16 | Closed pockets: a march without hope ends at once; checked against the full search in every test run |
 | `src/military/riverCourses.ts` | 2 armies and routes | – | Nothing found: river map cached per course and year. |
 | `src/military/state.ts` | 2 armies and routes | – | Nothing found: types only. |
 | `src/military/trespass.ts` | 2 armies and routes | R8, R19 | Exact quick answer for stranded armies (deepens lead finding 5). |
@@ -274,6 +280,7 @@ Files that hold only pictures, shapes or lists are judged as a group and say so.
 | `src/testing/fixtures.ts` | lead (as a group) | – | Used by tests only: nothing found. |
 | `src/turn.ts` | 1a turn rules | R1, R3, R4, R5, R6, R13, R18, R22, R26, R30, R42, R98 | Findings: 'Every battle and many small events copy the list of everyone who ever lived' (line 942), 'What a town's buildings add up to is forgotten every turn' (line 438), 'Small repeated work on town order' (455, 935, 961). Rest of the turn loop: nothing above the threshold. |
 | `src/util/sortedIds.ts` | 2 armies and routes | R101 | Nothing new in the file. sortedIds costs 11-16 ms a turn, spread over callers that list all keys again. |
+| `src/util/steps.ts` | new in this pass; rules reviewer | R42 | Places where long work may pause |
 | `src/util/verify.ts` | 2 armies and routes | R123 | Nothing found: checks are off in the game. |
 | `src/victory.ts` | 1a turn rules | – | Nothing found: goals are worked out for human realms only, under 1 ms in the recordings |
 

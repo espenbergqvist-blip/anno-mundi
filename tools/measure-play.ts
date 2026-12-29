@@ -1,5 +1,5 @@
 /**
- * npm run measure-play -- [--runs 3] [--late-turns 100] [--2d]
+ * npm run measure-play -- [--runs 3] [--late-turns 100] [--2d] [--dist <folder of another build>]
  * Speed pass 2: how quickly the game answers while playing, served from dist/ (run `npm run build`
  * first) in Playwright's Chromium with the graphics card, 3D map unless --2d. Each run measures,
  * in ms:
@@ -18,7 +18,7 @@ import { preview } from 'vite';
 import { gzipSync, strToU8 } from 'fflate';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import {
   aiSettingsFrom,
   courtSettingsFrom,
@@ -116,30 +116,24 @@ async function endTurn(page: Page) {
   return { shows, again };
 }
 
-/** Where things stand on the map: set by the game for the tests. */
-type Anno = {
-  centerOn(id: string): void;
-  screenPositionOf(id: string): { x: number; y: number } | null;
-};
-
 /**
- * One order (a tax rate) in `town`. A card (an offer, a story, the turn's summary) may cover the map
- * and an army may stand before the town (repaired 29 December 2026: the late game's order waited for
- * a window that never opened), so whatever is open is closed first and the click is tried again.
+ * One order (a tax rate) in `town`. Its window is opened from the list of the realm: on the map a
+ * card (an offer, a story, the turn's summary) may lie over the town, and a click beside an army
+ * that stands before it chooses the army (repaired 29 December 2026; opening is not timed here).
  */
 async function order(page: Page, town: string) {
   const open = page.getByTestId('settlement-panel');
-  for (let go = 0; go < 5 && !(await open.isVisible()); go++) {
+  const list = page.getByTestId('outliner');
+  const entry = page.getByTestId(`outliner-settlement-${town}`);
+  for (let go = 0; go < 8 && !(await open.isVisible()); go++) {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
-    await page.evaluate((id) => (window as unknown as { __anno: Anno }).__anno.centerOn(id), town);
-    await page.waitForTimeout(700);
-    const pos = await page.evaluate(
-      (id) => (window as unknown as { __anno: Anno }).__anno.screenPositionOf(id),
-      town,
-    );
-    if (!pos) continue;
-    await page.mouse.click(pos.x, pos.y);
+    if (!(await list.isVisible())) {
+      await page.keyboard.press('o');
+      await page.waitForTimeout(500);
+    }
+    await entry.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {});
+    await entry.click({ timeout: 2000 }).catch(() => {});
     await open.waitFor({ timeout: 2500 }).catch(() => {});
   }
   if (!(await open.isVisible())) throw new Error(`the window of ${town} did not open`);
@@ -178,6 +172,7 @@ console.error(`making a late game (${lateTurns} turns, headless)…`);
 const late0 = lateSave();
 const server = await preview({
   configFile: join(ROOT, 'packages/app/vite.config.ts'),
+  build: { outDir: resolve(arg('dist', join(ROOT, 'dist'))) },
   preview: { port: 4176, strictPort: true },
 });
 const browser = await chromium.launch({

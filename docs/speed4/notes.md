@@ -43,18 +43,23 @@ Items marked * ran while the Mac was warm (thermometer 25–40% above a quiet Ma
 - Hot seat: 99 ms to the hand-over, 21 to take over, 536 (235–712) after the last player.
 - Online (two players on this one Mac, so both work out the turn at once): 1,377 (718–3,250)*.
 
-## Where the search stands (paused by the owner, 29 December 2026, 11:43)
-Step 1 (time budget) is about two thirds done. No helper has been used yet. The game's code is unchanged; nothing is committed or pushed.
+## What was done, step by step (finished 29 December 2026)
 
-**Done:** all wall-clock timings of the first queue (`budget/w-*.json`); recordings of turns 1–60, 150–174, 400–420 (`p-turns-*`), of opening, new game and loading late saves (`p-open`, `p-newgame`, `p-load-150`, `p-load-400`). Findings so far: `lead-findings.md`.
+1. **Time budget** (`time-budget.md`): every wait timed in the real page, the large ones also recorded; raw rows in `budget/`.
+2. **Fourteen readers**, one per area, read all source files: 126 findings (`findings-readers.md`, R1–R126) and the ledger (`ledger.md`).
+3. **Six sceptics** got the 74 findings that mattered most, without the finders' reasons, and tried to prove them wrong (`sceptics.json`).
+4. The owner then asked for the safe improvements to be finished and published without asking. They were built and tried one after another in a separate working copy (branch `speed-pass-4`), each compared by fingerprint: `hashes/` holds those of the rules of 29 December 2026.
+5. **Three reviewers** looked for faults in the finished code, and **one gap-finder** for files nobody had read, waits nobody had timed and questions nobody had asked (`review-and-gaps.json`). All six faults were mended; two of the three new findings (G1 trade view, G2 loaded fleets) were built, the third (G3) is no. 14 on the list.
+6. Old against new, in turns: `budget/final.json` and section 8 of `time-budget.md`. This last round found that the 3D map kept leaving out pictures, in the old version as well: automatic graphics rested at a sharpness that was a trace too much for the graphics chip (G4, built: `packages/render3d/src/sharpness.ts`). G5 and G6 are no. 21 and 24 on the list.
 
-**To do in step 1, one at a time, Mac cool and plugged in:**
-1. The rest of `chain2.sh`: recordings `p-orders-150`, `p-orders-400`, `p-endturn-5/150/400`.
-2. `chain3.sh`: windows, selecting, battles, hot seat, online and map recorded; counts of draws, sizes and redraws.
-3. `chain4.sh`: Low/Medium/High/2D and map views; agents and wonders (`late-150-buyids`); warm items again (`w-endturn-5b`, `w-orders-5b`, `w-battle-150b`); processor slowed four times.
-4. Then: `npm run measure-soft`; `--part session` (45 turns); real-looking saves with 20 turns of orders (`withlog.ts`); an old-format save from the tag `speed-pass-3`; map paused against drawn during turns (`--pause`, readable build); today against `speed-pass-3`; try the repaired `npm run measure-play`.
-5. Write `time-budget.md`, then step 2 with `wf-read.js` (14 readers).
+Helpers used: 24 of at most 35.
 
-Scripts, saves and texts are kept in `tools/.cache/speed4/` (not in git). They expect the scratch folder `s4` with `late/`, `out/` and the readable build `dist-prof` (made again with `SPEED4_DIST=<folder> npx vite build --config tools/speed4-vite-prof.config.ts`).
+## Measuring again
 
-**Idea to try first in step 4:** prepare the computer's turn while the player thinks (same function, same inputs, thrown away when an order is given).
+- One wait: `npx tsx tools/speed4-waits.ts --part endturn --save tools/.cache/speed4/late-400.json.gz [--dist <folder of another build>] [--quick] [--trace]`; the head of the file lists all parts.
+- Late games: `npx tsx tools/speed4-late.ts --out tools/.cache/speed4 --turns 400 --at 5,150,400` (about ten minutes; the folder is not in git).
+- Same results as before? `npx tsx tools/turn-check.ts --against docs/speed4/hashes/world-s1.json`. Make new ones when a rule changes.
+- Same looks? `npx tsx tools/speed4-pictures.ts` photographs ten places with two builds and counts the points that differ.
+- `npm run measure-play` runs again (it opens the town from the realm's list, because an army may stand before it on the map); it and `measure-soft` take `--dist <folder>` too. Without a graphics chip nothing changed: 881 → 879 ms a picture close in, 503 → 504 at middle distance (three rounds).
+- Memory: `--part session --turns 8 --every 4` cleans up first and also reads the game's worker. What the browser holds in between (`rss`) says little.
+- Things that misled us: a warm Mac is 25–40% slower; recordings (`--trace`) make a wait about 50 ms longer; an order and End turn in the same instant is a different wait from End turn after a pause; work chained by timers puts the worker on a slow core (`ARCHITECTURE.md` §50).

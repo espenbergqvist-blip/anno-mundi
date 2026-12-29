@@ -11,6 +11,7 @@
     gl: { draws: 0, tris: 0, programs: 0, uniforms: 0, uploads: 0, uploadBytes: 0, textures: 0 },
     glFrames: [],
     bufferBytes: 0,
+    imageWidth: 0,
     textureBytes: 0,
     gpu: [],
     idb: [],
@@ -77,6 +78,12 @@
       wrap(u, () => (S.gl.uniforms += 1));
     wrap('bindTexture', () => (S.gl.textures += 1));
     const size = (d) => (typeof d === 'number' ? d : d ? d.byteLength || 0 : 0);
+    // The map's image before it is laid onto the screen: its width tells how sharply it is drawn.
+    const rs = p.renderbufferStorageMultisample;
+    p.renderbufferStorageMultisample = function (t, n, f, w, h) {
+      if (w * h > 200000) S.imageWidth = w;
+      return rs.call(this, t, n, f, w, h);
+    };
     const bd = p.bufferData;
     p.bufferData = function (t, d, ...r) {
       S.bufferBytes += size(d);
