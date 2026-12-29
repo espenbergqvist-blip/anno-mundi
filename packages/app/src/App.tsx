@@ -207,9 +207,12 @@ import {
   type Notice,
   type Succession,
   type TurnStatus,
+  TRY_MS,
   TURN_OVER,
 } from './net/session.ts';
 import { cleanCode, connect, isGameCode, newGameCode, newSecret } from './net/link.ts';
+import { openAgain, type Room } from './net/reopen.ts';
+import { Retry } from './net/retry.ts';
 import {
   inviteLink,
   keepName,
@@ -784,9 +787,7 @@ const TITLE_LOOPS = ['amb_wind', 'amb_ocean', 'amb_gulls', 'amb_desert_wind'] as
 type Screen = 'title' | 'choose' | 'tour' | 'game' | 'mp' | 'mpHost' | 'mpJoin';
 
 /** Multiplayer online (19 December 2026): this laptop's session. */
-type Net =
-  | { role: 'host'; session: HostSession<CommandResult, ResolveResult>; code: string; key: string }
-  | { role: 'guest'; session: GuestSession<CommandResult, ResolveResult>; code: string };
+type Net = Room<CommandResult, ResolveResult>;
 /** Straight into the game when the address asks for it (tests, the tutorial, a scenario switch). */
 function initialScreen(): Screen {
   const q = new URLSearchParams(window.location.search);
@@ -2032,7 +2033,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       }
     });
     void worker.agents().then((list) => {
-      if (live) viewRef.current?.setAgents(list);
+      if (!live) return;
+      viewRef.current?.setAgents(list);
+      // Speed pass 5: online, walks are added up until the map has drawn them.
+      if (netRef.current) void worker.mapShown();
     });
     void worker.fog().then((vis) => {
       // Phase 11: the title screen and the realm choice show the whole world.
@@ -3723,6 +3727,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   /** Everything a new or received game needs before play (as `startGame` does). */
   const enterOnlineGame = useCallback(async () => {
     const v = await worker.view();
+    // (Left meanwhile, or the host could not begin it after all.)
+    const net = netRef.current;
+    if (!net || (net.role === 'guest' && !net.session.playing)) return;
     setGame(v);
     lastTurn.current = null;
     setHandover(null);
@@ -3745,6 +3752,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   }, [worker, flash]);
 
   const leaveOnline = useCallback(() => {
+    retryRef.current?.stop();
     netRef.current?.session.close();
     netRef.current = null;
     setNetRole(null);
@@ -3754,13 +3762,18 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   }, []);
 
   // The session's hooks reach the newest functions through a ref.
-  const netHooksRef = useRef<Hooks<CommandResult, ResolveResult>>({});
+  const netHooksRef = useRef<Hooks<ResolveResult>>({});
   netHooksRef.current = {
     lobby: (l) => setLobby(l),
     started: () => void enterOnlineGame(),
-    applied: (r) => {
-      if (!r.ok) return;
-      setGame(r.view);
+    // Speed pass 5: once for all the orders that others gave in the last moment (net/session.ts).
+    refresh: async () => {
+      const v = await worker.viewSince(gameRef.current?.revision ?? -1);
+      if (v) {
+        // (At once, not with the next drawing: a new turn is told from what the page knows now.)
+        gameRef.current = v;
+        setGame(v);
+      }
       // Owner request (22 December 2026): another player's proposal, answer or war shows at once:
       // a card for a new offer, and an open Diplomacy window brought up to date.
       void checkOffers();
@@ -3782,7 +3795,19 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         return;
       }
       if (n.kind === 'lost') {
-        void reconnectRef.current();
+        lineLost.current = true;
+        setNetProblem(t('mp.n.reconnecting'));
+        retryRef.current?.start();
+        return;
+      }
+      // Speed pass 5: the line may be dead. It is opened anew, and the player hears of it only if
+      // that does not work at the first try.
+      if (n.kind === 'silent') return retryRef.current?.start();
+      if (n.kind === 'cancelled') {
+        setTurnStatus(null);
+        setPolitical(true);
+        setScreen('choose');
+        setNetProblem(t('mp.n.cancelled'));
         return;
       }
       if (n.kind === 'hostLeft') setNetProblem(t('mp.n.hostLeft'));
@@ -3790,17 +3815,23 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       flash(t(`mp.n.${n.kind}`, 'name' in n ? { name: n.name } : {}));
     },
   };
-  const netHooks: Hooks<CommandResult, ResolveResult> = useMemo(
+  const netHooks: Hooks<ResolveResult> = useMemo(
     () => ({
       lobby: (l) => netHooksRef.current.lobby?.(l),
       started: () => netHooksRef.current.started?.(),
-      applied: (r, by) => netHooksRef.current.applied?.(r, by),
+      refresh: () => netHooksRef.current.refresh?.(),
       status: (st) => netHooksRef.current.status?.(st),
       resolved: (r) => netHooksRef.current.resolved?.(r),
       notice: (n) => netHooksRef.current.notice?.(n),
       succeed: (plan) => netHooksRef.current.succeed?.(plan),
     }),
     [],
+  );
+
+  // Speed pass 5: a window or panel just opened shows what others have ordered up to now.
+  useEffect(
+    () => netRef.current?.session.refresh(),
+    [dialog, selected, armySel, fleetSel, agentSel],
   );
 
   /**
@@ -3814,7 +3845,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (!net || net.role !== 'guest' || !url) return;
     let link;
     try {
-      link = await connect(url, net.code, 'host', plan.key);
+      link = await connect(url, net.code, 'host', plan.key, TRY_MS);
     } catch {
       // Another player took over first (or the host came back): this laptop stays a guest.
       return;
@@ -3848,59 +3879,82 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     net.session.close(true);
     setNetRole('host');
     setNetProblem(null);
-    await session.resume();
+    await session.resume(net.session.idle());
     flash(t('mp.n.youHost'));
   };
 
-  /** After a dropped connection: tries again a few times, then says so. */
-  const reconnectRef = useRef(async () => {});
+  /** After a dropped connection: one try to open it again; true when nothing is left to try. */
+  const reconnectRef = useRef(async () => true);
   reconnectRef.current = async () => {
     const net = netRef.current;
     const url = relayUrl();
-    if (!net || !url) return;
-    setNetProblem(t('mp.n.reconnecting'));
-    for (let attempt = 0; attempt < 10; attempt++) {
-      await new Promise((r) => setTimeout(r, 1500 + attempt * 1000));
-      if (netRef.current !== net) return;
-      try {
-        const link =
-          net.role === 'host'
-            ? await connect(url, net.code, 'host', net.key)
-            : await connect(url, net.code, 'guest');
-        net.session.relink(link);
-        setNetProblem(null);
+    if (!net || !url) return true;
+    const found = await openAgain(url, net, browserClock);
+    if (netRef.current !== net) {
+      if (found && found !== 'fine') found.link.close();
+      return true;
+    }
+    if (!found) {
+      // The network is still down.
+      lineLost.current = true;
+      setNetProblem(t('mp.n.reconnecting'));
+      return false;
+    }
+    if (found !== 'fine' && net.role === 'host' && found.role === 'guest') {
+      // Owner request (24 December 2026): while this host was away another player took over;
+      // this laptop comes back as a guest, to its own seat (speed pass 5: with its own game, and
+      // is sent only what it has missed).
+      const playing = { seat: net.session.mySeat ?? 0, after: net.session.idle() };
+      net.session.close();
+      const session = new GuestSession<CommandResult, ResolveResult>({
+        link: found.link,
+        engine: workerEngine(worker),
+        hooks: netHooks,
+        version: __GAME_VERSION__,
+        name: mpName,
+        token: tokenFor(net.code, newSecret),
+        clock: browserClock,
+        ...(net.session.started ? { playing } : {}),
+      });
+      netRef.current = { role: 'guest', session, code: net.code };
+      setNetRole('guest');
+      setNetProblem(null);
+      flash(t('mp.n.nowGuest'));
+    } else {
+      if (found !== 'fine') net.session.relink(found.link);
+      if (lineLost.current) {
+        const hostAway = net.role === 'guest' && net.session.hostAway;
+        setNetProblem(hostAway ? t('mp.n.hostLeft') : null);
         flash(t('mp.n.reconnected'));
-        return;
-      } catch (e) {
-        // Owner request (24 December 2026): while this host was away another player took over;
-        // this laptop comes back as a guest, to its own seat.
-        if (net.role === 'host' && (e as Error).message === 'code in use') {
-          try {
-            const link = await connect(url, net.code, 'guest');
-            net.session.close();
-            const session = new GuestSession<CommandResult, ResolveResult>({
-              link,
-              engine: workerEngine(worker),
-              hooks: netHooks,
-              version: __GAME_VERSION__,
-              name: mpName,
-              token: tokenFor(net.code, newSecret),
-              clock: browserClock,
-            });
-            netRef.current = { role: 'guest', session, code: net.code };
-            setNetRole('guest');
-            setNetProblem(null);
-            flash(t('mp.n.nowGuest'));
-            return;
-          } catch {
-            // Try again below.
-          }
-        }
-        // The network is still down: try again.
       }
     }
-    setNetProblem(t('mp.n.lost'));
+    lineLost.current = false;
+    return true;
   };
+  /** The player has been told that the line is lost. */
+  const lineLost = useRef(false);
+  // Speed pass 5: the first try comes at once, the next after growing waits, for some minutes.
+  const retryRef = useRef<Retry | null>(null);
+  retryRef.current ??= new Retry({
+    clock: browserClock,
+    attempt: () => reconnectRef.current(),
+    givenUp: () => setNetProblem(t('mp.n.lost')),
+  });
+  // The network is back, or the page is shown again: a lost line is tried at once, and one that may
+  // have died without a word (a laptop put to sleep) is looked at.
+  useEffect(() => {
+    const look = (e: Event) => {
+      if (e.type === 'visibilitychange' && document.hidden) return;
+      retryRef.current?.again();
+      netRef.current?.session.check();
+    };
+    window.addEventListener('online', look);
+    document.addEventListener('visibilitychange', look);
+    return () => {
+      window.removeEventListener('online', look);
+      document.removeEventListener('visibilitychange', look);
+    };
+  }, []);
 
   /** Opens a game for others to join: a new one, or the saved game just loaded (`resumed`). */
   const hostOnline = useCallback(
@@ -4037,9 +4091,12 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const netBegin = useCallback(() => {
     const n = netRef.current;
     if (n?.role !== 'host') return;
-    void withLoading(() => n.session.start(), 800).catch((e: unknown) =>
-      setNetProblem(String((e as Error).message)),
-    );
+    void withLoading(() => n.session.start(), 800).catch((e: unknown) => {
+      // Speed pass 5: everyone is back in the lobby.
+      setLoading(null);
+      setNetProblem(t('mp.n.notBegun'));
+      console.error('multiplayer (start):', e);
+    });
   }, [withLoading]);
   // Leaving to the title ends the online session.
   useEffect(() => {
