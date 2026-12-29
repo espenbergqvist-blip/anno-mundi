@@ -79,24 +79,6 @@ export function steady<P extends object>(Part: FunctionComponent<P>): FunctionCo
   return Steady;
 }
 
-/**
- * Whether two answers of the worker (plain data) say the same. Asked before an answer is taken:
- * after each order every list comes anew, and mostly nothing in it has changed.
- */
-export function sameData(a: unknown, b: unknown): boolean {
-  if (Object.is(a, b)) return true;
-  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
-  if (Array.isArray(a) !== Array.isArray(b)) return false;
-  if (Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) return false;
-  const x = a as Record<string, unknown>;
-  const y = b as Record<string, unknown>;
-  const names = Object.keys(x);
-  if (names.length !== Object.keys(y).length) return false;
-  // (Anything but plain lists and records, such as a Map, counts as changed.)
-  if (!Array.isArray(a) && Object.getPrototypeOf(a) !== Object.prototype) return false;
-  return names.every((name) => Object.hasOwn(y, name) && sameData(x[name], y[name]));
-}
-
 /** A value that single parts of the page watch by themselves, without the page being drawn again. */
 export interface Watched<T> {
   get(): T;

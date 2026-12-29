@@ -42,20 +42,20 @@ export function sameRows<T extends object>(a: readonly T[], b: readonly T[]): bo
 }
 
 /**
- * Whether both hold the same plain data (speed pass 5): numbers, texts, lists and records, however
- * deep. Armies carry the way they walked, and routes their squares.
+ * Whether both hold the same plain data, however deep (speed pass 5): two answers of the worker,
+ * before the newer one is taken, or what the map was told, armies with the way they walked and
+ * routes with their squares. After each order everything comes anew, and mostly nothing has changed.
  */
 export function sameData(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true;
-  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
   if (Array.isArray(a) !== Array.isArray(b)) return false;
-  const keys = Object.keys(a);
-  if (keys.length !== Object.keys(b).length) return false;
-  for (const k of keys)
-    if (
-      !Object.hasOwn(b, k) ||
-      !sameData((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k])
-    )
-      return false;
-  return true;
+  if (Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) return false;
+  const x = a as Record<string, unknown>;
+  const y = b as Record<string, unknown>;
+  const names = Object.keys(x);
+  if (names.length !== Object.keys(y).length) return false;
+  // (Anything but plain lists and records, such as a Map, counts as changed.)
+  if (!Array.isArray(a) && Object.getPrototypeOf(a) !== Object.prototype) return false;
+  return names.every((name) => Object.hasOwn(y, name) && sameData(x[name], y[name]));
 }

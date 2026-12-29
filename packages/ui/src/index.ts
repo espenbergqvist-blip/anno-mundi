@@ -16,7 +16,7 @@ export {
   TurnSummary,
   WondersWindow,
 } from './quiet.ts';
-export { DrawnFrom, sameData, useWatched, watched, type Watched } from './steady.ts';
+export { DrawnFrom, useWatched, watched, type Watched } from './steady.ts';
 export type { TopBarProps } from './TopBar.tsx';
 export { effectText, type SettlementPanelProps } from './SettlementPanel.tsx';
 export type { LegendProps } from './Legend.tsx';
