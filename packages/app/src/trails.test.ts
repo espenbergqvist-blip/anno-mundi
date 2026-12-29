@@ -36,20 +36,22 @@ describe('the route an army walked (Phase 14b)', () => {
   });
 });
 
-describe('walks added up between two looks at the map (speed pass 5)', () => {
-  it('joins what an army walked in several orders, and keeps what it walked before', () => {
-    const joined = joinWalks({ a: [1, 2, 3], b: [7, 8] }, { a: [3, 4], c: [5, 6] }, (id) =>
-      id === 'b' ? 8 : undefined,
+describe('walks added up until the map has drawn them (speed pass 5)', () => {
+  const now = (tiles: Record<string, number>) => (id: string) => tiles[id];
+  it('joins what an army walked in several orders, whatever came between them', () => {
+    const joined = joinWalks(
+      [{ a: [1, 2, 3], b: [7, 8] }, { c: [5, 6] }, { a: [3, 4] }],
+      now({ a: 4, b: 8, c: 6 }),
     );
     expect(joined).toEqual({ a: [1, 2, 3, 4], b: [7, 8], c: [5, 6] });
   });
   it('lets an army walk there and back', () => {
-    expect(joinWalks({ a: [1, 2] }, { a: [2, 1] }, () => 1)).toEqual({ a: [1, 2, 1] });
+    expect(joinWalks([{ a: [1, 2] }, { a: [2, 1] }], now({ a: 1 }))).toEqual({ a: [1, 2, 1] });
   });
   it('drops a walk that does not lead to where the army stands now', () => {
     // (Moved without a known route in between: the map puts it in its place.)
-    expect(joinWalks({ a: [1, 2] }, {}, () => 9)).toEqual({});
-    expect(joinWalks({ a: [1, 2] }, {}, () => undefined)).toEqual({});
-    expect(joinWalks({ a: [1, 2] }, { a: [5, 6] }, () => 6)).toEqual({ a: [5, 6] });
+    expect(joinWalks([{ a: [1, 2] }], now({ a: 9 }))).toEqual({});
+    expect(joinWalks([{ a: [1, 2] }], now({}))).toEqual({});
+    expect(joinWalks([{ a: [1, 2] }, { a: [5, 6] }], now({ a: 6 }))).toEqual({ a: [5, 6] });
   });
 });

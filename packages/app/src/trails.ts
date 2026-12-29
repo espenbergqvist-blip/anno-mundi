@@ -38,23 +38,23 @@ export function adjacent(a: number, b: number, cols: number): boolean {
 }
 
 /**
- * Speed pass 5: what was walked first and what was walked after it, as one walk. Online the map is
- * drawn once for several orders of other players, and every army must still walk all it has done
- * since, not only the last of it. `at`: where each stands now. A walk that no longer ends there
- * (it was moved in some other way meanwhile) is left out: the map then simply shows it in place.
+ * Speed pass 5: what was walked one after the other, as one walk for each. Online the map is drawn
+ * once for several orders of other players, and every army must still walk all it has done since,
+ * not only the last of it. `at`: where each stands now. A walk that does not end there (it was
+ * moved in some other way meanwhile) is left out: the map then simply shows it in place.
  */
 export function joinWalks(
-  first: Readonly<Record<string, number[]>>,
-  after: Readonly<Record<string, number[]>>,
+  walks: readonly Readonly<Record<string, number[]>>[],
   at: (id: string) => number | undefined,
 ): Record<string, number[]> {
-  const out: Record<string, number[]> = { ...after };
-  for (const [id, route] of Object.entries(first)) {
-    const next = after[id];
-    const end = route[route.length - 1];
-    if (next) {
-      if (next[0] === end) out[id] = [...route, ...next.slice(1)];
-    } else if (end === at(id)) out[id] = route;
-  }
+  const out: Record<string, number[]> = {};
+  for (const walk of walks)
+    for (const [id, route] of Object.entries(walk)) {
+      const before = out[id];
+      out[id] =
+        before && before[before.length - 1] === route[0] ? [...before, ...route.slice(1)] : route;
+    }
+  for (const [id, route] of Object.entries(out))
+    if (route[route.length - 1] !== at(id)) delete out[id];
   return out;
 }
