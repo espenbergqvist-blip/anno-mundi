@@ -9,6 +9,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 36.5,
     "bytes": 981606,
+    "loudness": {
+      "44100": [0.084892, 1.0],
+      "48000": [0.084861, 1.00023]
+    },
     "loop": true,
     "startSec": 0,
     "playSec": null,
@@ -24,6 +28,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 32.5,
     "bytes": 500703,
+    "loudness": {
+      "44100": [0.018921, 0.16803],
+      "48000": [0.018924, 0.16804]
+    },
     "loop": true,
     "startSec": 0,
     "playSec": null,
@@ -39,6 +47,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 24.0,
     "bytes": 636217,
+    "loudness": {
+      "44100": [0.05788, 0.87235],
+      "48000": [0.057664, 0.87276]
+    },
     "loop": true,
     "startSec": 0,
     "playSec": null,
@@ -54,6 +66,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 19.9,
     "bytes": 325380,
+    "loudness": {
+      "44100": [0.042453, 0.35638],
+      "48000": [0.042532, 0.35376]
+    },
     "loop": true,
     "startSec": 0,
     "playSec": null,
@@ -69,6 +85,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 25.5,
     "bytes": 475148,
+    "loudness": {
+      "44100": [0.004575, 0.26738],
+      "48000": [0.004524, 0.27062]
+    },
     "loop": true,
     "startSec": 0,
     "playSec": null,
@@ -84,6 +104,10 @@
     "licenceDetail": "CC0",
     "durationSec": 28.7,
     "bytes": 762910,
+    "loudness": {
+      "44100": [0.021883, 0.94999],
+      "48000": [0.021871, 0.95007]
+    },
     "loop": true,
     "startSec": 0,
     "playSec": null,
@@ -99,6 +123,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 27.8,
     "bytes": 539647,
+    "loudness": {
+      "44100": [0.140027, 0.71499],
+      "48000": [0.139829, 0.7247]
+    },
     "loop": true,
     "startSec": 0,
     "playSec": null,
@@ -114,6 +142,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 18.1,
     "bytes": 282692,
+    "loudness": {
+      "44100": [0.100309, 0.47693],
+      "48000": [0.100548, 0.47655]
+    },
     "loop": true,
     "startSec": 0,
     "playSec": null,
@@ -129,6 +161,10 @@
     "licenceDetail": "CC0",
     "durationSec": 57.2,
     "bytes": 1467744,
+    "loudness": {
+      "44100": [0.030057, 0.16362],
+      "48000": [0.030047, 0.1634]
+    },
     "loop": true,
     "startSec": 0,
     "playSec": null,
@@ -144,6 +180,10 @@
     "licenceDetail": "CC0",
     "durationSec": 57.6,
     "bytes": 1461937,
+    "loudness": {
+      "44100": [0.040967, 0.80724],
+      "48000": [0.040929, 0.78929]
+    },
     "loop": true,
     "startSec": 0,
     "playSec": null,
@@ -159,6 +199,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 61.6,
     "bytes": 1575472,
+    "loudness": {
+      "44100": [0.056777, 0.86673],
+      "48000": [0.056761, 0.86663]
+    },
     "loop": true,
     "startSec": 0,
     "playSec": null,
@@ -174,6 +218,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 45.0,
     "bytes": 691989,
+    "loudness": {
+      "44100": [0.007539, 0.05964],
+      "48000": [0.007531, 0.05673]
+    },
     "loop": true,
     "startSec": 0,
     "playSec": null,
@@ -189,6 +237,10 @@
     "licenceDetail": "CC0",
     "durationSec": 26.6,
     "bytes": 494595,
+    "loudness": {
+      "44100": [0.045885, 0.59872],
+      "48000": [0.046296, 0.71382]
+    },
     "loop": true,
     "startSec": 0,
     "playSec": null,
@@ -204,6 +256,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 17.9,
     "bytes": 464435,
+    "loudness": {
+      "44100": [0.045366, 0.46367],
+      "48000": [0.045328, 0.46365]
+    },
     "loop": true,
     "startSec": 0,
     "playSec": null,
@@ -219,6 +275,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 28.1,
     "bytes": 753897,
+    "loudness": {
+      "44100": [0.006287, 0.09907],
+      "48000": [0.006285, 0.09942]
+    },
     "loop": true,
     "startSec": 0,
     "playSec": null,
@@ -234,6 +294,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 16.5,
     "bytes": 389319,
+    "loudness": {
+      "44100": [0.182928, 1.0],
+      "48000": [0.182844, 1.00033]
+    },
     "loop": false,
     "startSec": 0,
     "playSec": null,
@@ -249,6 +313,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 30.5,
     "bytes": 575442,
+    "loudness": {
+      "44100": [0.090533, 0.70282],
+      "48000": [0.085062, 0.71472]
+    },
     "loop": true,
     "startSec": 0,
     "playSec": null,
@@ -264,6 +332,10 @@
     "licenceDetail": "CC0",
     "durationSec": 31.4,
     "bytes": 483260,
+    "loudness": {
+      "44100": [0.009362, 0.25032],
+      "48000": [0.009358, 0.25504]
+    },
     "loop": true,
     "startSec": 0,
     "playSec": null,
@@ -279,6 +351,10 @@
     "licenceDetail": "CC0",
     "durationSec": 128.3,
     "bytes": 1622290,
+    "loudness": {
+      "44100": [0.138414, 0.71329],
+      "48000": [0.138401, 0.71332]
+    },
     "loop": true,
     "startSec": 0,
     "playSec": null,
@@ -294,6 +370,10 @@
     "licenceDetail": "CC0",
     "durationSec": 16.5,
     "bytes": 252731,
+    "loudness": {
+      "44100": [0.033071, 0.20845],
+      "48000": [0.033082, 0.20843]
+    },
     "loop": false,
     "startSec": 0,
     "playSec": null,
@@ -309,6 +389,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 16.5,
     "bytes": 413644,
+    "loudness": {
+      "44100": [0.181501, 0.93323],
+      "48000": [0.181544, 0.9286]
+    },
     "loop": false,
     "startSec": 0,
     "playSec": null,
@@ -324,6 +408,10 @@
     "licenceDetail": "CC0",
     "durationSec": 16.5,
     "bytes": 380183,
+    "loudness": {
+      "44100": [0.156291, 0.68881],
+      "48000": [0.156368, 0.68979]
+    },
     "loop": false,
     "startSec": 0,
     "playSec": null,
@@ -339,6 +427,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 16.5,
     "bytes": 451293,
+    "loudness": {
+      "44100": [0.128458, 0.89285],
+      "48000": [0.128158, 0.89414]
+    },
     "loop": false,
     "startSec": 0,
     "playSec": null,
@@ -354,6 +446,10 @@
     "licenceDetail": "CC0",
     "durationSec": 16.5,
     "bytes": 434275,
+    "loudness": {
+      "44100": [0.294904, 1.0],
+      "48000": [0.296801, 1.02064]
+    },
     "loop": false,
     "startSec": 0,
     "playSec": null,
@@ -369,6 +465,10 @@
     "licenceDetail": "CC0",
     "durationSec": 7.0,
     "bytes": 178433,
+    "loudness": {
+      "44100": [0.004033, 0.05235],
+      "48000": [0.004032, 0.05216]
+    },
     "loop": false,
     "startSec": 0,
     "playSec": null,
@@ -384,6 +484,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 3.6,
     "bytes": 84605,
+    "loudness": {
+      "44100": [0.024351, 0.71463],
+      "48000": [0.022203, 0.76289]
+    },
     "loop": false,
     "startSec": 0,
     "playSec": null,
@@ -399,6 +503,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 5.7,
     "bytes": 112930,
+    "loudness": {
+      "44100": [0.028028, 0.70932],
+      "48000": [0.027476, 0.75823]
+    },
     "loop": false,
     "startSec": 0,
     "playSec": null,
@@ -414,6 +522,10 @@
     "licenceDetail": "CC0",
     "durationSec": 4.5,
     "bytes": 22087,
+    "loudness": {
+      "44100": [0.042201, 0.68734],
+      "48000": [0.042088, 0.68735]
+    },
     "loop": false,
     "startSec": 0,
     "playSec": 4,
@@ -429,6 +541,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 4.5,
     "bytes": 102442,
+    "loudness": {
+      "44100": [0.041973, 0.54153],
+      "48000": [0.042332, 0.50375]
+    },
     "loop": false,
     "startSec": 0,
     "playSec": 4,
@@ -444,6 +560,10 @@
     "licenceDetail": "CC0",
     "durationSec": 4.5,
     "bytes": 92544,
+    "loudness": {
+      "44100": [0.148702, 0.7301],
+      "48000": [0.14875, 0.73012]
+    },
     "loop": false,
     "startSec": 0,
     "playSec": 4,
@@ -459,6 +579,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 3.4,
     "bytes": 55602,
+    "loudness": {
+      "44100": [0.007401, 0.13532],
+      "48000": [0.007153, 0.13546]
+    },
     "loop": false,
     "startSec": 0,
     "playSec": null,
@@ -474,6 +598,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 3.5,
     "bytes": 93089,
+    "loudness": {
+      "44100": [0.010688, 0.06203],
+      "48000": [0.010674, 0.06176]
+    },
     "loop": false,
     "startSec": 0,
     "playSec": 3,
@@ -489,6 +617,10 @@
     "licenceDetail": "Public domain",
     "durationSec": 2.0,
     "bytes": 24968,
+    "loudness": {
+      "44100": [0.01978, 0.61561],
+      "48000": [0.019795, 0.61553]
+    },
     "loop": false,
     "startSec": 0,
     "playSec": 1.5,

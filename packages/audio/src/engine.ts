@@ -56,6 +56,11 @@ export interface Recording {
   loop: boolean;
   startSec?: number;
   playSec?: number | null;
+  /**
+   * Speed pass 5: its loudness and its loudest sample (`measureLevels`) as unpacked at each usual
+   * sample rate of a sound card. Without a figure for the player's own rate it is measured.
+   */
+  loudness?: Readonly<Record<string, readonly [rms: number, peak: number]>>;
 }
 
 export interface AudioSettings {
@@ -89,6 +94,8 @@ export interface AudioDebug {
   loops: Record<string, number>;
   events: string[];
   recordings: number;
+  /** The browser's sound system: running, suspended (at rest), interrupted; null before the first click. */
+  state: AudioContextState | null;
   master: number;
   /** The loudest sample leaving the game in the last ~46 ms (0 = silence), for the tests. */
   outputPeak: number;
@@ -97,6 +104,8 @@ export interface AudioDebug {
 export interface AudioApi {
   unlock(): void;
   readonly unlocked: boolean;
+  /** Which part can be heard now (speed pass 5): what nobody can hear need not be worked out. */
+  readonly heard: { readonly music: boolean; readonly ambience: boolean };
   setSettings(s: AudioSettings): void;
   setMusic(region: Region | null, mood: Mood): void;
   /** `only` limits the loops (the title screen keeps to wind and sea, so it loads little). */
@@ -209,10 +218,33 @@ interface LoopVoice {
   norm: number;
   loading: boolean;
   quietSince: number;
+  /** Looks in a row at which it was wanted loud enough to be fetched. */
+  looks: number;
 }
 
 /** How much decoded sound is kept for the next time, in bytes. */
 const KEPT_SOUND_BYTES = 96 * 1024 * 1024;
+
+/**
+ * Speed pass 5: a loop's file (up to 1.6 MB, and 49 MB unpacked) is fetched only for a sound that
+ * can be heard, and that is still wanted at the next look half a second later. (It used to be
+ * fetched from a loudness of 1%, and for every place the camera flew past.)
+ */
+const FETCH_FROM = 0.03;
+const FETCH_LOOKS = 2;
+
+/**
+ * Speed pass 5: what has been turned down rests this many seconds later. The slowest fade, the main
+ * volume's, is 80 dB down by then.
+ */
+const REST_AFTER = 1.5;
+/** A click is played while the sound system is still starting up, but only this long after. */
+const START_MS = 1000;
+/**
+ * After the browser has stopped the sound or refused to start it, the game looks again: soon the
+ * first time, ever more seldom if it goes on refusing (a sound card that fails for good) (ms).
+ */
+const LOOK_AGAIN = { first: 500, last: 10_000 };
 
 export function createAudio(baseUrl: string): AudioApi {
   let ctx: AudioContext | null = null;
@@ -279,7 +311,10 @@ export function createAudio(baseUrl: string): AudioApi {
         const buf = await ctx.decodeAudioData(await res.arrayBuffer());
         let norm = norms.get(id);
         if (norm === undefined) {
-          const { rms, peak } = await measureLevelsInSlices(buf);
+          const told = rec.loudness?.[buf.sampleRate];
+          const { rms, peak } = told
+            ? { rms: told[0], peak: told[1] }
+            : await measureLevelsInSlices(buf);
           norm = normaliseGain(rms, rec.loop ? 'loop' : 'shot', peak);
           norms.set(id, norm);
         }
@@ -372,26 +407,101 @@ export function createAudio(baseUrl: string): AudioApi {
   }
 
   // ---- channels ----
+  /** Can anything be heard? (No sound uses the voice channel yet.) */
+  const anyHeard = (): boolean =>
+    settings.master > 0 &&
+    settings.music + settings.ambience + settings.ui > 0 &&
+    !(blurred && settings.muteOnBlur);
+  const heard = (part: 'music' | 'ambience' | 'ui'): boolean => anyHeard() && settings[part] > 0;
   function applyLevels(): void {
     if (!ctx || !master) return;
     const t = ctx.currentTime;
-    const m = blurred && settings.muteOnBlur ? 0 : sliderGain(settings.master);
-    master.gain.setTargetAtTime(m, t, 0.15);
+    master.gain.setTargetAtTime(anyHeard() ? sliderGain(settings.master) : 0, t, 0.15);
     bus.music?.gain.setTargetAtTime(sliderGain(settings.music) * 0.7, t, 0.1);
     bus.ambience?.gain.setTargetAtTime(sliderGain(settings.ambience), t, 0.1);
     bus.ui?.gain.setTargetAtTime(sliderGain(settings.ui), t, 0.05);
     bus.voice?.gain.setTargetAtTime(sliderGain(settings.voice), t, 0.05);
+    if (anyHeard()) wake();
+    if (heard('music')) startBeat();
+    turnedDown = { at: performance.now(), sound: t };
+    if (restTimer) clearTimeout(restTimer);
+    restTimer = setTimeout(rest, REST_AFTER * 1000);
   }
+  const inBackground = (): boolean => document.visibilityState === 'hidden' || !document.hasFocus();
   function onVisibility(): void {
-    blurred = document.visibilityState === 'hidden' || !document.hasFocus();
+    blurred = inBackground();
     applyLevels();
   }
+
+  // ---- rest (speed pass 5) ----
+  // What nobody can hear used to be only turned down: the music went on being written, loops were
+  // fetched and unpacked, and all of it was mixed to nothing.
+  /** Nothing is heard and the sound system is to stand still (as it does before it first starts). */
+  let resting = true;
+  let restTimer: ReturnType<typeof setTimeout> | null = null;
+  let lookTimer: ReturnType<typeof setTimeout> | null = null;
+  let lookMs = LOOK_AGAIN.first;
+  /** The last change of the volumes, by the page's clock (ms) and by that of the sound (s). */
+  let turnedDown = { at: 0, sound: 0 };
+  let wokeAt = 0;
+  /** The fades have ended: what is not heard now stops working, and if nothing is, all of it. */
+  function rest(): void {
+    restTimer = null;
+    if (!ctx) return;
+    // On a busy computer the sound's own clock may be behind, and a pause in the middle of the fade
+    // would leave a scrap of sound for the return. (But a clock that stands still is not waited for.)
+    const faded = ctx.currentTime - turnedDown.sound >= REST_AFTER - 0.1;
+    if (!faded && ctx.state === 'running' && performance.now() - turnedDown.at < 5000) {
+      restTimer = setTimeout(rest, 200);
+      return;
+    }
+    if (!heard('music') && beat) {
+      clearInterval(beat);
+      beat = null;
+    }
+    if (!anyHeard()) pause();
+    else if (!heard('ambience')) for (const v of loops.values()) stopLoop(v);
+  }
+  /** Everything stands still just as it is: on return the music goes on in the middle of its bar. */
+  function pause(): void {
+    resting = true;
+    ctx?.suspend().catch(() => undefined);
+  }
+  /** The sound system goes on, if it was at rest or if the browser itself has stopped it. */
+  function wake(): void {
+    if (!ctx || (!resting && ctx.state === 'running')) return;
+    if (resting) wokeAt = performance.now();
+    resting = false;
+    // (Also when it still says "running": the pause may be on its way.)
+    ctx.resume().catch(lookAgain);
+  }
+  /**
+   * The browser has started or stopped the sound, or refused to start it: a moment later the game
+   * sees to it that it is as it should be. It may have stopped it by itself (a call on the phone;
+   * Safari says "interrupted"), and in Safari a pause that was on its way comes after the return.
+   */
+  function lookAgain(): void {
+    lookTimer ??= setTimeout(() => {
+      lookTimer = null;
+      const running = ctx?.state === 'running';
+      lookMs = running ? LOOK_AGAIN.first : Math.min(lookMs * 2, LOOK_AGAIN.last);
+      if (anyHeard()) wake();
+      else if (running && resting && !restTimer) pause();
+    }, lookMs);
+  }
+  /**
+   * May a click or a signal be played? Not while nobody can hear it, nor while the browser holds
+   * the sound back: they would pile up and all be heard at once later.
+   */
+  const ready = (): boolean =>
+    heard('ui') && (ctx?.state === 'running' || performance.now() - wokeAt < START_MS);
 
   // ---- music ----
   let musicRegion: Region | null = null;
   let mood: Mood = 'title';
   let player: MusicPlayer | null = null;
-  let timer: ReturnType<typeof setInterval> | null = null;
+  /** The timer that writes the music, bar by bar; none while no music is heard. */
+  let beat: ReturnType<typeof setInterval> | null = null;
   const prerender: { inst: InstrumentId; freq: number; len: number }[] = [];
   let prerendering = false;
 
@@ -506,11 +616,26 @@ export function createAudio(baseUrl: string): AudioApi {
       player.layers[l].gain.setTargetAtTime(MOOD_MIX[mood][l], at, barSec / 3);
   }
   function setRegion(region: Region | null): void {
-    if (region === musicRegion) return;
     musicRegion = region;
-    if (!ctx) return;
+    // (While no music is heard the land is only remembered; `startBeat` asks again.)
+    if (!ctx || !heard('music') || region === (player?.region ?? null)) return;
     if (player) stopPlayer(player);
     player = region ? startPlayer(region) : null;
+  }
+  /** Music is heard (again): it is written on from the bar at which it stopped. */
+  function startBeat(): void {
+    if (!ctx) return;
+    if (!beat) {
+      // If only the music was turned down, time has gone on without it: the bars it has missed are
+      // not caught up with (they would all sound at once), the next one simply comes now.
+      const late = player ? ctx.currentTime + 0.4 - player.nextAt : 0;
+      if (player && late > 0) {
+        player.start += late;
+        player.nextAt += late;
+      }
+      beat = setInterval(scheduleMusic, 200);
+    }
+    setRegion(musicRegion);
   }
 
   // ---- ambience ----
@@ -536,13 +661,18 @@ export function createAudio(baseUrl: string): AudioApi {
       const pan = c.createStereoPanner();
       gain.connect(pan);
       pan.connect(bus.ambience!);
-      v = { src: null, gain, pan, norm: 1, loading: false, quietSince: 0 };
+      v = { src: null, gain, pan, norm: 1, loading: false, quietSince: 0, looks: 0 };
       loops.set(id, v);
     }
     return v;
   }
+  function stopLoop(v: LoopVoice): void {
+    v.src?.stop();
+    v.src?.disconnect();
+    v.src = null;
+  }
   function updateAmbience(l: Listener | null, only?: readonly LoopId[]): void {
-    if (!ctx || !bus.ambience) return;
+    if (!ctx || !bus.ambience || !heard('ambience')) return;
     const now = ctx.currentTime;
     // Display weather: now and then a spell of rain over land that has rain.
     if (l && now > weatherAt) {
@@ -561,17 +691,21 @@ export function createAudio(baseUrl: string): AudioApi {
       // A riot surges: its roar swells and falls every few seconds (display only).
       const surge = id === 'amb_riot' ? 0.7 + 0.3 * Math.sin((now * Math.PI * 2) / 5.5) : 1;
       const g = (target?.gain ?? 0) * surge;
+      v.looks = target && target.gain >= FETCH_FROM ? v.looks + 1 : 0;
       v.gain.gain.setTargetAtTime(g * v.norm, now, id === 'amb_riot' ? 0.6 : 1.2);
       v.pan.pan.setTargetAtTime(target?.pan ?? 0, now, 0.8);
       if (g > 0) {
         v.quietSince = 0;
         // A loop without its own recording borrows a close one (desert wind → wind).
         const recId = known.has(id) ? id : LOOP_STAND_IN[id];
-        if (!v.src && !v.loading && recId && known.has(recId)) {
+        const file = !v.src && !v.loading && recId && known.has(recId) ? variant(recId) : null;
+        // (One that is still unpacked from an earlier time costs nothing: it plays from the first
+        // look and at any loudness, as it always did.)
+        if (file && (v.looks >= FETCH_LOOKS || buffers.has(file))) {
           v.loading = true;
-          void loadRecording(variant(recId)).then((r) => {
+          void loadRecording(file).then((r) => {
             v.loading = false;
-            if (!r || !ctx || v.src) return;
+            if (!r || !ctx || v.src || !heard('ambience')) return;
             v.norm = r.norm;
             const src = ctx.createBufferSource();
             src.buffer = r.buf;
@@ -585,17 +719,13 @@ export function createAudio(baseUrl: string): AudioApi {
         }
       } else if (v.src) {
         if (!v.quietSince) v.quietSince = now;
-        else if (now - v.quietSince > 8) {
-          v.src.stop();
-          v.src.disconnect();
-          v.src = null;
-        }
+        else if (now - v.quietSince > 8) stopLoop(v);
       }
     }
     // Thunder now and then in the rain: about once every two minutes (this runs twice a second).
     if (raining && l && Math.random() < 0.004 && known.has('amb_thunder'))
       void loadRecording('amb_thunder').then((r) => {
-        if (r && ctx && bus.ambience)
+        if (r && ctx && bus.ambience && heard('ambience'))
           playBuffer(r.buf, bus.ambience, ctx.currentTime + 0.1, r.norm * 0.5, Math.random() - 0.5);
       });
     // Bells and the call to prayer: real recordings, short and distant (owner decision 5).
@@ -605,7 +735,7 @@ export function createAudio(baseUrl: string): AudioApi {
       const id = variant(cue.id);
       const rec = known.get(id)!;
       void loadRecording(id).then((r) => {
-        if (!r || !ctx || !bus.ambience) return;
+        if (!r || !ctx || !bus.ambience || !heard('ambience')) return;
         const c = ctx;
         const lp = c.createBiquadFilter();
         lp.type = 'lowpass';
@@ -638,9 +768,15 @@ export function createAudio(baseUrl: string): AudioApi {
     get unlocked() {
       return ctx !== null;
     },
+    get heard() {
+      // (The music is told the land before the first click, so that it can begin with it.)
+      return { music: heard('music'), ambience: ctx !== null && heard('ambience') };
+    },
     unlock() {
       if (ctx) {
-        if (ctx.state === 'suspended') void ctx.resume();
+        // Every click sees to it that what should be heard is: a browser may allow it only now.
+        if (blurred && !inBackground()) onVisibility();
+        else if (anyHeard()) wake();
         return;
       }
       const C =
@@ -663,13 +799,9 @@ export function createAudio(baseUrl: string): AudioApi {
       document.addEventListener('visibilitychange', onVisibility);
       window.addEventListener('blur', onVisibility);
       window.addEventListener('focus', onVisibility);
+      ctx.addEventListener('statechange', lookAgain);
       applyLevels();
       note('unlock');
-      const region = musicRegion;
-      musicRegion = null;
-      setRegion(region);
-      timer = setInterval(scheduleMusic, 200);
-      void timer;
     },
     setSettings(s) {
       settings = { ...s };
@@ -682,7 +814,7 @@ export function createAudio(baseUrl: string): AudioApi {
     updateAmbience,
     play(e) {
       note(e);
-      if (!ctx || !bus.ui) return;
+      if (!ctx || !bus.ui || !ready()) return;
       const now = ctx.currentTime;
       if (now - (lastPlayed.get(e) ?? -1) < 0.08) return;
       lastPlayed.set(e, now);
@@ -692,7 +824,7 @@ export function createAudio(baseUrl: string): AudioApi {
       if (rec) {
         const info = known.get(rec)!;
         void loadRecording(rec).then((x) => {
-          if (!x || !ctx || !bus.ui) return;
+          if (!x || !ctx || !bus.ui || !ready()) return;
           playBuffer(
             x.buf,
             bus.ui,
@@ -707,7 +839,7 @@ export function createAudio(baseUrl: string): AudioApi {
     },
     sting(outcome, scale) {
       note(`sting:${outcome}:${scale}`);
-      if (!ctx || !bus.ui || !duck) return;
+      if (!ctx || !bus.ui || !duck || !ready()) return;
       const t = ctx.currentTime;
       // Music steps back while the cue plays.
       duck.gain.setTargetAtTime(0.25, t, 0.1);
@@ -726,6 +858,7 @@ export function createAudio(baseUrl: string): AudioApi {
         loops: loopGains,
         events: [...events],
         recordings: known.size,
+        state: ctx ? ctx.state : null,
         master: master ? master.gain.value : 0,
         outputPeak: outputPeak(),
       };
