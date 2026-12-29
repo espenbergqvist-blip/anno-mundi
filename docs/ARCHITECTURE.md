@@ -917,7 +917,7 @@ No game rule changed: `packages/sim`, `packages/ai` and `/data` are untouched, t
 - `npm run measure-download`: what a new player downloads on the 2D map and on 3D Low/Medium/High (Chromium, by kind), plus the offline store.
 - `npm run measure-pan -- --engine firefox|webkit --tier high|medium|low`. The test-only 60 fps cap (`?maxfps=`) in `mapView3d.ts` keeps a steady schedule (`due`, `FRAME_CAP_SLACK_MS`). It used to drop frames that came a millisecond early, which read as about 45 fps on a 120 Hz screen.
 
-**Other browsers.** `npm run e2e:browsers` (`ALL_BROWSERS=1`) runs the smoke, save, front-door and offline tests in Playwright's Firefox and WebKit. They also run nightly (`browsers` job), not on every push. WebKit reports pictures and music that cannot load offline as page errors; the offline test allows exactly those two messages.
+**Other browsers.** `npm run e2e:browsers` (`ALL_BROWSERS=1`) runs the smoke, save, front-door and offline tests in Playwright's Firefox and WebKit. They also run in the long-run workflow (`browsers` job; alone with `gh workflow run nightly.yml --ref <branch> -f only=browsers`), not on every push. WebKit reports pictures and music that cannot load offline as page errors; the offline test allows exactly those two messages.
 
 **Credits roll** (`packages/ui/src/CreditsRoll.tsx`).
 - Credits on the title screen opens it. `rollSections()` in `credits.ts` groups the data credits by `group` (map, art, font, sound) and adds the software.
