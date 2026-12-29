@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { BEAST_CELL_H, BEAST_CELL_W, beastAtlas, unchartedGlsl, type MapInput } from '@anno/render';
 import { boxBlur, heightAt, type HeightField } from './heights.ts';
+import { colorCache } from './groundColour.ts';
 import { landHeight } from './landform.ts';
 import { MOUNT_GLSL, SHORE_GLSL, type LandTextures } from './shore.ts';
 import { placeholderGround } from './groundTextures.ts';
@@ -710,7 +711,6 @@ export function aridity(map: MapInput, f: HeightField): Float32Array {
 }
 
 const SEA = new Set(['deep_ocean', 'shallow_sea', 'coastal_water', 'lake']);
-const colorCache = new WeakMap<HeightField, Float32Array>();
 
 /**
  * Ground colour per relief sample (linear RGB): the terrain colours blurred over about a tile, so
@@ -769,20 +769,6 @@ function colorField(map: MapInput, f: HeightField): Float32Array {
   }
   colorCache.set(f, out);
   return out;
-}
-
-/** The ground's own colour at a place (linear), once the land has been drawn; else null. */
-export function groundColorAt(
-  f: HeightField,
-  x: number,
-  z: number,
-): readonly [number, number, number] | null {
-  const c = colorCache.get(f);
-  if (!c) return null;
-  const sx = ((Math.floor(x * f.per) % f.w) + f.w) % f.w;
-  const sy = Math.min(f.h - 1, Math.max(0, Math.floor(z * f.per)));
-  const i = (sy * f.w + sx) * 3;
-  return [c[i]!, c[i + 1]!, c[i + 2]!];
 }
 
 /**

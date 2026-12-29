@@ -6,7 +6,7 @@
 import type { RGB } from './geometry.ts';
 import { place, type P3, type Pen } from './pen.ts';
 import { turnOf, type Family, type Plot, type Pt, type TownPlan } from './townPlan.ts';
-import { named, S } from './townSurfaces.ts';
+import { named, S } from './surfaces.ts';
 import type { Pal, Style } from './settlements.ts';
 
 export type Ground = (x: number, z: number) => number;
