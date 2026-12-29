@@ -79,8 +79,23 @@ test('Continue goes straight back into the autosaved game', async ({ page }) => 
   await expect(page.getByTestId('faction')).toContainText('Venice', { timeout: 30_000 });
   await page.getByTestId('end-turn').click();
   await expect(page.getByTestId('turn')).toContainText('Turn 1', { timeout: 60_000 });
-  // The autosave follows the turn.
-  await page.waitForTimeout(1500);
+  // The autosave follows the turn: in a moment, or on a slow computer after a few seconds.
+  const stored = () =>
+    page.evaluate(
+      () =>
+        new Promise<number>((done) => {
+          const req = indexedDB.open('anno-mundi');
+          req.onsuccess = () => {
+            const db = req.result;
+            const n = db.transaction('saves').objectStore('saves').count('autosave');
+            n.onsuccess = () => {
+              db.close();
+              done(n.result);
+            };
+          };
+        }),
+    );
+  await expect.poll(stored, { timeout: 30_000 }).toBe(1);
   await page.goto('/?scenario=regional_slice');
   const cont = page.getByTestId('title-continue');
   await expect(cont).toBeVisible({ timeout: 30_000 });
