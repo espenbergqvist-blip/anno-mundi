@@ -11,13 +11,18 @@ import {
  * Phase 16b: sound checks.
  * - Every recording is decoded in the test browser and measured. After the game's loudness
  *   matching each must reach its target level, or be as loud as it can be without distorting
- *   (its loudest moment at full scale), and none may go past full scale.
+ *   (its loudest moment at full scale), and none may go past full scale. Speed pass 5: the
+ *   loudness stored in recordings.json, which saves the game the measuring, must be the same.
  * - With the main volume at 0 nothing at all leaves the game, and sound returns when it goes up.
+ * - Speed pass 5: in a hidden tab the sound system rests, and on return it plays on by itself.
  */
 
 interface Measured {
   id: string;
+  rate: number;
   loop: boolean;
+  /** The loudness and the loudest sample as stored in recordings.json. */
+  told: [number, number] | null;
   rms: number;
   peak: number;
   seconds: number;
@@ -34,23 +39,29 @@ test('every recording decodes and can be matched to its loudness without clippin
       id: string;
       file: string;
       loop: boolean;
+      loudness?: Record<number, [number, number]>;
     }[];
-    const ctx = new OfflineAudioContext(1, 1, 44_100);
     const out: Measured[] = [];
     for (const r of list) {
-      const buf = await ctx.decodeAudioData(await (await fetch(`${base}${r.file}`)).arrayBuffer());
-      const ch = buf.getChannelData(0);
-      // The same sampling as the game's own measurement (every 16th value of the first channel).
-      let s = 0;
-      let n = 0;
-      for (let i = 0; i < ch.length; i += 16) {
-        s += ch[i]! * ch[i]!;
-        n++;
+      const file = await (await fetch(`${base}${r.file}`)).arrayBuffer();
+      for (const rate of [44_100, 48_000]) {
+        const ctx = new OfflineAudioContext(1, 1, rate);
+        const buf = await ctx.decodeAudioData(file.slice(0));
+        const ch = buf.getChannelData(0);
+        // The same sampling as the game's own measurement (every 16th value of the first channel).
+        let s = 0;
+        let n = 0;
+        for (let i = 0; i < ch.length; i += 16) {
+          s += ch[i]! * ch[i]!;
+          n++;
+        }
+        let peak = 0;
+        for (let c = 0; c < buf.numberOfChannels; c++)
+          for (const x of buf.getChannelData(c)) peak = Math.max(peak, Math.abs(x));
+        const told = r.loudness?.[rate] ?? null;
+        const rms = Math.sqrt(s / n);
+        out.push({ id: r.id, rate, loop: r.loop, told, rms, peak, seconds: buf.duration });
       }
-      let peak = 0;
-      for (let c = 0; c < buf.numberOfChannels; c++)
-        for (const x of buf.getChannelData(c)) peak = Math.max(peak, Math.abs(x));
-      out.push({ id: r.id, loop: r.loop, rms: Math.sqrt(s / n), peak, seconds: buf.duration });
     }
     return out;
   });
@@ -73,14 +84,28 @@ test('every recording decodes and can be matched to its loudness without clippin
   mkdirSync('test-results', { recursive: true });
   writeFileSync('test-results/loudness.json', JSON.stringify(rows, null, 2));
 
-  expect(rows.length).toBeGreaterThan(30);
+  expect(rows.length).toBeGreaterThan(60);
   expect(rows.filter((r) => !(r.seconds > 0)).map((r) => r.id)).toEqual([]);
   expect(rows.filter((r) => !r.fullLevel).map((r) => `${r.id} rms ${r.rms}`)).toEqual([]);
   expect(rows.filter((r) => r.peakAfter > PEAK_CEILING).map((r) => r.id)).toEqual([]);
+  // (For a new or a changed recording, test-results/loudness.json now says what to store: `rms`,
+  // and `peak` rounded up. Browsers agree within 0.8%.)
+  const wrong = rows.filter(
+    ({ told, rms, peak }) =>
+      !told ||
+      Math.abs(told[0] / rms - 1) > 0.015 ||
+      told[1] / peak < 0.995 ||
+      told[1] / peak > 1.015,
+  );
+  expect(wrong.map((r) => `${r.id} ${r.rate}: stored ${r.told}, is ${r.rms},${r.peak}`)).toEqual(
+    [],
+  );
 });
 
 interface AudioDebug {
   unlocked: boolean;
+  state: string | null;
+  barsScheduled: number;
   master: number;
   outputPeak: number;
   events: string[];
@@ -143,4 +168,52 @@ test('with the main volume at 0 nothing is heard; turning it up brings sound bac
   await expect
     .poll(async () => (await audioState(page)).outputPeak, { timeout: 20_000 })
     .toBeGreaterThan(0.001);
+});
+
+test('in a hidden tab the sound rests, and on return it plays on by itself', async ({ page }) => {
+  test.setTimeout(180_000);
+  // (Every tab of a test browser counts as being in front, so this one is told that it is hidden.)
+  await page.addInitScript(() => {
+    let front = true;
+    Object.defineProperty(document, 'visibilityState', {
+      get: () => (front ? 'visible' : 'hidden'),
+    });
+    document.hasFocus = () => front;
+    (window as unknown as { __front(x: boolean): void }).__front = (x) => {
+      front = x;
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+  });
+  const front = (x: boolean) =>
+    page.evaluate((x) => (window as unknown as { __front(x: boolean): void }).__front(x), x);
+  const state = async () => (await audioState(page)).state;
+  await page.goto('/');
+  await expect(page.getByTestId('title-new')).toBeVisible({ timeout: 60_000 });
+  expect(await state()).toBe(null);
+  // The first click unlocks sound; the title's music and its wind and sea begin.
+  await page.mouse.click(5, 5);
+  await expect
+    .poll(async () => (await audioState(page)).outputPeak, { timeout: 60_000 })
+    .toBeGreaterThan(0.001);
+  expect(await state()).toBe('running');
+  await expect
+    .poll(async () => (await audioState(page)).barsScheduled, { timeout: 20_000 })
+    .toBeGreaterThan(0);
+
+  await front(false);
+  await expect.poll(state, { timeout: 20_000 }).toBe('suspended');
+  // It rests: no more music is written, and a click (of a script, say) does not wake it.
+  const { barsScheduled } = await audioState(page);
+  await page.evaluate(() => window.dispatchEvent(new Event('pointerdown')));
+  await page.waitForTimeout(4000);
+  expect(await audioState(page)).toMatchObject({ state: 'suspended', barsScheduled });
+
+  await front(true);
+  await expect.poll(state, { timeout: 20_000 }).toBe('running');
+  await expect
+    .poll(async () => (await audioState(page)).outputPeak, { timeout: 20_000 })
+    .toBeGreaterThan(0.001);
+  await expect
+    .poll(async () => (await audioState(page)).barsScheduled, { timeout: 20_000 })
+    .toBeGreaterThan(barsScheduled);
 });

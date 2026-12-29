@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { startGame } from './startGame.ts';
 
 /**
  * Phase 12b (brief v3 Pillar C.9): the layout survives texts 40% longer and right-to-left layout.
@@ -27,7 +28,7 @@ for (const mode of ['long', 'rtl'] as const) {
     await expect(page.getByTestId('start-game')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId('start-game')).toContainText('⟦');
     await onScreen(page, 'start-game');
-    await page.getByTestId('start-game').click();
+    await startGame(page);
     await expect(page.getByTestId('end-turn')).toBeVisible({ timeout: 30_000 });
     for (const id of ['end-turn', 'faction', 'date', 'ledger-button']) await onScreen(page, id);
     await page.getByTestId('outliner-settlement-constantinople').click({ timeout: 30_000 });
@@ -38,7 +39,8 @@ for (const mode of ['long', 'rtl'] as const) {
     await page.getByTestId('ledger-close').click();
     await page.getByTestId('end-turn').click();
     await expect(page.getByTestId('turn')).toContainText('1', { timeout: 30_000 });
-    await page.screenshot({ path: `test-results/pseudo-${mode}.png` });
+    if (process.env['SHOT'])
+      await page.screenshot({ path: `${process.env['SHOT']}-pseudo-${mode}.png` });
     expect(errors).toEqual([]);
   });
 }

@@ -20,7 +20,7 @@ test('settings: interface size and colour-blind palette are remembered', async (
   expect(scale).toBe('1.3');
   await page.getByTestId('settings-done').click();
   await page.getByTestId('encyclopedia-button').click();
-  await page.screenshot({ path: 'test-results/settings-130.png' });
+  if (process.env['SHOT']) await page.screenshot({ path: `${process.env['SHOT']}-130.png` });
   await page.getByTestId('encyclopedia').getByRole('button', { name: 'Close' }).click();
   await page.keyboard.press('Escape');
   await page.evaluate(() =>
@@ -35,7 +35,7 @@ test('settings: interface size and colour-blind palette are remembered', async (
     ).__anno.screenPositionOf('constantinople'),
   );
   await page.mouse.click(cp.x, cp.y);
-  await page.screenshot({ path: 'test-results/settings-130-panel.png' });
+  if (process.env['SHOT']) await page.screenshot({ path: `${process.env['SHOT']}-130-panel.png` });
   await page.getByTestId('encyclopedia-button').click();
   await page.getByTestId('encyclopedia').getByRole('button', { name: 'Close' }).click();
   // Remembered after a reload.
@@ -45,6 +45,36 @@ test('settings: interface size and colour-blind palette are remembered', async (
     await page.evaluate(() => document.documentElement.style.getPropertyValue('--ui-scale')),
   ).toBe('1.3');
   expect(errors).toEqual([]);
+});
+
+/** Speed pass 5: the graphics level Low is for the 2D map too, and works at once. */
+test.describe('on a sharp screen', () => {
+  test.use({ deviceScaleFactor: 2, viewport: { width: 1280, height: 800 } });
+  test('Low draws the 2D map with one point per screen point, High with four', async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/?scenario=regional_slice&notitle=1');
+    await page.getByTestId('start-game').click();
+    await expect(page.getByTestId('end-turn')).toBeVisible({ timeout: 30_000 });
+    const points = () =>
+      page
+        .locator('canvas[aria-label="World map"]')
+        .evaluate((c) => (c as HTMLCanvasElement).width / c.clientWidth);
+    // (The test browser has no graphics chip: Automatic is Low.)
+    await expect.poll(points).toBe(1);
+    await page.getByTestId('settings-button').click();
+    for (const [level, want] of [
+      ['high', 2],
+      ['low', 1],
+      ['medium', 2],
+      ['auto', 1],
+    ] as const) {
+      await page.getByTestId('set-graphics').selectOption(level);
+      await expect.poll(points).toBe(want);
+    }
+    expect(errors).toEqual([]);
+  });
 });
 
 /** Phase 8: the shortcut list (H) and the credits with every licensed asset and library. */

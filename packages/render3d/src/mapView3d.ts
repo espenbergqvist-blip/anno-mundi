@@ -444,7 +444,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let borderKey = '';
   const alertObjs = new Map<
     string,
-    { obj: THREE.Object3D; kind: 'siege' | 'flash'; start: number }
+    { obj: THREE.Object3D; kind: 'siege' | 'flash'; start: number; color?: string }
   >();
   /** Phase 17b-2 (N10): content towns' bunting and rioting towns' fires (and a pulsing ring). */
   const moodObjs = new Map<string, { obj: THREE.Object3D; mood: 'content' | 'riot' }>();
@@ -1609,8 +1609,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       !isLow() && !calm?.matches && !politicalOn && !cinematic,
     );
     setSquallScale(smokeScale.value);
-    // Roads are routed a few at a time; travellers walk their routes close in.
-    if (roads.work(3)) trafficStale = waysStale = true;
+    // Roads are routed a few at a time; travellers walk their routes close in. (Speed pass 5: their
+    // ways are old only when one has been found, not in every step of drawing the roads.)
+    const roadNews = roads.work(3);
+    if (roadNews?.ways) trafficStale = waysStale = true;
+    if (roadNews?.drawn) dirty = true;
     if (borderWork) {
       // (More of a slow computer's long pictures, or its borders would lag seconds behind.)
       const until = performance.now() + Math.max(3, dt * 250);
@@ -1922,13 +1925,15 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           ring.add(camp);
           fxRoot.add(ring);
           alertObjs.set(m.id, { obj: ring, kind: 'siege', start: performance.now() });
-        } else if (!m.besieged && m.flash && (!has || has.kind !== 'flash')) {
+        } else if (!m.besieged && m.flash && has?.color !== m.flash) {
+          // (Another colour: it has fallen again, with no other news between.)
           if (has) takeOff(has.obj);
           const ring = siegeRing(new THREE.Color(m.flash).getHex());
           ring.position.set(o.x, o.y + 0.08, o.z);
           ring.userData['x'] = o.x;
           fxRoot.add(ring);
-          alertObjs.set(m.id, { obj: ring, kind: 'flash', start: performance.now() });
+          const start = performance.now();
+          alertObjs.set(m.id, { obj: ring, kind: 'flash', start, color: m.flash });
         } else if (!m.besieged && !m.flash && has) {
           takeOff(has.obj);
           alertObjs.delete(m.id);

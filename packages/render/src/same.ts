@@ -40,3 +40,22 @@ export function sameRows<T extends object>(a: readonly T[], b: readonly T[]): bo
   }
   return true;
 }
+
+/**
+ * Whether both hold the same plain data, however deep (speed pass 5): two answers of the worker,
+ * before the newer one is taken, or what the map was told, armies with the way they walked and
+ * routes with their squares. After each order everything comes anew, and mostly nothing has changed.
+ */
+export function sameData(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) return false;
+  const x = a as Record<string, unknown>;
+  const y = b as Record<string, unknown>;
+  const names = Object.keys(x);
+  if (names.length !== Object.keys(y).length) return false;
+  // (Anything but plain lists and records, such as a Map, counts as changed.)
+  if (!Array.isArray(a) && Object.getPrototypeOf(a) !== Object.prototype) return false;
+  return names.every((name) => Object.hasOwn(y, name) && sameData(x[name], y[name]));
+}

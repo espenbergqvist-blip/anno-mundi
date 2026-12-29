@@ -68,8 +68,8 @@ export interface ChartLayer {
   destroy(): void;
 }
 
-export function createChartLayer(cols: number, rows: number): ChartLayer {
-  const container = new Container();
+/** The known land, the sheet of drawings, the paper's grain, and the shader that draws the chart. */
+function makeChart(cols: number, rows: number) {
   const known = new BufferImageSource({
     resource: new Uint8Array(cols * rows).fill(255),
     width: cols,
@@ -122,6 +122,16 @@ export function createChartLayer(cols: number, rows: number): ChartLayer {
     attributes: { aPosition: [0, 0, cols, 0, cols, rows, 0, rows] },
     indexBuffer: [0, 1, 2, 0, 2, 3],
   });
+  return { known, grid, atlas, noise, shader, geometry };
+}
+
+export function createChartLayer(cols: number, rows: number): ChartLayer {
+  const container = new Container();
+  /**
+   * Speed pass 5: made at the first land that is not known. (The sheet of drawings takes 4 MB, and
+   * more on the graphics chip.)
+   */
+  let chart: ReturnType<typeof makeChart> | null = null;
   const meshes: Mesh<Geometry, Shader>[] = [];
   let on = false;
   let destroyed = false;
@@ -134,6 +144,8 @@ export function createChartLayer(cols: number, rows: number): ChartLayer {
         container.visible = false;
         return;
       }
+      chart ??= makeChart(cols, rows);
+      const { known, grid } = chart;
       (known.resource as Uint8Array).set(knownField(fog, cols, rows));
       known.update();
       (grid.resource as Uint8Array).set(beastGrid(fog, cols, rows).data);
@@ -141,7 +153,8 @@ export function createChartLayer(cols: number, rows: number): ChartLayer {
       container.visible = true;
     },
     layout(firstCopy, copies, originX, ppt) {
-      if (destroyed) return;
+      if (destroyed || !chart) return;
+      const { geometry, shader } = chart;
       for (let n = 0; n < copies; n++) {
         let m = meshes[n];
         if (!m) {
@@ -159,6 +172,8 @@ export function createChartLayer(cols: number, rows: number): ChartLayer {
       if (destroyed) return;
       destroyed = true;
       if (!container.destroyed) container.destroy({ children: true });
+      if (!chart) return;
+      const { known, grid, atlas, noise, shader, geometry } = chart;
       shader.destroy();
       geometry.destroy();
       known.destroy();

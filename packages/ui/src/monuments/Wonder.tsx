@@ -8,7 +8,8 @@ import { effectText } from '../SettlementPanel.tsx';
 import { hashString } from '../portraits/color.ts';
 import ui from '../ui.module.css';
 import css from './wonder.module.css';
-import { monumentCardSvg, type CardState, type MonumentRank } from './card.ts';
+import type { CardState, MonumentRank } from './card.ts';
+import { keptWonder, wonderPicture } from './pictures.ts';
 import { loadMonumentArt } from './load.ts';
 import { stepOrder, stepPrice } from './moment.ts';
 import type { WonderEffectView, WonderState, WonderView } from './view.ts';
@@ -47,7 +48,7 @@ export function WonderPicture({
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(now);
-  const [src, setSrc] = useState<string | null>(null);
+  const [src, setSrc] = useState<string | null>(() => (now ? keptWonder(id, rank, state) : null));
   const key = JSON.stringify(state);
   useEffect(() => {
     const el = box.current;
@@ -61,13 +62,13 @@ export function WonderPicture({
   }, [near]);
   useEffect(() => {
     if (!near) return;
+    const drawn = JSON.parse(key) as CardState;
+    const kept = keptWonder(id, rank, drawn);
+    if (kept) return setSrc(kept);
     let live = true;
     void loadMonumentArt(id, region)
       .then((ok) => {
-        if (live && ok)
-          setSrc(
-            `data:image/svg+xml,${encodeURIComponent(monumentCardSvg(id, rank, JSON.parse(key) as CardState))}`,
-          );
+        if (live && ok) setSrc(wonderPicture(id, rank, drawn));
       })
       // Offline: the card keeps its words, and the picture comes the next time.
       .catch(() => undefined);

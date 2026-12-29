@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { startGame } from './startGame.ts';
 
 /** Phase 12b: the outliner lists what the player commands and jumps to it. */
 test('the outliner lists armies and towns, opens a town, folds away and stays folded', async ({
@@ -8,7 +9,7 @@ test('the outliner lists armies and towns, opens a town, folds away and stays fo
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?scenario=regional_slice&notitle=1');
   await expect(page.getByTestId('date')).toContainText('1000 CE', { timeout: 30_000 });
-  await page.getByTestId('start-game').click();
+  await startGame(page);
   const outliner = page.getByTestId('outliner');
   await expect(outliner).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('outliner-head-armies')).toContainText(/Armies \(\d+\)/);
@@ -24,7 +25,7 @@ test('the outliner lists armies and towns, opens a town, folds away and stays fo
   await page.getByTestId('outliner-close').click();
   await expect(outliner).toHaveCount(0);
   await page.reload();
-  await page.getByTestId('start-game').click();
+  await startGame(page);
   await expect(page.getByTestId('outliner-open')).toBeVisible({ timeout: 30_000 });
   await page.locator('body').press('o');
   await expect(outliner).toBeVisible();

@@ -54,7 +54,7 @@ test('the tutorial walks through the first 5 turns as Byzantium', async ({ page 
   await ticked('tax');
   await panel.locator('button[data-testid^="build-"]').first().click();
   await ticked('build');
-  await page.screenshot({ path: 'test-results/tutorial.png' });
+  if (process.env['SHOT']) await page.screenshot({ path: `${process.env['SHOT']}-tutorial.png` });
   await page.keyboard.press('Escape');
   await endTurn(page);
 

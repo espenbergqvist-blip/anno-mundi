@@ -3,13 +3,15 @@ import { advisorFacts, advisorHints, pickCounsellor } from './advisor.ts';
 import { ambitionsView, crisisStoriesView } from './workerAmbitions.ts';
 import { faithMap, faithStoriesView, religionView } from './workerFaith.ts';
 import { faithLegacy } from './workerRulings.ts';
-import { prosperity } from './prosperity.ts';
+import { prosperity, ruinYears } from './prosperity.ts';
 import { shownContacts } from './workerContacts.ts';
 import { walkedRoute } from './trails.ts';
 import { isIdle, isIdleAgent, waitsAboard } from './idle.ts';
 import { causewaySegments, type Segment } from './causeway.ts';
 import { Background, Job, byMessage } from './background.ts';
-import { packedJson } from './saveBytes.ts';
+import { SAVE_GZIP_LEVEL, SavePacking } from './packing.ts';
+import { sameBytes } from './saveBytes.ts';
+import { parsedJson, textIn } from './saveText.ts';
 import * as Comlink from 'comlink';
 import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
 import {
@@ -85,7 +87,8 @@ import {
   orderBreakdown,
   perTurn,
   readSave,
-  RECENT_LOG_TURNS,
+  readSaveSteps,
+  type LoadResult,
   revoltChanceBp,
   soldiersInTown,
   migrationFlows,
@@ -332,11 +335,6 @@ const militarySettings = militarySettingsFrom(balance);
 const courtSettings = courtSettingsFrom(balance);
 const diplomacySettings = diplomacySettingsFrom(balance);
 const PREVIEW_RESOLVES = balanceNumber('battle.previewResolves');
-/**
- * Saves are gzipped at this level (speed pass: 4 instead of 6 packs a save a quarter faster for
- * a file about 7% larger, half a megabyte for the whole world at turn 60).
- */
-const SAVE_GZIP_LEVEL = 4;
 /** Hot-seat (Phase 8): the index of the human whose turn it is, in `players`. */
 let active = 0;
 /**
@@ -349,8 +347,6 @@ let seat: number | null = null;
 let turnStart: GameState | null = null;
 let pending: Command[] = [];
 let current: GameState | null = null;
-/** Full command logs of past turns (players + AI + EndTurn), for saves and replay checks. */
-let log: Command[][] = [];
 /** Phase 12b: the message ledger, written by the interface and kept in saves. */
 let ledger: LedgerEntry[] = [];
 /** Phase 13b: the Chronicle of the whole campaign, recorded here after each resolved turn. */
@@ -453,6 +449,16 @@ let revision = 0;
 // (A real worker has `importScripts`; the tests run this file in Node, on their own clock.)
 const background = new Background('importScripts' in globalThis ? byMessage() : undefined);
 
+/** Speed pass 5: saves are packed by a small worker of their own, where the browser can do it. */
+const packing = new SavePacking(
+  'importScripts' in globalThis &&
+    [globalThis.Worker, globalThis.CompressionStream, globalThis.DecompressionStream].every(
+      (has) => typeof has === 'function',
+    )
+    ? () => new Worker(new URL('./packer.ts', import.meta.url), { type: 'module' })
+    : null,
+);
+
 /** Quiet time after a change before the next turn is worked out ahead, in ms. */
 const AHEAD_AFTER_ORDER_MS = 300;
 const AHEAD_AFTER_TURN_MS = 400;
@@ -525,13 +531,15 @@ function currentHash(): string {
 }
 
 /** The game as it stands, as the bytes of a save file with its fingerprint (`JSON`, gzipped). */
-function saveSteps(s: GameState, gameVersion: string): Steps<{ bytes: Uint8Array; hash: string }> {
+function saveSteps(
+  s: GameState,
+  gameVersion: string,
+): Steps<{ packed: Uint8Array | Promise<Uint8Array>; hash: string }> {
   // Everything is taken down now; only the packing may happen later.
   const player = active;
   const known = hashCache.get(s);
   const file: SaveFile = makeSave(
     { ...s, meta: { ...s.meta, activePlayer: player } },
-    log,
     gameVersion,
     known?.active === player ? known.hash : '',
     ledger,
@@ -543,7 +551,7 @@ function saveSteps(s: GameState, gameVersion: string): Steps<{ bytes: Uint8Array
       file.stateHash = yield* hashStateSteps(file.state);
       hashCache.set(s, { active: player, hash: file.stateHash });
     }
-    return { bytes: yield* packedJson(file, SAVE_GZIP_LEVEL), hash: file.stateHash };
+    return { packed: yield* packing.steps(file), hash: file.stateHash };
   })();
 }
 
@@ -1881,6 +1889,31 @@ function migrationContext() {
   return { world, scenarioId: scenario.id, startingTreasury: scenario.startingTreasury };
 }
 
+/**
+ * Speed pass 5: the newest autosave, read in quiet moments while the title is shown, so that
+ * Continue finds it ready (or goes on from where it is). It is used only by `load`, and only for
+ * the very same bytes; whatever else begins a game forgets it, with its memory.
+ */
+let prepared: { bytes: Uint8Array; job: Job<LoadResult | null> } | null = null;
+/** The world here is only the one behind the title. In a game nothing is made ready. */
+let behindTitle = false;
+
+/** Reads a save's text in pieces; null when anything is wrong with it (`load` then says what). */
+function* preparing(text: Uint8Array): Steps<LoadResult | null> {
+  try {
+    const raw = yield* parsedJson(yield* textIn(text));
+    const r = yield* readSaveSteps(raw, migrationContext());
+    return r.ok ? r : null;
+  } catch {
+    return null;
+  }
+}
+
+function forgetPrepared(): void {
+  if (prepared) background.drop(prepared.job);
+  prepared = null;
+}
+
 /** What the rest of a turn comes to. */
 interface TurnDone {
   /** The orders that the human realms' town policies gave, with their reasons. */
@@ -1957,7 +1990,7 @@ function resolveTurn(away: ReadonlySet<string>) {
   const players = game().players;
   // The save of the turn before is packed first, should it still wait: however quickly the player
   // ends turns, each is in the browser's store before the next is worked out.
-  background.finishUrgent();
+  packing.finishNow(background);
   {
     const holds = ahead?.revision === revision && ahead.away === awayKey(away);
     const ready = holds && !ahead?.job.failed ? ahead?.job : undefined;
@@ -1978,8 +2011,6 @@ function resolveTurn(away: ReadonlySet<string>) {
     turnStart = r.state;
     current = r.state;
     pending = [];
-    // (Speed pass 4: a save holds the last turns' orders; the older ones were kept for nothing.)
-    log = [...log, r.log].slice(-RECENT_LOG_TURNS);
     const live = r.state.players.filter((p) => p.factionId !== null).length;
     // Online, each laptop keeps its own seat; on one computer the first live player goes next.
     active =
@@ -2062,6 +2093,8 @@ const api = {
       title?: boolean;
     } = {},
   ): WorkerGameView {
+    behindTitle = extra.title === true;
+    if (!behindTitle) forgetPrepared();
     const level = Math.max(0, DIFFICULTIES.indexOf(difficulty));
     turnStart = newGame(world, {
       campaign,
@@ -2086,7 +2119,6 @@ const api = {
     });
     current = turnStart;
     pending = [];
-    log = [];
     ledger = [];
     chronicle = chronicleStart(turnStart, []);
     scars = {};
@@ -2235,6 +2267,18 @@ const api = {
     const vis = mapKnowledge(world, game(), me);
     return Comlink.transfer(vis, [vis.buffer as ArrayBuffer]);
   },
+  /** The 2D map: the towns of `townLooks` with a finished wonder. */
+  finishedWonders(): string[] {
+    const s = game();
+    const me = playerFaction();
+    const vis = me ? seenBy(world, s, me) : null;
+    return sortedIds(world.monumentAt).filter((id) => {
+      const st = s.settlements[id];
+      const tile = world.settlementTile[id];
+      const seen = !vis || st?.owner === me || (tile !== undefined && vis[tile] === 1);
+      return seen && !!st && monumentLook(st, id).monument?.stage === 3;
+    });
+  },
   /**
    * 3D map (Phase 10b): how towns stand now (size, walls, buildings, work in progress), for the
    * player's own towns and those in sight. Others keep the look the player last knew (their data).
@@ -2269,11 +2313,11 @@ const api = {
       const tile = world.settlementTile[id];
       const seen = !vis || st.owner === me || (tile !== undefined && vis[tile] === 1);
       if (!seen) continue;
-      // Ruins after a sack (Phase 14a), in years, so both pacings rebuild at the same speed.
+      // Ruins after a sack (Phase 14a), in years, so both pacings rebuild at the same speed; and
+      // in a few steps (speed pass 5): the map builds the town anew whenever the number changes.
       const sacked =
-        scars[id] !== undefined &&
-        ((s.meta.turn - scars[id]) * halfYearsPerTurn(s.meta.pacing)) / 2 < 10
-          ? ((s.meta.turn - scars[id]) * halfYearsPerTurn(s.meta.pacing)) / 2
+        scars[id] !== undefined
+          ? ruinYears(((s.meta.turn - scars[id]) * halfYearsPerTurn(s.meta.pacing)) / 2)
           : undefined;
       out[id] = {
         tier: st.tier,
@@ -2455,7 +2499,7 @@ const api = {
     const bytes = gzipSync(
       strToU8(
         JSON.stringify({
-          save: makeSave(turnStart, log, gameVersion, undefined, ledger, chronicle, scars),
+          save: makeSave(turnStart, gameVersion, undefined, ledger, chronicle, scars),
           pending,
         }),
       ),
@@ -2468,6 +2512,7 @@ const api = {
     bytes: Uint8Array,
     index: number,
   ): { ok: true; view: WorkerGameView } | { ok: false; reason: string } {
+    forgetPrepared();
     let raw: { save: unknown; pending: unknown };
     try {
       raw = JSON.parse(strFromU8(gunzipSync(bytes))) as { save: unknown; pending: unknown };
@@ -2483,10 +2528,10 @@ const api = {
     const after = applyCommands(world, r.save.state, orders);
     if (after.events.some((e) => e.type === 'CommandRejected'))
       return { ok: false, reason: 'the orders sent by the host do not fit the game' };
+    behindTitle = false;
     turnStart = r.save.state;
     current = after.state;
     pending = [...orders];
-    log = r.save.recentLog;
     ledger = r.save.ledger;
     chronicle = [...r.save.chronicle, ...chronicleStart(r.save.state, r.save.chronicle)];
     scars = { ...r.save.scars };
@@ -2519,7 +2564,8 @@ const api = {
     const s = game();
     const d = dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear);
     const job = new Job(saveSteps(s, gameVersion));
-    const { bytes, hash } = later ? await background.add(job, true).result() : job.finish();
+    const { packed, hash } = later ? await background.add(job, true).result() : job.finish();
+    const bytes = await packed;
     return Comlink.transfer({ bytes, hash, turn: s.meta.turn, year: d.year, season: d.season }, [
       bytes.buffer as ArrayBuffer,
     ]);
@@ -2605,7 +2651,21 @@ const api = {
           return { ok: false, reason: `this save refers to an unknown settlement (${id})` };
     return { ok: true, turn: st.meta.turn, scenarioId: st.meta.scenarioId };
   },
-  load(bytes: Uint8Array):
+  /**
+   * Speed pass 5: begins to read the newest autosave for a `load` that may follow. `bytes` are the
+   * file, `text` what is in it (as UTF-8, unpacked by the page).
+   */
+  prepare(bytes: Uint8Array, text: Uint8Array): void {
+    // (The page may have unpacked it too late, when the player was in a game already.)
+    if (!behindTitle || (prepared && sameBytes(prepared.bytes, bytes))) return;
+    forgetPrepared();
+    prepared = { bytes, job: background.add(new Job(preparing(text))) };
+  },
+  /** Opens a save: a file's bytes, or (`unpacked`) the text in it as UTF-8. */
+  load(
+    bytes: Uint8Array,
+    unpacked = false,
+  ):
     | {
         ok: true;
         view: WorkerGameView;
@@ -2615,13 +2675,18 @@ const api = {
         migratedFrom: number | null;
       }
     | { ok: false; reason: string; scenarioId?: string } {
-    let raw: unknown;
-    try {
-      raw = JSON.parse(strFromU8(gunzipSync(bytes)));
-    } catch {
-      return { ok: false, reason: 'the file is damaged or not a save' };
+    const ready = prepared && sameBytes(prepared.bytes, bytes) ? prepared.job : null;
+    forgetPrepared();
+    let r = ready?.finish() ?? null;
+    if (!r) {
+      let raw: unknown;
+      try {
+        raw = JSON.parse(strFromU8(unpacked ? bytes : gunzipSync(bytes)));
+      } catch {
+        return { ok: false, reason: 'the file is damaged or not a save' };
+      }
+      r = readSave(raw, migrationContext());
     }
-    const r = readSave(raw, migrationContext());
     if (!r.ok) return r;
     // A save from the other scenario: the page reloads into that scenario and loads it there.
     if (r.save.state.meta.scenarioId !== scenario.id)
@@ -2630,13 +2695,13 @@ const api = {
       if (!world.settlements[id])
         return { ok: false, reason: `this save refers to an unknown settlement (${id})` };
     }
+    behindTitle = false;
     turnStart = r.save.state;
     current = turnStart;
     pending = [];
     active = Math.min(r.save.state.meta.activePlayer ?? 0, r.save.state.players.length - 1);
     // An online game loaded here is hosted again: the host says which seat this laptop plays.
     seat = null;
-    log = r.save.recentLog;
     ledger = r.save.ledger;
     chronicle = [...r.save.chronicle, ...chronicleStart(r.save.state, r.save.chronicle)];
     scars = { ...r.save.scars };

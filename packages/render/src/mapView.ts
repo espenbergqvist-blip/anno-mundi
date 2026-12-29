@@ -19,21 +19,36 @@ import {
   zoomAt,
   type Camera,
   type Lod,
+  type VisibleChunk,
 } from './camera.ts';
 import { paintChunk } from './chunkPainter.ts';
-import { drawMinimapBase, drawMinimapView, minimapToTile, paintUnknown } from './minimap.ts';
+import {
+  drawMinimapBase,
+  drawMinimapView,
+  minimapToTile,
+  mixMinimap,
+  paintUnknown,
+  UNCHARTED_RGB,
+} from './minimap.ts';
 import { createChartLayer } from './chartLayer.ts';
 import {
   NO_SNOW_LEVELS,
-  paintPoliticalChunk,
   paintSnowChunk,
   paintSnowWorld,
   snowKey,
-  type PoliticalPatterns,
   type SnowLevels,
 } from './snow.ts';
-import { patternInk } from './patterns.ts';
-import { sameBytes, sameUnknown } from './same.ts';
+import {
+  browserDrawsOnProcessor,
+  drawnPlainly,
+  sharpness,
+  softwareDrawn,
+  type GraphicsLevel,
+} from './graphics.ts';
+import { namesThatFit, type NameWish } from './names.ts';
+import { packTint, paintTint, TintPieces } from './tint.ts';
+import { surplus } from './pieces.ts';
+import { sameBytes, sameData, sameUnknown } from './same.ts';
 import type {
   AgentMarker,
   ArmyMarker,
@@ -65,6 +80,11 @@ export interface MapViewOptions {
    * keys are WASD and the arrows, + and −, [ and ], Page Up and Page Down.
    */
   cameraKey?: ((e: KeyboardEvent) => CameraKey | null) | undefined;
+  /**
+   * The graphics level to begin with (2D map, speed pass 5): edges are smoothed or not from the
+   * start on, the rest follows `setGraphics`. Without it, as 'high'.
+   */
+  graphics?: GraphicsLevel | undefined;
 }
 
 /** Camera actions the map views handle themselves. Turning and tilting are 3D-only. */
@@ -114,6 +134,8 @@ export interface MapView {
   setPathPreview(path: PathPreview | null): void;
   /** Tests: how much of a route preview is drawn (0 = none). */
   debugPath?(): number;
+  /** Tests: how often each layer of the 2D map has been laid out. */
+  debugLayouts?(): Readonly<Record<string, number>>;
   /** Agents on the map (Phase 4). */
   setAgents(agents: readonly AgentMarker[]): void;
   setSelectedAgent(id: string | null): void;
@@ -172,7 +194,7 @@ export interface MapView {
   ): void;
   /** Keyboard pan speed in percent of normal (Phase 8 settings). */
   setScrollSpeed(pct: number): void;
-  /** 3D map (graphics pass): the graphics level; the 2D map ignores it. */
+  /** The graphics level (graphics pass); on the 2D map only 'low' differs (speed pass 5). */
   setGraphics?(level: 'auto' | 'high' | 'medium' | 'low'): void;
   /** Phase 10b: trade routes (3D map only; the 2D map ignores them). */
   setTradeRoutes?(routes: readonly TradeRouteView[] | null): void;
@@ -197,7 +219,10 @@ export interface MapView {
 }
 
 const MAX_NEW_TEXTURES_PER_FRAME = 1;
-/** Texture cache caps per level (about 50 MB of mid and 64 MB of near textures). */
+/**
+ * Texture cache caps per level (about 50 MB of mid and 64 MB of near textures). A screen that needs
+ * more has them all.
+ */
 const CACHE_LIMIT: Readonly<Record<Lod, number>> = { far: Infinity, mid: 88, near: 16 };
 const PAN_SPEED_PX = 700;
 const HIT_RADIUS_PX = 14;
@@ -215,6 +240,26 @@ const POLITICAL_SNOW_ALPHA = 0.3;
 const LABEL_MIN_PPT = 9;
 
 /**
+ * What is laid out on the map, each on its own (speed pass 5): when the camera leaves the area laid
+ * out, or when something of its own is new. One flag stood for them all before: a new route under
+ * the pointer placed all 800 towns in view again and chose their names anew.
+ */
+const LAYERS = [
+  'ground',
+  'tint',
+  'snow',
+  'shoals',
+  'fog',
+  'alerts',
+  'towns',
+  'route',
+  'armies',
+  'agents',
+  'minimap',
+] as const;
+type Layer = (typeof LAYERS)[number];
+
+/**
  * How the drawing works: everything on the map lives in one PixiJS render
  * group whose position is the camera. Panning only moves that group (applied
  * on the GPU), so chunk sprites and markers are laid out again only when the
@@ -224,13 +269,15 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   const { map } = opts;
   const world = { cols: map.cols, rows: map.rows };
   const app = new Application();
+  /** Speed pass 5: at Low, one image point per screen point and no smoothing (graphics.ts). */
+  let plain = drawnPlainly(opts.graphics ?? 'high', browserDrawsOnProcessor);
   await app.init({
     resizeTo: host,
     background: '#10243f',
-    antialias: true,
+    antialias: !plain,
     preference: 'webgl',
     autoDensity: true,
-    resolution: Math.min(2, window.devicePixelRatio || 1),
+    resolution: sharpness(plain, window.devicePixelRatio),
     // The map finds what is under the pointer itself (speed pass 4: Pixi searched all its 9,000
     // dots and names at every movement of the mouse, for nothing).
     eventFeatures: { move: false, globalMove: false, click: false, wheel: false },
@@ -244,8 +291,14 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   app.canvas.tabIndex = 0;
 
   const worldGroup = new Container({ isRenderGroup: true });
+  /**
+   * Speed pass 5: when one thing in a render group changes its shape, Pixi lists the whole group
+   * anew and sends all of it to the graphics chip. What changes on its own is therefore a group of
+   * its own: a new route, or the pulsing ring of a siege, took all towns and names with it.
+   */
+  const ownGroup = () => new Container({ isRenderGroup: true });
   const tiles = new Container();
-  const markerLayer = new Container();
+  const markerLayer = ownGroup();
   // Two snow layers so a season change can cross-fade from the old snow to the new.
   const snowLayers = [new Container(), new Container()] as const;
   const politicalLayer = new Container();
@@ -253,14 +306,16 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   const snowGroup = new Container();
   snowGroup.addChild(snowLayers[0], snowLayers[1]);
   const pathLayer = new Graphics();
+  const routeLayer = ownGroup();
+  routeLayer.addChild(pathLayer);
   const causewayLayer = new Graphics();
-  const armyLayer = new Container();
-  const agentLayer = new Container();
+  const armyLayer = ownGroup();
+  const agentLayer = ownGroup();
   const fogLayer = new Container();
   /** Owner request (6 December 2026): never-known ground as an old chart (chartLayer.ts). */
   const chart = createChartLayer(map.cols, map.rows);
   /** Sieges and fresh captures, drawn over the city dots and animated (owner request, Phase 7). */
-  const alertLayer = new Container();
+  const alertLayer = ownGroup();
   worldGroup.addChild(
     tiles,
     politicalLayer,
@@ -270,7 +325,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     chart.container,
     alertLayer,
     markerLayer,
-    pathLayer,
+    routeLayer,
     armyLayer,
     agentLayer,
   );
@@ -287,7 +342,11 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     world,
   );
   let cameraMoved = true;
-  let layoutDirty = true;
+  /** The layers to lay out in the next picture. */
+  const due = new Set<Layer>(LAYERS);
+  const redo = (...layers: readonly Layer[]): void => {
+    for (const l of layers) due.add(l);
+  };
 
   // ---- Chunk textures, cached per level of detail ----
   const textures = new Map<string, Texture>();
@@ -317,16 +376,9 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     if (lod !== 'far') {
       const order = lruOrder[lod];
       order.push(k);
-      // Evict least-recently-used textures, but never one that is on screen.
-      for (let i = 0; order.length > CACHE_LIMIT[lod] && i < order.length;) {
-        const old = order[i]!;
-        const oldTex = textures.get(old);
-        if (oldTex && inUse.has(oldTex)) {
-          i++;
-          continue;
-        }
-        order.splice(i, 1);
-        oldTex?.destroy(true);
+      const needed = (key: string) => inUse.has(textures.get(key)!);
+      for (const old of surplus(order, CACHE_LIMIT[lod], needed)) {
+        textures.get(old)?.destroy(true);
         textures.delete(old);
       }
     }
@@ -340,6 +392,13 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     for (let wx = 0; wx < chunkCols; wx++) create(wx, cy, 'far');
   }
 
+  /** How far a piece is from the middle of the view, in pieces. */
+  function distance(wx: number, cy: number): number {
+    const dxRaw = Math.abs(wx + 0.5 - cam.cx / CHUNK);
+    const dx = Math.min(dxRaw, chunkCols - dxRaw);
+    return Math.max(dx, Math.abs(cy + 0.5 - cam.cy / CHUNK));
+  }
+
   /**
    * Quiet-frame warm-up: builds the missing mid-detail chunk nearest the view
    * (within about two screens), so pans rarely wait. Returns false when nothing
@@ -347,16 +406,12 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
    */
   function warmOne(): boolean {
     if (lruOrder.mid.length >= CACHE_LIMIT.mid - 8) return false;
-    const cx = cam.cx / CHUNK;
-    const cyc = cam.cy / CHUNK;
     const reach = (cam.screenW / cam.ppt / CHUNK) * 1.5 + 1;
     let best: { wx: number; cy: number; d: number } | null = null;
     for (let cy = 0; cy < chunkRows; cy++) {
       for (let wx = 0; wx < chunkCols; wx++) {
         if (textures.has(keyOf(wx, cy, 'mid'))) continue;
-        const dxRaw = Math.abs(wx + 0.5 - cx);
-        const dx = Math.min(dxRaw, chunkCols - dxRaw);
-        const d = Math.max(dx, Math.abs(cy + 0.5 - cyc));
+        const d = distance(wx, cy);
         if (d <= reach && (!best || d < best.d)) best = { wx, cy, d };
       }
     }
@@ -369,8 +424,9 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   // Group coordinates are pixels relative to tile x = originX (a whole number of world widths).
   let originX = 0;
   let layoutKey = '';
-  let texturesPending = false;
-  const spritePool: Sprite[] = [];
+  /** The pieces of the area laid out. */
+  let chunks: VisibleChunk[] = [];
+  const tilePool: Sprite[] = [];
 
   interface LayoutRange {
     left: number;
@@ -394,10 +450,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     };
   }
 
-  function layoutTiles(range: LayoutRange): void {
-    const lod = lodFor(cam.ppt);
-    let budget = MAX_NEW_TEXTURES_PER_FRAME;
-    texturesPending = false;
+  function chunksIn(range: LayoutRange): VisibleChunk[] {
     const wide: Camera = {
       ...cam,
       cx: (range.left + range.right) / 2,
@@ -405,40 +458,64 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       screenW: (range.right - range.left) * cam.ppt,
       screenH: (range.bottom - range.top) * cam.ppt - 1,
     };
-    const chunks = visibleChunks(wide, world);
+    return visibleChunks(wide, world);
+  }
+
+  /** Shows the pieces that have a texture, a sprite each; `pool` grows in `layer` as needed. */
+  function placeChunks(
+    pool: Sprite[],
+    layer: Container,
+    textureOf: (ch: VisibleChunk) => Texture | null,
+  ): void {
+    let n = 0;
+    for (const ch of chunks) {
+      const tex = textureOf(ch);
+      if (!tex) continue;
+      let sprite = pool[n];
+      if (!sprite) {
+        sprite = new Sprite();
+        pool.push(sprite);
+        layer.addChild(sprite);
+      }
+      const x0 = Math.round((ch.x - originX) * cam.ppt);
+      const y0 = Math.round(ch.cy * CHUNK * cam.ppt);
+      const rowsInChunk = Math.min(CHUNK, map.rows - ch.cy * CHUNK);
+      sprite.texture = tex;
+      sprite.visible = true;
+      sprite.position.set(x0, y0);
+      sprite.width = Math.round((ch.x + ch.width - originX) * cam.ppt) - x0;
+      sprite.height = Math.round((ch.cy * CHUNK + rowsInChunk) * cam.ppt) - y0;
+      n++;
+    }
+    for (let k = n; k < pool.length; k++) pool[k]!.visible = false;
+  }
+
+  function layoutTiles(): void {
+    const lod = lodFor(cam.ppt);
+    let budget = MAX_NEW_TEXTURES_PER_FRAME;
     inUse.clear();
-    chunks.forEach((ch, n) => {
+    // (Speed pass 5: all that the area needs is protected before a new piece pushes an old one out.
+    // On a screen that needs more pieces than are kept, each new one pushed out the next, for good.)
+    for (const ch of chunks) {
+      const tex = textures.get(keyOf(ch.wx, ch.cy, lod));
+      if (tex) inUse.add(tex);
+    }
+    placeChunks(tilePool, tiles, (ch) => {
       let tex = cached(ch.wx, ch.cy, lod);
       if (!tex && budget > 0) {
         tex = create(ch.wx, ch.cy, lod);
         budget--;
       }
       if (!tex) {
-        texturesPending = true;
+        redo('ground');
         tex = cached(ch.wx, ch.cy, 'mid') ?? cached(ch.wx, ch.cy, 'far')!;
       }
-      let sprite = spritePool[n];
-      if (!sprite) {
-        sprite = new Sprite();
-        spritePool.push(sprite);
-        tiles.addChild(sprite);
-      }
-      sprite.visible = true;
-      sprite.texture = tex;
       inUse.add(tex);
-      const x0 = Math.round((ch.x - originX) * cam.ppt);
-      const y0 = Math.round(ch.cy * CHUNK * cam.ppt);
-      const rowsInChunk = Math.min(CHUNK, map.rows - ch.cy * CHUNK);
-      sprite.position.set(x0, y0);
-      sprite.width = Math.round((ch.x + ch.width - originX) * cam.ppt) - x0;
-      sprite.height = Math.round((ch.cy * CHUNK + rowsInChunk) * cam.ppt) - y0;
+      return tex;
     });
-    for (let n = chunks.length; n < spritePool.length; n++) spritePool[n]!.visible = false;
     // Textures replaced by refreshRivers go once no sprite shows them.
     for (let i = retired.length - 1; i >= 0; i--)
       if (!inUse.has(retired[i]!)) retired.splice(i, 1)[0]!.destroy(true);
-    layoutSnow(chunks);
-    layoutPolitical(chunks);
   }
 
   // ---- Snow ----
@@ -448,7 +525,6 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   let snowCurrent: 0 | 1 = 0;
   let snowFadeStart = -1;
   const SNOW_FADE_MS = 1400;
-  let laidOutChunks: ReturnType<typeof visibleChunks> = [];
 
   function snowTexture(wx: number, cy: number, l: SnowLevels): Texture | null {
     const key = `${wx}:${cy}:${snowKey(l)}`;
@@ -465,96 +541,48 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     return snowTextures.get(key) ?? null;
   }
 
-  function layoutSnow(chunks: ReturnType<typeof visibleChunks>): void {
-    laidOutChunks = chunks;
-    for (const layer of [0, 1] as const) {
-      const pool = snowPools[layer];
-      let n = 0;
-      for (const ch of chunks) {
-        const tex = snowTexture(ch.wx, ch.cy, snowState[layer]);
-        if (!tex) continue;
-        let sprite = pool[n];
-        if (!sprite) {
-          sprite = new Sprite();
-          pool.push(sprite);
-          snowLayers[layer].addChild(sprite);
-        }
-        const x0 = Math.round((ch.x - originX) * cam.ppt);
-        const y0 = Math.round(ch.cy * CHUNK * cam.ppt);
-        const rowsInChunk = Math.min(CHUNK, map.rows - ch.cy * CHUNK);
-        sprite.texture = tex;
-        sprite.visible = true;
-        sprite.position.set(x0, y0);
-        sprite.width = Math.round((ch.x + ch.width - originX) * cam.ppt) - x0;
-        sprite.height = Math.round((ch.cy * CHUNK + rowsInChunk) * cam.ppt) - y0;
-        n++;
-      }
-      for (let k = n; k < pool.length; k++) pool[k]!.visible = false;
-    }
+  function layoutSnow(): void {
+    for (const layer of [0, 1] as const)
+      placeChunks(snowPools[layer], snowLayers[layer], (ch) =>
+        snowTexture(ch.wx, ch.cy, snowState[layer]),
+      );
   }
 
   // ---- Political tint ----
-  let politicalRgba: (readonly [number, number, number, number] | null)[] | null = null;
-  let politicalVersion = 0;
-  // Phase 12b: realm patterns (colour-blind mode), painted at more pixels per tile when near.
-  let politicalPatterns: PoliticalPatterns | null = null;
-  const politicalTextures = new Map<string, Texture | null>();
-  const politicalPool: Sprite[] = [];
-  /** Pattern pixels per tile at this zoom: fine marks near, tile-sized marks far out. */
-  const patternScale = () => (cam.ppt >= 12 ? 4 : cam.ppt >= 4 ? 2 : 1);
-  function politicalTexture(wx: number, cy: number): Texture | null {
-    const key = `${politicalVersion}:${wx}:${cy}`;
-    if (!politicalTextures.has(key)) {
-      const canvas = politicalRgba
-        ? paintPoliticalChunk(map, wx, cy, politicalRgba, politicalPatterns)
-        : null;
-      let tex: Texture | null = null;
-      if (canvas) {
-        tex = Texture.from(canvas);
-        tex.source.scaleMode = 'nearest';
-        app.renderer.texture.initSource(tex.source);
-      }
-      politicalTextures.set(key, tex);
-    }
-    return politicalTextures.get(key) ?? null;
+  interface TintTexture {
+    canvas: HTMLCanvasElement;
+    tex: Texture;
   }
-  function layoutPolitical(chunks: ReturnType<typeof visibleChunks>): void {
-    let n = 0;
-    // Patterns change resolution with the zoom: the old textures go (they repaint on demand).
-    if (politicalPatterns && politicalPatterns.scale !== patternScale()) {
-      for (const t of politicalTextures.values()) t?.destroy(true);
-      politicalTextures.clear();
-      politicalVersion++;
-      politicalPatterns = { ...politicalPatterns, scale: patternScale() };
-    }
-    if (politicalRgba) {
-      for (const ch of chunks) {
-        const tex = politicalTexture(ch.wx, ch.cy);
-        if (!tex) continue;
-        let sprite = politicalPool[n];
-        if (!sprite) {
-          sprite = new Sprite();
-          politicalPool.push(sprite);
-          politicalLayer.addChild(sprite);
-        }
-        const x0 = Math.round((ch.x - originX) * cam.ppt);
-        const y0 = Math.round(ch.cy * CHUNK * cam.ppt);
-        const rowsInChunk = Math.min(CHUNK, map.rows - ch.cy * CHUNK);
-        sprite.texture = tex;
-        sprite.visible = true;
-        sprite.position.set(x0, y0);
-        sprite.width = Math.round((ch.x + ch.width - originX) * cam.ppt) - x0;
-        sprite.height = Math.round((ch.cy * CHUNK + rowsInChunk) * cam.ppt) - y0;
-        n++;
+  const tints = new TintPieces<TintTexture>(
+    map,
+    (piece, tint, scale, old) => {
+      const canvas = paintTint(map, piece, tint, scale, old?.canvas);
+      if (!canvas) return null;
+      if (old) {
+        old.tex.source.update();
+        return old;
       }
-    }
-    for (let k = n; k < politicalPool.length; k++) politicalPool[k]!.visible = false;
+      const tex = Texture.from(canvas);
+      tex.source.scaleMode = 'nearest';
+      app.renderer.texture.initSource(tex.source);
+      return { canvas, tex };
+    },
+    (old) => old.tex.destroy(true),
+  );
+  const tintPool: Sprite[] = [];
+  const pieceOf = (ch: VisibleChunk) => ch.cy * chunkCols + ch.wx;
+  function layoutTint(): void {
+    // The pieces nearest the middle of the view first, should they take more than one picture.
+    const near = [...chunks].sort((a, b) => distance(a.wx, a.cy) - distance(b.wx, b.cy));
+    if (tints.work([...new Set(near.map(pieceOf))], cam.ppt, performance.now())) redo('tint');
+    placeChunks(tintPool, politicalLayer, (ch) => tints.at(pieceOf(ch))?.tex ?? null);
   }
 
   let minimapSnow: HTMLCanvasElement | null = null;
   function updateMinimapSnow(): void {
     const l = snowState[snowCurrent];
     minimapSnow = l.north < 0 && l.south < 0 ? null : paintSnowWorld(map, l);
+    remixMinimap();
   }
 
   function stepSnowFade(now: number): void {
@@ -572,10 +600,20 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     dot: Graphics;
     label: BitmapText;
     labelText: string;
+    /** The name's size on the map, measured when its text changes. */
+    width: number;
+    height: number;
+    chosen: boolean;
   }
-  const markerPool: MarkerSprite[] = [];
+  /**
+   * A dot and a name for every town, by its place in the list, and another set for each further
+   * copy of the world in view. (Speed pass 5: three sets were made at the start, though most
+   * screens never show a town twice; and handed out anew as towns came into view, so that a pan
+   * gave most dots and names to another town.)
+   */
+  const markerSets: MarkerSprite[][] = [[]];
   /** Group-space positions of laid-out marker copies, for hit testing. */
-  const placed: { id: string; gx: number; gy: number }[] = [];
+  const placed: { id: string; gx: number; gy: number; ms: MarkerSprite }[] = [];
 
   BitmapFont.install({
     name: LABEL_FONT,
@@ -622,94 +660,100 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       dot: new Graphics(),
       label: new BitmapText({ text: '', style: { fontFamily: LABEL_FONT, fontSize: 13 } }),
       labelText: '',
+      width: 0,
+      height: 0,
+      chosen: false,
     };
     ms.label.anchor.set(0.5, 0);
     ms.dot.visible = false;
     ms.label.visible = false;
-    markerPool.push(ms);
-    markerLayer.addChild(ms.dot, ms.label);
     return ms;
   }
 
-  // Phase 9 (denser world): names that would overlap a more important name are hidden until the
-  // player zooms in. A spatial hash of 64-pixel cells keeps this linear in the visible names.
-  const wanted: { ms: MarkerSprite; prio: number; order: number }[] = [];
-  const LABEL_CELL = 64;
-  function placeLabels(list: typeof wanted): void {
-    list.sort((a, b) => b.prio - a.prio || a.order - b.order);
-    const cells = new Map<number, { x0: number; y0: number; x1: number; y1: number }[]>();
-    const key = (cx: number, cy: number) => cx * 100003 + cy;
-    for (const w of list) {
-      const l = w.ms.label;
-      const half = l.width / 2 + 2;
-      const box = { x0: l.x - half, y0: l.y - 1, x1: l.x + half, y1: l.y + l.height + 1 };
-      const cx0 = Math.floor(box.x0 / LABEL_CELL);
-      const cx1 = Math.floor(box.x1 / LABEL_CELL);
-      const cy0 = Math.floor(box.y0 / LABEL_CELL);
-      const cy1 = Math.floor(box.y1 / LABEL_CELL);
-      let free = true;
-      for (let cx = cx0; cx <= cx1 && free; cx++)
-        for (let cy = cy0; cy <= cy1 && free; cy++)
-          for (const o of cells.get(key(cx, cy)) ?? [])
-            if (box.x0 < o.x1 && box.x1 > o.x0 && box.y0 < o.y1 && box.y1 > o.y0) {
-              free = false;
-              break;
-            }
-      if (!free) continue;
-      l.visible = true;
-      for (let cx = cx0; cx <= cx1; cx++)
-        for (let cy = cy0; cy <= cy1; cy++) {
-          const k = key(cx, cy);
-          const arr = cells.get(k);
-          if (arr) arr.push(box);
-          else cells.set(k, [box]);
-        }
-    }
+  /** Makes the dots and names that are missing to show every town `copies` times. */
+  function growMarkers(copies: number): void {
+    while (markerSets.length < copies) markerSets.push([]);
+    let made = false;
+    for (const set of markerSets)
+      while (set.length < markers.length) {
+        set.push(newMarkerSprite());
+        made = true;
+      }
+    if (!made) return;
+    // Drawn in the order of the list, a town's copies one after the other: where the world begins
+    // again two different copies lie side by side.
+    markerLayer.removeChildren();
+    for (let i = 0; i < markerSets[0]!.length; i++)
+      for (const set of markerSets) {
+        const ms = set[i];
+        if (ms) markerLayer.addChild(ms.dot, ms.label);
+      }
   }
 
+  const wanted: (NameWish & { label: BitmapText })[] = [];
   function layoutMarkers(range: LayoutRange): void {
     placed.length = 0;
     const showLabels = cam.ppt >= LABEL_MIN_PPT;
     const sizeStep = Math.min(4, Math.floor(cam.ppt / 16));
-    let n = 0;
-    for (const m of markers) {
+    markers.forEach((m, i) => {
       const x = m.col + 0.5;
       const first = x + Math.ceil((range.left - x) / map.cols) * map.cols;
+      const isSel = m.id === selected;
+      let copy = 0;
       for (let wx = first; wx < range.right; wx += map.cols) {
-        const ms = markerPool[n] ?? newMarkerSprite();
-        const isSel = m.id === selected;
+        if (!markerSets[copy]?.[i]) growMarkers(copy + 1);
+        const ms = markerSets[copy]![i]!;
+        copy++;
         const ctx = dotContext(m.color, m.major, isSel, sizeStep);
         if (ms.dot.context !== ctx) ms.dot.context = ctx;
         const gx = (wx - originX) * cam.ppt;
         const gy = (m.row + 0.5) * cam.ppt;
         ms.dot.position.set(gx, gy);
         ms.dot.visible = true;
+        placed.push({ id: m.id, gx, gy, ms });
+        if (!showLabels && !isSel && !m.major) {
+          ms.label.visible = false;
+          continue;
+        }
         // Phase 19: a small gem after the name of a town with a wonder, filled once it is finished.
         const name = m.wonder ? `${m.label} ${m.wonder.done ? '◆' : '◇'}` : m.label;
         if (ms.labelText !== name) {
           ms.label.text = name;
           ms.labelText = name;
+          ms.width = ms.label.width;
+          ms.height = ms.label.height;
         }
-        ms.label.position.set(gx, gy + (m.major ? 6 : 4.5) + sizeStep + 2);
-        ms.label.visible = false;
-        ms.label.tint = isSel ? 0xffe9a8 : 0xffffff;
-        if (showLabels || isSel || m.major)
-          wanted.push({
-            ms,
-            prio: (isSel ? 1000 : 0) + (m.major ? 100 : 0) + (m.rank ?? 0),
-            order: n,
-          });
-        placed.push({ id: m.id, gx, gy });
-        n++;
+        if (ms.chosen !== isSel) {
+          ms.chosen = isSel;
+          ms.label.tint = isSel ? 0xffe9a8 : 0xffffff;
+        }
+        const y = gy + (m.major ? 6 : 4.5) + sizeStep + 2;
+        ms.label.position.set(gx, y);
+        wanted.push({
+          label: ms.label,
+          x: gx,
+          y,
+          width: ms.width,
+          height: ms.height,
+          prio: (isSel ? 1000 : 0) + (m.major ? 100 : 0) + (m.rank ?? 0),
+        });
       }
-    }
-    placeLabels(wanted);
+      for (; copy < markerSets.length; copy++) hideMarker(markerSets[copy]![i]);
+    });
+    // Phase 9 (denser world): names that would overlap a more important name are hidden until the
+    // player zooms in. (Speed pass 5: names.ts chooses first; most keep the answer they had.)
+    const shown = namesThatFit(wanted);
+    wanted.forEach((w, k) => {
+      w.label.visible = shown[k] === 1;
+    });
     wanted.length = 0;
-    for (let k = n; k < markerPool.length; k++) {
-      markerPool[k]!.dot.visible = false;
-      markerPool[k]!.label.visible = false;
-    }
-    layoutAlerts(range, sizeStep);
+    for (const set of markerSets)
+      for (let i = markers.length; i < set.length; i++) hideMarker(set[i]);
+  }
+  function hideMarker(ms: MarkerSprite | undefined): void {
+    if (!ms) return;
+    ms.dot.visible = false;
+    ms.label.visible = false;
   }
 
   // ---- Sieges and captures (owner request, Phase 7) ----
@@ -787,8 +831,33 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     }
     return ctx;
   }
-  const siegeContexts = new Map<string, GraphicsContext>();
-  function layoutAlerts(range: LayoutRange, sizeStep: number): void {
+  /** The ring that flashes in the new owner's colour. */
+  function flashContext(r: number, color: string): GraphicsContext {
+    return new GraphicsContext().circle(0, 0, r + 2).stroke({ color, width: 5 });
+  }
+  const alertContexts = new Map<string, GraphicsContext>();
+  function alertContext(kind: AlertSprite['kind'], r: number, color: string): GraphicsContext {
+    // (Speed pass 5: the flash too has shapes of its own. It was drawn into whatever shape the mark
+    // before it had used, which spoilt the crossed swords of every other siege until a reload.)
+    const key = kind === 'flash' ? `${kind}|${r}|${color}` : `${kind}|${r}`;
+    let ctx = alertContexts.get(key);
+    if (!ctx) {
+      ctx =
+        kind === 'siege'
+          ? siegeContext(r)
+          : kind === 'riot'
+            ? riotContext(r)
+            : kind === 'content'
+              ? contentContext(r)
+              : kind === 'flash'
+                ? flashContext(r, color)
+                : rippleContext(r);
+      alertContexts.set(key, ctx);
+    }
+    return ctx;
+  }
+  function layoutAlerts(range: LayoutRange): void {
+    const sizeStep = Math.min(4, Math.floor(cam.ppt / 16));
     let n = 0;
     const now = performance.now();
     for (const m of markers) {
@@ -816,28 +885,9 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
           a.kind = kind;
           a.g.scale.set(1);
           a.g.alpha = 1;
-          if (kind === 'flash') {
-            a.g
-              .clear()
-              .circle(0, 0, r + 2)
-              .stroke({ color: m.flash!, width: 5 });
-            a.g.label = m.id;
-          } else {
-            const key = `${kind}|${r}`;
-            let ctx = siegeContexts.get(key);
-            if (!ctx) {
-              ctx =
-                kind === 'siege'
-                  ? siegeContext(r)
-                  : kind === 'riot'
-                    ? riotContext(r)
-                    : kind === 'content'
-                      ? contentContext(r)
-                      : rippleContext(r);
-              siegeContexts.set(key, ctx);
-            }
-            a.g.context = ctx;
-          }
+          if (kind === 'flash') a.g.label = m.id;
+          const ctx = alertContext(kind, r, m.flash ?? '');
+          if (a.g.context !== ctx) a.g.context = ctx;
           a.g.position.set(gx, gy);
           a.g.visible = true;
           n++;
@@ -871,34 +921,44 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         a.g.scale.set(1 + t * 0.8);
       }
     }
-    if (expired) layoutDirty = true;
+    if (expired) redo('alerts');
   }
+
+  const layouts: Readonly<Record<Layer, (range: LayoutRange) => void>> = {
+    ground: layoutTiles,
+    tint: layoutTint,
+    snow: layoutSnow,
+    shoals: layoutCauseways,
+    fog: layoutFog,
+    alerts: layoutAlerts,
+    towns: layoutMarkers,
+    route: layoutPath,
+    armies: layoutArmies,
+    agents: layoutAgents,
+    minimap: layoutMinimap,
+  };
+  /** How often each layer has been laid out (tests). */
+  const laidOut = Object.fromEntries(LAYERS.map((l) => [l, 0])) as Record<Layer, number>;
 
   function frame(): void {
     const range = layoutRange();
     const key = `${lodFor(cam.ppt)}|${cam.ppt}|${range.left}|${range.right}|${range.top}|${range.bottom}`;
-    if (layoutDirty || texturesPending || key !== layoutKey) {
-      originX = Math.floor(range.left / map.cols) * map.cols;
-      layoutTiles(range);
-      layoutMarkers(range);
-      layoutArmies(range);
-      layoutAgents(range);
-      layoutFog(range);
-      layoutPath(range);
-      layoutCauseways(range);
+    if (key !== layoutKey) {
       layoutKey = key;
-      layoutDirty = false;
-    } else if (armiesGliding || glides.size) {
-      // Phase 17a (M3): only the armies and agents move while one glides.
-      layoutArmies(range);
-      layoutAgents(range);
+      originX = Math.floor(range.left / map.cols) * map.cols;
+      chunks = chunksIn(range);
+      redo(...LAYERS);
+    }
+    for (const l of LAYERS) {
+      // (One that is not finished, such as ground still to be painted, asks again for itself.)
+      if (!due.delete(l)) continue;
+      laidOut[l]++;
+      layouts[l](range);
     }
     worldGroup.position.set(
       Math.round(-(viewLeft(cam) - originX) * cam.ppt),
       Math.round(-viewTop(cam) * cam.ppt),
     );
-    if (minimap && minimapBase)
-      drawMinimapView(minimap, minimapBase, minimapSnow, cam, world, minimapUnknown);
   }
 
   function screenOf(p: { gx: number; gy: number }): { x: number; y: number } {
@@ -907,13 +967,11 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
 
   /** Review 8a (14 December 2026): the town whose shown name plate is under the pointer. */
   function labelHit(x: number, y: number): string | null {
-    for (let k = 0; k < placed.length; k++) {
-      const l = markerPool[k]?.label;
-      if (!l?.visible) continue;
-      const s = screenOf({ gx: l.x, gy: l.y });
-      const half = l.width / 2 + 2;
-      if (x >= s.x - half && x <= s.x + half && y >= s.y - 1 && y <= s.y + l.height + 1)
-        return placed[k]!.id;
+    for (const { id, ms } of placed) {
+      if (!ms.label.visible) continue;
+      const s = screenOf({ gx: ms.label.x, gy: ms.label.y });
+      const half = ms.width / 2 + 2;
+      if (x >= s.x - half && x <= s.x + half && y >= s.y - 1 && y <= s.y + ms.height + 1) return id;
     }
     return null;
   }
@@ -934,6 +992,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
 
   // ---- Armies ----
   let armies: readonly ArmyMarker[] = [];
+  /** What the map was last told, with those that are only there while they walk. */
+  let armiesTold: readonly ArmyMarker[] | null = null;
   let selectedArmy: string | null = null;
   interface ArmySprite {
     flag: Graphics;
@@ -1060,12 +1120,10 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       key,
     });
   }
-  let armiesGliding = false;
-  const settlementTiles = new Set<string>();
+  /** The tiles with a town on them. */
+  const townTiles = new Set<number>();
   function layoutArmies(range: LayoutRange): void {
     armyPlaced.length = 0;
-    settlementTiles.clear();
-    for (const m of markers) settlementTiles.add(`${m.col},${m.row}`);
     const size = Math.max(12, Math.min(22, Math.round(cam.ppt * 0.9)));
     let n = 0;
     const now = performance.now();
@@ -1075,7 +1133,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       if (g) gliding = true;
       else if (a.ghost) continue;
       // Armies standing in a settlement are drawn up-left of its dot so both stay clickable.
-      const inTown = !g && settlementTiles.has(`${a.col},${a.row}`);
+      const inTown = !g && townTiles.has(a.row * map.cols + a.col);
       const ox = inTown ? -size * 0.8 : 0;
       const oy = inTown ? -size * 0.8 : -size * 0.3;
       const x = (g ? g.col : a.col) + 0.5;
@@ -1102,7 +1160,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         n++;
       }
     }
-    armiesGliding = gliding;
+    if (gliding) redo('armies');
     for (let k = n; k < armyPool.length; k++) {
       armyPool[k]!.flag.visible = false;
       armyPool[k]!.count.visible = false;
@@ -1111,6 +1169,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
 
   // ---- Agents ----
   let agents: readonly AgentMarker[] = [];
+  let agentsTold: readonly AgentMarker[] | null = null;
   let selectedAgent: string | null = null;
   /** Where each agent was last drawn (they glide along their route like armies). */
   const agentAt = new Map<string, { col: number; row: number }>();
@@ -1143,23 +1202,25 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     let n = 0;
     const now = performance.now();
     for (const a of agents) {
-      const at = glideAt(a.id, now) ?? a;
+      const g = glideAt(a.id, now);
+      if (g) redo('agents');
+      const at = g ?? a;
       const x = at.col + 0.5;
       const first = x + Math.ceil((range.left - x) / map.cols) * map.cols;
       for (let wx = first; wx < range.right; wx += map.cols) {
-        let g = agentPool[n];
-        if (!g) {
-          g = new Graphics();
-          agentPool.push(g);
-          agentLayer.addChild(g);
+        let mark = agentPool[n];
+        if (!mark) {
+          mark = new Graphics();
+          agentPool.push(mark);
+          agentLayer.addChild(mark);
         }
         const ctx = agentContext(a.color, a.id === selectedAgent, size);
-        if (g.context !== ctx) g.context = ctx;
+        if (mark.context !== ctx) mark.context = ctx;
         const gx = (wx - originX) * cam.ppt + size * 0.7;
         const gy = (at.row + 0.5) * cam.ppt + size * 0.7;
-        g.position.set(gx, gy);
-        g.alpha = a.spent && a.id !== selectedAgent ? 0.6 : 1;
-        g.visible = true;
+        mark.position.set(gx, gy);
+        mark.alpha = a.spent && a.id !== selectedAgent ? 0.6 : 1;
+        mark.visible = true;
         agentPlaced.push({ id: a.id, gx, gy });
         n++;
       }
@@ -1375,6 +1436,17 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   let minimapBase: HTMLCanvasElement | null = null;
   /** Phase 17c-3: never-known land, blank on the minimap. */
   let minimapUnknown: HTMLCanvasElement | null = null;
+  /** All of it as one image, but for the frame of the view; null: to be mixed anew. */
+  let minimapGround: HTMLCanvasElement | null = null;
+  function remixMinimap(): void {
+    minimapGround = null;
+    redo('minimap');
+  }
+  function layoutMinimap(): void {
+    if (!minimap || !minimapBase) return;
+    minimapGround ??= mixMinimap(minimapBase, minimapSnow, minimapUnknown);
+    drawMinimapView(minimap, minimapGround, cam, world);
+  }
   let minimapDrag = false;
   const minimapMove = (e: PointerEvent) => {
     if (!minimap || (!minimapDrag && e.type === 'pointermove')) return;
@@ -1521,6 +1593,24 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
 
   // ---- Frame loop and statistics (whole window since the last reset) ----
   let warmPending = true;
+  /** Since when nothing on the map has changed, and the browser's number for the call it owes. */
+  let stillSince = performance.now();
+  let warming = 0;
+  /**
+   * Speed pass 5: a piece of ground around the view, once the map has come to rest and the browser
+   * has time to spare. It used to be one in every picture in which nothing changed, also in the
+   * seconds in which a game is opened.
+   */
+  function warmUp(now: number): void {
+    if (!warmPending || warming || now - stillSince < DRAW_ON_MS) return;
+    const paint = () => {
+      warming = 0;
+      // (The map has moved on meanwhile: later.)
+      if (!cameraMoved && !due.size) warmPending = warmOne();
+    };
+    if ('requestIdleCallback' in window) warming = window.requestIdleCallback(paint);
+    else paint();
+  }
   let frameCount = 0;
   let frameTotalMs = 0;
   let worstFrameMs = 0;
@@ -1531,6 +1621,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   const wake = (): void => {
     drawUntil = performance.now() + DRAW_ON_MS;
   };
+  /** The map is to be drawn sharper or less sharp: in the next picture, for it empties the canvas. */
+  let sharpnessDue = false;
   app.ticker.add((ticker) => {
     const now = performance.now();
     const dt = now - lastFrame;
@@ -1550,15 +1642,24 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       cameraMoved = true;
     }
     stepSnowFade(now);
-    animateAlerts(now);
-    if (cameraMoved || layoutDirty || texturesPending || glides.size) {
+    if (sharpnessDue) {
+      sharpnessDue = false;
+      wake();
+      app.renderer.resize(
+        host.clientWidth,
+        host.clientHeight,
+        sharpness(plain, window.devicePixelRatio),
+      );
+    }
+    if (cameraMoved) redo('minimap');
+    if (due.size) {
       wake();
       frame();
       cameraMoved = false;
       warmPending = true;
-    } else if (warmPending) {
-      warmPending = warmOne();
-    }
+      stillSince = now;
+    } else warmUp(now);
+    animateAlerts(now);
     // Speed pass 4: a still map is not drawn again and again (less heat, and more of a weak
     // processor for the computer realms); the marks of sieges, riots and captures keep moving.
     if (
@@ -1575,18 +1676,26 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   const view: MapView = {
     setMarkers(list) {
       const now = performance.now();
-      for (const m of list) if (m.flash && !flashStart.has(m.id)) flashStart.set(m.id, now);
+      // (A town may fall twice with no other news between: then its flash has another colour.)
+      const last = new Map(markers.map((m) => [m.id, m.flash]));
+      for (const m of list) if (m.flash && m.flash !== last.get(m.id)) flashStart.set(m.id, now);
       for (const id of [...flashStart.keys()])
         if (!list.some((m) => m.id === id && m.flash)) flashStart.delete(id);
       markers = list;
-      while (markerPool.length < list.length * 3) newMarkerSprite();
-      layoutDirty = true;
+      townTiles.clear();
+      for (const m of list) townTiles.add(m.row * map.cols + m.col);
+      growMarkers(1);
+      // (Armies stand beside a town, not on it.)
+      redo('towns', 'alerts', 'armies');
     },
     setSelected(id) {
+      if (id === selected) return;
       selected = id;
-      layoutDirty = true;
+      redo('towns');
     },
     setArmies(list) {
+      if (armiesTold && sameData(armiesTold, list)) return;
+      armiesTold = list;
       // Phase 17a (M3): armies glide along the route they walked (and merged armies walk to the
       // army they joined, then vanish), instead of jumping to their new tile.
       for (const a of list) startGlide(a.id, armyAt.get(a.id), a.trail);
@@ -1596,19 +1705,23 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       // (Speed pass 4: a walk that is over, of an army that is gone, kept the map busy for good.)
       const now = performance.now();
       for (const [id, g] of glides) if (now - g.t0 > g.ms) glides.delete(id);
-      layoutDirty = true;
+      redo('armies');
     },
     setSelectedArmy(id) {
+      if (id === selectedArmy) return;
       selectedArmy = id;
-      layoutDirty = true;
+      redo('armies');
     },
     setPathPreview(p) {
-      if (!p && !path) return;
+      if (sameData(p, path)) return;
       path = p;
-      layoutDirty = true;
+      redo('route');
     },
     debugPath: () => path?.tiles.length ?? 0,
+    debugLayouts: () => laidOut,
     setAgents(list) {
+      if (agentsTold && sameData(agentsTold, list)) return;
+      agentsTold = list;
       const keep = new Set(list.map((a) => a.id));
       for (const id of [...agentAt.keys()])
         if (!keep.has(id)) {
@@ -1620,11 +1733,12 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         agentAt.set(a.id, { col: a.col, row: a.row });
       }
       agents = list;
-      layoutDirty = true;
+      redo('agents');
     },
     setSelectedAgent(id) {
+      if (id === selectedAgent) return;
       selectedAgent = id;
-      layoutDirty = true;
+      redo('agents');
     },
     setFog(vis) {
       // Speed pass 4: most orders change nothing in sight, and nearly none what is known at all.
@@ -1635,6 +1749,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       fogTexture = null;
       if (!before || !vis || !sameUnknown(before, vis)) {
         minimapUnknown = paintUnknown(vis, map.cols, map.rows);
+        remixMinimap();
         chart.setFog(vis);
       }
       if (vis && vis.length === map.cols * map.rows) {
@@ -1644,13 +1759,17 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         const ctx = c.getContext('2d')!;
         const img = ctx.createImageData(map.cols, map.rows);
         // Out of sight: darkened. Never known: the chart layer covers it (and its smooth edge may
-        // leave a sliver of a never-known tile showing, darkened like the rest).
-        for (let i = 0; i < vis.length; i++) if (vis[i] !== 1) img.data[i * 4 + 3] = 95;
+        // leave a sliver of a never-known tile showing, darkened like the rest). A browser without
+        // WebGL cannot draw that layer: there it is blank parchment, as on the small map.
+        const charted = !!(app.renderer as unknown as { gl?: WebGL2RenderingContext }).gl;
+        for (let i = 0; i < vis.length; i++)
+          if (vis[i] === 2 && !charted) img.data.set([...UNCHARTED_RGB, 255], i * 4);
+          else if (vis[i] !== 1) img.data[i * 4 + 3] = 95;
         ctx.putImageData(img, 0, 0);
         fogTexture = Texture.from(c);
         fogTexture.source.scaleMode = 'nearest';
       }
-      layoutDirty = true;
+      redo('fog');
     },
     screenPositionOfAgent(id) {
       for (const p of agentPlaced) {
@@ -1664,32 +1783,22 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       scrollPct = Math.max(10, Math.min(400, pct));
     },
     setPolitical(colors, patterns) {
-      for (const t of politicalTextures.values()) t?.destroy(true);
-      politicalTextures.clear();
-      politicalVersion++;
       // Faint snow over the political view so owner colours stay readable.
       snowGroup.alpha = colors ? POLITICAL_SNOW_ALPHA : 1;
-      politicalRgba = colors
-        ? colors.map((c) => {
-            if (!c) return null;
-            const v = parseInt(c.slice(1), 16);
-            return [(v >> 16) & 255, (v >> 8) & 255, v & 255, 110] as const;
-          })
-        : null;
-      const rgba = politicalRgba;
-      politicalPatterns =
-        rgba && patterns?.some((p) => p !== null)
-          ? {
-              region: [...patterns],
-              ink: rgba.map((c) => (c ? patternInk(c) : null)),
-              scale: patternScale(),
-            }
-          : null;
-      layoutDirty = true;
+      // (Speed pass 5: the same colours again, as after every order with the faith map open.)
+      if (tints.tell(colors ? packTint(colors, patterns) : null)) redo('tint');
+    },
+    setGraphics(level) {
+      const gl = (app.renderer as unknown as { gl?: WebGL2RenderingContext }).gl;
+      const next = drawnPlainly(level, () => !gl || softwareDrawn(gl));
+      if (next === plain) return;
+      plain = next;
+      sharpnessDue = true;
     },
     setCauseways(list) {
+      if (sameData(list, causeways)) return;
       causeways = list;
-      layoutDirty = true;
+      redo('shoals');
     },
     refreshRivers(changed) {
       const keys = new Set<number>();
@@ -1712,7 +1821,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         }
         create(wx, cy, 'far');
       }
-      layoutDirty = true;
+      redo('ground');
     },
     setSnow(levels) {
       if (snowKey(levels) === snowKey(snowState[snowCurrent])) return;
@@ -1720,9 +1829,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       snowState[snowCurrent] = levels;
       snowLayers[snowCurrent].alpha = 0;
       snowFadeStart = performance.now();
-      layoutSnow(laidOutChunks);
       updateMinimapSnow();
-      cameraMoved = true;
+      redo('snow');
     },
     centerOn(col, row, ppt) {
       cam = clampCamera({ ...cam, cx: col + 0.5, cy: row + 0.5, ppt: ppt ?? cam.ppt }, world);
@@ -1743,14 +1851,19 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         minimap.removeEventListener('pointerup', minimapUp);
       }
       minimap = c;
-      // The world image is painted once and kept, however often the canvas is re-attached.
-      if (c && !minimapBase) minimapBase = drawMinimapBase(map);
+      // The world image is made once and kept, however often the canvas is re-attached (speed pass
+      // 5: from the pieces of the far level, which are painted already).
+      if (c && !minimapBase)
+        minimapBase = drawMinimapBase(
+          map,
+          (wx, cy) => cached(wx, cy, 'far')!.source.resource as HTMLCanvasElement,
+        );
       if (c) {
         c.addEventListener('pointerdown', minimapDown);
         c.addEventListener('pointermove', minimapMove);
         c.addEventListener('pointerup', minimapUp);
       }
-      cameraMoved = true;
+      redo('minimap');
     },
     getStats() {
       return {
@@ -1807,22 +1920,18 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
+      if (warming) window.cancelIdleCallback(warming);
       chart.destroy();
       app.destroy(true, { children: true });
       for (const t of textures.values()) t.destroy(true);
       for (const c of dotContexts.values()) c.destroy();
       for (const c of armyContexts.values()) c.destroy();
       for (const c of agentContexts.values()) c.destroy();
+      for (const c of alertContexts.values()) c.destroy();
       fogTexture?.destroy(true);
       for (const t of snowTextures.values()) t?.destroy(true);
+      tints.clear();
     },
   };
-  // Whatever the map is told, it draws.
-  for (const [name, told] of Object.entries(view))
-    if (/^(set|attach|refresh|centerOn|flyTo)/.test(name))
-      (view as unknown as Record<string, unknown>)[name] = (...args: unknown[]) => {
-        wake();
-        return (told as (...a: unknown[]) => unknown).apply(view, args);
-      };
   return view;
 }

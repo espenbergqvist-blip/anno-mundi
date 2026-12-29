@@ -83,11 +83,15 @@ export function SaveDialog({
   );
 }
 
-/** Phase 16a: autosaves by how old they are; other slots by the name the player gave them. */
-export function slotLabel(slot: string): string {
+/**
+ * Phase 16a: autosaves by how old they are; other slots by the name the player gave them. Speed
+ * pass 5: the names of the older autosaves say nothing about their age any more, so they are
+ * numbered by their order among the saves (`newestFirst`).
+ */
+export function slotLabel(slot: string, newestFirst: readonly string[]): string {
   if (slot === 'autosave') return t('load.autosave');
-  const m = /^autosave-(\d)$/.exec(slot);
-  return m ? t('load.autosaveOlder', { n: Number(m[1]) - 1 }) : slot;
+  const n = newestFirst.filter((s) => /^autosave-\d$/.test(s)).indexOf(slot) + 1;
+  return n > 0 ? t('load.autosaveOlder', { n }) : slot;
 }
 
 /**
@@ -101,22 +105,19 @@ export function RecoverDialog({
   onRecover,
   onCancel,
 }: {
+  /** What the save that failed and the good one are called in the lists (`slotLabel`). */
   name: string;
   reason: string;
-  good: { slot: string; turn: number } | null;
+  good: { label: string; turn: number } | null;
   onRecover: () => void;
   onCancel: () => void;
 }) {
   return (
     <Modal title={t('recover.title')} onCancel={onCancel}>
       <p data-testid="recover-text" style={{ overflowWrap: 'anywhere' }}>
-        {t('recover.text', { name: slotLabel(name), reason })}
+        {t('recover.text', { name, reason })}
       </p>
-      <p>
-        {good
-          ? t('recover.offer', { name: slotLabel(good.slot), turn: good.turn })
-          : t('recover.none')}
-      </p>
+      <p>{good ? t('recover.offer', { name: good.label, turn: good.turn }) : t('recover.none')}</p>
       <div className={styles.dialogButtons}>
         <button type="button" className={styles.button} onClick={onCancel}>
           {t('dialog.cancel')}
@@ -136,16 +137,26 @@ export function RecoverDialog({
   );
 }
 
-export interface LoadDialogProps {
-  slots: SaveSlotView[];
-  onLoad: (slot: string) => void;
-  onDelete: (slot: string) => void;
+export interface LoadDialogProps<T extends SaveSlotView> {
+  /** Newest first. */
+  slots: readonly T[];
+  /** The save as it is shown here; `label` is what it is called here. */
+  onLoad: (save: T, label: string) => void;
+  onDelete: (save: T) => void;
   onImport: (file: File) => void;
   onCancel: () => void;
 }
 
-export function LoadDialog({ slots, onLoad, onDelete, onImport, onCancel }: LoadDialogProps) {
-  const [confirming, setConfirming] = useState<string | null>(null);
+export function LoadDialog<T extends SaveSlotView>({
+  slots,
+  onLoad,
+  onDelete,
+  onImport,
+  onCancel,
+}: LoadDialogProps<T>) {
+  // (The save itself: once the list is another, the question is asked again.)
+  const [confirming, setConfirming] = useState<T | null>(null);
+  const names = slots.map((s) => s.slot);
   return (
     <Modal title={t('load.title')} onCancel={onCancel}>
       {slots.length === 0 ? (
@@ -154,28 +165,24 @@ export function LoadDialog({ slots, onLoad, onDelete, onImport, onCancel }: Load
         <ul className={styles.slotList}>
           {slots.map((s) => (
             <li key={s.slot}>
-              <span className={styles.slotName}>{slotLabel(s.slot)}</span>
+              <span className={styles.slotName}>{slotLabel(s.slot, names)}</span>
               <span className={styles.slotMeta}>
                 {s.season ? `${t(`top.season.${s.season}`)} ` : ''}
                 {t('load.row', { year: s.year, turn: s.turn, hash: s.hash })}
               </span>
-              {confirming === s.slot ? (
-                <button type="button" className={styles.danger} onClick={() => onDelete(s.slot)}>
+              {confirming === s ? (
+                <button type="button" className={styles.danger} onClick={() => onDelete(s)}>
                   {t('load.deleteConfirm')}
                 </button>
               ) : (
-                <button
-                  type="button"
-                  className={styles.button}
-                  onClick={() => setConfirming(s.slot)}
-                >
+                <button type="button" className={styles.button} onClick={() => setConfirming(s)}>
                   {t('load.delete')}
                 </button>
               )}
               <button
                 type="button"
                 className={styles.primary}
-                onClick={() => onLoad(s.slot)}
+                onClick={() => onLoad(s, slotLabel(s.slot, names))}
                 data-testid={`load-${s.slot}`}
               >
                 {t('load.confirm')}
@@ -620,22 +627,28 @@ export function SettingsDialog({
           <option value="3d">{t('settings.map3d')}</option>
           <option value="2d">{t('settings.map2d')}</option>
         </select>
+        {/* (Speed pass 5: on the 2D map too, where a slow computer needs Low the most.) */}
+        <label
+          htmlFor="set-graphics"
+          title={value.map === '2d' ? t('settings.graphics2dHint') : undefined}
+        >
+          {t('settings.graphics')}
+        </label>
+        <select
+          id="set-graphics"
+          value={value.graphics}
+          onChange={(e) =>
+            onChange({ ...value, graphics: e.target.value as SettingsView['graphics'] })
+          }
+          data-testid="set-graphics"
+        >
+          <option value="auto">{t('settings.graphicsAuto')}</option>
+          <option value="high">{t('settings.graphicsHigh')}</option>
+          <option value="medium">{t('settings.graphicsMedium')}</option>
+          <option value="low">{t('settings.graphicsLow')}</option>
+        </select>
         {value.map === '3d' && (
           <>
-            <label htmlFor="set-graphics">{t('settings.graphics')}</label>
-            <select
-              id="set-graphics"
-              value={value.graphics}
-              onChange={(e) =>
-                onChange({ ...value, graphics: e.target.value as SettingsView['graphics'] })
-              }
-              data-testid="set-graphics"
-            >
-              <option value="auto">{t('settings.graphicsAuto')}</option>
-              <option value="high">{t('settings.graphicsHigh')}</option>
-              <option value="medium">{t('settings.graphicsMedium')}</option>
-              <option value="low">{t('settings.graphicsLow')}</option>
-            </select>
             <label htmlFor="set-cinematics">{t('settings.cinematics')}</label>
             <input
               id="set-cinematics"

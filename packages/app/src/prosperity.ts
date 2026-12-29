@@ -36,3 +36,15 @@ export function prosperity(
   if (fill >= 0.4) return 2;
   return 1;
 }
+
+/**
+ * The years since a town's sack as the 3D map is told them (speed pass 5). The map builds a town
+ * anew whenever this number changes, and it used to change every turn for ten years, although one
+ * turn more or less can hardly be seen. The first two years, when the town still smoulders, stand
+ * as they are; then the middle of each two years; and from the eighth year nothing, because the
+ * drawn ruin has ended by then (`sackRuin` in settlements.ts).
+ */
+export function ruinYears(years: number): number | undefined {
+  if (years < 2) return years;
+  return years < 8 ? years - (years % 2) + 1 : undefined;
+}

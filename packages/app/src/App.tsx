@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type * as Comlink from 'comlink';
+import * as Comlink from 'comlink';
 import {
   createMapView,
   OPEN_OCEAN,
   RIVER,
+  sameData,
   sameRows,
   TERRAIN_COLORS,
   rgb,
@@ -38,6 +39,10 @@ import {
   LoadDialog,
   MinimapCanvas,
   RegionLabel,
+  DrawnFrom,
+  useWatched,
+  watched,
+  type Watched,
   StoryDialog,
   type StoryView,
   FleetPanel,
@@ -96,8 +101,7 @@ import {
   HostForm,
   JoinForm,
   MultiplayerMenu,
-  PlayersBar,
-  useCountdown,
+  ClockBar,
   type LobbyOptionsView,
   type LobbyView,
   NewGameDialog,
@@ -134,7 +138,6 @@ import {
   type EconomyActions,
   type FactionSummaryView,
   type PlayableFactionView,
-  type SaveSlotView,
   type SettlementView,
   type StatsView,
   type SummaryLineView,
@@ -158,18 +161,25 @@ import {
 } from './pwa.ts';
 import { browserName, buildReport, issueUrl, lastError, onError } from './errorReport.ts';
 import {
-  AUTOSAVE_SLOTS,
+  autosaves,
   defaultSaveName,
   deleteHall,
+  deleteListed,
   deleteSave,
   getHall,
+  getListed,
   getSave,
   listHall,
   listSaves,
   putAutosave,
   putHall,
   putSave,
+  recheckSaves,
+  saveNames,
+  type SaveRow,
+  type StoredSave,
 } from './saves.ts';
+import { browserUnpack } from './browserPack.ts';
 import { drawHallPicture, hallEntry, outcomeArrived } from './hall.ts';
 import { encyclopedia } from './encyclopedia.ts';
 import {
@@ -391,11 +401,11 @@ const factionName = (id: string) =>
   id === 'independent' ? t('settlement.independent') : (factionById.get(id)?.name ?? id);
 
 /** Phase 19: the mark on the name of a town with a wonder. */
-function wonderMark(id: string, now: SettlementLook['monument']): Pick<Marker, 'wonder'> {
+function wonderMark(id: string, done: boolean): Pick<Marker, 'wonder'> {
   const m = monumentOfTown.get(id);
   if (!m) return {};
   const rank = m.rank === 'realm' ? 3 : m.rank === 'regional' ? 2 : 1;
-  return { wonder: { rank, done: now?.stage === 3 } };
+  return { wonder: { rank, done } };
 }
 function momentView(id: string) {
   const m = monumentById.get(id)!;
@@ -843,6 +853,35 @@ function initialScreen(): Screen {
 /** The square under the pointer, and the town whose houses stand there. */
 type HoverTile = { col: number; row: number; town?: { col: number; row: number } };
 
+// ---- Speed pass 5: the page is drawn again as a whole only when it has to be. ----
+
+/** The worker's latest answer, or the one already shown if it says the same. */
+function ifNew<T>(old: T, next: T): T {
+  return sameData(old, next) ? old : next;
+}
+const NO_FLEETS: { id: string; ships: number; capacity: number }[] = [];
+const NOTHING_LISTED: OutlinerView = { armies: [], fleets: [], agents: [], settlements: [] };
+
+/**
+ * The name of the land under the pointer. It watches the pointer by itself, so that crossing a
+ * border draws this label alone.
+ */
+function PointerLabel({ at, dormant }: { at: Watched<number>; dormant?: string[] | undefined }) {
+  const region = useWatched(at);
+  return (
+    <RegionLabel
+      region={
+        region
+          ? // An island whose settlement is still dormant reads as uninhabited (Phase 7).
+            dormant?.includes(regionSettlement[region] ?? '')
+            ? { name: regionInfo[region]?.name ?? '', type: 'uninhabited' }
+            : (regionInfo[region] ?? null)
+          : null
+      }
+    />
+  );
+}
+
 export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<WorkerApi> }) {
   // Phase 17c-1 (J1): rivers that change course, as tile edges on this map.
   const riverTracks = useMemo(
@@ -874,8 +913,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   useEffect(() => {
     if (dialog !== 'save') return setSaveSlots(null);
     let live = true;
-    void listSaves()
-      .then((all) => live && setSaveSlots(all.map((x) => x.slot)))
+    void saveNames()
+      .then((names) => live && setSaveSlots(names))
       .catch(() => live && setSaveSlots([]));
     return () => {
       live = false;
@@ -942,7 +981,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     setColourBlind(next.colourBlind);
     setSettingsState(next);
   }, []);
-  const [slots, setSlots] = useState<SaveSlotView[]>([]);
+  const [slots, setSlots] = useState<SaveRow[]>([]);
+  /** Whether the list of saves is open. */
+  const loadOpen = useRef(false);
+  loadOpen.current = dialog === 'load';
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [mapReady, setMapReady] = useState(false);
@@ -1016,6 +1058,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const stopCinematics = useCallback(() => {
     dropStops();
     wondersTold.current.clear();
+    // (Its cards and notices too: a war of the last game stood over the next one. And towns with
+    // other owners than in the last game are no news.)
+    setWarAlerts([]);
+    setAttacks([]);
+    setFallen([]);
+    setNotices([]);
+    setFlashes({});
+    prevOwners.current = null;
+    prevBesieged.current = [];
   }, [dropStops]);
   useEffect(() => {
     if (screen !== 'game') stopCinematics();
@@ -1029,9 +1080,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [endSeen, setEndSeen] = useState(false);
   const [fleetSel, setFleetSel] = useState<string | null>(null);
   const [fleet, setFleet] = useState<FleetView | null>(null);
-  const [embarkFleets, setEmbarkFleets] = useState<
-    { id: string; ships: number; capacity: number }[]
-  >([]);
+  const [embarkFleets, setEmbarkFleets] = useState(NO_FLEETS);
   const [storyLater, setStoryLater] = useState<string[]>([]);
   const [sanctioned, setSanctioned] = useState<SanctionedView | null>(null);
   const [debug, setDebug] = useState(false);
@@ -1154,7 +1203,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         }
         flash(t('settings.no3d'));
       }
-      return createMapView(host, viewOpts);
+      return createMapView(host, { ...viewOpts, graphics: settings.graphics });
     };
     setMapReady(false);
     void make().then((v) => {
@@ -1363,7 +1412,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     return () => {
       live = false;
     };
-  }, [agentSel, game, worker]);
+  }, [agentSel, game, worker, mapReady]);
 
   // Details of the selected army, refreshed after every change; deselect when it is gone.
   useEffect(() => {
@@ -1382,7 +1431,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     return () => {
       live = false;
     };
-  }, [armySel, game, worker]);
+  }, [armySel, game, worker, mapReady]);
 
   /**
    * What the map was last told about towns, roads and trade (speed pass 4): it is told again only
@@ -1403,7 +1452,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   };
   // Phase 10b: on the 3D map, towns show how they stand now (refreshed after every change).
   const is3d = settings.map === '3d';
-  const looksKey = is3d && game ? `${game.revision}` : '';
+  const looksKey = game ? `${game.revision}` : '';
   useEffect(() => {
     if (!game || !mapReady) return;
     let live = true;
@@ -1411,23 +1460,12 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     // Phase 17c-3: towns never heard of are hidden like unsettled ones.
     const dormant = new Set([...game.dormant, ...game.unknown]);
     const capitals = new Set(game.capitals);
-    void (
-      is3d
-        ? worker.townLooks()
-        : Promise.resolve(
-            {} as Record<
-              string,
-              {
-                tier: number;
-                buildings: Record<string, number>;
-                constructing: boolean;
-                sackedYearsAgo?: number;
-                prosperity?: number;
-                monument?: SettlementLook['monument'];
-              }
-            >,
-          )
-    ).then((now) => {
+    // (The flat map shows no buildings, only whether a wonder is finished.)
+    const asked = Promise.all([
+      is3d ? worker.townLooks() : ({} as Awaited<ReturnType<WorkerApi['townLooks']>>),
+      is3d ? null : worker.finishedWonders(),
+    ]);
+    void asked.then(([now, finished]) => {
       if (!live) return;
       // Everything the signs below are made from.
       const key = JSON.stringify([
@@ -1445,6 +1483,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         settings.wonderMarks,
         settings.colourBlind,
         now,
+        finished,
       ]);
       const last = toldNow();
       if (last.towns === key) return;
@@ -1475,7 +1514,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
               ...(flashes[id] ? { flash: flashes[id] } : {}),
               look: withCapital(liveLook(id, now[id]), capitals.has(id)),
               ...(capitals.has(id) ? { emblem: emblemUrl(owner) } : {}),
-              ...(settings.wonderMarks ? wonderMark(id, now[id]?.monument) : {}),
+              ...(settings.wonderMarks
+                ? wonderMark(id, finished ? finished.includes(id) : now[id]?.monument?.stage === 3)
+                : {}),
             },
           ];
         }),
@@ -1484,7 +1525,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     return () => {
       live = false;
     };
-  }, [ownersKey, besiegedKey, flashes, mapReady, looksKey, settings.wonderMarks]);
+  }, [
+    ownersKey,
+    besiegedKey,
+    flashes,
+    mapReady,
+    looksKey,
+    settings.wonderMarks,
+    settings.colourBlind,
+  ]);
 
   // 3D map: roads, the travellers on every trade route the player can see, and (with the trade
   // view on, R) the routes themselves.
@@ -1581,9 +1630,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       }));
   }, [faiths, game?.unknown]);
 
+  // (Another map, 3D or flat, must be told what is chosen too: hence `mapReady`, as for armies and
+  // agents above.)
   useEffect(() => {
     viewRef.current?.setSelected(selected);
-  }, [selected]);
+  }, [selected, mapReady]);
 
   // Snow follows the season: the hemisphere in winter shows this turn's severity.
   useEffect(() => {
@@ -1641,16 +1692,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   // Fleets the selected army could board (Phase 6b).
   useEffect(() => {
     if (!game || !armySel) {
-      setEmbarkFleets([]);
+      setEmbarkFleets(NO_FLEETS);
       return;
     }
-    void worker.embarkOptions(armySel).then(setEmbarkFleets);
+    void worker.embarkOptions(armySel).then((list) => setEmbarkFleets((old) => ifNew(old, list)));
   }, [game, armySel, worker]);
 
   // Realm events waiting for a choice (Phase 6b), refreshed after every change.
   useEffect(() => {
     if (!game) return;
-    void worker.stories().then(setStories);
+    void worker.stories().then((list) => setStories((old) => ifNew(old, list)));
   }, [game, worker]);
   // Phase 18b: how many cards about religious life the player wants (Settings).
   const wanted = (x: StoryView & { weight?: string }) =>
@@ -1673,15 +1724,22 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       // before the write; before, two quick turns could save the later turn twice and skip one.
       const { bytes, hash, turn, year, season } = await (packed ?? worker.save(__GAME_VERSION__));
       // Phase 16a: five rolling autosaves, each read back after writing.
-      const stored = await putAutosave({
-        turn,
-        year,
-        season,
-        hash,
-        savedAt: new Date().toISOString(),
-        bytes,
-      });
-      if (!stored) flash(t('status.autosaveFailed'));
+      let stored = false;
+      try {
+        stored = await putAutosave({
+          turn,
+          year,
+          season,
+          hash,
+          savedAt: new Date().toISOString(),
+          bytes,
+        });
+      } finally {
+        // (Also when the browser refuses, on a full disk for example. Before, nobody was told.)
+        if (!stored) flash(t('status.autosaveFailed'));
+      }
+      // An open list of saves shows where they lay before.
+      if (loadOpen.current) setSlots(await listSaves());
     },
     [worker, flash],
   );
@@ -2488,13 +2546,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   // Live route preview while an own army is selected.
   /** Phase 17c-3: the player's map knowledge per tile (1 seen, 0 known, 2 never known). */
   const fogRef = useRef<Uint8Array | null>(null);
-  const [hoverRegion, setHoverRegion] = useState(0);
+  const hoverRegion = useMemo(() => watched(0), []);
   hoverRef.current = (tile) => {
     const seq = ++hoverSeq.current;
     hoverTile.current = tile;
     const at = tile ? tile.row * map.cols + tile.col : -1;
     // Phase 17c-3: land the realm has never heard of has no name.
-    setHoverRegion(tile && fogRef.current?.[at] !== 2 ? (map.region[at] ?? 0) : 0);
+    hoverRegion.set(tile && fogRef.current?.[at] !== 2 ? (map.region[at] ?? 0) : 0);
     // One route at a time (speed pass 4: for agents and armies too): far ways take a while to work
     // out, and the squares the pointer has left meanwhile are skipped (they used to queue up: the
     // line lagged behind, and the next click waited for all of them).
@@ -2680,7 +2738,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         if (armySel && tile) void orderArmy(armySel, tile.col, tile.row);
       },
     }),
-    [armySel, me, send, flash, moveTargets, orderArmy],
+    // (Without `embarkFleets` the panel offered the fleet of the army's last place after a march.)
+    [armySel, me, send, flash, embarkFleets, moveTargets, orderArmy, openFamily],
   );
 
   /** Phase 12b: the outliner down the left edge, open unless the player folded it away. */
@@ -2708,7 +2767,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (!outlinerOpen || !outlineFaction || outlineRevision < 0) return;
     let live = true;
     void worker.outliner().then((o) => {
-      if (live) setOutline(o);
+      if (live) setOutline((old) => ifNew<OutlinerView | null>(old, o));
     });
     return () => {
       live = false;
@@ -3114,6 +3173,18 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     setSlots(await listSaves());
     setDialog('load');
   }, []);
+  // Speed pass 5: the list is shown from what is kept beside the store. Behind the open window the
+  // saves themselves are read, one after the other, and a row that is not right is put right.
+  useEffect(() => {
+    if (dialog !== 'load') return;
+    let live = true;
+    void recheckSaves(slots, () => live)
+      .then((rows) => rows && live && setSlots(rows))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [dialog, slots]);
 
   const doSave = useCallback(
     async (slot: string) => {
@@ -3134,10 +3205,22 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     [game, worker, flash],
   );
 
-  /** Loads a save; returns why it failed, or null. `failKey` '' leaves the message to the caller. */
+  /**
+   * Loads a save; returns why it failed, or null. `failKey` '' leaves the message to the caller.
+   * Speed pass 5: unless the worker has it `ready`, the browser unpacks it here, which is quicker.
+   * What the browser cannot unpack goes to the worker as it is, to say what is wrong with it.
+   */
   const loadBytes = useCallback(
-    async (bytes: Uint8Array, label: string, failKey: string): Promise<string | null> => {
-      const r = await worker.load(bytes);
+    async (
+      bytes: Uint8Array,
+      label: string,
+      failKey: string,
+      ready = false,
+    ): Promise<string | null> => {
+      const text = ready ? null : await browserUnpack(bytes).catch(() => null);
+      const r = await (text
+        ? worker.load(Comlink.transfer(text, [text.buffer]), true)
+        : worker.load(bytes));
       setDialog(null);
       if (!r.ok && r.reason === 'scenario' && r.scenarioId) {
         // Saved in the other scenario: keep the bytes, reload into that scenario, load there.
@@ -3201,18 +3284,25 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [recover, setRecover] = useState<{
     name: string;
     reason: string;
-    good: { slot: string; turn: number } | null;
+    good: { row: SaveRow; label: string; turn: number } | null;
   } | null>(null);
+  /** The name to show for the save that failed (`shownAs` in the list), and the newest good autosave. */
   const findGoodAutosave = useCallback(
-    async (except: string) => {
-      for (const slot of AUTOSAVE_SLOTS) {
-        if (slot === except) continue;
-        const s = await getSave(slot);
-        if (!s) continue;
-        const v = await worker.verifySave(s.bytes);
-        if (v.ok) return { slot, turn: v.turn };
+    async (except: string, shownAs: string) => {
+      const all = await autosaves();
+      const label = (slot: string) =>
+        slotLabel(
+          slot,
+          all.map((s) => s.slot),
+        );
+      // (An older autosave that cannot be read is not among them, and has no number here.)
+      const name = label(except) === except ? shownAs : label(except);
+      for (const { bytes, ...row } of all) {
+        if (row.slot === except) continue;
+        const v = await worker.verifySave(bytes);
+        if (v.ok) return { name, good: { row, label: label(row.slot), turn: v.turn } };
       }
-      return null;
+      return { name, good: null };
     },
     [worker],
   );
@@ -3220,21 +3310,33 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const loadBytesRef = useRef(loadBytes);
   loadBytesRef.current = loadBytes;
 
+  /** Speed pass 5: the date of the autosave that the worker has made ready, or is about to. */
+  const preparedRef = useRef<string | null>(null);
+
+  /** `row`: the save as a list showed it (it may lie in another place by now). */
   const doLoad = useCallback(
-    async (slot: string) => {
+    async (slot: string, label = slot, row?: SaveRow) => {
       setOpening(null);
       earnedThisGame.current = [];
-      const stored = await getSave(slot);
+      const explain = async (place: string, reason: string) => {
+        setDialog(null);
+        setRecover({ reason, ...(await findGoodAutosave(place, label)) });
+      };
+      let stored: StoredSave | undefined;
+      try {
+        stored = await (row ? getListed(row) : getSave(slot));
+      } catch (e) {
+        // The browser itself cannot read it. (Before, nothing happened at all.)
+        return explain(slot, e instanceof Error ? e.message : String(e));
+      }
       if (!stored) {
         setDialog(null);
         flash(t('status.loadFailed', { reason: 'missing' }));
         return;
       }
-      const failed = await loadBytes(stored.bytes, slot, '');
-      if (failed) {
-        setDialog(null);
-        setRecover({ name: slot, reason: failed, good: await findGoodAutosave(slot) });
-      }
+      const ready = stored.savedAt === preparedRef.current;
+      const failed = await loadBytes(stored.bytes, label, '', ready);
+      if (failed) await explain(stored.slot, failed);
     },
     [loadBytes, flash, findGoodAutosave],
   );
@@ -3262,8 +3364,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     flash(t('status.exported', { file }));
   }, [game, worker, flash]);
 
-  const doDelete = useCallback(async (slot: string) => {
-    await deleteSave(slot);
+  const doDelete = useCallback(async (row: SaveRow) => {
+    await deleteListed(row);
     setSlots(await listSaves());
   }, []);
 
@@ -3744,6 +3846,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         if (scr !== 'game' || m.committed === null || now - m.since > 6000) m.committed = want;
       } else m.pending = null;
       audio.setMusic(m.committed, scr === 'game' ? moodOf(g) : 'title');
+      // (Speed pass 5: background sound that nobody can hear is not worked out. The music follows the
+      // land all the same, so that the right one plays when the sound is turned up again.)
+      if (!audio.heard.ambience) return;
       audio.updateAmbience(
         listenerFor(
           map,
@@ -3775,11 +3880,32 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   }, [screen, mapReady]);
   useEffect(() => {
     if (screen !== 'title') return;
-    void listSaves().then((list) => {
-      const a = list.find((x) => x.slot === AUTOSAVE);
-      setContinueInfo(a ? `${dateText(a)} · ${t('top.turn', { turn: a.turn })}` : null);
+    let shown = true;
+    // If the browser cannot read the newest one, Continue explains it and offers the next best.
+    const newest = getSave(AUTOSAVE).catch(async () => {
+      const [good] = await autosaves();
+      if (good) setContinueInfo(`${dateText(good)} · ${t('top.turn', { turn: good.turn })}`);
+      return null;
     });
-  }, [screen]);
+    void newest.then(async (a) => {
+      if (a === null) return;
+      setContinueInfo(a ? `${dateText(a)} · ${t('top.turn', { turn: a.turn })}` : null);
+      if (!a || a.savedAt === preparedRef.current) return;
+      // Speed pass 5: Continue is the likely choice, so this save is unpacked here, bit by bit, and
+      // read by the worker in moments when it is asked nothing. (If it cannot be: as before.)
+      const pause = () => new Promise((go) => window.setTimeout(go));
+      const text = await browserUnpack(a.bytes, pause).catch(() => null);
+      if (!text || !shown) return;
+      preparedRef.current = a.savedAt;
+      void worker.prepare(
+        Comlink.transfer(a.bytes, [a.bytes.buffer as ArrayBuffer]),
+        Comlink.transfer(text, [text.buffer]),
+      );
+    });
+    return () => {
+      shown = false;
+    };
+  }, [screen, worker]);
   // Choosing a realm flies to its capital.
   useEffect(() => {
     if (screen !== 'choose' || !choice) return;
@@ -4277,10 +4403,6 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const inGame = screen === 'game';
 
   // Multiplayer: the time left this turn, online (the host's clock) or on one computer.
-  const onlineLeft = useCountdown(
-    netRole && turnStatus ? turnStatus.s.msLeft : null,
-    turnStatus?.at ?? 0,
-  );
   const localLimit =
     !netRole && game?.hotseat.session?.mode === 'local' ? game.hotseat.session.turnLimitSec : 0;
   const localKey = game ? `${game.turn}:${game.hotseat.active}` : '';
@@ -4290,14 +4412,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     // Each player's clock starts when they take the computer (after the hand-over screen).
     setLocalStart(localLimit && inGame && !waitingHandover ? Date.now() : null);
   }, [localKey, localLimit, inGame, waitingHandover]);
-  const localLeft = useCountdown(localStart === null ? null : localLimit * 1000, localStart ?? 0);
   const timeUpFor = useRef('');
-  useEffect(() => {
-    if (localLeft !== 0 || localStart === null || timeUpFor.current === localKey) return;
+  const localTimeUp = () => {
+    if (localStart === null || timeUpFor.current === localKey) return;
     timeUpFor.current = localKey;
     flash(t('mp.n.timeUp'));
     void endTurn();
-  }, [localLeft, localStart, localKey, flash, endTurn]);
+  };
   // Owner request (Phase 17c-3): the rally flag stays on its tile as the camera moves, then fades.
   useEffect(() => {
     if (!rallyFlag) return;
@@ -4323,7 +4444,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     return () => cancelAnimationFrame(frame);
   }, [rallyFlag]);
 
-  return (
+  /** The year, the rulers and the player's keys, which parts read behind their props' back. */
+  const drawnFrom = useMemo(() => ({ game, keyMap }), [game, keyMap]);
+
+  const page = (
     <div className="app">
       <div className="mapHost" ref={hostRef} />
       {rallyFlag && (
@@ -4566,7 +4690,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       {fleet && !army && <FleetPanel key={fleet.id} f={fleet} onClose={() => setFleetSel(null)} />}
       {inGame && !handover && game && netRole && turnStatus && (
-        <PlayersBar
+        <ClockBar
           players={turnStatus.s.players
             .filter((x) => x.realm !== null)
             .map((x) => ({
@@ -4576,12 +4700,19 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
               state: !x.here ? 'away' : x.ended ? 'done' : 'playing',
               you: x.seat === game.hotseat.seat,
             }))}
-          secondsLeft={onlineLeft}
+          msLeft={turnStatus.s.msLeft}
+          at={turnStatus.at}
           waiting={turnStatus.s.players[game.hotseat.seat ?? -1]?.ended === true}
         />
       )}
       {inGame && !handover && game && !netRole && localLimit > 0 && (
-        <PlayersBar players={[]} secondsLeft={localLeft} waiting={false} />
+        <ClockBar
+          players={[]}
+          msLeft={localStart === null ? null : localLimit * 1000}
+          at={localStart ?? 0}
+          onTimeUp={localTimeUp}
+          waiting={false}
+        />
       )}
       {handover && inGame && (
         <Handover
@@ -4764,16 +4895,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           <MinimapCanvas canvasRef={attachMinimap} />
         </div>
       )}
-      <RegionLabel
-        region={
-          hoverRegion && (inGame || screen === 'choose')
-            ? // An island whose settlement is still dormant reads as uninhabited (Phase 7).
-              game?.dormant.includes(regionSettlement[hoverRegion] ?? '')
-              ? { name: regionInfo[hoverRegion]?.name ?? '', type: 'uninhabited' }
-              : (regionInfo[hoverRegion] ?? null)
-            : null
-        }
-      />
+      {(inGame || screen === 'choose') && <PointerLabel at={hoverRegion} dormant={game?.dormant} />}
       {inGame && !cine && <HelpLine keys={helpKeys} />}
       {(inGame || screen === 'choose') && <StatusLine message={status} />}
       {banner && inGame && (
@@ -4926,8 +5048,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             const good = recover.good;
             setRecover(null);
             if (good)
-              void doLoad(good.slot).then(() =>
-                flash(t('status.recovered', { name: slotLabel(good.slot) })),
+              void doLoad(good.row.slot, good.label, good.row).then(() =>
+                flash(t('status.recovered', { name: good.label })),
               );
           }}
         />
@@ -4954,7 +5076,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         !cine &&
         (outline || !outlinerOpen) && (
           <Outliner
-            v={outline ?? { armies: [], fleets: [], agents: [], settlements: [] }}
+            v={outline ?? NOTHING_LISTED}
             open={outlinerOpen}
             onToggle={toggleOutliner}
             selectedId={selected ?? armySel ?? fleetSel ?? agentSel}
@@ -5062,8 +5184,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       {dialog === 'load' && (
         <LoadDialog
           slots={slots}
-          onLoad={(s) => void doLoad(s)}
-          onDelete={(s) => void doDelete(s)}
+          onLoad={(row, label) =>
+            void doLoad(row.slot, row.slot === AUTOSAVE ? row.slot : label, row)
+          }
+          onDelete={(row) => void doDelete(row)}
           onImport={(f) => void doImport(f)}
           onCancel={() => setDialog(null)}
         />
@@ -5089,4 +5213,5 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
     </div>
   );
+  return <DrawnFrom value={drawnFrom}>{page}</DrawnFrom>;
 }

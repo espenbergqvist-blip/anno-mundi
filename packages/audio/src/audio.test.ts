@@ -336,6 +336,8 @@ describe('interface sounds', () => {
       id: string;
       file: string;
       licence: string;
+      loop: boolean;
+      loudness?: Record<string, [number, number]>;
     }[];
     const ids = new Set(list.map((x) => x.id));
     for (const x of list) {
@@ -344,6 +346,16 @@ describe('interface sounds', () => {
         existsSync(fileURLToPath(new URL(`../../app/public/audio/${x.file}`, import.meta.url))),
         x.file,
       ).toBe(true);
+      // Speed pass 5: its loudness is stored for both usual sample rates, so that the game need not
+      // measure it. (tests/e2e/sound.spec.ts unpacks the files and checks the figures.)
+      const lifts = ['44100', '48000'].map((rate) => {
+        const [rms, peak] = x.loudness?.[rate] ?? [0, 0];
+        expect(rms, `${x.id} at ${rate}`).toBeGreaterThan(0);
+        expect(peak, `${x.id} at ${rate}`).toBeGreaterThan(rms);
+        expect(peak, `${x.id} at ${rate}`).toBeLessThan(1.05);
+        return normaliseGain(rms, x.loop ? 'loop' : 'shot', peak);
+      });
+      expect(Math.abs(lifts[0]! / lifts[1]! - 1), x.id).toBeLessThan(0.25);
     }
     // A missing recording falls back to the code-made sound; but the core kit should be there.
     for (const id of ['ui_coins', 'ui_page']) expect(ids.has(id), id).toBe(true);

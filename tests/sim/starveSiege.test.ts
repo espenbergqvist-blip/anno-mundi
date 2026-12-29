@@ -138,6 +138,42 @@ describe('starving a town out (N4)', () => {
     expect(new Set(tiles).size).toBe(tiles.length);
   });
 
+  it('a besieger whose realm has died out takes no town: an ally in the siege does, or it ends', () => {
+    // (When a dynasty ends its armies belong to nobody, and so do its sieges.)
+    const s0 = besieged({
+      by: 'independent',
+      suppliesLeft: 0,
+      hunger: world.siege.surrenderAfterTurns - 1,
+    });
+    const lost: GameState = {
+      ...s0,
+      armies: { siege: army('siege', { owner: 'independent' }) },
+    };
+    const r = resolveSieges(world, world.siege, lost);
+    const dd = r.state.settlements['dd']!;
+    expect(dd.owner).toBe('beta');
+    expect(dd.siege).toBeNull();
+    expect(dd.garrison.map((g) => g.men)).toEqual([180, 180]);
+    expect(r.state.armies['siege']!.tile).toBe(T(129));
+    expect(r.events.map((e) => e.type)).toEqual(['Starvation', 'SiegeLifted']);
+
+    const allied: GameState = {
+      ...lost,
+      armies: { ...lost.armies, friend: army('friend', { tile: T(131) }) },
+      settlements: {
+        ...lost.settlements,
+        dd: {
+          ...lost.settlements['dd']!,
+          siege: { ...lost.settlements['dd']!.siege!, joined: ['friend'] },
+        },
+      },
+    };
+    const taken = resolveSieges(world, world.siege, allied);
+    expect(taken.state.settlements['dd']!.owner).toBe('alpha');
+    expect(taken.state.armies['friend']!.tile).toBe(T(130));
+    expect(taken.state.armies['siege']!.tile).toBe(T(129));
+  });
+
   it('hungry defenders fight with less heart', () => {
     const fed = battleInputs(world, world.siege, besieged({ equipment: 5 }), storm)!;
     const hungry = battleInputs(world, world.siege, besieged({ equipment: 5, hunger: 3 }), storm)!;

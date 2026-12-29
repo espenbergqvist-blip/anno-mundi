@@ -18,7 +18,7 @@ export class Job<T> {
   private outcome: { value: T } | { error: unknown } | null = null;
   private waiting: ((o: { value: T } | { error: unknown }) => void)[] = [];
 
-  constructor(private readonly steps: Steps<T>) {}
+  constructor(private steps: Steps<T> | null) {}
 
   /** It threw; `finish` throws the same again. */
   get failed(): boolean {
@@ -28,7 +28,7 @@ export class Job<T> {
   /** Works for about `ms`; true when nothing is left to do. */
   work(ms: number): boolean {
     const until = performance.now() + ms;
-    while (!this.outcome) {
+    while (!this.outcome && this.steps) {
       try {
         const r = this.steps.next();
         if (r.done) this.settle({ value: r.value });
@@ -61,6 +61,7 @@ export class Job<T> {
 
   private settle(o: { value: T } | { error: unknown }): void {
     this.outcome = o;
+    this.steps = null; // (it would hold on to everything it worked with)
     for (const tell of this.waiting) tell(o);
     this.waiting = [];
   }
@@ -105,6 +106,11 @@ export class Background {
     (urgent ? this.urgent : this.rest).push(job);
     this.wake();
     return job;
+  }
+
+  /** Something urgent is still to be done. */
+  get urgentWaiting(): boolean {
+    return this.urgent.length > 0;
   }
 
   /** Does at once whatever urgent work still waits, in its order. */

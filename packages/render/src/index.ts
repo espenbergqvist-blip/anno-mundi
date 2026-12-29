@@ -29,5 +29,5 @@ export {
   PARCHMENT_RGB,
   unchartedGlsl,
 } from './uncharted.ts';
-export { sameBytes, sameRows, sameUnknown } from './same.ts';
+export { sameBytes, sameData, sameRows, sameUnknown } from './same.ts';
 export type { SnowLevels } from './snow.ts';

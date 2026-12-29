@@ -24,7 +24,7 @@ export function* jsonPieces(value: unknown, depth = 3): Generator<string, void, 
   if (Array.isArray(value)) {
     yield '[';
     if (value.length <= MANY)
-      // A short list may hold long ones (the orders of the last turns).
+      // (A short list may hold long ones.)
       for (let i = 0; i < value.length; i++) {
         if (i > 0) yield ',';
         yield* jsonPieces(value[i], depth - 1);
@@ -52,27 +52,42 @@ export function* jsonPieces(value: unknown, depth = 3): Generator<string, void, 
   yield '}';
 }
 
-/** The gzipped JSON of `value`, in pieces. */
-export function* packedJson(value: unknown, level: 1 | 2 | 3 | 4 | 5 | 6): Steps<Uint8Array> {
-  const parts: Uint8Array[] = [];
-  let size = 0;
-  const gzip = new Gzip({ level }, (part) => {
-    parts.push(part);
-    size += part.length;
-  });
+/** `JSON.stringify(value)` as UTF-8, in lots of about `LOT` characters (the last may be empty). */
+export function* jsonLots(value: unknown): Generator<Uint8Array<ArrayBuffer>, void, void> {
   let lot: string[] = [];
   let length = 0;
   for (const text of jsonPieces(value)) {
     lot.push(text);
     length += text.length;
     if (length >= LOT) {
-      gzip.push(strToU8(lot.join('')));
+      yield strToU8(lot.join(''));
       lot = [];
       length = 0;
-      yield;
     }
   }
-  gzip.push(strToU8(lot.join('')), true);
+  yield strToU8(lot.join(''));
+}
+
+/** `lots`, joined and gzipped by the game's own packer, in pieces. */
+export function* packedLots(
+  lots: Iterable<Uint8Array>,
+  level: 1 | 2 | 3 | 4 | 5 | 6,
+): Steps<Uint8Array<ArrayBuffer>> {
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  const gzip = new Gzip({ level }, (part) => {
+    parts.push(part);
+    size += part.length;
+  });
+  let last: Uint8Array | null = null;
+  for (const lot of lots) {
+    if (last) {
+      gzip.push(last);
+      yield;
+    }
+    last = lot;
+  }
+  gzip.push(last ?? new Uint8Array(0), true);
   yield;
   const out = new Uint8Array(size);
   let at = 0;
@@ -81,4 +96,18 @@ export function* packedJson(value: unknown, level: 1 | 2 | 3 | 4 | 5 | 6): Steps
     at += part.length;
   }
   return out;
+}
+
+/** The gzipped JSON of `value`, in pieces. */
+export function packedJson(
+  value: unknown,
+  level: 1 | 2 | 3 | 4 | 5 | 6,
+): Steps<Uint8Array<ArrayBuffer>> {
+  return packedLots(jsonLots(value), level);
+}
+
+export function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
 }

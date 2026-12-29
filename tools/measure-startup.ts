@@ -85,7 +85,7 @@ for (let i = 0; i < runs; i++) {
   cold.push(await once(page));
   // Warm means the offline store is filled: wait until the service worker is active.
   await page.waitForFunction(
-    async () => (await navigator.serviceWorker.ready).active?.state === 'activated',
+    () => navigator.serviceWorker.controller?.state === 'activated',
     undefined,
     { timeout: 120_000 },
   );

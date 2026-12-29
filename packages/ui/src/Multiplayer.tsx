@@ -3,7 +3,7 @@
  * the join form, the lobby box shown inside the realm chooser, and the players bar in the game.
  * Display only: the app owns the connection and the game.
  */
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { t } from './i18n.ts';
 import fd from './frontdoor.module.css';
 import mp from './multiplayer.module.css';
@@ -387,8 +387,34 @@ export function PlayersBar(p: PlayersBarProps) {
   );
 }
 
+/**
+ * The players' bar with a clock of its own (speed pass 5: only the bar is drawn twice a second,
+ * not the whole page). `onTimeUp` is told when nothing is left.
+ */
+export function ClockBar({
+  msLeft,
+  at,
+  onTimeUp,
+  ...bar
+}: Omit<PlayersBarProps, 'secondsLeft'> & {
+  msLeft: number | null;
+  at: number;
+  onTimeUp?: (() => void) | undefined;
+}) {
+  const left = useCountdown(msLeft, at);
+  const up = left === 0;
+  const tell = useRef(onTimeUp);
+  useEffect(() => {
+    tell.current = onTimeUp;
+  });
+  useEffect(() => {
+    if (up) tell.current?.();
+  }, [up, at]);
+  return <PlayersBar {...bar} secondsLeft={left} />;
+}
+
 /** Seconds left, counting down from what was last heard (`msLeft` at `at`). */
-export function useCountdown(msLeft: number | null, at: number): number | null {
+function useCountdown(msLeft: number | null, at: number): number | null {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (msLeft === null) return;

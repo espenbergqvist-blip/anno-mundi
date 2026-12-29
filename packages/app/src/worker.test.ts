@@ -5,7 +5,8 @@
  * play out exactly as if every turn were worked out when it ends.
  */
 import * as Comlink from 'comlink';
-import { gunzipSync, strFromU8 } from 'fflate';
+import { readFileSync } from 'node:fs';
+import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   Budget,
@@ -43,6 +44,18 @@ let world: World;
 let data: GameData;
 let ports: MessageChannel;
 
+/**
+ * A bite of the worker's background work ends when it finds, after some step, that its time is up.
+ * Here the dice say how long each step took: the bites end anywhere, but always in the same places,
+ * however busy this computer is. (The time limits below are long, because a test that is given up
+ * goes on, and gives its orders to the worker of the next one.)
+ */
+let clock = 0;
+let seed = 5;
+/** 0 to n - 1. */
+const dice = (n: number) => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) >>> 16) % n;
+const step = () => [0, 0, 0, 0, 0, 0, 0, 1, 4, 9][dice(10)]!;
+
 beforeAll(async () => {
   // The worker listens on its global scope; here that is one end of a channel.
   ports = new MessageChannel();
@@ -54,6 +67,7 @@ beforeAll(async () => {
   ports.port1.start();
   // The worker's quiet moments come when the tests say so.
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  vi.spyOn(performance, 'now').mockImplementation(() => (clock += step()));
   await import('./worker.ts');
   worker = Comlink.wrap<WorkerApi>(ports.port2);
   ({ world, data } = loadWorld('regional_slice'));
@@ -75,6 +89,7 @@ beforeAll(async () => {
 
 afterAll(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   ports.port1.close();
   ports.port2.close();
 });
@@ -143,7 +158,7 @@ describe('the next turn worked out while the player is thinking', () => {
       // (Saves and the worker's own fingerprint also note whose turn it is.)
       expect(await worker.stateHash()).toBe(hashState(state));
     }
-  }, 120_000);
+  }, 600_000);
 });
 
 describe('attempts at the next turn that are thrown away', () => {
@@ -187,7 +202,7 @@ describe('attempts at the next turn that are thrown away', () => {
       expect(await worker.stateHash()).toBe(hashState(state));
     }
     expect(given).toBeGreaterThan(30);
-  }, 120_000);
+  }, 600_000);
 });
 
 /** Maps for maps, with some coin to make it welcome. */
@@ -229,5 +244,178 @@ describe('the autosave packed in the background', () => {
       expect(file.stateHash).toBe(wanted[i]);
       expect(hashState(unpack(s.bytes))).toBe(wanted[i]);
     }
-  }, 60_000);
+  }, 600_000);
+});
+
+describe('the newest autosave made ready behind the title (speed pass 5)', () => {
+  let first: Uint8Array;
+  let second: Uint8Array;
+  beforeAll(async () => {
+    await worker.newGame(21, 2, ME);
+    const orders = { type: 'SetTaxRate', factionId: ME, rate: 2 } as const;
+    const town = scenarioTown();
+    await worker.command({ ...orders, settlementId: town });
+    await worker.endTurn();
+    // Lists outside the state belong to a save too.
+    await worker.addLedger([{ turn: 1, faction: ME, kind: 'war', text: '“é” 長安', mine: true }]);
+    first = (await worker.save('test')).bytes;
+    await worker.endTurn();
+    second = (await worker.save('test')).bytes;
+  }, 600_000);
+  const scenarioTown = () =>
+    Object.keys(unpackedWorldTowns()).find((id) => unpackedWorldTowns()[id]!.owner1000 === ME)!;
+  const unpackedWorldTowns = () => world.settlements as Record<string, { owner1000?: string }>;
+
+  /** Everything the page gets, and how the game goes on, without the counter of changes. */
+  const opened = async (load: () => Promise<Awaited<ReturnType<WorkerApi['load']>>>) => {
+    const r = await load();
+    if (!r.ok) return r;
+    const { revision, ...view } = r.view;
+    expect(revision).toBeGreaterThan(0);
+    const ledger = await worker.ledgerOf(ME);
+    const chronicle = await worker.chronicleOf(ME);
+    const next = await worker.endTurn();
+    return { ...r, view, ledger, chronicle, turn: next.view.turn, after: await worker.stateHash() };
+  };
+  /** The world behind the title, and the page handing over the newest autosave for it. */
+  const title = () => worker.newGame(3, 2, ME, 'normal', 'long', [], false, { title: true });
+  const prepare = async (file: Uint8Array) => {
+    let text: Uint8Array | null = null;
+    try {
+      text = gunzipSync(file);
+    } catch {
+      // (A file that cannot be unpacked is not handed over.)
+    }
+    if (text) await worker.prepare(file, text);
+  };
+  /** How many long texts the work reads (a prepared save is not read again). */
+  const texts = async (work: () => unknown): Promise<number> => {
+    const parse = vi.spyOn(JSON, 'parse');
+    const decode = vi.spyOn(TextDecoder.prototype, 'decode');
+    try {
+      await work();
+      return (
+        parse.mock.calls.filter(([text]) => typeof text === 'string' && text.length > 1000).length +
+        decode.mock.calls.filter(([bytes]) => (bytes?.byteLength ?? 0) > 1000).length
+      );
+    } finally {
+      parse.mockRestore();
+      decode.mockRestore();
+    }
+  };
+
+  it('opens exactly as a save read after the click, however far it is', async () => {
+    const plain = await opened(() => worker.load(first));
+    expect(plain).toMatchObject({ ok: true, migratedFrom: null });
+    expect(await opened(() => worker.load(gunzipSync(first), true))).toEqual(plain);
+    for (const bites of [0, 1, 4, 400]) {
+      await title();
+      await prepare(first);
+      quiet(bites);
+      expect(await opened(() => worker.load(first))).toEqual(plain);
+    }
+  }, 600_000);
+
+  it('is read once: not again when the title comes back, nor by the load', async () => {
+    await title();
+    await prepare(first);
+    expect(await texts(() => quiet(400))).toBeGreaterThan(2);
+    // The world behind the title, and the same autosave handed over again, leave it as it is.
+    await title();
+    await prepare(first);
+    expect(await texts(() => quiet(400))).toBe(0);
+    expect(await texts(() => worker.load(first))).toBe(0);
+    // Used once: whoever opens it again reads it again.
+    expect(await texts(() => worker.load(first))).toBeGreaterThan(0);
+  });
+
+  it('is not begun once the player is in a game', async () => {
+    const game = await worker.snapshot('test');
+    const ways: (() => Promise<unknown>)[] = [
+      () => worker.load(second),
+      () => worker.newGame(3, 2, ME),
+      () => worker.restore(game, 0),
+    ];
+    for (const way of ways) {
+      await title();
+      await way();
+      await prepare(first);
+      expect(await texts(() => quiet(5))).toBe(0);
+      expect(await texts(() => worker.load(first))).toBeGreaterThan(0);
+    }
+    // A save that could not be opened leaves the player at the title.
+    await title();
+    await worker.load(new Uint8Array(5));
+    await prepare(first);
+    expect(await texts(() => quiet(400))).toBeGreaterThan(0);
+    expect(await texts(() => worker.load(first))).toBe(0);
+  }, 600_000);
+
+  it('gives way to another save, to a new game and to an online game', async () => {
+    const other = await opened(() => worker.load(second));
+    await title();
+    await prepare(first);
+    quiet(2);
+    expect(await opened(() => worker.load(second))).toEqual(other);
+    const game = await worker.snapshot('test');
+    const ways: (() => Promise<unknown>)[] = [
+      () => worker.load(second),
+      () => worker.load(new Uint8Array(5)),
+      () => worker.newGame(3, 2, ME),
+      () => worker.restore(game, 0),
+      () => worker.restore(new Uint8Array(5), 0),
+    ];
+    for (const way of ways) {
+      await title();
+      await prepare(first);
+      quiet(1);
+      await way();
+      // Nothing of it is worked on any more, and it is no longer there.
+      expect(await texts(() => quiet(5))).toBe(0);
+      expect(await texts(() => worker.load(first))).toBeGreaterThan(0);
+    }
+    // A newer autosave takes its place.
+    await title();
+    await prepare(first);
+    quiet(2);
+    await prepare(second);
+    quiet(400);
+    expect(await texts(() => worker.load(second))).toBe(0);
+  }, 600_000);
+
+  it('says the same about a damaged autosave, and the next good one opens', async () => {
+    const file = () => JSON.parse(strFromU8(gunzipSync(first))) as Record<string, unknown>;
+    const packed = (x: unknown) => gzipSync(strToU8(JSON.stringify(x)));
+    const damaged = [
+      first.slice(0, first.length / 2),
+      first.slice(0, -1),
+      first.map((b, i) => (i === 5000 ? b ^ 0x55 : b)),
+      new Uint8Array([1, 2, 3, 4, 5]),
+      new Uint8Array(0),
+      packed({ ...file(), stateHash: '0123456789abcdef' }),
+      packed({ ...file(), saveVersion: 99 }),
+      packed({ ...file(), scars: 'none' }),
+      packed([]),
+      // A save of another scenario: the page opens it there.
+      gzipSync(readFileSync(new URL('../../../tests/fixtures/save_v29.json', import.meta.url))),
+    ];
+    const reasons = new Set<string>();
+    // (A save that cannot be opened leaves the player at the title.)
+    await title();
+    for (const bad of damaged) {
+      const plain = await worker.load(bad);
+      expect(plain.ok).toBe(false);
+      if (!plain.ok) reasons.add(plain.reason);
+      for (const bites of [0, 1, 400]) {
+        await prepare(bad);
+        quiet(bites);
+        expect(await worker.load(bad)).toEqual(plain);
+      }
+    }
+    expect(reasons).toContain('the file is damaged or not a save');
+    expect(reasons).toContain('scenario');
+    expect(reasons.size).toBeGreaterThan(4);
+    expect(await worker.verifySave(second)).toMatchObject({ ok: true, turn: 2 });
+    expect(await worker.load(second)).toMatchObject({ ok: true });
+  }, 600_000);
 });

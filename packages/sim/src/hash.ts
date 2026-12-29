@@ -1,4 +1,4 @@
-import { sortedIds } from './util/sortedIds.ts';
+import { Shapes, sortedIds, valuesAsAdded } from './util/sortedIds.ts';
 import type { Steps } from './util/steps.ts';
 
 /**
@@ -63,8 +63,13 @@ export function fnv1a64(text: string): string {
  * away short strings. This walks the state in the same order and feeds the same characters straight
  * into the same FNV-1a, kept in four 16-bit pieces so every step is small-integer arithmetic. The
  * answer is identical (tested against the two-step form on random values and on real games).
+ *
+ * Speed pass 5: the same with two fifths fewer steps of the processor. The letters of one text are
+ * fed in one loop that keeps the running value to itself, and the field names of the many records
+ * that are alike (every person, every unit) are put in order once (see `Shapes`).
  */
 export function hashState(state: unknown): string {
+  shapes.clear();
   h0 = 0x2325;
   h1 = 0x8422;
   h2 = 0x9ce4;
@@ -88,6 +93,7 @@ export function* hashStateSteps(state: unknown): Steps<string> {
     work();
     at = [h0, h1, h2, h3];
   };
+  shapes.clear();
   yield* walkSteps(state, 2, piece);
   return hex4(at[3]) + hex4(at[2]) + hex4(at[1]) + hex4(at[0]);
 }
@@ -104,7 +110,7 @@ function* walkSteps(value: unknown, depth: number, piece: (work: () => void) => 
     for (let i = 0; i < keys.length; i++) {
       piece(() => {
         if (i > 0) feed(0x2c); // ,
-        feedText(quotedKey(keys[i]!));
+        feedName(keys[i]!);
       });
       yield* walkSteps(rec[keys[i]!], depth - 1, piece);
       yield;
@@ -114,7 +120,7 @@ function* walkSteps(value: unknown, depth: number, piece: (work: () => void) => 
       piece(() => {
         for (let i = from; i < Math.min(from + LOT, keys.length); i++) {
           if (i > 0) feed(0x2c);
-          feedText(quotedKey(keys[i]!));
+          feedName(keys[i]!);
           walk(rec[keys[i]!]);
         }
       });
@@ -142,50 +148,74 @@ function feed(c: number): void {
   h2 = t2 & 0xffff;
 }
 
-function feedText(s: string): void {
-  for (let i = 0; i < s.length; i++) feed(s.charCodeAt(i));
+/**
+ * `feed` for every character of `s` from place `from` on, with the running value in local variables
+ * (they can stay in the processor; the shared ones were fetched and put back for every letter).
+ * With `quoted`, for the inside of a JSON text: gives false, and changes nothing, when a character
+ * has to be written in another way there.
+ */
+function feedText(s: string, from = 0, quoted = false): boolean {
+  // (The masks change nothing; they tell the compiler that these are small whole numbers.)
+  let a = h0 & 0xffff;
+  let b = h1 & 0xffff;
+  let c = h2 & 0xffff;
+  let d = h3 & 0xffff;
+  for (let i = from; i < s.length; i++) {
+    const ch = s.charCodeAt(i);
+    if (quoted && (ch < 0x20 || ch === 0x22 || ch === 0x5c || (ch >= 0xd800 && ch <= 0xdfff)))
+      return false;
+    const v = a ^ ch;
+    const t0 = v * 0x1b3;
+    const t1 = b * 0x1b3 + (t0 >>> 16);
+    const t2 = c * 0x1b3 + (v << 8) + (t1 >>> 16);
+    d = (d * 0x1b3 + (b << 8) + (t2 >>> 16)) & 0xffff;
+    a = t0 & 0xffff;
+    b = t1 & 0xffff;
+    c = t2 & 0xffff;
+  }
+  h0 = a;
+  h1 = b;
+  h2 = c;
+  h3 = d;
+  return true;
+}
+
+/** Feeds `JSON.stringify(s)`. */
+function feedString(s: string): void {
+  feed(0x22); // "
+  if (!feedText(s, 0, true)) feedText(JSON.stringify(s).slice(1, -1));
+  feed(0x22);
+}
+
+/** Feeds a field's name and its colon. */
+function feedName(k: string): void {
+  feedString(k);
+  feed(0x3a); // :
 }
 
 const hex4 = (n: number) => n.toString(16).padStart(4, '0');
 
-/** True when `JSON.stringify(s)` is just `s` in quotes (nothing to escape). */
-function plain(s: string): boolean {
-  for (let i = 0; i < s.length; i++) {
-    const c = s.charCodeAt(i);
-    if (c < 0x20 || c === 0x22 || c === 0x5c || (c >= 0xd800 && c <= 0xdfff)) return false;
-  }
-  return true;
-}
-
-/** `JSON.stringify(key) + ':'`, remembered: the same few thousand keys recur in every state. */
-const quotedKeys = new Map<string, string>();
-function quotedKey(k: string): string {
-  let q = quotedKeys.get(k);
-  if (q === undefined) {
-    q = `${JSON.stringify(k)}:`;
-    if (quotedKeys.size < 100_000) quotedKeys.set(k, q);
-  }
-  return q;
-}
+/**
+ * The texts between the values of records that are alike: `,"name":` for each of their fields.
+ * (`join` makes a text of one piece; one put together from parts would be slower to read.) Emptied
+ * whenever a fingerprint begins, so it never grows with the length of the game.
+ */
+const shapes = new Shapes((names) => names.map((k) => [...`,${JSON.stringify(k)}:`].join('')));
 
 /** Feeds exactly the characters `canonicalJson(value)` returns, and throws where it throws. */
 function walk(value: unknown): void {
-  if (value === null) return feedText('null');
+  if (value === null) return void feedText('null');
   switch (typeof value) {
     case 'string':
-      if (plain(value)) {
-        feed(0x22);
-        feedText(value);
-        feed(0x22);
-      } else feedText(JSON.stringify(value));
-      return;
+      return feedString(value);
     case 'boolean':
-      return feedText(value ? 'true' : 'false');
+      return void feedText(value ? 'true' : 'false');
     case 'number':
+      if (value >= 0 && value < 10 && Number.isInteger(value)) return feed(0x30 + value); // 0–9
       if (!Number.isSafeInteger(value)) {
         throw new Error(`non-integer number in state: ${value}`);
       }
-      return feedText(Object.is(value, -0) ? '0' : String(value));
+      return void feedText(String(value));
     case 'object': {
       if (Array.isArray(value)) {
         feed(0x5b); // [
@@ -199,15 +229,27 @@ function walk(value: unknown): void {
       }
       const rec = value as Record<string, unknown>;
       feed(0x7b); // {
+      const shape = shapes.of(rec);
       let first = true;
-      for (const k of sortedIds(rec)) {
-        const v = rec[k];
-        if (v === undefined) continue;
-        if (first) first = false;
-        else feed(0x2c);
-        feedText(quotedKey(k));
-        walk(v);
-      }
+      if (shape) {
+        const { order, made: texts } = shape;
+        const values = valuesAsAdded(rec);
+        for (let i = 0; i < order.length; i++) {
+          const v = values[order[i]!];
+          if (v === undefined) continue;
+          feedText(texts[i]!, first ? 1 : 0); // without its comma when it is the first
+          first = false;
+          walk(v);
+        }
+      } else
+        for (const k of sortedIds(rec)) {
+          const v = rec[k];
+          if (v === undefined) continue;
+          if (first) first = false;
+          else feed(0x2c);
+          feedName(k);
+          walk(v);
+        }
       return feed(0x7d); // }
     }
     default:

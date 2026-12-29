@@ -4,7 +4,7 @@ interface Anno {
   screenPositionOfArmy: (id: string) => { x: number; y: number } | null;
   screenPositionOfTile: (col: number, row: number) => { x: number; y: number };
   centerOn: (id: string) => void;
-  view: { debugPath: () => number };
+  view: { debugPath: () => number; debugLayouts: () => Record<string, number> };
 }
 
 /** Phase 6b: the Byzantine fleet lies at Constantinople; select it, read its panel, sail it. */
@@ -52,6 +52,23 @@ test('a fleet can be selected and sailed', async ({ page }) => {
   };
   await hover(850, 118); // the Black Sea
   await expect.poll(line).toBeGreaterThan(5);
+  // Speed pass 5: another route lays out the route alone, not every town in view with its name.
+  const layouts = () =>
+    page.evaluate(() => ({
+      ...(window as unknown as { __anno: Anno }).__anno.view.debugLayouts(),
+    }));
+  const still = async () => {
+    const a = JSON.stringify(await layouts());
+    await page.waitForTimeout(300);
+    return JSON.stringify(await layouts()) === a;
+  };
+  await expect.poll(still).toBe(true); // (the fleet has arrived, and all ground is painted)
+  const was = await layouts();
+  await hover(846, 118);
+  await expect.poll(async () => (await layouts())['route']).toBeGreaterThan(was['route']!);
+  const now = await layouts();
+  for (const layer of ['towns', 'alerts', 'armies', 'agents', 'fog', 'minimap'])
+    expect(now[layer], layer).toBe(was[layer]);
   // Sail to and fro until no movement is left.
   for (let i = 0; i < 6 && !/Movement left\s*0 /.test((await panel.innerText()) ?? ''); i++) {
     const to = await hover(i % 2 ? 834 : 850, i % 2 ? 125 : 118);
