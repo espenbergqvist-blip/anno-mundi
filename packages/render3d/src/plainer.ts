@@ -67,11 +67,11 @@ export function plainer(
         Math.hypot(ux - vx, uy - vy, uz - vz),
       );
       if (!(seen > NARROW * long)) continue;
-      pos.set(p.subarray(i, i + 9), n * 3);
-      NAMES.forEach((k, j) => {
-        const s = SIZES[k];
-        out[j]!.set(from[j]!.slice((i / 3) * s, (i / 3 + 3) * s), n * s);
-      });
+      for (let c = 0; c < 9; c++) pos[n * 3 + c] = p[i + c]!;
+      for (let j = 0; j < NAMES.length; j++) {
+        const [a, b, s] = [from[j]!, out[j]!, SIZES[NAMES[j]!]];
+        for (let c = 0; c < s * 3; c++) b[n * s + c] = a[(i / 3) * s + c]!;
+      }
       n += 3;
     }
   }
