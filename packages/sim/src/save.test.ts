@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { Command } from './commands.ts';
+import { z } from 'zod';
+import { CommandSchema, type Command } from './commands.ts';
 import {
   GameStateSchema,
   LEDGER_TURNS,
   makeSave,
   readSave,
-  RECENT_LOG_TURNS,
   SCAR_TURNS,
   trimScars,
   type MigrationContext,
@@ -30,14 +30,9 @@ const fixture = (n: number) =>
 describe('saves', () => {
   it('round-trips through JSON with a matching hash', () => {
     let s = testGame(world);
-    const log: Command[][] = [];
-    for (let i = 0; i < 25; i++) {
-      const cmds: Command[] = [{ type: 'EndTurn', playerId: 'p1' }];
-      s = processTurn(world, s, cmds, s.rng).state;
-      log.push(cmds);
-    }
-    const save = makeSave(s, log, 'test');
-    expect(save.recentLog).toHaveLength(RECENT_LOG_TURNS);
+    for (let i = 0; i < 25; i++)
+      s = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng).state;
+    const save = makeSave(s, 'test');
     const loaded = readSave(JSON.parse(JSON.stringify(save)));
     expect(loaded.ok).toBe(true);
     if (loaded.ok) {
@@ -47,7 +42,7 @@ describe('saves', () => {
   });
 
   it('detects tampering through the hash', () => {
-    const save = JSON.parse(JSON.stringify(makeSave(testGame(world), [], 'test')));
+    const save = JSON.parse(JSON.stringify(makeSave(testGame(world), 'test')));
     save.state.factions.alpha.treasury = 999999;
     const r = readSave(save);
     expect(r.ok).toBe(false);
@@ -59,10 +54,10 @@ describe('saves', () => {
     expect(readSave({}).ok).toBe(false);
     expect(readSave({ saveVersion: 999 }).ok).toBe(false);
     expect(readSave({ saveVersion: 0 }).ok).toBe(false);
-    const save = JSON.parse(JSON.stringify(makeSave(testGame(world), [], 'test')));
+    const save = JSON.parse(JSON.stringify(makeSave(testGame(world), 'test')));
     save.state.rng = 'x';
     expect(readSave(save).ok).toBe(false);
-    const bad = JSON.parse(JSON.stringify(makeSave(testGame(world), [], 'test')));
+    const bad = JSON.parse(JSON.stringify(makeSave(testGame(world), 'test')));
     delete bad.gameVersion;
     expect(readSave(bad).ok).toBe(false);
   });
@@ -141,9 +136,9 @@ describe('the message ledger (Phase 12b)', () => {
       { turn: turn - LEDGER_TURNS, faction: 'alpha', kind: 'war', text: 'old', mine: true },
       { turn, faction: 'alpha', kind: 'war', text: 'new', mine: true, realms: ['beta'] },
     ];
-    const save = makeSave(s, [], 'test', undefined, ledger);
+    const save = makeSave(s, 'test', undefined, ledger);
     expect(save.ledger.map((e) => e.text)).toEqual(['new']);
-    expect(save.stateHash).toBe(makeSave(s, [], 'test').stateHash);
+    expect(save.stateHash).toBe(makeSave(s, 'test').stateHash);
     const r = readSave(JSON.parse(JSON.stringify(save)));
     expect(r.ok && r.save.ledger).toEqual([ledger[1]]);
   });
@@ -165,14 +160,14 @@ describe('the Chronicle (Phase 13b)', () => {
       { turn: s.meta.turn + 500, kind: 'war', realm: 'alpha', a: 'alpha', b: 'beta' },
       { turn: 3, kind: 'world', a: 'schism_1054' },
     ];
-    const save = makeSave(s, [], 'test', undefined, [], chronicle);
+    const save = makeSave(s, 'test', undefined, [], chronicle);
     expect(save.chronicle).toEqual(chronicle);
-    expect(save.stateHash).toBe(makeSave(s, [], 'test').stateHash);
+    expect(save.stateHash).toBe(makeSave(s, 'test').stateHash);
     const r = readSave(JSON.parse(JSON.stringify(save)));
     expect(r.ok && r.save.chronicle).toEqual(chronicle);
   });
   it('refuses an entry with text in it', () => {
-    const save = JSON.parse(JSON.stringify(makeSave(testGame(world), [], 'test')));
+    const save = JSON.parse(JSON.stringify(makeSave(testGame(world), 'test')));
     save.chronicle = [{ turn: 1, kind: 'war', text: 'In the year…' }];
     expect(readSave(save).ok).toBe(false);
   });
@@ -204,9 +199,9 @@ describe('scars of sacked towns (Phase 14a)', () => {
     const t = s.meta.turn + SCAR_TURNS + 5;
     expect(trimScars({ bb: t - SCAR_TURNS - 1, aa: t - 2 }, t)).toEqual({ aa: t - 2 });
     const scars = { aa: s.meta.turn };
-    const save = makeSave(s, [], 'test', undefined, [], [], scars);
+    const save = makeSave(s, 'test', undefined, [], [], scars);
     expect(save.scars).toEqual(scars);
-    expect(save.stateHash).toBe(makeSave(s, [], 'test').stateHash);
+    expect(save.stateHash).toBe(makeSave(s, 'test').stateHash);
     const r = readSave(JSON.parse(JSON.stringify(save)));
     expect(r.ok && r.save.scars).toEqual(scars);
   });
@@ -345,7 +340,7 @@ describe('starting maps of the known world (Phase 17c-3)', () => {
     expect(felt).toEqual([200, 200, 200, 200, 0]);
   });
 
-  it('a format 28 save loads as format 29, orders and all; agents can then make long journeys', () => {
+  it('a format 28 save loads as format 29; agents can then make long journeys', () => {
     const raw = fixture(28);
     expect(raw.recentLog.flat().map((c: Command) => c.type)).toEqual([
       'SetAgentTask',
@@ -359,12 +354,11 @@ describe('starting maps of the known world (Phase 17c-3)', () => {
       ...raw.state,
       meta: { ...raw.state.meta, saveVersion: SAVE_VERSION },
     });
-    expect(r.save.recentLog).toEqual(raw.recentLog);
     // A journey under way is saved too.
     const a = r.save.state.agents['agent_2']!;
     const plan = [a.tile + 1, a.tile + 2];
     const going = { ...r.save.state, agents: { ...r.save.state.agents, agent_2: { ...a, plan } } };
-    const again = readSave(JSON.parse(JSON.stringify(makeSave(going, [], 'test'))), ctx);
+    const again = readSave(JSON.parse(JSON.stringify(makeSave(going, 'test'))), ctx);
     expect(again.ok && again.save.state.agents['agent_2']!.plan).toEqual(plan);
   });
 
@@ -404,13 +398,13 @@ describe('starting maps of the known world (Phase 17c-3)', () => {
         aa: { ...aa, monument: { stage: 1 as const, damaged: true as const, works, credited: 4 } },
       },
     };
-    const again = readSave(JSON.parse(JSON.stringify(makeSave(busy, [], 'test'))), ctx);
+    const again = readSave(JSON.parse(JSON.stringify(makeSave(busy, 'test'))), ctx);
     expect(again.ok && again.save.state.settlements['aa']!.monument).toEqual(
       busy.settlements.aa.monument,
     );
   });
 
-  it('orders that are no longer in the game never keep a save from loading', () => {
+  it('the orders older saves remember are dropped unread, whatever stands there (speed pass 5)', () => {
     const raw = fixture(27);
     const end = { type: 'EndTurn', playerId: 'p1' };
     const order = { type: 'AgentAction', factionId: 'alpha', agentId: 'a', targetId: 'aa' };
@@ -422,12 +416,22 @@ describe('starting maps of the known world (Phase 17c-3)', () => {
     const r = readSave(raw, ctx);
     expect(r).toMatchObject({ ok: true, migratedFrom: 27 });
     if (!r.ok) return;
-    expect(r.save.recentLog).toEqual([[end], [end], []]);
+    expect(r.save.recentLog).toEqual([]);
     expect(r.save.state.settlements).toEqual(raw.state.settlements);
     // The same for a save of this version.
-    const now = makeSave(r.save.state, [], 'test');
+    const now = makeSave(r.save.state, 'test');
     const again = readSave({ ...now, recentLog: raw.recentLog }, ctx);
     expect(again).toMatchObject({ ok: true, migratedFrom: null });
+    expect(again.ok && again.save).toEqual(now);
+  });
+
+  it('a save carries an empty list of orders, which earlier versions of the game can read', () => {
+    const save = JSON.parse(JSON.stringify(makeSave(testGame(world), 'test')));
+    // Yesterday's version refuses a save without the field, or with anything else but lists of
+    // orders in it: this is its rule, word for word.
+    expect(save).toHaveProperty('recentLog');
+    expect(z.array(z.array(CommandSchema)).safeParse(save.recentLog).success).toBe(true);
+    expect(save.recentLog).toEqual([]);
   });
 
   it('a save keeps agents in training and clerics’ tasks', () => {
@@ -454,7 +458,7 @@ describe('starting maps of the known world (Phase 17c-3)', () => {
         aa: { ...aa, recruitQueue: [{ unit: 'spy', agent: 'spy', turnsLeft: 1, cost: 500 }] },
       },
     };
-    const r = readSave(JSON.parse(JSON.stringify(makeSave(state, [], 'test'))));
+    const r = readSave(JSON.parse(JSON.stringify(makeSave(state, 'test'))));
     expect(r.ok && r.save.state).toEqual(state);
   });
 

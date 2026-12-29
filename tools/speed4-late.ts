@@ -82,7 +82,7 @@ for (let t = 1; t <= turns; t++) {
       stateKb: Math.round(text(s) / 1024),
       sizesKb: sizes,
       saveKb: Math.round(
-        gzipSync(strToU8(JSON.stringify(makeSave(s, [], 'x'))), { level: 4 }).length / 1024,
+        gzipSync(strToU8(JSON.stringify(makeSave(s, 'x'))), { level: 4 }).length / 1024,
       ),
     };
     appendFileSync(join(out, 'growth.jsonl'), JSON.stringify(line) + '\n');
@@ -102,7 +102,7 @@ for (let t = 1; t <= turns; t++) {
     };
     writeFileSync(
       join(out, `late-${t}.json.gz`),
-      gzipSync(strToU8(JSON.stringify(makeSave(handed, [], 'measure')))),
+      gzipSync(strToU8(JSON.stringify(makeSave(handed, 'measure')))),
     );
     console.log(
       `turn ${t}: ${me} holds ${sizes[0]![1]} towns; next ${JSON.stringify(sizes.slice(1, 4))}`,

@@ -4,7 +4,6 @@ import { z } from 'zod';
 import { AGENT_KINDS, CLERIC_TASKS } from './agents/agents.ts';
 import { dateOfTurn, turnsForYears, type Pacing } from './calendar.ts';
 import { initialCharacters } from './characters/life.ts';
-import { CommandSchema, type Command } from './commands.ts';
 import { hashState } from './hash.ts';
 import { sortedIds } from './util/sortedIds.ts';
 import type { SettlementState } from './economy/state.ts';
@@ -625,7 +624,8 @@ export const SaveFileSchema = z
     pacing: z.union([z.literal(1), z.literal(2), z.literal('18m')]),
     stateHash: z.string().regex(/^[0-9a-f]{16}$/),
     state: z.unknown(),
-    recentLog: z.array(z.array(CommandSchema)),
+    /** Empty since speed pass 5 (see `SaveFile`). */
+    recentLog: z.tuple([]),
     ledger: z.array(LedgerEntrySchema),
     chronicle: z.array(ChronicleEntrySchema),
     scars: z.record(z.string(), z.number().int().min(0)),
@@ -640,8 +640,14 @@ export interface SaveFile {
   pacing: Pacing;
   stateHash: string;
   state: GameState;
-  /** Commands of the last turns (outer array = turns), for replay checks and bug reports. */
-  recentLog: Command[][];
+  /**
+   * Always empty (speed pass 5). It held everyone's orders of the last 20 turns, for bug reports: up
+   * to a third of the file, and nothing ever read them. The field itself has to stay: every version
+   * of the game that reads format 30 refuses a save without it, so with an empty list yesterday's
+   * version still opens today's saves and the format keeps its number. What older saves hold here is
+   * dropped when they are read, before anything looks at it.
+   */
+  recentLog: [];
   /** Phase 12b: the message ledger of the last LEDGER_TURNS turns. */
   ledger: LedgerEntry[];
   /** Phase 13b: the Chronicle of the whole campaign. */
@@ -666,8 +672,6 @@ export function trimScars(
   return out;
 }
 
-/** How many past turns of commands a save keeps. */
-export const RECENT_LOG_TURNS = 20;
 /** How many past turns of messages the ledger keeps (owner decision, Phase 12b). */
 export const LEDGER_TURNS = 100;
 
@@ -678,7 +682,6 @@ export function trimLedger(ledger: readonly LedgerEntry[], turn: number): Ledger
 
 export function makeSave(
   state: GameState,
-  log: readonly (readonly Command[])[],
   gameVersion: string,
   /** `hashState(state)`, when the caller has already worked it out (it is the slow part). */
   stateHash: string = hashState(state),
@@ -694,7 +697,7 @@ export function makeSave(
     pacing: state.meta.pacing,
     stateHash,
     state,
-    recentLog: log.slice(-RECENT_LOG_TURNS).map((t) => [...t]),
+    recentLog: [],
     ledger: trimLedger(ledger, state.meta.turn),
     chronicle: [...chronicle],
     scars: trimScars(scars, state.meta.turn),
@@ -1245,23 +1248,6 @@ export type LoadResult =
   | { ok: true; save: SaveFile; hashMatches: true; migratedFrom: number | null }
   | { ok: false; reason: string };
 
-/**
- * The recent orders of a save, without those this version no longer knows (27 December 2026: an order
- * taken out of the game made every save that remembered one unreadable). They are only a record for
- * bug reports, outside the state: they must never keep a player from their game.
- */
-function knownOrders(log: unknown): Command[][] {
-  if (!Array.isArray(log)) return [];
-  return log.map((turn: unknown) =>
-    Array.isArray(turn)
-      ? turn.flatMap((c: unknown) => {
-          const r = CommandSchema.safeParse(c);
-          return r.success ? [r.data] : [];
-        })
-      : [],
-  );
-}
-
 /** Validates, migrates and hash-checks a parsed save. Never throws. */
 export function readSave(raw: unknown, ctx?: MigrationContext): LoadResult {
   try {
@@ -1286,7 +1272,9 @@ export function readSave(raw: unknown, ctx?: MigrationContext): LoadResult {
       version = obj['saveVersion'] as number;
     }
     if (declared < SAVE_VERSION) obj = { ...obj, stateHash: hashState(obj['state']) };
-    const parsed = SaveFileSchema.safeParse({ ...obj, recentLog: knownOrders(obj['recentLog']) });
+    // Whatever orders an older save remembers are dropped unread: they must never keep a player from
+    // their game (27 December 2026: an order taken out of the game did), and checking them took time.
+    const parsed = SaveFileSchema.safeParse({ ...obj, recentLog: [] });
     if (!parsed.success)
       return { ok: false, reason: parsed.error.issues[0]?.message ?? 'invalid save' };
     const state = GameStateSchema.safeParse(parsed.data.state);

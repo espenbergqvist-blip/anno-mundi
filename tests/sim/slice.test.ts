@@ -114,7 +114,7 @@ describe('regional slice', () => {
   });
 
   it('a 50-turn save is under 1 MB gzipped and reloads identically', () => {
-    const save = makeSave(fifty.final, fifty.logs, 'test');
+    const save = makeSave(fifty.final, 'test');
     const bytes = gzipSync(strToU8(JSON.stringify(save)), { level: 6 });
     expect(bytes.length).toBeLessThan(1024 * 1024);
     const loaded = readSave(JSON.parse(JSON.stringify(save)));

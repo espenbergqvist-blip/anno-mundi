@@ -85,7 +85,6 @@ import {
   orderBreakdown,
   perTurn,
   readSave,
-  RECENT_LOG_TURNS,
   revoltChanceBp,
   soldiersInTown,
   migrationFlows,
@@ -349,8 +348,6 @@ let seat: number | null = null;
 let turnStart: GameState | null = null;
 let pending: Command[] = [];
 let current: GameState | null = null;
-/** Full command logs of past turns (players + AI + EndTurn), for saves and replay checks. */
-let log: Command[][] = [];
 /** Phase 12b: the message ledger, written by the interface and kept in saves. */
 let ledger: LedgerEntry[] = [];
 /** Phase 13b: the Chronicle of the whole campaign, recorded here after each resolved turn. */
@@ -531,7 +528,6 @@ function saveSteps(s: GameState, gameVersion: string): Steps<{ bytes: Uint8Array
   const known = hashCache.get(s);
   const file: SaveFile = makeSave(
     { ...s, meta: { ...s.meta, activePlayer: player } },
-    log,
     gameVersion,
     known?.active === player ? known.hash : '',
     ledger,
@@ -1974,8 +1970,6 @@ function resolveTurn(away: ReadonlySet<string>) {
     turnStart = r.state;
     current = r.state;
     pending = [];
-    // (Speed pass 4: a save holds the last turns' orders; the older ones were kept for nothing.)
-    log = [...log, r.log].slice(-RECENT_LOG_TURNS);
     const live = r.state.players.filter((p) => p.factionId !== null).length;
     // Online, each laptop keeps its own seat; on one computer the first live player goes next.
     active =
@@ -2081,7 +2075,6 @@ const api = {
     });
     current = turnStart;
     pending = [];
-    log = [];
     ledger = [];
     chronicle = chronicleStart(turnStart, []);
     scars = {};
@@ -2447,7 +2440,7 @@ const api = {
     const bytes = gzipSync(
       strToU8(
         JSON.stringify({
-          save: makeSave(turnStart, log, gameVersion, undefined, ledger, chronicle, scars),
+          save: makeSave(turnStart, gameVersion, undefined, ledger, chronicle, scars),
           pending,
         }),
       ),
@@ -2478,7 +2471,6 @@ const api = {
     turnStart = r.save.state;
     current = after.state;
     pending = [...orders];
-    log = r.save.recentLog;
     ledger = r.save.ledger;
     chronicle = [...r.save.chronicle, ...chronicleStart(r.save.state, r.save.chronicle)];
     scars = { ...r.save.scars };
@@ -2628,7 +2620,6 @@ const api = {
     active = Math.min(r.save.state.meta.activePlayer ?? 0, r.save.state.players.length - 1);
     // An online game loaded here is hosted again: the host says which seat this laptop plays.
     seat = null;
-    log = r.save.recentLog;
     ledger = r.save.ledger;
     chronicle = [...r.save.chronicle, ...chronicleStart(r.save.state, r.save.chronicle)];
     scars = { ...r.save.scars };
