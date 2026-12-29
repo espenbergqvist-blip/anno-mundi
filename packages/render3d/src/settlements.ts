@@ -2754,7 +2754,9 @@ export function townShape(
   const fine = far
     ? []
     : [...parts.filter((g) => tiny.has(g)), pen.apart.geometry()].filter((g) => !!g);
-  const all = mergeParts([...(far ? [plainer(large)] : large), drawn, ...fine].filter((g) => !!g));
+  const all = mergeParts(
+    [...(far ? [plainer(large, gy)] : large), drawn, ...fine].filter((g) => !!g),
+  );
   // (The merge copied what was drawn.)
   pen.apart.free();
   pen.free();

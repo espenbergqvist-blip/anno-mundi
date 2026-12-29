@@ -22,6 +22,12 @@ const CLOSE = 0.006;
 const NARROW = 0.001;
 /** How much of a face is seen, of one that lies flat and of one that stands: the camera looks down. */
 const [FLAT, STANDING] = [0.9, 0.42];
+/**
+ * The undersides of a roof are not seen, but they throw its shadow (the sun's picture is drawn of the
+ * faces turned away from it). They are kept where a piece as large as this, seen from above, stands
+ * as high above the ground as this.
+ */
+const [SHADES, ALOFT] = [2e-4, 0.006];
 /** Corners of a box. Pieces of no more than these keep their corners where they are. */
 const BOX = 36;
 
@@ -29,7 +35,10 @@ const SIZES = { normal: 3, color: 3, wave: 1, surf: 1 } as const;
 const NAMES = Object.keys(SIZES) as (keyof typeof SIZES)[];
 
 /** Finished pieces as one shape without what cannot be seen from far above. */
-export function plainer(parts: readonly THREE.BufferGeometry[]): THREE.BufferGeometry | null {
+export function plainer(
+  parts: readonly THREE.BufferGeometry[],
+  ground: (x: number, z: number) => number,
+): THREE.BufferGeometry | null {
   const most = parts.reduce((n, g) => n + g.getAttribute('position').count, 0);
   const pos = new Float32Array(most * 3);
   const out = NAMES.map((k) => new Float32Array(most * SIZES[k]));
@@ -41,14 +50,17 @@ export function plainer(parts: readonly THREE.BufferGeometry[]): THREE.BufferGeo
     g.computeBoundingBox();
     const { min, max } = g.boundingBox!;
     if (unseen(max.x - min.x, max.y - min.y, max.z - min.z)) continue;
+    const shades =
+      (max.x - min.x) * (max.z - min.z) > SHADES &&
+      min.y - ground((min.x + max.x) / 2, (min.z + max.z) / 2) > ALOFT;
     if (p.length > BOX * 3) p = gathered(p, min.toArray(), max.toArray());
     const from = NAMES.map((k) => g.getAttribute(k).array);
     for (let i = 0; i < p.length; i += 9) {
       const [ux, uy, uz] = [p[i + 3]! - p[i]!, p[i + 4]! - p[i + 1]!, p[i + 5]! - p[i + 2]!];
       const [vx, vy, vz] = [p[i + 6]! - p[i]!, p[i + 7]! - p[i + 1]!, p[i + 8]! - p[i + 2]!];
       const [x, y, z] = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
-      // (One that hangs over is seen less than one that stands, the underside of a box never.)
-      const seen = y * FLAT + Math.hypot(x, z) * STANDING;
+      // (One that hangs over is seen less than one that stands, an underside never.)
+      const seen = (y < 0 && shades ? -y : y) * FLAT + Math.hypot(x, z) * STANDING;
       const long = Math.max(
         Math.hypot(ux, uy, uz),
         Math.hypot(vx, vy, vz),
