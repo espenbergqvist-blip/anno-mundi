@@ -448,7 +448,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
   if (historicalMaps) r.knowledge.unshift(`towns known ${knowledgeStartPct}%→${knownTownsPct(s)}%`);
   r.memoryMb = Math.round(process.memoryUsage().rss / 1048576);
   r.saveKb = Math.round(
-    gzipSync(strToU8(JSON.stringify(makeSave(s, [], 'longrun'))), { level: 6 }).length / 1024,
+    gzipSync(strToU8(JSON.stringify(makeSave(s, 'longrun'))), { level: 6 }).length / 1024,
   );
   const gc = (globalThis as { gc?: () => void }).gc;
   if (gc) {

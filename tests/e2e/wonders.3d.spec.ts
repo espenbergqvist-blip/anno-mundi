@@ -28,7 +28,7 @@ function savedGame(realms: readonly string[], towns: Readonly<Record<string, str
     settlements[id] = { ...settlements[id]!, monument: { stage: 1, works } };
   }
   const s: GameState = refreshMonuments(world, { ...start, settlements });
-  return gzipSync(JSON.stringify(makeSave(s, [], 'test')));
+  return gzipSync(JSON.stringify(makeSave(s, 'test')));
 }
 
 async function open(page: Page, save: Buffer): Promise<string[]> {

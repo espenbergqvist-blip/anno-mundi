@@ -75,7 +75,7 @@ function lateSave(): { file: string; town: string } {
     .reduce((a, b) => (s.settlements[b]!.population > s.settlements[a]!.population ? b : a));
   const dir = mkdtempSync(join(tmpdir(), 'anno-measure-'));
   const file = join(dir, `late-${lateTurns}.json.gz`);
-  writeFileSync(file, gzipSync(strToU8(JSON.stringify(makeSave(s, [], 'measure')))));
+  writeFileSync(file, gzipSync(strToU8(JSON.stringify(makeSave(s, 'measure')))));
   return { file, town };
 }
 

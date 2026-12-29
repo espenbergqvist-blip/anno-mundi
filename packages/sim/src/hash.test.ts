@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { canonicalJson, fnv1a64, hashState, hashStateSteps } from './hash.ts';
@@ -132,5 +133,94 @@ describe('the fingerprint in pieces (speed pass 4)', () => {
     }
     expect(pieces).toBeGreaterThan(4);
     expect(r.value).toBe(hashState({ towns, turn: 3 }));
+  });
+});
+
+describe('field names put in order once for records that are alike (speed pass 5)', () => {
+  const twoStep = (v: unknown) => fnv1a64(canonicalJson(v));
+  const same = (v: unknown) => {
+    expect(hashState(v)).toBe(twoStep(v));
+    expect(runSteps(hashStateSteps(v))).toBe(twoStep(v));
+  };
+
+  it('equals the simple form for lists of records with a few shapes in any order (property)', () => {
+    // Few names and many records, so that the same fields come again and again, in the same order
+    // and in others, with fields missing, undefined or awkward to write.
+    const name = fc.constantFrom('id', 'b', 'a', 'é', '"q"', '10', '9', 'long_name_of_a_field');
+    const field = fc.oneof(
+      fc.constant(undefined),
+      fc.constant(-0),
+      fc.integer({ min: -12, max: 12 }),
+      fc.integer(),
+      fc.maxSafeInteger(),
+      fc.boolean(),
+      fc.string({ unit: 'binary', maxLength: 6 }),
+      fc.constant(null),
+      fc.constant([]),
+      fc.constant({}),
+    );
+    const record = fc
+      .array(fc.tuple(name, field), { maxLength: 6 })
+      .map((fields) => Object.fromEntries(fields));
+    const nested = fc
+      .tuple(fc.array(name, { maxLength: 4 }), record, record)
+      .map(([names, one, two]) => Object.fromEntries(names.map((n, i) => [n, i % 2 ? one : two])));
+    fc.assert(
+      fc.property(fc.array(fc.oneof(record, nested), { maxLength: 40 }), (records) => {
+        same({ records, byId: Object.fromEntries(records.map((r, i) => [`r${i}`, r])) });
+      }),
+      { numRuns: 500 },
+    );
+  });
+
+  it('equals it with more shapes than are remembered, and for very wide records', () => {
+    const records: Record<string, unknown>[] = [];
+    // The same first field, then other ones: twelve shapes in turn, three times over.
+    for (let round = 0; round < 3; round++)
+      for (let k = 0; k < 12; k++) records.push({ id: k, [`f${(k * 7) % 12}`]: round, a: 'x' });
+    // The same fields, added in another order.
+    records.push({ a: 1, b: 2 }, { b: 2, a: 1 }, { a: 1, b: 2 }, { b: 2, a: 1 });
+    for (const width of [31, 32, 33, 60])
+      for (let n = 0; n < 3; n++)
+        records.push(
+          Object.fromEntries(Array.from({ length: width }, (_, i) => [`w${(i * 11) % width}`, i])),
+        );
+    same({ records });
+  });
+
+  it('leaves out undefined fields with their commas, and reads a changed record afresh', () => {
+    const alike = [
+      { a: 1, b: 2, c: 3 },
+      { a: 1, b: 2, c: 3 },
+      { a: undefined, b: 2, c: 3 },
+      { a: 1, b: undefined, c: 3 },
+      { a: 1, b: 2, c: undefined },
+      { a: undefined, b: undefined, c: undefined },
+      { a: undefined, b: undefined, c: 3 },
+    ];
+    same(alike);
+    expect(hashState([{ a: undefined, b: 2 }])).toBe(hashState([{ b: 2 }]));
+    // A record changed in place is read afresh.
+    const rec: Record<string, unknown> = { a: 1, b: 2 };
+    const before = hashState([rec, rec, rec]);
+    rec['c'] = 3;
+    delete rec['a'];
+    expect(hashState([rec, rec, rec])).not.toBe(before);
+    same([rec, rec, rec]);
+  });
+
+  it('gives every fixture save the fingerprint written in it when it was made', () => {
+    const folder = new URL('../../../tests/fixtures/', import.meta.url);
+    const files = readdirSync(folder).filter((f) => /^save_v\d+\.json$/.test(f));
+    expect(files.length).toBeGreaterThanOrEqual(29);
+    for (const f of files) {
+      const save = JSON.parse(readFileSync(new URL(f, folder), 'utf8')) as {
+        stateHash: string;
+        state: unknown;
+      };
+      expect([f, hashState(save.state)]).toEqual([f, save.stateHash]);
+      expect([f, runSteps(hashStateSteps(save.state))]).toEqual([f, save.stateHash]);
+      expect([f, twoStep(save.state)]).toEqual([f, save.stateHash]);
+    }
   });
 });

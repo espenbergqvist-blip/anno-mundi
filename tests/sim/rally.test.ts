@@ -176,7 +176,7 @@ describe('rally points', { timeout: 120_000 }, () => {
 
   it('is kept in the save', () => {
     const s = set(base, goal);
-    const back = readSave(JSON.parse(JSON.stringify(makeSave(s, [], 'test'))));
+    const back = readSave(JSON.parse(JSON.stringify(makeSave(s, 'test'))));
     expect(back.ok && back.save.state.settlements[home]!.rally).toEqual({
       tile: goal,
       owner: 'byzantium',

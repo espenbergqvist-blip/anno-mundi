@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type * as Comlink from 'comlink';
+import * as Comlink from 'comlink';
 import {
   createMapView,
   OPEN_OCEAN,
@@ -138,7 +138,6 @@ import {
   type EconomyActions,
   type FactionSummaryView,
   type PlayableFactionView,
-  type SaveSlotView,
   type SettlementView,
   type StatsView,
   type SummaryLineView,
@@ -162,7 +161,7 @@ import {
 } from './pwa.ts';
 import { browserName, buildReport, issueUrl, lastError, onError } from './errorReport.ts';
 import {
-  AUTOSAVE_SLOTS,
+  autosaves,
   defaultSaveName,
   deleteHall,
   deleteSave,
@@ -173,7 +172,11 @@ import {
   putAutosave,
   putHall,
   putSave,
+  recheckSaves,
+  saveNames,
+  type SaveRow,
 } from './saves.ts';
+import { browserUnpack } from './browserPack.ts';
 import { drawHallPicture, hallEntry, outcomeArrived } from './hall.ts';
 import { encyclopedia } from './encyclopedia.ts';
 import {
@@ -907,8 +910,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   useEffect(() => {
     if (dialog !== 'save') return setSaveSlots(null);
     let live = true;
-    void listSaves()
-      .then((all) => live && setSaveSlots(all.map((x) => x.slot)))
+    void saveNames()
+      .then((names) => live && setSaveSlots(names))
       .catch(() => live && setSaveSlots([]));
     return () => {
       live = false;
@@ -975,7 +978,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     setColourBlind(next.colourBlind);
     setSettingsState(next);
   }, []);
-  const [slots, setSlots] = useState<SaveSlotView[]>([]);
+  const [slots, setSlots] = useState<SaveRow[]>([]);
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [mapReady, setMapReady] = useState(false);
@@ -3145,6 +3148,18 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     setSlots(await listSaves());
     setDialog('load');
   }, []);
+  // Speed pass 5: the list is shown from what is kept beside the store. Behind the open window the
+  // saves themselves are read, one after the other, and a row that is not right is put right.
+  useEffect(() => {
+    if (dialog !== 'load') return;
+    let live = true;
+    void recheckSaves(slots, () => live)
+      .then((rows) => rows && live && setSlots(rows))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [dialog, slots]);
 
   const doSave = useCallback(
     async (slot: string) => {
@@ -3165,10 +3180,22 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     [game, worker, flash],
   );
 
-  /** Loads a save; returns why it failed, or null. `failKey` '' leaves the message to the caller. */
+  /**
+   * Loads a save; returns why it failed, or null. `failKey` '' leaves the message to the caller.
+   * Speed pass 5: unless the worker has it `ready`, the browser unpacks it here, which is quicker.
+   * What the browser cannot unpack goes to the worker as it is, to say what is wrong with it.
+   */
   const loadBytes = useCallback(
-    async (bytes: Uint8Array, label: string, failKey: string): Promise<string | null> => {
-      const r = await worker.load(bytes);
+    async (
+      bytes: Uint8Array,
+      label: string,
+      failKey: string,
+      ready = false,
+    ): Promise<string | null> => {
+      const text = ready ? null : await browserUnpack(bytes).catch(() => null);
+      const r = await (text
+        ? worker.load(Comlink.transfer(text, [text.buffer]), true)
+        : worker.load(bytes));
       setDialog(null);
       if (!r.ok && r.reason === 'scenario' && r.scenarioId) {
         // Saved in the other scenario: keep the bytes, reload into that scenario, load there.
@@ -3232,18 +3259,23 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [recover, setRecover] = useState<{
     name: string;
     reason: string;
-    good: { slot: string; turn: number } | null;
+    good: { slot: string; label: string; turn: number } | null;
   } | null>(null);
+  /** The name to show for the save that failed, and the newest good autosave. */
   const findGoodAutosave = useCallback(
     async (except: string) => {
-      for (const slot of AUTOSAVE_SLOTS) {
+      const all = await autosaves();
+      const label = (slot: string) =>
+        slotLabel(
+          slot,
+          all.map((s) => s.slot),
+        );
+      for (const { slot, bytes } of all) {
         if (slot === except) continue;
-        const s = await getSave(slot);
-        if (!s) continue;
-        const v = await worker.verifySave(s.bytes);
-        if (v.ok) return { slot, turn: v.turn };
+        const v = await worker.verifySave(bytes);
+        if (v.ok) return { name: label(except), good: { slot, label: label(slot), turn: v.turn } };
       }
-      return null;
+      return { name: label(except), good: null };
     },
     [worker],
   );
@@ -3251,8 +3283,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const loadBytesRef = useRef(loadBytes);
   loadBytesRef.current = loadBytes;
 
+  /** Speed pass 5: the date of the autosave that the worker has made ready, or is about to. */
+  const preparedRef = useRef<string | null>(null);
+
   const doLoad = useCallback(
-    async (slot: string) => {
+    async (slot: string, label = slot) => {
       setOpening(null);
       earnedThisGame.current = [];
       const stored = await getSave(slot);
@@ -3261,10 +3296,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         flash(t('status.loadFailed', { reason: 'missing' }));
         return;
       }
-      const failed = await loadBytes(stored.bytes, slot, '');
+      const ready = stored.savedAt === preparedRef.current;
+      const failed = await loadBytes(stored.bytes, label, '', ready);
       if (failed) {
         setDialog(null);
-        setRecover({ name: slot, reason: failed, good: await findGoodAutosave(slot) });
+        setRecover({ reason: failed, ...(await findGoodAutosave(slot)) });
       }
     },
     [loadBytes, flash, findGoodAutosave],
@@ -3806,11 +3842,25 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   }, [screen, mapReady]);
   useEffect(() => {
     if (screen !== 'title') return;
-    void listSaves().then((list) => {
-      const a = list.find((x) => x.slot === AUTOSAVE);
+    let shown = true;
+    void getSave(AUTOSAVE).then(async (a) => {
       setContinueInfo(a ? `${dateText(a)} · ${t('top.turn', { turn: a.turn })}` : null);
+      if (!a || a.savedAt === preparedRef.current) return;
+      // Speed pass 5: Continue is the likely choice, so this save is unpacked here, bit by bit, and
+      // read by the worker in moments when it is asked nothing. (If it cannot be: as before.)
+      const pause = () => new Promise((go) => window.setTimeout(go));
+      const text = await browserUnpack(a.bytes, pause).catch(() => null);
+      if (!text || !shown) return;
+      preparedRef.current = a.savedAt;
+      void worker.prepare(
+        Comlink.transfer(a.bytes, [a.bytes.buffer as ArrayBuffer]),
+        Comlink.transfer(text, [text.buffer]),
+      );
     });
-  }, [screen]);
+    return () => {
+      shown = false;
+    };
+  }, [screen, worker]);
   // Choosing a realm flies to its capital.
   useEffect(() => {
     if (screen !== 'choose' || !choice) return;
@@ -4953,8 +5003,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             const good = recover.good;
             setRecover(null);
             if (good)
-              void doLoad(good.slot).then(() =>
-                flash(t('status.recovered', { name: slotLabel(good.slot) })),
+              void doLoad(good.slot, good.label).then(() =>
+                flash(t('status.recovered', { name: good.label })),
               );
           }}
         />
@@ -5089,7 +5139,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       {dialog === 'load' && (
         <LoadDialog
           slots={slots}
-          onLoad={(s) => void doLoad(s)}
+          onLoad={(s, label) => void doLoad(s, s === AUTOSAVE ? s : label)}
           onDelete={(s) => void doDelete(s)}
           onImport={(f) => void doImport(f)}
           onCancel={() => setDialog(null)}

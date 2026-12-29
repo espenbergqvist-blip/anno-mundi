@@ -4,9 +4,9 @@ import { z } from 'zod';
 import { AGENT_KINDS, CLERIC_TASKS } from './agents/agents.ts';
 import { dateOfTurn, turnsForYears, type Pacing } from './calendar.ts';
 import { initialCharacters } from './characters/life.ts';
-import { CommandSchema, type Command } from './commands.ts';
-import { hashState } from './hash.ts';
-import { sortedIds } from './util/sortedIds.ts';
+import { hashState, hashStateSteps } from './hash.ts';
+import { recordLots, sortedIds } from './util/sortedIds.ts';
+import { runSteps, type Steps } from './util/steps.ts';
 import type { SettlementState } from './economy/state.ts';
 import type { World } from './economy/world.ts';
 import { initialSettlement, newGame } from './newGame.ts';
@@ -625,7 +625,8 @@ export const SaveFileSchema = z
     pacing: z.union([z.literal(1), z.literal(2), z.literal('18m')]),
     stateHash: z.string().regex(/^[0-9a-f]{16}$/),
     state: z.unknown(),
-    recentLog: z.array(z.array(CommandSchema)),
+    /** Empty since speed pass 5 (see `SaveFile`). */
+    recentLog: z.tuple([]),
     ledger: z.array(LedgerEntrySchema),
     chronicle: z.array(ChronicleEntrySchema),
     scars: z.record(z.string(), z.number().int().min(0)),
@@ -640,8 +641,14 @@ export interface SaveFile {
   pacing: Pacing;
   stateHash: string;
   state: GameState;
-  /** Commands of the last turns (outer array = turns), for replay checks and bug reports. */
-  recentLog: Command[][];
+  /**
+   * Always empty (speed pass 5). It held everyone's orders of the last 20 turns, for bug reports: up
+   * to a third of the file, and nothing ever read them. The field itself has to stay: every version
+   * of the game that reads format 30 refuses a save without it, so with an empty list yesterday's
+   * version still opens today's saves and the format keeps its number. What older saves hold here is
+   * dropped when they are read, before anything looks at it.
+   */
+  recentLog: [];
   /** Phase 12b: the message ledger of the last LEDGER_TURNS turns. */
   ledger: LedgerEntry[];
   /** Phase 13b: the Chronicle of the whole campaign. */
@@ -666,8 +673,6 @@ export function trimScars(
   return out;
 }
 
-/** How many past turns of commands a save keeps. */
-export const RECENT_LOG_TURNS = 20;
 /** How many past turns of messages the ledger keeps (owner decision, Phase 12b). */
 export const LEDGER_TURNS = 100;
 
@@ -678,7 +683,6 @@ export function trimLedger(ledger: readonly LedgerEntry[], turn: number): Ledger
 
 export function makeSave(
   state: GameState,
-  log: readonly (readonly Command[])[],
   gameVersion: string,
   /** `hashState(state)`, when the caller has already worked it out (it is the slow part). */
   stateHash: string = hashState(state),
@@ -694,7 +698,7 @@ export function makeSave(
     pacing: state.meta.pacing,
     stateHash,
     state,
-    recentLog: log.slice(-RECENT_LOG_TURNS).map((t) => [...t]),
+    recentLog: [],
     ledger: trimLedger(ledger, state.meta.turn),
     chronicle: [...chronicle],
     scars: trimScars(scars, state.meta.turn),
@@ -1245,25 +1249,68 @@ export type LoadResult =
   | { ok: true; save: SaveFile; hashMatches: true; migratedFrom: number | null }
   | { ok: false; reason: string };
 
+/** Long records and lists of a save are checked so many entries at a time. */
+const LOT = 64;
+
 /**
- * The recent orders of a save, without those this version no longer knows (27 December 2026: an order
- * taken out of the game made every save that remembered one unreadable). They are only a record for
- * bug reports, outside the state: they must never keep a player from their game.
+ * `schema.safeParse(value)` with a pause now and then (speed pass 5). The long records and lists
+ * among the fields are taken out, checked a few entries at a time by the very rule they have in
+ * `schema`, and put back in their places, their entries in the same order. When anything is wrong
+ * the whole is checked in one go after all, so the reason given is always the same.
  */
-function knownOrders(log: unknown): Command[][] {
-  if (!Array.isArray(log)) return [];
-  return log.map((turn: unknown) =>
-    Array.isArray(turn)
-      ? turn.flatMap((c: unknown) => {
-          const r = CommandSchema.safeParse(c);
-          return r.success ? [r.data] : [];
-        })
-      : [],
-  );
+function* checkSteps<S extends z.ZodObject>(
+  schema: S,
+  value: unknown,
+): Steps<z.ZodSafeParseResult<z.output<S>>> {
+  if (typeof value !== 'object' || value === null) return schema.safeParse(value);
+  const all = value as Readonly<Json>;
+  const short: Json = { ...all };
+  const long: { field: string; rule: z.ZodRecord | z.ZodArray; lots: Iterable<unknown> }[] = [];
+  for (const field of sortedIds(schema.shape)) {
+    const rule: unknown = schema.shape[field];
+    const v = all[field];
+    if (typeof v !== 'object' || v === null) continue;
+    if (rule instanceof z.ZodRecord && !Array.isArray(v) && sortedIds(v as Json).length > LOT) {
+      long.push({ field, rule, lots: recordLots(v as Json, LOT) });
+      short[field] = {};
+    } else if (rule instanceof z.ZodArray && Array.isArray(v) && v.length > LOT) {
+      long.push({ field, rule, lots: listLots(v, LOT) });
+      short[field] = [];
+    }
+  }
+  // A rule about the whole of something (how long a list may be) cannot be checked in lots.
+  if ([schema, ...long.map(({ rule }) => rule)].some(({ def }) => def.checks?.length))
+    return schema.safeParse(value);
+  const r = schema.safeParse(short);
+  if (!r.success) return schema.safeParse(value);
+  yield;
+  const checked = r.data as Json;
+  for (const { field, rule, lots } of long)
+    for (const lot of lots) {
+      const part = rule.safeParse(lot);
+      if (!part.success) return schema.safeParse(value);
+      const into = checked[field];
+      if (Array.isArray(into)) into.push(...(part.data as unknown[]));
+      else Object.assign(into as Json, part.data);
+      yield;
+    }
+  return r;
+}
+
+function* listLots(list: readonly unknown[], size: number): Generator<unknown[], void, void> {
+  for (let i = 0; i < list.length; i += size) yield list.slice(i, i + size);
 }
 
 /** Validates, migrates and hash-checks a parsed save. Never throws. */
 export function readSave(raw: unknown, ctx?: MigrationContext): LoadResult {
+  return runSteps(readSaveSteps(raw, ctx));
+}
+
+/**
+ * `readSave` with a pause now and then (speed pass 5), so that the newest autosave can be made ready
+ * while the title is shown. There is only this one way of reading a save.
+ */
+export function* readSaveSteps(raw: unknown, ctx?: MigrationContext): Steps<LoadResult> {
   try {
     let obj = raw as Record<string, unknown>;
     if (typeof obj !== 'object' || obj === null) return { ok: false, reason: 'not a save file' };
@@ -1273,7 +1320,7 @@ export function readSave(raw: unknown, ctx?: MigrationContext): LoadResult {
     if (version < SAVE_VERSION) {
       // Check the old save's own fingerprint before migrating, so damage is never hidden by a migration.
       const oldHash = typeof obj['stateHash'] === 'string' ? obj['stateHash'] : '';
-      if (hashState(obj['state']) !== oldHash)
+      if ((yield* hashStateSteps(obj['state'])) !== oldHash)
         return { ok: false, reason: 'state hash mismatch in the original save' };
     }
     if (version > SAVE_VERSION) {
@@ -1284,15 +1331,18 @@ export function readSave(raw: unknown, ctx?: MigrationContext): LoadResult {
       if (!step) return { ok: false, reason: `no migration from format ${version}` };
       obj = step(obj, ctx);
       version = obj['saveVersion'] as number;
+      yield;
     }
-    if (declared < SAVE_VERSION) obj = { ...obj, stateHash: hashState(obj['state']) };
-    const parsed = SaveFileSchema.safeParse({ ...obj, recentLog: knownOrders(obj['recentLog']) });
+    if (declared < SAVE_VERSION) obj = { ...obj, stateHash: yield* hashStateSteps(obj['state']) };
+    // Whatever orders an older save remembers are dropped unread: they must never keep a player from
+    // their game (27 December 2026: an order taken out of the game did), and checking them took time.
+    const parsed = yield* checkSteps(SaveFileSchema, { ...obj, recentLog: [] });
     if (!parsed.success)
       return { ok: false, reason: parsed.error.issues[0]?.message ?? 'invalid save' };
-    const state = GameStateSchema.safeParse(parsed.data.state);
+    const state = yield* checkSteps(GameStateSchema, parsed.data.state);
     if (!state.success)
       return { ok: false, reason: `invalid state: ${state.error.issues[0]?.message ?? ''}` };
-    const hash = hashState(state.data);
+    const hash = yield* hashStateSteps(state.data);
     if (hash !== parsed.data.stateHash) {
       return {
         ok: false,
