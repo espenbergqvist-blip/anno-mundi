@@ -142,11 +142,16 @@ test('with another tab open the old version starts, and at once', async ({ page,
     });
     s.version = 2;
     await reopen(page);
-    await page.waitForFunction(
-      async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting),
-      undefined,
-      { timeout: 60_000 },
-    );
+    // The newer version has been fetched and stored, and waits.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(async () =>
+            Boolean((await navigator.serviceWorker.getRegistration())?.waiting),
+          ),
+        { timeout: 60_000 },
+      )
+      .toBe(true);
 
     const second = await context.newPage();
     await prepare(second);
