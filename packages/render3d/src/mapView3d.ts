@@ -22,15 +22,23 @@ import {
   defaultCameraKey,
   drawMinimapBase,
   knownField,
+  pacer,
   paintUnknown,
   sameBytes,
   sameUnknown,
+  Settling,
 } from '@anno/render';
-import { buildHeights, groundAt, heightAt, setRivers, type HeightField } from './heights.ts';
-import { buildChunkGeometry, CHUNK, makeOverlays, makeTerrainMaterial } from './terrain.ts';
+import { groundAt, heightAt, heightSteps, setRivers, type HeightField } from './heights.ts';
+import {
+  buildChunkGeometry,
+  CHUNK,
+  colorSteps,
+  makeOverlays,
+  makeTerrainMaterial,
+} from './terrain.ts';
 import { makeDepthTexture, makeWater, waveTexture } from './water.ts';
 import { makeLandTextures, refreshLandTextures } from './shore.ts';
-import { makeReliefTexture } from './relief.ts';
+import { reliefSteps } from './relief.ts';
 import { loadGroundTextures } from './groundTextures.ts';
 import { linkTownSeasons, setTownSurfaces } from './townSurfaces.ts';
 import { Marches, type Ground, type MarchPoint } from './marching.ts';
@@ -85,6 +93,8 @@ const TREE_DIST = 45;
 const SMALL_DIST = 16;
 /** Pilgrims and market carts are looked after from this distance in. */
 const WAYS_DIST = 45;
+/** The first picture waits no longer than this for its shaders (ms). */
+const SHADERS_LIMIT_MS = 6000;
 
 function smoothstep(a: number, b: number, x: number): number {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -138,7 +148,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   const map: MapInput = opts.map;
   const cols = map.cols;
   const rows = map.rows;
-  const field: HeightField = buildHeights(map);
+  // Speed pass 5: the long work is done in steps, with pauses (`breathe`) in which the page paints
+  // the title and answers clicks. All of them come before the map enters the page and listens to
+  // anything (see "in the page" below); from there on it is one piece.
+  const { breathe, inSteps } = pacer(opts.stopped);
+  const field: HeightField = await inSteps(heightSteps(map));
 
   // ---- renderer, scene, lights ----
   const renderer = new THREE.WebGLRenderer({
@@ -157,7 +171,6 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   canvas.style.display = 'block';
   canvas.setAttribute('aria-label', 'World map');
   canvas.tabIndex = 0;
-  host.appendChild(canvas);
   // The host is positioned by the app (absolute, full window); labels sit on top of it.
   if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
 
@@ -193,6 +206,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   const shadowU = new THREE.Vector3(0, 1, 0).cross(sunDir).normalize();
   const shadowV = new THREE.Vector3().crossVectors(sunDir, shadowU).normalize();
   const shadowAt = new THREE.Vector3();
+  await breathe();
 
   // ---- towns ----
   // Speed pass 5: they are built in a worker, which is started here so that it is ready when the
@@ -230,8 +244,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
 
   // ---- terrain ----
   const overlays = makeOverlays(map);
+  await breathe();
   const landTex = makeLandTextures(field.form!, map.mountains);
-  const terrain = makeTerrainMaterial(map, overlays, makeReliefTexture(field), landTex);
+  await breathe();
+  const relief = await inSteps(reliefSteps(field));
+  const terrain = makeTerrainMaterial(map, overlays, relief, landTex);
   linkTreeFog(terrain.uniforms.uFog, terrain.uniforms.uFogOn, map.cols, map.rows, overlays.known);
   linkRivers({
     known: overlays.known,
@@ -244,32 +261,26 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   });
   linkTreeSeasons(terrain.uniforms);
   linkTownSeasons(terrain.uniforms as unknown as Record<string, unknown>);
-  // The photographed ground materials arrive after the map is shown (art upgrade, step 1).
-  void loadGroundTextures()
-    .then((g) => {
-      terrain.uniforms.uGroundA.value = g.albedo;
-      terrain.uniforms.uGroundN.value = g.normal;
-      terrain.uniforms.uGroundMean.value = g.means;
-      terrain.uniforms.uGroundOn.value = 1;
-      dirty = true;
-      if (!isLow()) townSurfaces(true);
-    })
-    .catch((e: unknown) => console.warn('ground textures not loaded', e));
+  // The photographed ground materials arrive after the map is shown (art upgrade, step 1). (Used
+  // further below, once the map is there; a fault is told there too.)
+  const groundTextures = loadGroundTextures();
+  groundTextures.catch(() => {});
   // Photographed building surfaces for the towns (Phase 14a): after the ground, and not on Low.
-  const townSurfaces = (on: boolean): void => {
+  const townSurfaces = (on: boolean): Promise<void> =>
     setTownSurfaces(on)
       .then(() => {
         dirty = true;
       })
       .catch((e: unknown) => console.warn('town surfaces not loaded', e));
-  };
   const chunkRoot = new THREE.Group();
   scene.add(chunkRoot);
   const chunks: Chunk[] = [];
   const ncx = Math.ceil(cols / CHUNK);
   const ncy = Math.ceil(rows / CHUNK);
+  await inSteps(colorSteps(map, field));
   for (let cy = 0; cy < ncy; cy++)
     for (let cx = 0; cx < ncx; cx++) {
+      await breathe();
       const far = new THREE.Mesh(buildChunkGeometry(map, field, cx, cy, 4), terrain.material);
       far.receiveShadow = true;
       still(far);
@@ -289,7 +300,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   }
 
   // ---- water ----
+  await breathe();
   const depthTex = makeDepthTexture(field);
+  await breathe();
   const water = makeWater(map, depthTex, overlays, terrain.uniforms.uNoise.value, landTex);
   water.uniforms.uSun.value.copy(sunDir);
   terrain.uniforms.uSunDir.value.copy(sunDir);
@@ -321,7 +334,6 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   const labelLayer = document.createElement('div');
   labelLayer.style.cssText =
     'position:absolute;inset:0;pointer-events:none;overflow:hidden;font-family:Georgia,serif;';
-  host.appendChild(labelLayer);
 
   // Far-zoom settlement signs: a shape for each size and kind (owner request, December 2026).
   const signs = new TownSigns();
@@ -375,6 +387,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     mesh.visible = twin.visible = !cinematic;
   }
   // Roads and the travellers on the trade routes (owner request).
+  await breathe();
   const roads = new RoadNetwork(map, field);
   // Roads stop where never-known ground begins, like the rivers (owner request, 6 December 2026).
   roads.linkKnown(overlays.known, terrain.uniforms.uFogOn);
@@ -425,6 +438,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   );
   fxRoot.add(falling.mesh);
   // Birds, herds and fishing boats, close in (Phase 14b).
+  await breathe();
   const wildlife = new Wildlife(
     map,
     field,
@@ -671,6 +685,28 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     for (const f of fading) f.o.visible = !f.drawn || f.show.value > f.least;
     dirty = true;
   }
+
+  // ---- in the page ----
+  await breathe();
+  host.append(canvas, labelLayer);
+  /** Speed pass 5: who waits for a finished picture, and whether a loading picture hides the map. */
+  const settling = new Settling();
+  /** The photographs of the ground and of the houses are there, or will not come. */
+  let photosThere = false;
+  void groundTextures
+    .then((g) => {
+      terrain.uniforms.uGroundA.value = g.albedo;
+      terrain.uniforms.uGroundN.value = g.normal;
+      terrain.uniforms.uGroundMean.value = g.means;
+      terrain.uniforms.uGroundOn.value = 1;
+      dirty = true;
+      return isLow() ? undefined : townSurfaces(true);
+    })
+    .catch((e: unknown) => console.warn('ground textures not loaded', e))
+    .finally(() => {
+      photosThere = true;
+      dirty = true;
+    });
 
   // ---- resizing ----
   function resize(): void {
@@ -937,12 +973,16 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
    * (one thing is always built, so the work never stands still).
    */
   const BUILD_MS = 6;
+  /** Speed pass 5: behind a loading picture nobody sees the map stand still. */
+  const COVERED_MS = 40;
   let buildBegan = 0;
   let built = 0;
-  const timeToBuild = (): boolean => built === 0 || performance.now() - buildBegan < BUILD_MS;
+  const timeToBuild = (): boolean =>
+    built === 0 || performance.now() - buildBegan < (settling.covered ? COVERED_MS : BUILD_MS);
   function manageChunks(): void {
     const camPos = camera.position;
-    let budget = BUILDS_PER_FRAME;
+    const most = settling.covered ? 40 : BUILDS_PER_FRAME;
+    let budget = most;
     buildBegan = performance.now();
     built = 0;
     for (const c of chunks) {
@@ -1000,7 +1040,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       }
       if (c.trees) c.trees.visible = wantTrees;
       const wantUnder = !isLow() && d < SMALL_DIST + CHUNK * 0.6;
-      if (wantUnder && !c.under && budget === BUILDS_PER_FRAME) {
+      if (wantUnder && !c.under && budget === most) {
         budget = 0; // undergrowth builds alone in its frame
         built++;
         c.under = forestFor(map, field, c.cx, c.cy, CHUNK, true);
@@ -1088,6 +1128,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       fine: ppt() > 36,
       wrapX,
       timeToBuild,
+      hidden: settling.covered,
     });
     if (towns.more) dirty = true;
     if (dots) {
@@ -1116,7 +1157,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         armyRoot.visible &&
         Math.hypot(o.obj.position.x - cam.tx, o.z - cam.tz) < cam.dist * 2.2 + 8
       ) {
-        if (builds === 0 ? timeToBuild() : performance.now() - armiesBegan < 3) {
+        const ms = settling.covered ? COVERED_MS : 3;
+        if (builds === 0 ? timeToBuild() : performance.now() - armiesBegan < ms) {
           builds++;
           built++;
           build(isLow());
@@ -1405,9 +1447,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   /** Roads were being worked out in the last picture: there may be more to do. */
   let roadsBusy = false;
   let autoScale = true;
+  /** Speed pass 5: the last picture was built behind a loading picture. */
+  let wasCovered = false;
   // Graphics level (Settings): 'auto' is the full look with the render scale following the frame
   // rate; the fixed levels trade detail for speed.
-  let graphics: 'auto' | 'high' | 'medium' | 'low' = 'auto';
+  let graphics: 'auto' | 'high' | 'medium' | 'low' = opts.graphics ?? 'auto';
   /**
    * Phase 18a: on a computer that cannot keep up at all, 'auto' turns to the Low picture by
    * itself: at once when the browser draws without a graphics chip, else after two groups of
@@ -1454,8 +1498,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     wildlife.setLow(low);
     traffic.wakes.group.visible = !low;
     // Frame and download budget on Low (Phase 14a): no building photographs, no undergrowth.
-    if (low) townSurfaces(false);
-    else if (terrain.uniforms.uGroundOn.value) townSurfaces(true);
+    if (low) void townSurfaces(false);
+    else if (terrain.uniforms.uGroundOn.value) void townSurfaces(true);
     for (const p of smokeMeshes) p.visible = !low;
     sun.shadow.mapSize.set(
       graphics === 'medium' || low ? 1024 : 2048,
@@ -1493,6 +1537,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     // what moves the whole view must be named here; all other changes wake the map by themselves.
     if (keys.size) rhythm.touch();
     const working =
+      settling.waited ||
       dirty ||
       roadsBusy ||
       borderWork !== null ||
@@ -1509,9 +1554,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     last = now;
     // (After a rest the keys move the map on from now, not from the last picture.)
     const dt = Math.min(0.1, (rhythm.steady ? since : gap) / 1000);
-    // Pictures left out on purpose say nothing about the computer.
-    if (rhythm.steady) {
-      worst = Math.max(worst, since);
+    // Pictures left out on purpose say nothing about the computer, nor do those that are built in
+    // big pieces behind a loading picture.
+    if (rhythm.steady) worst = Math.max(worst, since);
+    const measured = rhythm.steady && !settling.covered && !wasCovered;
+    wasCovered = settling.covered;
+    if (measured) {
       watchSpeed(since);
       if (autoScale && !rhythm.resting && sharpness.picture(since, lastWork)) setSharpness();
     }
@@ -1559,6 +1607,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       marches.group.position.x = Math.round((cam.tx - cols / 2) / cols) * cols;
       dirty = true;
     }
+    if (settling.covered) atmosphere.finish(now);
     atmosphere.update(
       now,
       cam.tx,
@@ -1579,13 +1628,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     setSquallScale(smokeScale.value);
     // Roads are routed a few at a time; travellers walk their routes close in. (Speed pass 5: their
     // ways are old only when one has been found, not in every step of drawing the roads.)
-    const roadNews = roads.work(3);
+    const roadsShow = roadShow.value > 0.05;
+    const roadNews = roads.work(settling.covered && roadsShow ? COVERED_MS : 3);
     roadsBusy = roadNews !== null;
     if (roadNews?.ways) trafficStale = waysStale = true;
     if (roadNews?.drawn) dirty = true;
     if (borderWork) {
       // (More of a slow computer's long pictures, or its borders would lag seconds behind.)
-      const until = performance.now() + Math.max(3, dt * 250);
+      const until = performance.now() + (settling.covered ? COVERED_MS : Math.max(3, dt * 250));
       let step = borderWork.next();
       while (!step.done && performance.now() < until) step = borderWork.next();
       if (step.done) {
@@ -1663,9 +1713,24 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       drawMinimap();
     }
     lastWork = performance.now() - began;
+    // (While the player looks on, the roads come when they are ready, as they always did.)
+    const roadsMissing = settling.covered && roadsShow && roads.coming;
+    // (A town that its worker still builds is missing too.)
+    const townsMissing = towns.count.waiting > 0;
+    settling.drawn(!dirty && !borderWork && photosThere && !roadsMissing && !townsMissing);
   }
   updateCamera();
-  raf = requestAnimationFrame(frame);
+  /**
+   * Speed pass 5: the first picture waits for its shaders, which the browser makes beside the page
+   * (asked for at once, they held the page up, for seconds on some computers).
+   */
+  let begun = false;
+  function beginDrawing(): void {
+    if (begun) return;
+    begun = true;
+    last = refreshed = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
 
   /** Phase 12b: realm pattern per region index (colour-blind mode), kept across palette fills. */
   let regionPatterns: readonly (number | null)[] | null = null;
@@ -2295,6 +2360,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     stopFlight() {
       flight = null;
     },
+    settled(covered) {
+      return settling.wait(covered);
+    },
     setCinematic(mode) {
       cinematic = mode;
       applyCinematic();
@@ -2449,6 +2517,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       return { cx: cam.tx, cy: cam.tz, ppt: ppt(), screenW: width, screenH: height };
     },
     destroy() {
+      begun = true;
       cancelAnimationFrame(raf);
       towns.dispose();
       atmosphere.dispose();
@@ -2487,6 +2556,13 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     ],
     () => rhythm.call(),
   );
+  // (The level is known from the start, so that the first shaders are the right ones.)
+  applyGraphics();
+  setTimeout(beginDrawing, SHADERS_LIMIT_MS);
+  void post
+    .prepare([chunks[0]!.far, water.mesh, sky, ...(isLow() ? [] : [cloudGroup])])
+    .catch((e: unknown) => console.warn('shaders not prepared', e))
+    .then(beginDrawing);
   return view;
 }
 

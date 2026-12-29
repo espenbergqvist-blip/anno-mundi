@@ -70,6 +70,8 @@ export interface TownView {
   wrapX(x: number): number;
   /** Whether this picture has time left for building (it always has for the first thing). */
   timeToBuild(): boolean;
+  /** A loading picture hides the map: nobody sees it stand still while much is put on it at once. */
+  hidden: boolean;
 }
 
 /**
@@ -88,6 +90,10 @@ const CORNERS_KEPT = 6_500_000;
  * takes time of its own.
  */
 const CORNERS_AT_ONCE = 45_000;
+const CORNERS_HIDDEN = 300_000;
+/** The same for a page that builds its towns itself, in milliseconds. */
+const MS_AT_ONCE = 9;
+const MS_HIDDEN = 40;
 
 export class Towns {
   private readonly maker: TownMaker<TownWish>;
@@ -168,14 +174,15 @@ export class Towns {
     this.maker.want(wishes);
     let n = 0;
     let corners = 0;
+    const [most, ms] = v.hidden ? [CORNERS_HIDDEN, MS_HIDDEN] : [CORNERS_AT_ONCE, MS_AT_ONCE];
     const began = performance.now();
     for (;;) {
       if (this.maker.onPage) {
         // Speed pass 4: the next town is begun only if it should be done in good time (two big
         // ones held a picture up for 40 ms), and after the ground if that took its share.
         const spent = performance.now() - began;
-        if (n === 0 ? !v.timeToBuild() : corners > CORNERS_AT_ONCE || spent + spent / n > 9) break;
-      } else if (corners > CORNERS_AT_ONCE) break;
+        if (n === 0 ? !v.timeToBuild() : corners > most || spent + spent / n > ms) break;
+      } else if (corners > most) break;
       const next = this.maker.take();
       if (!next) break;
       n++;

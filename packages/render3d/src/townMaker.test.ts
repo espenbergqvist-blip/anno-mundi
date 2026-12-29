@@ -298,6 +298,7 @@ describe('towns on the map', () => {
     });
   const view = (x: Partial<TownView> = {}): TownView => ({
     models: true,
+    hidden: false,
     tx: 0,
     tz: 0,
     dist: 30,

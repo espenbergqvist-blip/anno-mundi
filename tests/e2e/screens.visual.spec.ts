@@ -34,6 +34,12 @@ async function startGame(page: Page): Promise<void> {
   await page.getByTestId('start-game').click();
   await expect(page.getByTestId('status')).toContainText(`seed ${SEED})`, { timeout: 60_000 });
   await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
+  await mapShown(page);
+}
+
+/** Until the map shows, the page has another ground (speed pass 5). */
+async function mapShown(page: Page): Promise<void> {
+  await expect(page.locator('.mapHost')).toHaveAttribute('data-map', /./, { timeout: 60_000 });
 }
 
 /**
@@ -75,6 +81,7 @@ test('front door: title, realm chooser, tour, achievements, Hall, settings, cred
   test.setTimeout(300_000);
   await page.goto(`/?scenario=regional_slice${SLOW_MAP}`);
   await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
+  await mapShown(page);
   await panel(page, 'title');
   await page.getByTestId('title-achievements').click();
   await expect(page.getByTestId('achievements')).toBeVisible();
@@ -106,6 +113,7 @@ test('front door: title, realm chooser, tour, achievements, Hall, settings, cred
   await panel(page, 'realm-chooser');
   await page.getByTestId('chooser-start').click();
   await expect(page.getByTestId('tour')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 60_000 });
   await panel(page, 'tour');
 });
 

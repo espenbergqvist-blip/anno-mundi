@@ -166,6 +166,11 @@ export class Atmosphere {
     this.season = next;
   }
 
+  /** The snow and the season as they were last set, at once (speed pass 5: behind a loading picture). */
+  finish(now: number): void {
+    for (const b of [this.snowN, this.snowS, this.phase]) b.finish(now);
+  }
+
   /** Low graphics: weather, mist and haze off; the lights stand still. */
   setLow(low: boolean): void {
     this.low = low;

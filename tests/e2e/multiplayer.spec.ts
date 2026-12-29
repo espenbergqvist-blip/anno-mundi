@@ -24,6 +24,10 @@ async function newPage(browser: Browser): Promise<Page> {
   return ctx.newPage();
 }
 
+/** The test hooks come with the map, which a busy machine may still be building. */
+const mapThere = (page: Page) =>
+  page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
+
 const sharedHash = (page: Page) =>
   page.evaluate(() =>
     (window as unknown as { __anno: { sharedHash(): Promise<string> } }).__anno.sharedHash(),
@@ -82,6 +86,7 @@ test('three players host, join and play an online game in step', async ({ browse
     await expect(p.getByTestId('faction')).toContainText(realms[i]!, { timeout: 60_000 });
     await expect(p.getByTestId('mp-bar')).toBeVisible();
     await expect(p.getByTestId('mp-clock')).toBeVisible();
+    await mapThere(p);
   }
   await expect(host.getByTestId('mp-player-1')).toHaveAttribute('data-state', 'playing');
 
@@ -232,6 +237,7 @@ test('three players answer one holy war, each for their own realm', async ({ bro
   const all = [host, bea, cid];
   for (const p of all) await expect(p.getByTestId('mp-bar')).toBeVisible({ timeout: 60_000 });
   await expect(cid.getByTestId('faction')).toContainText('Bulgaria', { timeout: 60_000 });
+  for (const p of all) await mapThere(p);
 
   await send(host, {
     type: 'FaithRuling',

@@ -25,7 +25,11 @@ export function start(
   const rootEl = document.getElementById('root')!;
   const root = createRoot(rootEl);
   // Phase 11: a picture from a museum collection with a short note while the world loads.
-  root.render(<LoadingVignette v={pickVignette()} message={t('app.loading')} />);
+  root.render(
+    <div className="opening">
+      <LoadingVignette v={pickVignette()} message={t('app.loading')} />
+    </div>,
+  );
 
   const worker = Comlink.wrap<WorkerApi>(rawWorker);
 
@@ -65,7 +69,7 @@ export function start(
     .then((map) =>
       root.render(
         <StrictMode>
-          <App map={map} worker={worker} />
+          <App map={map} worker={worker} failed={failed} />
         </StrictMode>,
       ),
     )

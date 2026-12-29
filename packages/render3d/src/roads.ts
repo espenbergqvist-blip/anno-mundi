@@ -248,6 +248,11 @@ void main() {
   /** Sea routes the other way round, once asked for. */
   private readonly seaBack = new Map<string, [number, number][]>();
 
+  /** Roads that will show are still being routed or laid (sea routes are never drawn). */
+  get coming(): boolean {
+    return this.queue.length > 0 || this.dirtyMesh || this.pending !== null;
+  }
+
   /**
    * Routes a few queued roads and draws them, a little at a time (call once a frame); null when
    * there was nothing to do. (Speed pass 5: it says what it has done. The travellers on the ways

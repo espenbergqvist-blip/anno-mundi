@@ -47,7 +47,10 @@ import {
 import { namesThatFit, type NameWish } from './names.ts';
 import { packTint, paintTint, TintPieces } from './tint.ts';
 import { surplus } from './pieces.ts';
+import { defaultCameraKey, type CameraKey } from './cameraKeys.ts';
+import { pacer } from './pause.ts';
 import { sameBytes, sameData, sameUnknown } from './same.ts';
+import { Settling } from './settling.ts';
 import type {
   AgentMarker,
   ArmyMarker,
@@ -85,43 +88,12 @@ export interface MapViewOptions {
    * map's canvas smooths by itself and the 2D map's does not. Without it 'auto' in 3D, 'high' in 2D.)
    */
   graphics?: GraphicsLevel | undefined;
-}
-
-/** Camera actions the map views handle themselves. Turning and tilting are 3D-only. */
-export type CameraKey =
-  | 'panUp'
-  | 'panDown'
-  | 'panLeft'
-  | 'panRight'
-  | 'zoomIn'
-  | 'zoomOut'
-  | 'rotateLeft'
-  | 'rotateRight'
-  | 'tiltUp'
-  | 'tiltDown';
-
-const DEFAULT_CAMERA_KEYS: Readonly<Record<string, CameraKey>> = {
-  w: 'panUp',
-  arrowup: 'panUp',
-  s: 'panDown',
-  arrowdown: 'panDown',
-  a: 'panLeft',
-  arrowleft: 'panLeft',
-  d: 'panRight',
-  arrowright: 'panRight',
-  '+': 'zoomIn',
-  '=': 'zoomIn',
-  '-': 'zoomOut',
-  _: 'zoomOut',
-  '[': 'rotateLeft',
-  ']': 'rotateRight',
-  pageup: 'tiltUp',
-  pagedown: 'tiltDown',
-};
-
-/** The camera keys used when no key map is given. */
-export function defaultCameraKey(e: KeyboardEvent): CameraKey | null {
-  return DEFAULT_CAMERA_KEYS[e.key.toLowerCase()] ?? null;
+  /**
+   * Speed pass 5: the map is built in steps, with pauses in which the page paints and answers
+   * clicks. Asked after each pause: true when the map is no longer wanted; building it ends there,
+   * with an error, and nothing of it is left in the page.
+   */
+  stopped?: (() => boolean) | undefined;
 }
 
 export interface MapView {
@@ -163,6 +135,12 @@ export interface MapView {
    */
   setCinematic?(mode: 'title' | 'tour' | null): void;
   flying?(): boolean;
+  /**
+   * Speed pass 5: settles once the map has drawn a picture in which nothing is missing any more, or
+   * after a few seconds at most. `covered`: a loading picture hides the map meanwhile, so it is
+   * built in bigger pieces than while the player looks on, and changes at once (snow, seasons).
+   */
+  settled(covered: boolean): Promise<void>;
   attachMinimap(canvas: HTMLCanvasElement | null): void;
   /** Shows snow for the given levels, cross-fading from the previous ones. */
   setSnow(levels: SnowLevels): void;
@@ -225,6 +203,8 @@ export interface MapView {
 }
 
 const MAX_NEW_TEXTURES_PER_FRAME = 1;
+/** The same behind a loading picture, where nobody sees the map stand still (speed pass 5). */
+const COVERED_TEXTURES_PER_FRAME = 8;
 /**
  * Texture cache caps per level (about 50 MB of mid and 64 MB of near textures). A screen that needs
  * more has them all.
@@ -394,9 +374,19 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   // The far level is cheap: build it all up front so there is never a blank chunk.
   const chunkCols = Math.ceil(map.cols / CHUNK);
   const chunkRows = Math.ceil(map.rows / CHUNK);
-  for (let cy = 0; cy < chunkRows; cy++) {
-    for (let wx = 0; wx < chunkCols; wx++) create(wx, cy, 'far');
+  // (Speed pass 5: with pauses, so that the title is painted and can be used meanwhile.)
+  const { breathe } = pacer(opts.stopped);
+  try {
+    for (let cy = 0; cy < chunkRows; cy++)
+      for (let wx = 0; wx < chunkCols; wx++) {
+        create(wx, cy, 'far');
+        await breathe();
+      }
+  } catch (e) {
+    app.destroy(true, { children: true });
+    throw e;
   }
+  const settling = new Settling();
 
   /** How far a piece is from the middle of the view, in pieces. */
   function distance(wx: number, cy: number): number {
@@ -498,7 +488,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
 
   function layoutTiles(): void {
     const lod = lodFor(cam.ppt);
-    let budget = MAX_NEW_TEXTURES_PER_FRAME;
+    let budget = settling.covered ? COVERED_TEXTURES_PER_FRAME : MAX_NEW_TEXTURES_PER_FRAME;
     inUse.clear();
     // (Speed pass 5: all that the area needs is protected before a new piece pushes an old one out.
     // On a screen that needs more pieces than are kept, each new one pushed out the next, for good.)
@@ -1676,6 +1666,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     if (now < drawUntil || now - lastDraw >= DRAW_STILL_MS) {
       lastDraw = now;
       app.render();
+      settling.drawn(!due.has('ground') && !due.has('tint'));
     }
   });
 
@@ -1842,6 +1833,12 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       if (!s) return;
       cam = clampCamera({ ...cam, cx: s.col + 0.5, cy: s.row + 0.5, ppt: s.ppt }, world);
       cameraMoved = true;
+    },
+    settled(covered) {
+      if (covered && snowFadeStart >= 0)
+        snowFadeStart = Math.max(0, performance.now() - SNOW_FADE_MS);
+      wake();
+      return settling.wait(covered);
     },
     attachMinimap(c) {
       if (c === minimap) return;

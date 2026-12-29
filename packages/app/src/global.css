@@ -37,18 +37,61 @@ body,
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: #10243f;
+  /* Speed pass 5: the dark ground of the loading pictures and of the title. */
+  background: #120d08;
+}
+/*
+ * The picture shown while the world loads comes in softly after a moment. When the game's files are
+ * stored the title is there sooner, and the picture would only flicker.
+ */
+.opening {
+  animation: opening 0.6s ease-in 0.25s both;
+}
+@keyframes opening {
+  from {
+    opacity: 0;
+  }
 }
 .app {
   position: relative;
   width: 100%;
   height: 100%;
+  background: #10243f;
   /* Phase 12b: controls without a face of their own use the book face (or the readable one). */
   font-family: var(--book);
 }
 .mapHost {
   position: absolute;
   inset: 0;
+}
+/*
+ * Speed pass 5: the title shows before the map is built, on a dark ground; then the map comes in
+ * softly behind it (or at once: App sets data-map).
+ */
+.mapHost:not([data-map]) {
+  background: #120d08;
+}
+.mapHost > * {
+  opacity: 0;
+}
+.mapHost[data-map] > * {
+  opacity: 1;
+}
+.mapHost[data-map='softly'] {
+  /* (The dark ground stays until the map covers it.) */
+  transition: background 0s 0.9s;
+}
+.mapHost[data-map='softly'] > * {
+  transition: opacity 0.9s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening {
+    animation-duration: 1ms;
+  }
+  .mapHost[data-map='softly'],
+  .mapHost[data-map='softly'] > * {
+    transition: none;
+  }
 }
 .splash {
   position: absolute;
