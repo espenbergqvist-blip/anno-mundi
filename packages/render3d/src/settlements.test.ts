@@ -13,7 +13,6 @@ const flat: HeightField = {
   h: W,
   per: 2,
   y: new Float32Array(W * W).fill(0.1),
-  water: new Uint8Array(W * W),
 };
 
 function vertices(o: THREE.Object3D): number {
@@ -100,7 +99,7 @@ describe('settlement models by the sea', () => {
     // An island one tile wide in open water.
     const y = new Float32Array(W * W).fill(-0.05);
     for (let r = 40; r < 42; r++) for (let c = 40; c < 42; c++) y[r * W + c] = 0.1;
-    const island: HeightField = { w: W, h: W, per: 2, y, water: new Uint8Array(W * W) };
+    const island: HeightField = { w: W, h: W, per: 2, y };
     const o = settlementModel(
       {
         id: 'isle',

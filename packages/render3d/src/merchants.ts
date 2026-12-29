@@ -8,7 +8,7 @@
  */
 import * as THREE from 'three';
 import { groundAt, type HeightField } from './heights.ts';
-import { box, cone, cyl, mergeParts, part, type RGB } from './geometry.ts';
+import { box, cone, cyl, mergeParts, part, sendUsed, type RGB } from './geometry.ts';
 import { shipGeometry, traderGeometry, type Ship } from './ships.ts';
 import { Wakes } from './wakes.ts';
 
@@ -58,6 +58,8 @@ interface Path {
 }
 
 const MAX = 600;
+/** Distance along each way so far, by the way's own points (speed pass 4: ways seldom change). */
+const lengths = new WeakMap<[number, number][], number[]>();
 const SPEED_LAND = 0.12; // world units per second
 const SPEED_SEA = 0.35;
 
@@ -144,11 +146,15 @@ export class Traffic {
   ): void {
     this.paths = list.flatMap((r) => {
       if (r.pts.length < 2) return [];
-      const cum = [0];
-      for (let i = 1; i < r.pts.length; i++) {
-        const [x0, z0] = r.pts[i - 1]!;
-        const [x1, z1] = r.pts[i]!;
-        cum.push(cum[i - 1]! + Math.hypot(x1 - x0, z1 - z0));
+      let cum = lengths.get(r.pts);
+      if (!cum) {
+        cum = [0];
+        for (let i = 1; i < r.pts.length; i++) {
+          const [x0, z0] = r.pts[i - 1]!;
+          const [x1, z1] = r.pts[i]!;
+          cum.push(cum[i - 1]! + Math.hypot(x1 - x0, z1 - z0));
+        }
+        lengths.set(r.pts, cum);
       }
       const length = cum[cum.length - 1]!;
       if (length < 0.3) return [];
@@ -251,11 +257,11 @@ export class Traffic {
       }
     }
     this.land.count = nl;
-    this.land.instanceMatrix.needsUpdate = true;
+    sendUsed(this.land.instanceMatrix, nl);
     this.sea.forEach((im, i) => {
       im.count = this.seaN[i]!;
       im.visible = im.count > 0;
-      im.instanceMatrix.needsUpdate = true;
+      sendUsed(im.instanceMatrix, im.count);
     });
     this.wakes.end();
     this.wakes.update(t);

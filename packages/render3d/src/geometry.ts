@@ -20,6 +20,18 @@ export function lin(c: RGB): [number, number, number] {
  */
 export const SURFACE = new WeakMap<object, number>();
 
+/**
+ * Sends the first `n` entries of a list to the graphics chip, and nothing when none are drawn
+ * (speed pass 4: travellers, herds, boats and wakes sent their whole lists, 192 KB, for every
+ * picture, also with nobody in sight).
+ */
+export function sendUsed(list: THREE.BufferAttribute, n: number): void {
+  if (n <= 0) return;
+  list.clearUpdateRanges();
+  list.addUpdateRange(0, n * list.itemSize);
+  list.needsUpdate = true;
+}
+
 /** A coloured, placed copy of a geometry (non-indexed: position, normal, colour, wave, surface). */
 export function part(
   geom: THREE.BufferGeometry,

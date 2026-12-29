@@ -172,6 +172,11 @@ void main() {
     return a < b ? `${a}|${b}` : `${b}|${a}`;
   }
 
+  /** The land has changed (a river moved): the roads are laid on it again. */
+  relay(): void {
+    this.dirtyMesh = this.routes.size > 0;
+  }
+
   /** The roads to show: new pairs are routed over the next frames; levels update at once. */
   setRoads(list: readonly RoadView[]): void {
     for (const r of list) {
@@ -206,8 +211,13 @@ void main() {
     const pts = this.seaRoutes.get(k) ?? null;
     if (!pts) return null;
     // Stored from the pair's first id: turn round when asked the other way.
-    return a < b ? pts : [...pts].reverse();
+    if (a < b) return pts;
+    let back = this.seaBack.get(k);
+    if (!back) this.seaBack.set(k, (back = [...pts].reverse()));
+    return back;
   }
+  /** Sea routes the other way round, once asked for. */
+  private readonly seaBack = new Map<string, [number, number][]>();
 
   /** Routes a few queued roads (call once a frame); true while work remains. */
   work(budgetMs: number): boolean {
@@ -222,6 +232,7 @@ void main() {
         if (!this.graph.has(r.b)) this.graph.set(r.b, new Set());
         this.graph.get(r.a)!.add(r.b);
         this.graph.get(r.b)!.add(r.a);
+        this.ways.clear();
         this.dirtyMesh = true;
       }
     }
@@ -367,11 +378,22 @@ void main() {
     return p;
   }
 
+  /** Ways found so far (speed pass 4): they change only when a road has been routed. */
+  private readonly ways = new Map<string, [number, number][] | null>();
+
   /**
    * The road route between two settlements, through up to four towns on the way (shortest by
-   * number of roads), as world points from `a` to `b`; null when no road joins them yet.
+   * number of roads), as world points from `a` to `b`; null when no road joins them yet. The same
+   * list each time it is asked for: not to be changed.
    */
   pathBetween(a: string, b: string): [number, number][] | null {
+    const k = `${a}>${b}`;
+    let way = this.ways.get(k);
+    if (way === undefined) this.ways.set(k, (way = this.findWay(a, b)));
+    return way;
+  }
+
+  private findWay(a: string, b: string): [number, number][] | null {
     if (!this.graph.has(a) || !this.graph.has(b)) return null;
     const prev = new Map<string, string>([[a, a]]);
     let frontier = [a];

@@ -25,6 +25,7 @@
  * - size: the ship's length in world units (default 0.3); the wake starts at its stern.
  */
 import * as THREE from 'three';
+import { sendUsed } from './geometry.ts';
 
 export interface WakeSource {
   x: number;
@@ -190,8 +191,8 @@ export class Wakes {
   end(): void {
     this.mesh.count = this.n;
     // (Kept visible when empty: its shader is compiled up front, not mid-pan.)
-    this.mesh.instanceMatrix.needsUpdate = true;
-    this.strength.needsUpdate = true;
+    sendUsed(this.mesh.instanceMatrix, this.n);
+    sendUsed(this.strength, this.n);
   }
 
   /** The whole list in one call (begin, add each, end). */

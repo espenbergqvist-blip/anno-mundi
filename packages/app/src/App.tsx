@@ -4,6 +4,7 @@ import {
   createMapView,
   OPEN_OCEAN,
   RIVER,
+  sameRows,
   TERRAIN_COLORS,
   rgb,
   type CameraKey,
@@ -1088,6 +1089,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       }
       view = v;
       viewRef.current = v;
+      // (The rivers are checked against the year again; a map drawn with them as they are is kept.)
+      riverKeyRef.current = '';
       setMapReady(true);
       startServiceWorker();
       // Found by its marker, not its label, which changes with the language.
@@ -1234,6 +1237,94 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     const id = window.setTimeout(() => setNotices([]), 12000);
     return () => window.clearTimeout(id);
   }, [notices]);
+  // ---- Speed pass 4: the open window is asked about before all else after a change, so its new
+  // numbers do not wait for the map, the hints and the lists (the game worker answers in order).
+  // Details of the selected settlement, refreshed after every change.
+  useEffect(() => {
+    let live = true;
+    if (!selected || !game) {
+      setEcon(null);
+      return;
+    }
+    void worker.settlementDetail(selected).then((d) => {
+      if (live) setEcon(d);
+    });
+    return () => {
+      live = false;
+    };
+  }, [selected, game, worker]);
+
+  // The selected fleet (Phase 6b).
+  useEffect(() => {
+    let live = true;
+    if (!game || !fleetSel) {
+      setFleet(null);
+      return;
+    }
+    void worker.fleetDetail(fleetSel).then((f) => {
+      if (!live) return;
+      setFleet(f);
+      if (!f) setFleetSel(null);
+    });
+    return () => {
+      live = false;
+    };
+  }, [game, fleetSel, worker]);
+
+  // Details of the selected agent, refreshed after every change.
+  useEffect(() => {
+    let live = true;
+    viewRef.current?.setSelectedAgent(agentSel);
+    if (!agentSel || !game) {
+      setAgent(null);
+      return;
+    }
+    void worker.agentDetail(agentSel).then((d) => {
+      if (!live) return;
+      setAgent(d);
+      if (!d) setAgentSel(null);
+    });
+    return () => {
+      live = false;
+    };
+  }, [agentSel, game, worker]);
+
+  // Details of the selected army, refreshed after every change; deselect when it is gone.
+  useEffect(() => {
+    let live = true;
+    viewRef.current?.setSelectedArmy(armySel);
+    viewRef.current?.setPathPreview(null);
+    if (!armySel || !game) {
+      setArmy(null);
+      return;
+    }
+    void worker.armyDetail(armySel).then((d) => {
+      if (!live) return;
+      setArmy(d);
+      if (!d) setArmySel(null);
+    });
+    return () => {
+      live = false;
+    };
+  }, [armySel, game, worker]);
+
+  /**
+   * What the map was last told about towns, roads and trade (speed pass 4): it is told again only
+   * when something is new, for most orders change none of it.
+   */
+  const told = useRef<{
+    view: MapView | null;
+    towns: string;
+    roads: Awaited<ReturnType<WorkerApi['roads']>> | null;
+    trade: Awaited<ReturnType<WorkerApi['tradeRoutes']>> | null;
+    shown: boolean;
+  }>({ view: null, towns: '', roads: null, trade: null, shown: false });
+  const toldNow = () => {
+    const view = viewRef.current;
+    if (told.current.view !== view)
+      told.current = { view, towns: '', roads: null, trade: null, shown: false };
+    return told.current;
+  };
   // Phase 10b: on the 3D map, towns show how they stand now (refreshed after every change).
   const is3d = settings.map === '3d';
   const looksKey = is3d && game ? `${game.revision}` : '';
@@ -1262,6 +1353,26 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           )
     ).then((now) => {
       if (!live) return;
+      // Everything the signs below are made from.
+      const key = JSON.stringify([
+        is3d,
+        game.owners,
+        game.unknown,
+        game.dormant,
+        game.capitals,
+        game.besieged,
+        game.besiegers,
+        game.siegeWorks,
+        game.moods,
+        game.year, // (the realms' emblems change with the centuries)
+        flashes,
+        settings.wonderMarks,
+        settings.colourBlind,
+        now,
+      ]);
+      const last = toldNow();
+      if (last.towns === key) return;
+      last.towns = key;
       viewRef.current?.setMarkers(
         scenario.settlements.flatMap((id) => {
           const s = settlementById.get(id);
@@ -1307,13 +1418,20 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     let live = true;
     void Promise.all([worker.roads(), worker.tradeRoutes()]).then(([roadList, routes]) => {
       if (!live) return;
-      view?.setRoads?.(
-        roadList.flatMap((r) => {
-          const a = mapMeta.settlements[r.a];
-          const b = mapMeta.settlements[r.b];
-          return a && b ? [{ a: r.a, b: r.b, from: a, to: b, level: r.level }] : [];
-        }),
-      );
+      const last = toldNow();
+      if (!last.roads || !sameRows(last.roads, roadList)) {
+        last.roads = roadList;
+        view?.setRoads?.(
+          roadList.flatMap((r) => {
+            const a = mapMeta.settlements[r.a];
+            const b = mapMeta.settlements[r.b];
+            return a && b ? [{ a: r.a, b: r.b, from: a, to: b, level: r.level }] : [];
+          }),
+        );
+      }
+      if (last.trade && last.shown === showTrade && sameRows(last.trade, routes)) return;
+      last.trade = routes;
+      last.shown = showTrade;
       const shown = routes.flatMap((r) => {
         const a = mapMeta.settlements[r.a];
         const b = mapMeta.settlements[r.b];
@@ -1444,22 +1562,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     void startGame(randomSeed(), 2, scenario.defaultFaction);
   }, [startGame]);
 
-  // The selected fleet, and fleets the selected army could board (Phase 6b).
-  useEffect(() => {
-    let live = true;
-    if (!game || !fleetSel) {
-      setFleet(null);
-      return;
-    }
-    void worker.fleetDetail(fleetSel).then((f) => {
-      if (!live) return;
-      setFleet(f);
-      if (!f) setFleetSel(null);
-    });
-    return () => {
-      live = false;
-    };
-  }, [game, fleetSel, worker]);
+  // Fleets the selected army could board (Phase 6b).
   useEffect(() => {
     if (!game || !armySel) {
       setEmbarkFleets([]);
@@ -1485,44 +1588,6 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   // while their situation lasts (a hint's id names its situation).
   const [advice, setAdvice] = useState<AdvisorView | null>(null);
   const [dismissed, setDismissed] = useState<readonly string[]>([]);
-  useEffect(() => {
-    let live = true;
-    if (!game?.playerFactionId || !settings.advisor || tutorial) {
-      setAdvice(null);
-      return;
-    }
-    void worker.advisor().then((a) => {
-      if (!live) return;
-      setAdvice(
-        a && {
-          counsellor: a.counsellor,
-          hints: a.hints.map((h) => ({
-            id: h.id,
-            text: t(h.key, h.params),
-            settlement: h.settlement,
-          })),
-        },
-      );
-    });
-    return () => {
-      live = false;
-    };
-  }, [game, worker, settings.advisor, tutorial]);
-
-  // Details of the selected settlement, refreshed after every change.
-  useEffect(() => {
-    let live = true;
-    if (!selected || !game) {
-      setEcon(null);
-      return;
-    }
-    void worker.settlementDetail(selected).then((d) => {
-      if (live) setEcon(d);
-    });
-    return () => {
-      live = false;
-    };
-  }, [selected, game, worker]);
 
   const autosave = useCallback(
     async (packed?: ReturnType<typeof worker.save>) => {
@@ -1980,43 +2045,6 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       live = false;
     };
   }, [game, mapReady, worker, screen, settings.map]);
-
-  // Details of the selected agent, refreshed after every change.
-  useEffect(() => {
-    let live = true;
-    viewRef.current?.setSelectedAgent(agentSel);
-    if (!agentSel || !game) {
-      setAgent(null);
-      return;
-    }
-    void worker.agentDetail(agentSel).then((d) => {
-      if (!live) return;
-      setAgent(d);
-      if (!d) setAgentSel(null);
-    });
-    return () => {
-      live = false;
-    };
-  }, [agentSel, game, worker]);
-
-  // Details of the selected army, refreshed after every change; deselect when it is gone.
-  useEffect(() => {
-    let live = true;
-    viewRef.current?.setSelectedArmy(armySel);
-    viewRef.current?.setPathPreview(null);
-    if (!armySel || !game) {
-      setArmy(null);
-      return;
-    }
-    void worker.armyDetail(armySel).then((d) => {
-      if (!live) return;
-      setArmy(d);
-      if (!d) setArmySel(null);
-    });
-    return () => {
-      live = false;
-    };
-  }, [armySel, game, worker]);
 
   const openBattle = useCallback(
     async (order: BattleOrder, title: string) => {
@@ -2514,6 +2542,30 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       live = false;
     };
   }, [worker, outlinerOpen, outlineRevision, outlineFaction]);
+  // (The adviser is asked last: nothing else on the screen waits for the hints.)
+  useEffect(() => {
+    let live = true;
+    if (!game?.playerFactionId || !settings.advisor || tutorial) {
+      setAdvice(null);
+      return;
+    }
+    void worker.advisor().then((a) => {
+      if (!live) return;
+      setAdvice(
+        a && {
+          counsellor: a.counsellor,
+          hints: a.hints.map((h) => ({
+            id: h.id,
+            text: t(h.key, h.params),
+            settlement: h.settlement,
+          })),
+        },
+      );
+    });
+    return () => {
+      live = false;
+    };
+  }, [game, worker, settings.advisor, tutorial]);
   useEffect(() => {
     document.documentElement.style.setProperty('--outliner-w', outlinerOpen ? '248px' : '0px');
   }, [outlinerOpen]);

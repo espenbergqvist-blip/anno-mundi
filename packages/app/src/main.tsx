@@ -36,16 +36,29 @@ const rawWorker = new Worker(new URL('./worker.ts', import.meta.url), {
 catchErrors(rawWorker);
 const worker = Comlink.wrap<WorkerApi>(rawWorker);
 
+const failed = (e: unknown): void => {
+  console.error(e);
+  root.render(
+    <div className="splash">
+      {t('app.loadFailed', { reason: e instanceof Error ? e.message : String(e) })}
+    </div>,
+  );
+};
+
 loadMap()
-  .then(async (map) => {
-    await worker.init({
-      terrain: map.terrain,
-      flags: map.flags,
-      region: map.region,
-      snowTier: map.snowTier,
-      distLand: map.distLand,
-      openOceanTens: map.openOceanTens,
-    });
+  .then((map) => {
+    // Speed pass 4: sent, but not waited for. The worker takes calls in the order they are sent, so
+    // it has the map before the first game is asked for, and the page can start on its own work.
+    worker
+      .init({
+        terrain: map.terrain,
+        flags: map.flags,
+        region: map.region,
+        snowTier: map.snowTier,
+        distLand: map.distLand,
+        openOceanTens: map.openOceanTens,
+      })
+      .catch(failed);
     return map;
   })
   .then((map) => {
@@ -60,11 +73,4 @@ loadMap()
       </StrictMode>,
     ),
   )
-  .catch((e: unknown) => {
-    console.error(e);
-    root.render(
-      <div className="splash">
-        {t('app.loadFailed', { reason: e instanceof Error ? e.message : String(e) })}
-      </div>,
-    );
-  });
+  .catch(failed);

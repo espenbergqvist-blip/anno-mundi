@@ -14,13 +14,8 @@ import { trackOf, Wayfarers } from './wayfarers.ts';
 const W = 80;
 const land = (height: (x: number, z: number) => number): HeightField => {
   const y = new Float32Array(W * W);
-  const water = new Uint8Array(W * W);
-  for (let r = 0; r < W; r++)
-    for (let c = 0; c < W; c++) {
-      y[r * W + c] = height(c / 2, r / 2);
-      water[r * W + c] = y[r * W + c]! < 0 ? 1 : 0;
-    }
-  return { w: W, h: W, per: 2, y, water };
+  for (let r = 0; r < W; r++) for (let c = 0; c < W; c++) y[r * W + c] = height(c / 2, r / 2);
+  return { w: W, h: W, per: 2, y };
 };
 const flat = land(() => 0.1);
 

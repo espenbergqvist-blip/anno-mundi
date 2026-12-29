@@ -46,14 +46,16 @@ export interface HeightField {
   w: number;
   h: number;
   per: number;
-  /** World-unit height per sample, without the mountain detail (water samples are below 0). */
-  y: Float32Array;
-  /** 1 where the sample is drawn as water. */
-  water: Uint8Array;
-  /** The full shape of the land (absent in small test fields, which use `y` alone). */
+  /**
+   * World-unit height per sample (water samples are below 0), only in small test fields without a
+   * landform. (Speed pass 4: the real map worked out three million of these that nobody read.)
+   */
+  y?: Float32Array;
+  /** The full shape of the land. */
   form?: Landform;
-  /** The rivers as they run now. */
+  /** The rivers as they run now, and the map's flags they were worked out from. */
   rivers?: River[];
+  carved?: Uint8Array;
 }
 
 /** Box blur of a grid that wraps east–west, `rad` samples each way (running sums). */
@@ -67,7 +69,10 @@ export function boxBlur(src: Float32Array, w: number, h: number, rad: number): F
     for (let d = -rad; d <= rad; d++) sum += src[r + ((d + w) % w)]!;
     for (let x = 0; x < w; x++) {
       tmp[r + x] = sum / n;
-      sum += src[r + ((x + rad + 1) % w)]! - src[r + ((x - rad + w) % w)]!;
+      // (Speed pass 4: the wrap is worked out only at the two ends of a row.)
+      const add = x + rad + 1;
+      const sub = x - rad;
+      sum += src[r + (add < w ? add : add % w)]! - src[r + (sub >= 0 ? sub : (sub + w) % w)]!;
     }
   }
   // Row by row (in memory order): each column's running sum in one array.
@@ -210,39 +215,33 @@ export function buildHeights(map: MapInput): HeightField {
     mount: map.mountains ?? new Uint8Array(MOUNT_SIZE * MOUNT_SIZE).fill(76),
     per,
   };
-  const f: HeightField = {
-    w,
-    h,
-    per,
-    y: new Float32Array(w * h),
-    water: new Uint8Array(w * h),
-    form,
-  };
+  const f: HeightField = { w, h, per, form };
   setRivers(map, f);
   return f;
 }
 
-/** Works the rivers out from the map's flags again, with their valleys (a river changed course). */
-export function setRivers(map: MapInput, f: HeightField): void {
+/**
+ * Works the rivers out from the map's flags again, with their valleys (a river changed course).
+ * False when the flags are the ones they were worked out from, so nothing has changed (speed pass
+ * 4: on opening, the rivers of the first year were carved twice).
+ */
+export function setRivers(map: MapInput, f: HeightField): boolean {
   const l = f.form;
-  if (!l) return;
+  if (!l) return false;
+  const was = f.carved;
+  if (was && was.length === map.flags.length && was.every((v, i) => v === map.flags[i]))
+    return false;
+  f.carved = map.flags.slice();
   f.rivers = buildRivers(map);
   l.river.fill(0);
   stampRivers(f.rivers, l);
-  for (let sy = 0; sy < f.h; sy++)
-    for (let sx = 0; sx < f.w; sx++) {
-      const i = sy * f.w + sx;
-      const x = (sx + 0.5) / f.per;
-      const z = (sy + 0.5) / f.per;
-      const y = landHeight(l, x, z, false);
-      f.y[i] = y;
-      f.water[i] = y < 0 ? 1 : 0;
-    }
+  return true;
 }
 
 /** Height at a world point (x wraps east–west). */
 export function heightAt(f: HeightField, x: number, z: number): number {
   if (f.form) return landHeight(f.form, x, z);
+  const y = f.y!;
   const fx = x * f.per - 0.5;
   const fz = Math.min(f.h - 1, Math.max(0, z * f.per - 0.5));
   const x0 = Math.floor(fx);
@@ -252,10 +251,10 @@ export function heightAt(f: HeightField, x: number, z: number): number {
   const z1 = Math.min(f.h - 1, z0 + 1);
   const xa = ((x0 % f.w) + f.w) % f.w;
   const xb = (xa + 1) % f.w;
-  const a = f.y[z0 * f.w + xa]!;
-  const b = f.y[z0 * f.w + xb]!;
-  const c = f.y[z1 * f.w + xa]!;
-  const d = f.y[z1 * f.w + xb]!;
+  const a = y[z0 * f.w + xa]!;
+  const b = y[z0 * f.w + xb]!;
+  const c = y[z1 * f.w + xa]!;
+  const d = y[z1 * f.w + xb]!;
   return (a * (1 - tx) + b * tx) * (1 - tz) + (c * (1 - tx) + d * tx) * tz;
 }
 

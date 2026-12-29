@@ -89,6 +89,7 @@ export class TownSigns {
   private readonly rim = new Map<SignKind, THREE.InstancedMesh>();
   private list: { kind: SignKind; size: number; index: number }[] = [];
   private readonly m = new THREE.Matrix4();
+  private key = '';
   /** Each sign's last x, y, z and scale (see `place`); emptied when the signs are made again. */
   private last = new Float64Array(0);
 
@@ -98,6 +99,15 @@ export class TownSigns {
 
   /** Rebuilds the signs for these markers (in the same order as the positions given later). */
   set(markers: readonly Marker[]): void {
+    // Speed pass 4: the same shapes, sizes and colours in the same order need no new signs.
+    const key = markers
+      .map((m) => {
+        const kind = signKind(m);
+        return `${kind},${signSize(kind, m.look?.tier ?? m.rank ?? 2)},${m.color}`;
+      })
+      .join(';');
+    if (key === this.key) return;
+    this.key = key;
     this.last = new Float64Array(0);
     for (const im of [...this.fill.values(), ...this.rim.values()]) {
       this.group.remove(im);

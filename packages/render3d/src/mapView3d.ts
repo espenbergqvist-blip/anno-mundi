@@ -23,6 +23,8 @@ import {
   drawMinimapBase,
   knownField,
   paintUnknown,
+  sameBytes,
+  sameUnknown,
 } from '@anno/render';
 import { buildHeights, groundAt, heightAt, setRivers, type HeightField } from './heights.ts';
 import { buildChunkGeometry, CHUNK, makeOverlays, makeTerrainMaterial } from './terrain.ts';
@@ -94,6 +96,23 @@ interface Chunk {
   trees: THREE.Object3D | null;
   under: THREE.Object3D | null;
   rivers: THREE.Object3D | null;
+}
+
+/**
+ * Speed pass 4: three.js works out the place of everything on the map again in every picture. Land,
+ * woods and towns stand still, so theirs are worked out once (`still`), and again only when they
+ * move to another copy of the world (`moveTo`).
+ */
+function still(o: THREE.Object3D): void {
+  o.traverse((k) => {
+    k.updateMatrix();
+    k.matrixAutoUpdate = false;
+  });
+}
+function moveTo(o: THREE.Object3D, x: number): void {
+  if (o.position.x === x) return;
+  o.position.x = x;
+  o.updateMatrix();
 }
 
 /** True when the browser says it draws on the processor (no usable graphics chip). */
@@ -233,6 +252,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     for (let cx = 0; cx < ncx; cx++) {
       const far = new THREE.Mesh(buildChunkGeometry(map, field, cx, cy, 4), terrain.material);
       far.receiveShadow = true;
+      still(far);
       chunkRoot.add(far);
       chunks.push({ cx, cy, far, near: null, trees: null, under: null, rivers: null });
     }
@@ -273,6 +293,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   const agentRoot = new THREE.Group();
   const fxRoot = new THREE.Group();
   scene.add(settlementRoot, armyRoot, agentRoot, fxRoot);
+  // (Never moved themselves: otherwise all they hold would be placed again in every picture.)
+  for (const o of [scene, chunkRoot, settlementRoot, armyRoot, agentRoot, fxRoot])
+    o.matrixAutoUpdate = false;
   const labelLayer = document.createElement('div');
   labelLayer.style.cssText =
     'position:absolute;inset:0;pointer-events:none;overflow:hidden;font-family:Georgia,serif;';
@@ -431,6 +454,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let minimapBase: HTMLCanvasElement | null = null;
   /** Phase 17c-3: never-known land, blank on the minimap. */
   let minimapUnknown: HTMLCanvasElement | null = null;
+  /** What the map was last told is in sight (speed pass 4; undefined: tell it again). */
+  let fogNow: Uint8Array | null | undefined;
 
   // ---- camera state ----
   const cam = { tx: cols / 2, tz: rows / 2, dist: 40, yaw: 0, tilt: 0 };
@@ -854,16 +879,27 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   // ---- chunk detail management ----
   /** Builds per frame (detail, rivers, trees, towns): spreading the work keeps panning smooth. */
   const BUILDS_PER_FRAME = 2;
+  /**
+   * Speed pass 4: after this many milliseconds of building, the rest waits for the next picture
+   * (one thing is always built, so the work never stands still).
+   */
+  const BUILD_MS = 6;
+  let buildBegan = 0;
+  let built = 0;
+  const timeToBuild = (): boolean => built === 0 || performance.now() - buildBegan < BUILD_MS;
   function manageChunks(): void {
     const camPos = camera.position;
     let budget = BUILDS_PER_FRAME;
+    buildBegan = performance.now();
+    built = 0;
     for (const c of chunks) {
       const centerX = wrapX(c.cx * CHUNK + CHUNK / 2);
       const centerZ = c.cy * CHUNK + CHUNK / 2;
       const offset = centerX - (c.cx * CHUNK + CHUNK / 2);
       const d = Math.hypot(camPos.x - centerX, (camPos.y - 0) * 0.6, camPos.z - centerZ);
       const wantNear = d < NEAR_LOD + CHUNK * 0.7;
-      if (wantNear && !c.near && budget-- > 0) {
+      if (wantNear && !c.near && timeToBuild() && budget-- > 0) {
+        built++;
         // Twice the samples, with smooth curves between them: rounded coasts, islands and ridges.
         c.near = new THREE.Mesh(
           buildChunkGeometry(map, field, c.cx, c.cy, isLow() ? 1 : 0.5),
@@ -871,6 +907,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         );
         c.near.receiveShadow = true;
         c.near.castShadow = !isLow();
+        still(c.near);
         chunkRoot.add(c.near);
         nearCache.push(c);
         if (nearCache.length > 40) {
@@ -882,15 +919,19 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           }
         }
       }
-      if (!c.rivers && d < NEAR_LOD * 1.8 && budget > 0) {
+      if (!c.rivers && d < NEAR_LOD * 1.8 && timeToBuild() && budget > 0) {
         budget--;
+        built++;
         // An empty group marks a chunk without rivers, so it is not checked again.
         c.rivers = riverMesh(field, c.cx, c.cy, CHUNK) ?? new THREE.Group();
+        still(c.rivers);
         chunkRoot.add(c.rivers);
       }
       const wantTrees = !treesOff && d < TREE_DIST + CHUNK * 0.7;
-      if (wantTrees && !c.trees && budget-- > 0) {
+      if (wantTrees && !c.trees && timeToBuild() && budget-- > 0) {
+        built++;
         c.trees = forestFor(map, field, c.cx, c.cy, CHUNK, false, isLow() ? 0.5 : 1);
+        still(c.trees);
         chunkRoot.add(c.trees);
         treeCache.push(c);
         // Woods left far behind are let go (Phase 18a), so a long journey never fills the memory.
@@ -908,7 +949,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       const wantUnder = !isLow() && d < SMALL_DIST + CHUNK * 0.6;
       if (wantUnder && !c.under && budget === BUILDS_PER_FRAME) {
         budget = 0; // undergrowth builds alone in its frame
+        built++;
         c.under = forestFor(map, field, c.cx, c.cy, CHUNK, true);
+        still(c.under);
         chunkRoot.add(c.under);
       }
       if (c.under) c.under.visible = wantUnder;
@@ -919,18 +962,18 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         (!c.rivers && d < NEAR_LOD * 1.8)
       )
         dirty = true; // more to build next frame
-      c.far.position.x = offset;
+      moveTo(c.far, offset);
       c.far.visible = !(wantNear && c.near);
       if (c.near) {
-        c.near.position.x = offset;
+        moveTo(c.near, offset);
         c.near.visible = wantNear;
       }
       if (c.rivers) {
-        c.rivers.position.x = offset;
+        moveTo(c.rivers, offset);
         c.rivers.visible = d < NEAR_LOD * 1.8;
       }
-      if (c.trees) c.trees.position.x = offset;
-      if (c.under) c.under.position.x = offset;
+      if (c.trees) moveTo(c.trees, offset);
+      if (c.under) moveTo(c.under, offset);
     }
   }
 
@@ -1009,10 +1052,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       // the world (three.js recomposed all 1,500 every frame), and only markers with a model built
       // are shown (an empty one draws nothing, but three.js visited it every frame).
       const px = wrapX(o.x);
-      if (o.obj.position.x !== px) {
-        o.obj.position.x = px;
-        o.obj.updateMatrix();
-      }
+      moveTo(o.obj, px);
       if (showModels && !o.obj.userData['built']) {
         const d = Math.hypot(px - cam.tx, o.z - cam.tz);
         if (d < reach) waiting.push({ o, d });
@@ -1032,8 +1072,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       // (Counted in corners too: sending a big city to the graphics chip takes time of its own.)
       let corners = 0;
       for (const { o } of waiting) {
-        if (n >= 1 && (corners > 45_000 || (n >= 2 && performance.now() - began > 4))) break;
+        // Speed pass 4: the next town is begun only if it should be done in good time (two big
+        // ones held a picture up for 40 ms), and after the ground if that took its share.
+        const spent = performance.now() - began;
+        if (n === 0 ? !timeToBuild() : corners > 45_000 || spent + spent / n > 9) break;
         n++;
+        built++;
         const mk = o.obj.userData['marker'] as Marker;
         const m = !mk.look
           ? mk
@@ -1062,6 +1106,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
               this.array = null;
             } as unknown as () => void);
         });
+        still(model);
         o.obj.add(model);
         o.obj.userData['built'] = true;
         o.obj.userData['fine'] = fine;
@@ -1092,9 +1137,17 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     for (const [, o] of armyObjs) {
       o.obj.position.x = wrapX(o.x);
       const build = o.obj.userData['build'] as ((low: boolean) => void) | undefined;
-      if (build && Math.hypot(o.obj.position.x - cam.tx, o.z - cam.tz) < cam.dist * 2.2 + 8) {
-        if (builds++ === 0 || performance.now() - armiesBegan < 3) build(isLow());
-        else dirty = true;
+      // (Speed pass 4: not while they are hidden behind the title, whose camera sees nearly all.)
+      if (
+        build &&
+        armyRoot.visible &&
+        Math.hypot(o.obj.position.x - cam.tx, o.z - cam.tz) < cam.dist * 2.2 + 8
+      ) {
+        if (builds === 0 ? timeToBuild() : performance.now() - armiesBegan < 3) {
+          builds++;
+          built++;
+          build(isLow());
+        } else dirty = true;
       }
       o.obj.scale.setScalar(unitScale);
       // Phase 14b: the flag faces the camera (its faces look along its local x).
@@ -1116,6 +1169,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     for (const [id, a] of moodObjs) {
       a.obj.position.x = wrapX(a.obj.userData['x'] as number);
       a.obj.visible = markerObjs.get(id)?.obj.visible ?? false;
+      if (a.obj.visible) (a.obj.userData['dress'] as (() => void) | undefined)?.();
     }
     if (pathObj) {
       pathObj.position.x =
@@ -1126,7 +1180,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       if (pathObj.userData['thick'] !== thick) {
         pathObj.userData['thick'] = thick;
         for (const o of pathObj.children)
-          if (o.userData['bar']) o.scale.set(thick, 1, thick);
+          if (o.userData['bar']) o.scale.set(thick, o.scale.y, thick);
           else o.scale.setScalar(thick);
       }
     }
@@ -1630,7 +1684,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       .filter((m) => (m.look?.tier ?? (m.major ? 4 : 2)) >= 2)
       .map((m, i) => ({
         x: m.col + 0.5,
-        y: groundAt(field, m.col + 0.5, m.row + 0.5),
+        y: 0,
         z: m.row + 0.5,
         // A freshly sacked town (Phase 14a) still smoulders: more smoke for a year and a half.
         count:
@@ -1642,6 +1696,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     const key = sources.map((s) => `${s.x},${s.z},${s.count}`).join(';');
     if (key === smokeKey) return;
     smokeKey = key;
+    for (const s of sources) s.y = groundAt(field, s.x, s.z);
     for (const p of smokeMeshes) fxRoot.remove(p);
     smokeMeshes[0]?.geometry.dispose();
     (smokeMeshes[0]?.material as THREE.Material | undefined)?.dispose();
@@ -1706,6 +1761,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       if (o.fog === false) {
         terrain.uniforms.uFogOn.value = 0;
         water.uniforms.uFogOn.value = 0;
+        fogNow = undefined;
       }
       if (o.siege !== undefined || o.moods !== undefined) {
         if (o.siege !== undefined) debugSiege = o.siege;
@@ -1785,12 +1841,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           markerObjs.delete(id);
         }
       for (const m of list) {
-        const x = m.col + 0.5;
-        const z = m.row + 0.5;
-        const y = groundAt(field, x, z);
         const old = markerObjs.get(m.id);
         const key = `${m.color}|${JSON.stringify(m.look ?? null)}|${m.major}`;
         if (old && old.obj.userData['key'] === key) continue;
+        const x = m.col + 0.5;
+        const z = m.row + 0.5;
+        const y = groundAt(field, x, z);
         if (old) {
           dropModel(old);
           settlementRoot.remove(old.obj);
@@ -1860,9 +1916,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         const holder = want === 'riot' ? siegeRing(0xff9a2e) : new THREE.Group();
         holder.position.set(o.x, o.y + 0.08, o.z);
         holder.userData['x'] = o.x;
-        const dress = townMood(field, o.x, o.z, townRadius(m.look?.tier ?? 2), want, seed);
-        dress.position.set(-o.x, -(o.y + 0.08), -o.z);
-        holder.add(dress);
+        // (Speed pass 4: made when the town itself is first shown, not for the whole world at once.)
+        const radius = townRadius(m.look?.tier ?? 2);
+        holder.userData['dress'] = () => {
+          delete holder.userData['dress'];
+          const dress = townMood(field, o.x, o.z, radius, want, seed);
+          dress.position.set(-o.x, -(o.y + 0.08), -o.z);
+          holder.add(dress);
+        };
         fxRoot.add(holder);
         moodObjs.set(m.id, { obj: holder, mood: want });
       }
@@ -1943,10 +2004,18 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
                 }),
               ),
             );
-        const y = groundAt(field, x, z);
         const key = JSON.stringify(a);
         const old = armyObjs.get(a.id);
         if (old && old.obj.userData['key'] === key) continue;
+        const y = groundAt(field, x, z);
+        // Speed pass 4: figures that would look the same are moved, not made again.
+        const still = { ...a, col: 0, row: 0, trail: undefined, emblem: undefined };
+        const looks = `${isLow()}|${JSON.stringify(still)}`;
+        const keep =
+          !!old &&
+          !old.obj.userData['ghost'] &&
+          old.obj.userData['looks'] === looks &&
+          old.obj.userData['emblem'] === a.emblem;
         // Phase 14b: a route that starts where the army was drawn is walked, not jumped.
         const trail = a.trail;
         const from = old?.obj.userData['tile'] as string | undefined;
@@ -1960,10 +2029,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         const start = old ? { x: old.x, z: old.z, y: old.y } : null;
         if (old) {
           marches.stop(a.id);
-          dropArmy(old.obj);
+          if (!keep) dropArmy(old.obj);
         }
-        const obj = lazyArmy(a);
+        const obj = keep ? old.obj : lazyArmy(a);
         obj.userData['key'] = key;
+        obj.userData['looks'] = looks;
+        obj.userData['emblem'] = a.emblem;
         obj.userData['tile'] = `${a.col},${a.row}`;
         obj.position.set(x, y, z);
         armyRoot.add(obj);
@@ -2000,7 +2071,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     refreshRivers() {
       // Phase 17c-1 (J1): rebuilt from the map's flags as chunks come near again; since Phase 18a
       // the valleys move with the rivers, so the ground near the camera is built again too.
-      setRivers(map, field);
+      if (!setRivers(map, field)) return;
       refreshLandTextures(landTex, field.form!);
       for (const c of chunks)
         for (const k of ['rivers', 'near', 'trees', 'under'] as const) {
@@ -2008,9 +2079,13 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           if (!o) continue;
           chunkRoot.remove(o);
           if (o instanceof THREE.Mesh) (o.geometry as THREE.BufferGeometry).dispose();
+          else if (k === 'trees' || k === 'under') freeWoods(o);
           c[k] = null;
         }
       nearCache.length = 0;
+      wildlife.forgetTowns();
+      wildlife.setTowns(markers);
+      roads.relay();
       dirty = true;
     },
     setYear(now) {
@@ -2120,7 +2195,16 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       dirty = true;
     },
     setFog(visible) {
-      minimapUnknown = paintUnknown(visible, cols, rows);
+      // Speed pass 4: most orders change nothing in sight, and nearly none what is known at all.
+      const before = fogNow;
+      if (
+        before !== undefined &&
+        (before && visible ? sameBytes(before, visible) : before === visible)
+      )
+        return;
+      fogNow = visible;
+      const sameLand = !!before && !!visible && sameUnknown(before, visible);
+      if (!sameLand) minimapUnknown = paintUnknown(visible, cols, rows);
       if (!visible) {
         terrain.uniforms.uFogOn.value = 0;
         water.uniforms.uFogOn.value = 0;
@@ -2130,12 +2214,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         for (let i = 0; i < visible.length; i++)
           img[i] = visible[i] === 1 ? 255 : visible[i] === 2 ? 0 : 100;
         overlays.fog.needsUpdate = true;
-        // The old-chart look of never-known ground (owner request, 6 December 2026).
-        (overlays.known.image.data as Uint8Array).set(knownField(visible, cols, rows));
-        overlays.known.needsUpdate = true;
-        const grid = beastGrid(visible, cols, rows);
-        (overlays.beastGrid.image.data as Uint8Array).set(grid.data);
-        overlays.beastGrid.needsUpdate = true;
+        if (!sameLand) {
+          // The old-chart look of never-known ground (owner request, 6 December 2026).
+          (overlays.known.image.data as Uint8Array).set(knownField(visible, cols, rows));
+          overlays.known.needsUpdate = true;
+          const grid = beastGrid(visible, cols, rows);
+          (overlays.beastGrid.image.data as Uint8Array).set(grid.data);
+          overlays.beastGrid.needsUpdate = true;
+        }
         terrain.uniforms.uFogOn.value = 1;
         water.uniforms.uFogOn.value = 1;
       }
@@ -2424,6 +2510,21 @@ function causewayMesh(
 /** Camera distance up to which a route is drawn at its plain thickness. */
 const PATH_DIST = 45;
 
+/** The route line's few shapes and colours (speed pass 4: new ones were made for every square). */
+const DOT = new THREE.SphereGeometry(0.12, 10, 8);
+const END_DOT = new THREE.SphereGeometry(0.22, 10, 8);
+const BAR = new THREE.CylinderGeometry(0.05, 0.05, 1, 6);
+const pathColours = new Map<string, THREE.MeshBasicMaterial>();
+function pathColour(color: number, opacity: number): THREE.MeshBasicMaterial {
+  const key = `${color}|${opacity}`;
+  let m = pathColours.get(key);
+  if (!m) {
+    m = new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity });
+    pathColours.set(key, m);
+  }
+  return m;
+}
+
 /** A route as a ribbon on the ground, coloured by turn; red at the end of an attack. */
 function pathMesh(path: PathPreview, f: HeightField, cols: number): THREE.Object3D {
   const TURN = [0xfff1a8, 0x9fe0ff, 0xc8a8ff, 0xffb37a, 0x9cf0a6];
@@ -2452,10 +2553,7 @@ function pathMesh(path: PathPreview, f: HeightField, cols: number): THREE.Object
     const deadly = path.dangerFrom !== undefined && i >= path.dangerFrom;
     const color =
       (end && path.attack) || deadly ? 0xff3b2f : (TURN[(turn - 1) % TURN.length] ?? 0xffffff);
-    const dot = new THREE.Mesh(
-      new THREE.SphereGeometry(end ? 0.22 : 0.12, 10, 8),
-      new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity: 0.95 }),
-    );
+    const dot = new THREE.Mesh(end ? END_DOT : DOT, pathColour(color, 0.95));
     dot.position.copy(p);
     dot.renderOrder = 6;
     group.add(dot);
@@ -2463,10 +2561,8 @@ function pathMesh(path: PathPreview, f: HeightField, cols: number): THREE.Object
       const a = pts[i - 1]!;
       const seg = new THREE.Vector3().subVectors(p, a);
       const len = seg.length();
-      const bar = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.05, 0.05, len, 6),
-        new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity: 0.9 }),
-      );
+      const bar = new THREE.Mesh(BAR, pathColour(color, 0.9));
+      bar.scale.y = len;
       bar.position.copy(a).addScaledVector(seg, 0.5);
       bar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), seg.normalize());
       bar.renderOrder = 6;

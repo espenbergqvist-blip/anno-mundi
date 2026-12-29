@@ -691,11 +691,13 @@ export function aridity(map: MapInput, f: HeightField): Float32Array {
   const says = map.terrainKeys.map((k) => (HIGH.has(k) || SEA.has(k) ? 0.04 : 1));
   const dry = new Float32Array(f.w * f.h);
   const all = new Float32Array(f.w * f.h);
-  for (let i = 0; i < dry.length; i++) {
-    const row = Math.floor(Math.floor(i / f.w) / f.per);
-    const t = map.terrain[row * map.cols + Math.floor((i % f.w) / f.per)]!;
-    dry[i] = dryOf[t]! * says[t]!;
-    all[i] = says[t]!;
+  for (let sy = 0, i = 0; sy < f.h; sy++) {
+    const row = Math.floor(sy / f.per) * map.cols;
+    for (let sx = 0; sx < f.w; sx++, i++) {
+      const t = map.terrain[row + Math.floor(sx / f.per)]!;
+      dry[i] = dryOf[t]! * says[t]!;
+      all[i] = says[t]!;
+    }
   }
   const d = boxBlur(boxBlur(dry, f.w, f.h, 6), f.w, f.h, 4);
   const a = boxBlur(boxBlur(all, f.w, f.h, 6), f.w, f.h, 4);

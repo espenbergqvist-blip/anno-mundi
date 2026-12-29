@@ -11,7 +11,7 @@ import { fishingBoatGeometry } from './ships.ts';
 import * as THREE from 'three';
 import type { MapInput, Marker } from '@anno/render';
 import { groundAt, heightAt, type HeightField } from './heights.ts';
-import { box, cone, mergeParts, part, type RGB } from './geometry.ts';
+import { box, cone, mergeParts, part, sendUsed, type RGB } from './geometry.ts';
 import { Wakes } from './wakes.ts';
 
 /** Drawn from this camera distance in (world units); fully faded in at WILD_DIST * 0.7. */
@@ -335,6 +335,12 @@ export class Wildlife {
 
   /** Coastal towns get fishing boats offshore (bigger towns more). */
   setTowns(list: readonly Marker[]): void {
+    // Speed pass 4: a town's boats depend only on its place, size and port, and the land.
+    const key = list
+      .map((m) => `${m.row},${m.col},${m.look?.tier ?? 2},${m.look?.port ? 1 : 0}`)
+      .join(';');
+    if (key === this.townsKey) return;
+    this.townsKey = key;
     this.boats = new Map();
     this.townTiles = new Set();
     for (const m of list) {
@@ -343,6 +349,14 @@ export class Wildlife {
       const tier = m.look?.tier ?? 2;
       const id = m.row * this.cols + m.col;
       const want = Math.min(5, 1 + Math.floor(tier * 0.7) + (m.look?.port ? 1 : 0));
+      const mine = `${id},${want}`;
+      const known = this.boatsOf.get(mine);
+      if (known) {
+        for (const b of known) this.putBoat(b);
+        continue;
+      }
+      const found: Boat[] = [];
+      this.boatsOf.set(mine, found);
       let got = 0;
       for (let k = 0; k < 32 && got < want; k++) {
         const a = hash(id * 31 + k) * Math.PI * 2;
@@ -360,18 +374,34 @@ export class Wildlife {
           if (heightAt(this.f, x + Math.cos(b) * circuit, z + Math.sin(b) * circuit) > -0.01)
             circuit = 0;
         }
-        const list2 = this.boats.get(this.bucketOf(x, z)) ?? [];
-        list2.push({
+        const boat: Boat = {
           x,
           z,
           tile: Math.floor(z) * this.cols + (((Math.floor(x) % this.cols) + this.cols) % this.cols),
           seed,
           circuit,
-        });
-        this.boats.set(this.bucketOf(x, z), list2);
+        };
+        found.push(boat);
+        this.putBoat(boat);
         got++;
       }
     }
+  }
+
+  private townsKey = '';
+  /** The boats found round each town so far, by its place and how many it wants. */
+  private readonly boatsOf = new Map<string, readonly Boat[]>();
+  private putBoat(b: Boat): void {
+    const k = this.bucketOf(b.x, b.z);
+    const list = this.boats.get(k) ?? [];
+    list.push(b);
+    this.boats.set(k, list);
+  }
+
+  /** The land has changed (a river moved): the boats are looked for again. */
+  forgetTowns(): void {
+    this.townsKey = '';
+    this.boatsOf.clear();
   }
 
   /** Low graphics: nothing drawn. */
@@ -527,8 +557,8 @@ export class Wildlife {
     ]) {
       im.count = n;
       // (Kept visible when empty: the shaders compile up front, not when first zooming in.)
-      im.instanceMatrix.needsUpdate = true;
-      if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      sendUsed(im.instanceMatrix, n);
+      if (im.instanceColor) sendUsed(im.instanceColor, n);
     }
     this.wakes.end();
     this.wakes.update(t);

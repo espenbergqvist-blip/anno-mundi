@@ -272,12 +272,19 @@ export function stampRivers(rivers: readonly River[], l: Landform): void {
       for (let dz = -n; dz <= n; dz++) {
         const zz = cz + dz;
         if (zz < 0 || zz >= H) continue;
+        const ez = (zz + 0.5) / COAST_PER - z;
         for (let dx = -n; dx <= n; dx++) {
-          const d = Math.hypot((cx + dx + 0.5) / COAST_PER - x, (zz + 0.5) / COAST_PER - z);
+          const ex = (cx + dx + 0.5) / COAST_PER - x;
+          const at = cx + dx;
+          const k = zz * W + (at >= 0 && at < W ? at : ((at % W) + W) % W);
+          const now = l.river[k]!;
+          // (Speed pass 4: the points of a river lie close together, so most of the ground round
+          // each is already as near as it gets. The exact distance is only for the rest.)
+          const about = 1 - (Math.sqrt(ex * ex + ez * ez) - bed) / reach;
+          if (255 * Math.min(1, about) < now + 0.4) continue;
+          const d = Math.hypot(ex, ez);
           const v = Math.round(255 * Math.min(1, 1 - (d - bed) / reach));
-          if (v <= 0) continue;
-          const k = zz * W + ((((cx + dx) % W) + W) % W);
-          if (v > l.river[k]!) l.river[k] = v;
+          if (v > now) l.river[k] = v;
         }
       }
     }

@@ -33,6 +33,7 @@ import {
   type SnowLevels,
 } from './snow.ts';
 import { patternInk } from './patterns.ts';
+import { sameBytes, sameUnknown } from './same.ts';
 import type {
   AgentMarker,
   ArmyMarker,
@@ -205,6 +206,9 @@ const LAYOUT_MARGIN_TILES = CHUNK;
 const LABEL_FONT = 'anno-labels';
 /** Route colours by turn: this turn, then the next ones (owner request). */
 const TURN_COLORS = ['#7ee07e', '#f4e36b', '#f5a54a', '#e8604f', '#c25bd6', '#6f86e8'];
+/** Speed pass 4: after a change the map is drawn for this long, and a still one this often (ms). */
+const DRAW_ON_MS = 500;
+const DRAW_STILL_MS = 1000;
 /** Snow opacity while the political map is shown (owner feedback: snow hid the colours). */
 const POLITICAL_SNOW_ALPHA = 0.3;
 /** Zoom (pixels per tile) from which every city name is shown; capitals always are. */
@@ -227,7 +231,12 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     preference: 'webgl',
     autoDensity: true,
     resolution: Math.min(2, window.devicePixelRatio || 1),
+    // The map finds what is under the pointer itself (speed pass 4: Pixi searched all its 9,000
+    // dots and names at every movement of the mouse, for nothing).
+    eventFeatures: { move: false, globalMove: false, click: false, wheel: false },
   });
+  // Drawn when something has changed (see the frame loop), not on every screen refresh.
+  app.ticker.remove(app.render, app);
   if (opts.maxFps) app.ticker.maxFPS = opts.maxFps;
   host.appendChild(app.canvas);
   app.canvas.style.display = 'block';
@@ -1172,6 +1181,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   }
 
   // ---- Fog of war: one texel per tile, darkened where out of sight ----
+  /** What the map was last told is in sight. */
+  let fogNow: Uint8Array | null | undefined;
   let fogTexture: Texture | null = null;
   const fogSprites: Sprite[] = [];
   function layoutFog(range: LayoutRange): void {
@@ -1514,6 +1525,12 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   let frameTotalMs = 0;
   let worstFrameMs = 0;
   let lastFrame = performance.now();
+  let drawUntil = 0;
+  let lastDraw = 0;
+  /** Draws the next pictures: something on the map has changed. */
+  const wake = (): void => {
+    drawUntil = performance.now() + DRAW_ON_MS;
+  };
   app.ticker.add((ticker) => {
     const now = performance.now();
     const dt = now - lastFrame;
@@ -1535,15 +1552,27 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     stepSnowFade(now);
     animateAlerts(now);
     if (cameraMoved || layoutDirty || texturesPending || glides.size) {
+      wake();
       frame();
       cameraMoved = false;
       warmPending = true;
     } else if (warmPending) {
       warmPending = warmOne();
     }
+    // Speed pass 4: a still map is not drawn again and again (less heat, and more of a weak
+    // processor for the computer realms); the marks of sieges, riots and captures keep moving.
+    if (
+      snowFadeStart >= 0 ||
+      (alertsActive && alertPool.some((a) => a.g.visible && a.kind !== 'content'))
+    )
+      wake();
+    if (now < drawUntil || now - lastDraw >= DRAW_STILL_MS) {
+      lastDraw = now;
+      app.render();
+    }
   });
 
-  return {
+  const view: MapView = {
     setMarkers(list) {
       const now = performance.now();
       for (const m of list) if (m.flash && !flashStart.has(m.id)) flashStart.set(m.id, now);
@@ -1564,6 +1593,9 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       for (const a of list) if (!a.ghost) armyAt.set(a.id, { col: a.col, row: a.row });
       // A ghost is shown only while it walks.
       armies = list.filter((a) => !a.ghost || glides.has(a.id));
+      // (Speed pass 4: a walk that is over, of an army that is gone, kept the map busy for good.)
+      const now = performance.now();
+      for (const [id, g] of glides) if (now - g.t0 > g.ms) glides.delete(id);
       layoutDirty = true;
     },
     setSelectedArmy(id) {
@@ -1571,6 +1603,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       layoutDirty = true;
     },
     setPathPreview(p) {
+      if (!p && !path) return;
       path = p;
       layoutDirty = true;
     },
@@ -1594,10 +1627,16 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       layoutDirty = true;
     },
     setFog(vis) {
+      // Speed pass 4: most orders change nothing in sight, and nearly none what is known at all.
+      const before = fogNow;
+      if (before !== undefined && (before && vis ? sameBytes(before, vis) : before === vis)) return;
+      fogNow = vis;
       fogTexture?.destroy(true);
       fogTexture = null;
-      minimapUnknown = paintUnknown(vis, map.cols, map.rows);
-      chart.setFog(vis);
+      if (!before || !vis || !sameUnknown(before, vis)) {
+        minimapUnknown = paintUnknown(vis, map.cols, map.rows);
+        chart.setFog(vis);
+      }
       if (vis && vis.length === map.cols * map.rows) {
         const c = document.createElement('canvas');
         c.width = map.cols;
@@ -1778,4 +1817,12 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       for (const t of snowTextures.values()) t?.destroy(true);
     },
   };
+  // Whatever the map is told, it draws.
+  for (const [name, told] of Object.entries(view))
+    if (/^(set|attach|refresh|centerOn|flyTo)/.test(name))
+      (view as unknown as Record<string, unknown>)[name] = (...args: unknown[]) => {
+        wake();
+        return (told as (...a: unknown[]) => unknown).apply(view, args);
+      };
+  return view;
 }

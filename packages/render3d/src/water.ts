@@ -14,7 +14,7 @@ import { CLOUD_GLSL, CLOUD_HEIGHT, cloudShade, cloudTime, paperMix } from './clo
 export function makeDepthTexture(f: HeightField): THREE.DataTexture {
   const bytes = new Uint8Array(f.w * f.h);
   for (let i = 0; i < bytes.length; i++)
-    bytes[i] = Math.min(255, Math.round((f.form?.depth[i] ?? Math.max(0, -f.y[i]!)) * 255));
+    bytes[i] = Math.min(255, Math.round((f.form?.depth[i] ?? Math.max(0, -f.y![i]!)) * 255));
   const t = new THREE.DataTexture(bytes, f.w, f.h, THREE.RedFormat);
   t.magFilter = t.minFilter = THREE.LinearFilter;
   t.wrapS = THREE.RepeatWrapping;
