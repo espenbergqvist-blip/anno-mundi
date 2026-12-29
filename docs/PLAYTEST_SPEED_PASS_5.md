@@ -30,5 +30,28 @@ Nothing about the rules has changed, and your saves open as before. If anything 
 13. Open the settings and set **Map** to **2D**. Zoom, move about and switch to the map of realms. It looks as before.
 14. Set **Graphics** to **Low (for slower computers)**. The 2D map becomes a little less sharp, and slow computers draw it faster. Set it back to **Automatic** and **Map** to **3D**.
 
-## What is still to come
-Numbers 1, 4, 5, 6, 9, 13, 15, 17, 18, 19, 20, 21, 24, 26, 27 and the rest of 10. You will find their steps here when they are live.
+# The second group
+
+Numbers 1, 4, 5, 6, 9, 13, 15, 17, 18, 19, 20, 21, 24, 26, 27 and the rest of 10. This part takes about 10 minutes, and part J needs a second computer or a friend.
+
+## F. Opening the game (2 min)
+15. Close the tab, open the page again and watch. The title comes first, on a dark ground, and the map fades in behind it a moment later.
+16. Reload the page and click **Continue** at once, before the map is there. A loading picture shows until the map has drawn your game; then you see your towns, borders and armies complete. Nothing pops up afterwards.
+
+## G. The map at rest (2 min)
+17. Do not touch anything for five seconds. Water, smoke and caravans go on moving, a little less smoothly. Move the map: it is fully smooth at once.
+18. Open **Diplomacy** and look at the map behind it: it moves more slowly there. Close the window: the map is as before at once.
+19. Settings, **Graphics**, choose **Low (for slower computers)**, then **Automatic** again. Both pictures look as they always did.
+
+## H. Towns from near and far (2 min)
+20. Zoom close to one of your cities and then slowly out until it is a sign on the map. From middle distance on the houses are drawn more simply. You should not be able to see where it changes. If you do, tell me which town and I put the border further out.
+21. Move the map quickly over land you have not looked at yet. There should be no small stops; a town may appear a moment after the land.
+
+## I. A trade of maps (2 min, only in a game with starting maps)
+22. Click **New game**, leave **Historical starting maps** ticked and begin.
+23. Open **Diplomacy**, choose a realm, **Share maps**, pay something for it and click **Propose**. When it agrees, the realms you have just heard of are in the list at once. (Before, they came only after the next turn.)
+
+## J. Online (3 min, with a friend or a second computer)
+24. Begin an online game together. It starts on both computers at nearly the same time.
+25. Switch the Wi-Fi of one computer off for ten seconds and on again. The other one says that the player has left and then that they are back, and the game goes on where it was, without loading everything again.
+26. Give an order on one computer: the other shows it within a second, and its map does not stumble.
