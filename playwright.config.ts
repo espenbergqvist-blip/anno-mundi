@@ -88,6 +88,9 @@ export default defineConfig({
     // Speed pass 5: on GitHub only a test that is run again is filmed. Filming every test, to throw
     // the film away when it passes, costs time on machines that draw the map without a graphics chip.
     trace: process.env['CI'] ? 'on-first-retry' : 'retain-on-failure',
+    // A click on something that stays covered fails after two minutes, not only when the whole test
+    // runs out of time: that once kept a publication waiting for twenty.
+    actionTimeout: 120_000,
     launchOptions: {
       args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--enable-webgl'],
     },

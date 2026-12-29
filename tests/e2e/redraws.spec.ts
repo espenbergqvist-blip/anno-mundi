@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { startGame } from './startGame.ts';
 
 /** What the page's drawing library reports after each drawing (the hook its developer tools use). */
 type Drawn = { __drawn: number[] };
@@ -42,7 +43,7 @@ test('moving the pointer over the map draws the name of the land, not the whole 
   });
   await page.goto('/?scenario=regional_slice&notitle=1');
   await page.getByTestId('faction-byzantium').check();
-  await page.getByTestId('start-game').click();
+  await startGame(page);
   await expect(page.getByTestId('outliner')).toBeVisible({ timeout: 60_000 });
   await page.getByTestId('outliner-settlement-constantinople').click();
   await expect(page.getByTestId('settlement-panel')).toBeVisible();

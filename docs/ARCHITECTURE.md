@@ -318,8 +318,10 @@ interface SaveFile {
 
 GitHub Actions workflows:
 - **ci.yml** (every push and pull request): four kinds of job side by side, and `deploy` to GitHub Pages from `main` when all have passed.
-  - `checks`: lint, typecheck, validate-data. `test`: all unit, property, golden, twin and delay tests with coverage. `build`: build, bundle-size check and the package for the website.
-  - `e2e`: the Playwright tests on ten machines. `tools/e2e-share.ts N/10` runs one share; the shares are packed by the lengths in `tests/e2e/lengths.json` (seconds on GitHub's machines). A test that is not in the list counts as an ordinary one and still runs; `tools/e2e-share.test.ts` checks that the shares together hold every test once. Measure the lengths again when tests have been added for a while.
+  - `.github/actions/tools` sets up Node and keeps the finished `node_modules` between runs, so each job begins its own work after seconds.
+  - `checks`: lint, typecheck, validate-data. `build`: build, bundle-size check and the package for the website.
+  - `test`: the unit, property, golden, twin and delay tests on three machines. `tools/unit-share.ts N` runs one share: 1 the rules and the computer realms with the covered lines counted (the 80% limit is applied here), 2 the long test games without counting, 3 everything else. Each share checks that it ran exactly its own files, and `tools/unit-share.test.ts` that every file has one share.
+  - `e2e`: the Playwright tests on twelve machines. `tools/e2e-share.ts N/12` runs one share; the shares are packed by the lengths in `tests/e2e/lengths.json` (seconds on GitHub's machines). A test that is not in the list counts as an ordinary one and still runs; `tools/e2e-share.test.ts` checks that the shares together hold every test once. Measure the lengths again when tests have been added for a while. A test that needs a new game starts it with `tests/e2e/startGame.ts`, or waits for the new game's seed in the status line: a first game already stands behind the new-game window, and clicks on it are lost.
 - **nightly.yml** (scheduled and manual): matrix of 20 seeds, one job each, running the long suite; uploads a report artifact.
 
 ---
@@ -1047,3 +1049,14 @@ As in §28, results are the same as before after every turn; only when and how t
 - **Opening.** `earlyFiles` in `vite.config.ts` puts a short script in the page that names the map's files at once, so they arrive beside the page's own script; the browser's `DecompressionStream` unpacks them (fflate where there is none). The names and the kind of request must stay those of the real requests, or files would be fetched twice.
 - **Sound.** Decoded recordings are kept up to 96 MB, the last heard first.
 - **Measuring in the browser:** `npx tsx tools/speed4-waits.ts --part endturn --save <file> [--dist <folder>]` times what a player waits for (see the head of the file); with `--trace` it splits the wait. Compare two builds in turns, never at the same time.
+
+## 51. Speed pass 5 (29 December 2026): the numbered list built
+
+The 27 numbers of `docs/SPEED_SEARCH_4.md` that the owner chose. As in §28 and §50, games play out as before.
+
+- **The page draws only the parts that changed (`packages/ui/src/steady.ts`, `quiet.ts`).** `App` holds about a hundred pieces of state, and each change of one of them used to draw the whole page again. The parts that stay on the page while others change are taken from `quiet.ts`, where `steady(Part)` wraps them:
+  - A handler (`onPick`, `onClose`, …) is replaced by a stand-in that stays the same for good and calls the handler of the latest drawing. So a handler made anew does not draw the part again, and a click never acts on old values. *Handlers must be named `on…`; any other function counts as something shown and draws the part when it is another one.*
+  - *What a part shows must reach it through its props.* What parts read behind their props' back (the year and the rulers behind coats of arms, the player's keys) hangs on `DrawnFrom`: when `App` hands down a new value there, every part is drawn again.
+  - A value that changes with every move of the pointer (the land under it) is a `watched` value: only the label that shows it is drawn. The clocks of a game with a time limit count in `ClockBar` by themselves.
+  - Answers of the worker that say the same as the ones already shown are dropped (`ifNew`, `sameData`).
+  - `tests/e2e/redraws.spec.ts` counts the parts drawn while the pointer crosses the map (at most 2).

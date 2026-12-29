@@ -82,13 +82,18 @@ test('the 3D map: select a city, form and march an army, end a turn, an agent wa
     .toBeGreaterThan(0);
   await expect(army).not.toContainText('100%', { timeout: 15_000 });
 
-  // End a turn on the 3D map.
+  // End a turn on the 3D map (the army is let go first: its panel would hide the turn's report).
+  await page.keyboard.press('Escape');
+  await expect(army).toHaveCount(0);
   const turn = await page.getByTestId('turn').textContent();
   await page.getByTestId('end-turn').click();
   await expect(page.getByTestId('turn')).not.toHaveText(turn ?? '', { timeout: 60_000 });
 
   // Owner request (27 December 2026): an agent walks to where it is sent instead of jumping.
+  // (The report lies over the list of agents until it is closed.)
+  await expect(page.getByTestId('turn-summary')).toBeVisible({ timeout: 30_000 });
   await page.keyboard.press('Escape');
+  await expect(page.getByTestId('turn-summary')).toHaveCount(0);
   const agents = () =>
     page.evaluate(() => (window as unknown as { __anno: Hooks }).__anno.view.debugAgents());
   await page.getByRole('button', { name: /Merchant · Constantinople/ }).click();

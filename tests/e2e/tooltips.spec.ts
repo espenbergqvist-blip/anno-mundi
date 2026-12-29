@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { startGame } from './startGame.ts';
 
 /** Phase 12b: numbers explain their sources in cards, and terms in a card open their own card. */
 test('town order explains its parts, a part opens its glossary card, and cards nest', async ({
@@ -8,7 +9,7 @@ test('town order explains its parts, a part opens its glossary card, and cards n
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?scenario=regional_slice&notitle=1');
   await expect(page.getByTestId('date')).toContainText('1000 CE', { timeout: 30_000 });
-  await page.getByTestId('start-game').click();
+  await startGame(page);
   await page.getByTestId('outliner-settlement-constantinople').click({ timeout: 30_000 });
   const order = page.getByTestId('order-headline');
   await order.hover();
@@ -48,7 +49,7 @@ test('a building card closes when the pointer leaves, also after clicking to bui
 }) => {
   await page.goto('/?scenario=regional_slice&notitle=1');
   await expect(page.getByTestId('date')).toContainText('1000 CE', { timeout: 30_000 });
-  await page.getByTestId('start-game').click();
+  await startGame(page);
   await page.getByTestId('outliner-settlement-constantinople').click({ timeout: 30_000 });
   const panel = page.getByTestId('settlement-panel');
   const cards = page.locator('[role="tooltip"]:visible');
