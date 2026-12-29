@@ -1112,7 +1112,7 @@ async function partOpen() {
       }
       if (which === 'first time')
         await page.waitForFunction(
-          async () => (await navigator.serviceWorker.ready).active?.state === 'activated',
+          () => navigator.serviceWorker.controller?.state === 'activated',
           undefined,
           { timeout: 120_000 },
         );
