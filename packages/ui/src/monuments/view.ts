@@ -85,4 +85,6 @@ export interface WonderNews extends Pick<
   what: 'stage' | 'finished' | 'repaired' | 'ready' | 'waiting';
   /** Finished steps now. */
   stage: number;
+  /** A ruler of this game has worked on it, or it lies damaged. */
+  begun: boolean;
 }

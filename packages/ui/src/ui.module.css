@@ -271,7 +271,8 @@
   border: 1px solid var(--gold-dim);
   font-family: var(--serif);
   font-size: 14px;
-  z-index: 15;
+  /* Above the black bars of a cinematic: an order given there is confirmed here. */
+  z-index: 41;
   max-width: calc(60vw / var(--ui-scale, 1));
 }
 .regionLabel {

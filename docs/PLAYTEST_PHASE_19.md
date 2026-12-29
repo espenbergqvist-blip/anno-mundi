@@ -39,5 +39,7 @@ About 20 minutes. The rules changed in this phase. Old saves still load: ancient
 20. Click the button in the caption (for example **Begin the main work: 67,500 coin, 10 turns**). The coin goes at once, and a line at the bottom confirms the order. To take it back in the same turn, open the town and choose **Take back the order**.
 21. Too little coin? Then the caption says what the next step costs. As soon as your treasury holds enough at the start of a turn, the camera comes back to that wonder with the button.
 22. Several wonders in one turn: the caption counts them (**1 of 3**). A caption with a button waits for your answer; **Esc**, or a click beside the caption, means "not now" and goes on to the next.
-23. Close the last one and look at the turn report: every wonder whose next step you can now order has a line with its price and **Show**.
+23. Close the last one and look at the turn report: every step that was finished or has just become possible has a line with its price and **Show**.
 24. Leave a wonder you have begun without an order: in a turn with no other news of wonders the camera shows it again, at most once in ten turns.
+25. Wonders in your towns that nobody has begun, though you have the coin, come up as well when there is nothing newer: the first at the end of the first turn after loading, then at most one in five turns, and the same one not again for forty.
+26. Press **Z** while a caption is open: the Wonders window lies over it, and the visit waits until you close the window.

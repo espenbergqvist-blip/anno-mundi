@@ -137,13 +137,21 @@ describe('what the player sees of the wonders', { timeout: 60_000 }, () => {
       stage,
     });
 
-    it('is silent while nothing has changed for a wonder nobody has begun', () => {
+    /** The news of the capital's wonder alone: another one waits in Athens. */
+    const here = (...a: Parameters<typeof wonderNews>) =>
+      wonderNews(...a).filter((n) => n.town === home);
+
+    it('knows the wonders that could have been ordered before, and that nobody has begun them', () => {
       expect(townWonder(world, base, home, me)!.next!.ok).toBe(true);
-      expect(wonderNews(world, base, base, [], me)).toEqual([]);
+      const list = wonderNews(world, base, base, [], me);
+      expect(list.map((n) => n.town)).toContain(home);
+      for (const n of list)
+        expect(n).toMatchObject({ what: 'waiting', begun: false, next: { ok: true } });
+      expect(wonderNews(world, poor(base), poor(base), [], me)).toEqual([]);
     });
 
     it('tells of a finished step with the next one, and of a finished wonder', () => {
-      const [step] = wonderNews(
+      const [step] = here(
         world,
         base,
         at(base, home, { monument: { stage: 2 } }),
@@ -152,7 +160,7 @@ describe('what the player sees of the wonders', { timeout: 60_000 }, () => {
       );
       expect(step).toMatchObject({ what: 'stage', town: home, stage: 2 });
       expect(step!.next).toMatchObject({ action: 'build', stage: 3, ok: true });
-      const [done] = wonderNews(
+      const [done] = here(
         world,
         at(base, home, { monument: { stage: 2 } }),
         at(base, home, { monument: { stage: 3 } }),
@@ -163,7 +171,7 @@ describe('what the player sees of the wonders', { timeout: 60_000 }, () => {
     });
 
     it('tells of a finished step although the coin for the next is missing, and why', () => {
-      const [step] = wonderNews(
+      const [step] = here(
         world,
         base,
         poor(at(base, home, { monument: { stage: 2 } })),
@@ -175,8 +183,7 @@ describe('what the player sees of the wonders', { timeout: 60_000 }, () => {
     });
 
     it('tells when the next step has become possible: coin, the end of a siege, a town won', () => {
-      const ready = (before: GameState) =>
-        wonderNews(world, before, base, [], me).filter((n) => n.town === home);
+      const ready = (before: GameState) => here(world, before, base, [], me);
       expect(ready(poor(base))).toMatchObject([{ what: 'ready', next: { stage: 2, ok: true } }]);
       expect(ready(at(base, home, { rioting: true }))).toMatchObject([{ what: 'ready' }]);
       expect(ready(at(base, home, { owner: 'fatimids' }))).toMatchObject([{ what: 'ready' }]);
@@ -184,12 +191,12 @@ describe('what the player sees of the wonders', { timeout: 60_000 }, () => {
 
     it('reminds of a wonder that was begun and waits, and of one that lies damaged', () => {
       const begun = at(base, home, { monument: { stage: 2 } });
-      expect(wonderNews(world, begun, begun, [], me)).toMatchObject([
-        { what: 'waiting', town: home, next: { stage: 3 } },
+      expect(here(world, begun, begun, [], me)).toMatchObject([
+        { what: 'waiting', begun: true, town: home, next: { stage: 3 } },
       ]);
       const hurt = at(base, home, { monument: { stage: 1, damaged: true } });
-      expect(wonderNews(world, hurt, hurt, [], me)).toMatchObject([
-        { what: 'waiting', next: { action: 'repair' } },
+      expect(here(world, hurt, hurt, [], me)).toMatchObject([
+        { what: 'waiting', begun: true, next: { action: 'repair' } },
       ]);
       const mended: GameEvent = {
         type: 'MonumentRepaired',
@@ -198,7 +205,7 @@ describe('what the player sees of the wonders', { timeout: 60_000 }, () => {
         owner: me,
       };
       expect(
-        wonderNews(world, hurt, at(base, home, { monument: { stage: 3 } }), [mended], me),
+        here(world, hurt, at(base, home, { monument: { stage: 3 } }), [mended], me),
       ).toMatchObject([{ what: 'repaired', next: null }]);
     });
 
@@ -206,9 +213,9 @@ describe('what the player sees of the wonders', { timeout: 60_000 }, () => {
       const busy = applyCommands(world, base, [
         { type: 'WorkOnMonument', factionId: me, settlementId: home, action: 'build' },
       ]).state;
-      expect(wonderNews(world, base, busy, [], me).some((n) => n.town === home)).toBe(false);
+      expect(here(world, base, busy, [], me)).toEqual([]);
       const theirs = at(base, home, { owner: 'fatimids', monument: { stage: 2 } });
-      expect(wonderNews(world, base, theirs, [stageDone(2, 'fatimids')], me)).toEqual([]);
+      expect(here(world, base, theirs, [stageDone(2, 'fatimids')], me)).toEqual([]);
     });
 
     it('has words for every kind of visit, whatever the treasury holds', () => {

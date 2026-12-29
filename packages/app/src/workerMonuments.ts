@@ -186,8 +186,8 @@ export function wondersView(world: World, s: GameState, me: string | null): Wond
  * What the start of a turn has to say of the player's own wonders (owner, 29 December 2026: "make
  * it easier to stay on top of the wonders and build them at a steady rate"), in id order: a step, a
  * repair or a whole wonder finished; a next step that can be ordered now and could not when the
- * last turn began (coin, year, learning, a siege over, a town won); and, among those the player has
- * begun, the ones that wait for an order. `before` is the game as the last turn began.
+ * last turn began (coin, year, learning, a siege over, a town won); and the ones that wait for an
+ * order they could have had before. `before` is the game as the last turn began.
  */
 export function wonderNews(
   world: World,
@@ -209,10 +209,8 @@ export function wonderNews(
     let what = done.get(m.id);
     if (!what && next?.ok) {
       const was = nextStep(world, before, m, me);
-      if (!was?.ok || was.action !== next.action || was.stage !== next.stage) what = 'ready';
-      // Begun by a ruler of this game: more stands than in the year 1000, or it lies damaged.
-      else if (st.monument?.damaged || (st.monument?.stage ?? 0) > (m.standing ? 1 : 0))
-        what = 'waiting';
+      const same = was?.ok && was.action === next.action && was.stage === next.stage;
+      what = same ? 'waiting' : 'ready';
     }
     if (!what) continue;
     out.push({
@@ -224,6 +222,8 @@ export function wonderNews(
       town: m.settlement,
       townName: nameOf(m.settlement),
       stage: st.monument?.stage ?? 0,
+      // More stands than in the year 1000, or it lies damaged.
+      begun: !!st.monument?.damaged || (st.monument?.stage ?? 0) > (m.standing ? 1 : 0),
       next,
     });
   }

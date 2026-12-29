@@ -11,6 +11,7 @@ const news = (change: Partial<WonderNews>): WonderNews => ({
   town: 'cairo',
   townName: 'Cairo',
   stage: 2,
+  begun: true,
   next: {
     action: 'build',
     stage: 3,
