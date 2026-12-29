@@ -5,15 +5,27 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  convert,
+  effect,
+  effectiveAttrs,
+  faithOf,
+  faithPressure,
+  figureEffect,
   hashState,
+  majorityReligion,
+  neighbourPullBp,
   newGame,
   orderBreakdown,
   orderTotal,
+  pilgrimPull,
+  religionOf,
   resolveSieges,
+  rulingPull,
   stableIds,
   townSqualorBp,
   warKey,
   worshipOrderBp,
+  yearlyConversion,
   type ArmyState,
   type GameState,
   type SettlementState,
@@ -281,5 +293,129 @@ describe('a town’s order without its twenty lines', () => {
     expect(worshipOrderBp(world, built).listed).toBeGreaterThan(before.listed);
     expect(worshipOrderBp(world, built)).toEqual(worshipReference(built));
     expect(worshipOrderBp(world, st)).toEqual(before);
+  });
+});
+
+describe('the yearly change of faith with each main faith worked out once', () => {
+  /** The pulls on a town as they were listed before: every neighbour and partner asked anew. */
+  function pullsReference(s: GameState, id: string): { faith: string; bp: number }[] {
+    const r = world.religion;
+    const st = s.settlements[id]!;
+    const out: { faith: string; bp: number }[] = [];
+    for (const chain of Object.keys(st.buildings).sort()) {
+      const b = world.buildings[chain];
+      if (b?.category === 'religion' && b.requiresReligion)
+        out.push({ faith: b.requiresReligion, bp: st.buildings[chain]! * r.worshipPerLevelBp });
+    }
+    const crown = religionOf(world, s, st.owner);
+    const built = Math.trunc((effect(world, st, 'conversionBp') * r.buildingConversionPct) / 100);
+    if (crown) out.push({ faith: crown, bp: built });
+    for (const n of world.neighbours[id] ?? []) {
+      const ns = s.settlements[n];
+      if (!ns) continue;
+      const faith = majorityReligion(ns.religion);
+      const share = ns.religion[faith] ?? 0;
+      out.push({ faith, bp: Math.trunc((neighbourPullBp(r, ns) * share) / 10000) });
+    }
+    const gov = st.governor ? s.characters[st.governor] : undefined;
+    if (gov && crown && gov.deathYear === null)
+      out.push({ faith: crown, bp: effectiveAttrs(world, gov).piety * r.governorPietyBp });
+    for (const link of world.tradeLinks[id] ?? []) {
+      const other = s.settlements[link.to];
+      if (other && majorityReligion(other.religion) !== majorityReligion(st.religion))
+        out.push({ faith: majorityReligion(other.religion), bp: r.tradeBp });
+    }
+    out.push(...pilgrimPull(world, s, id));
+    for (const x of faithOf(s).figures)
+      if (x.place === id && x.kind === 'preacher')
+        out.push({ faith: x.faith, bp: figureEffect(world, x).value });
+    out.push(...rulingPull(world, s, id).map(({ faith, bp }) => ({ faith, bp })));
+    return out.filter((p) => p.bp > 0);
+  }
+
+  /** The new shares as they were found before: sums by faith, sorted, the first less the second. */
+  function yearReference(s: GameState): Record<string, Record<string, number>> {
+    const out: Record<string, Record<string, number>> = {};
+    for (const id of stableIds(s.settlements)) {
+      const by: Record<string, number> = {};
+      for (const p of pullsReference(s, id)) by[p.faith] = (by[p.faith] ?? 0) + p.bp;
+      const faiths = Object.keys(by)
+        .sort()
+        .sort((a, b) => by[b]! - by[a]! || (a < b ? -1 : 1));
+      const top = faiths[0];
+      const net = top
+        ? Math.min(world.religion.maxYearBp, by[top]! - (by[faiths[1] ?? ''] ?? 0))
+        : 0;
+      const shares = s.settlements[id]!.religion;
+      out[id] = top && net > 0 ? convert(shares, top, net) : { ...shares };
+    }
+    return out;
+  }
+
+  /** Mixed towns: two faiths exactly even, three faiths, one town with nobody's faith on record. */
+  function mixed(seed: number): GameState {
+    const s = startOf(seed);
+    const faiths = [
+      ...new Set(stableIds(world.factions).map((f) => world.factions[f]!.religion)),
+      'judaism',
+      'zz_faith',
+    ].slice(0, 5);
+    expect(faiths.length).toBe(5);
+    const chains = stableIds(world.buildings).filter((c) => world.buildings[c]!.requiresReligion);
+    const settlements = { ...s.settlements };
+    stableIds(settlements).forEach((id, i) => {
+      const [a, b, c] = [0, 1, 2].map((k) => faiths[(i * (seed + 1) + k * 2) % faiths.length]!);
+      const religion: Record<string, number> =
+        i === 5
+          ? {}
+          : i % 3 === 0
+            ? { [b!]: 5000, [a!]: 5000 }
+            : i % 3 === 1
+              ? { [c!]: 1000, [a!]: 7500, [b!]: 1500 }
+              : { [a!]: 10000 };
+      const temple = chains[(i * 5) % chains.length]!;
+      settlements[id] = {
+        ...settlements[id]!,
+        religion,
+        ...(i % 4 === 0 ? { buildings: { ...settlements[id]!.buildings, [temple]: 2 } } : {}),
+        ...(i % 6 === 0 ? { pilgrimCoin: 100 } : {}),
+      };
+    });
+    const towns = stableIds(settlements);
+    const figures: GameState['faith']['figures'] = [3, 4].map((k) => ({
+      id: `fig_${k}`,
+      kind: 'preacher' as const,
+      name: 'Test',
+      faith: faiths[k]!,
+      place: towns[k * 3]!,
+      stance: 'support' as const,
+      sinceTurn: 0,
+      untilTurn: 99,
+    }));
+    return { ...s, settlements, faith: { ...s.faith, figures } };
+  }
+
+  it('gives every town the same pulls, in the same order, and the same new shares', () => {
+    let moved = 0;
+    for (const seed of [1, 2, 3]) {
+      let s = mixed(seed);
+      for (let year = 0; year < 4; year++) {
+        for (const id of stableIds(s.settlements))
+          expect(faithPressure(world, s, id).map(({ faith, bp }) => ({ faith, bp }))).toEqual(
+            pullsReference(s, id),
+          );
+        freeze(s.settlements);
+        const want = yearReference(s);
+        const next = yearlyConversion(world, s);
+        for (const id of stableIds(s.settlements)) {
+          expect(next.settlements[id]!.religion).toEqual(want[id]);
+          if (next.settlements[id] !== s.settlements[id]) moved++;
+        }
+        // A new record each year, as before (what realms can reach is remembered by it).
+        expect(next.settlements).not.toBe(s.settlements);
+        s = next;
+      }
+    }
+    expect(moved).toBeGreaterThan(200);
   });
 });

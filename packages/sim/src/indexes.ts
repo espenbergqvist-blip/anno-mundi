@@ -491,17 +491,18 @@ export function buildingEffects(
   );
 }
 
-/** A place of worship: the faith it serves, and the order it is listed with (basis points). */
+/** A place of worship: the faith it serves, its level, and its listed order (basis points). */
 export interface Worship {
   faith: string;
+  level: number;
   value: number;
 }
 const worshipLists = derivedCache<object, WeakMap<World, readonly Worship[]>>();
 
 /**
- * The places of worship among a town's buildings that are listed with order, in id order (shared
- * and frozen). Speed pass 5: remembered like `buildingEffects`; the order of every town is added up
- * twice a turn, and sorted the town's buildings anew each time only to find these.
+ * The places of worship among a town's buildings, in id order (shared and frozen). Speed pass 5:
+ * remembered like `buildingEffects`; the order of every town is added up twice a turn, and sorted
+ * the town's buildings anew each time only to find these.
  */
 export function worshipIn(
   world: World,
@@ -517,16 +518,20 @@ export function worshipIn(
       for (const chain of stableIds(buildings)) {
         const b = world.buildings[chain];
         if (b?.category !== 'religion' || !b.requiresReligion) continue;
-        const lv = b.levels[buildings[chain]! - 1];
-        if (!lv) continue;
-        const value = lv.effects.reduce((n, e) => (e.kind === 'orderBp' ? n + e.value : n), 0);
-        if (value !== 0) out.push(Object.freeze({ faith: b.requiresReligion, value }));
+        const level = buildings[chain]!;
+        let value = 0;
+        for (const e of b.levels[level - 1]?.effects ?? [])
+          if (e.kind === 'orderBp') value += e.value;
+        out.push(Object.freeze({ faith: b.requiresReligion, level, value }));
       }
       return Object.freeze(out);
     },
     (a, b) =>
       a.length === b.length &&
-      a.every((x, i) => x.faith === b[i]!.faith && x.value === b[i]!.value),
+      a.every((x, i) => {
+        const y = b[i]!;
+        return x.faith === y.faith && x.level === y.level && x.value === y.value;
+      }),
     'places of worship',
   );
 }
