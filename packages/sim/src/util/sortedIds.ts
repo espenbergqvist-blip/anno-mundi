@@ -114,6 +114,73 @@ export function keysWith<T extends object>(copy: T, original: object, ids: reado
   return copy;
 }
 
+/** What records with the same fields, added in the same order, have in common (see `Shapes`). */
+export interface Shape<T> {
+  /** The sorted names, each by its place among the record's fields as they were added. */
+  readonly order: readonly number[];
+  /** What the reader keeps for these fields. */
+  readonly made: T;
+}
+
+/** Records with more fields than this are lists of things by id, each unlike the others. */
+const SHAPE_FIELDS = 32;
+/** So many shapes that begin with the same field are remembered; a rarely met one gives way. */
+const SHAPES_PER_FIELD = 8;
+
+/**
+ * Speed pass 5: the sorted names of small records that are alike, put in order once. For a reader
+ * of every record of a whole state (the fingerprint): it meets the same few fields tens of
+ * thousands of times, once for each person and each unit. What is remembered is only names of
+ * fields; the records themselves are always read afresh, so changing one in place does no harm.
+ */
+export class Shapes<T> {
+  private readonly met = new Map<string, { keys: string[]; shape: Shape<T> | null }[]>();
+
+  /** `make` is given the sorted names of a new shape. */
+  constructor(private readonly make: (names: readonly string[]) => T) {}
+
+  clear(): void {
+    this.met.clear();
+  }
+
+  /**
+   * The shape of `record`, or null when none like it was met lately: read it by `sortedIds` then.
+   * (Most of the rare shapes are met only once, so the names are put in order the second time.)
+   */
+  of(record: Readonly<Record<string, unknown>>): Shape<T> | null {
+    const keys = Object.keys(record);
+    const n = keys.length;
+    if (n === 0 || n > SHAPE_FIELDS) return null;
+    let list = this.met.get(keys[0]!);
+    if (list === undefined) this.met.set(keys[0]!, (list = []));
+    for (let at = 0; at < list.length; at++) {
+      const hit = list[at]!;
+      if (hit.keys.length !== n) continue;
+      let i = 1;
+      while (i < n && hit.keys[i] === keys[i]) i++;
+      if (i < n) continue;
+      if (at > 0) {
+        // One place forward, so that the common ones are found first and stay.
+        list[at] = list[at - 1]!;
+        list[at - 1] = hit;
+      }
+      if (hit.shape === null) {
+        const order = keys.map((_, k) => k).sort((a, b) => compareIds(keys[a]!, keys[b]!));
+        hit.shape = { order, made: this.make(order.map((k) => keys[k]!)) };
+      }
+      return hit.shape;
+    }
+    if (list.length >= SHAPES_PER_FIELD) list.pop();
+    list.push({ keys, shape: null });
+    return null;
+  }
+}
+
+/** The values of a record's fields as they were added, for the `order` of its `Shape` only. */
+export function valuesAsAdded(record: Readonly<Record<string, unknown>>): readonly unknown[] {
+  return Object.values(record);
+}
+
 /**
  * The key with the largest value; among equal values the smallest key (so the answer is the same
  * as walking the sorted keys and keeping the first maximum, without sorting). '' when empty.
