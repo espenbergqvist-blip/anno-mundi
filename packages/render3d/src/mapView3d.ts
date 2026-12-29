@@ -145,6 +145,22 @@ function softwareDrawn(gl: WebGLRenderingContext | WebGL2RenderingContext): bool
 }
 
 export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): Promise<MapView> {
+  // (Speed pass 5: a map can be given up, or fail, while it is still being built. What it holds by
+  // then beside the page and on the graphics chip has to be let go: `undo`, the newest first.)
+  const undo: (() => void)[] = [];
+  try {
+    return await buildMapView3D(host, opts, undo);
+  } catch (err) {
+    for (const letGo of undo.reverse()) letGo();
+    throw err;
+  }
+}
+
+async function buildMapView3D(
+  host: HTMLElement,
+  opts: MapViewOptions,
+  undo: (() => void)[],
+): Promise<MapView> {
   const map: MapInput = opts.map;
   const cols = map.cols;
   const rows = map.rows;
@@ -160,6 +176,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     antialias: opts.graphics === 'low',
     depth: opts.graphics === 'low',
     powerPreference: 'high-performance',
+  });
+  undo.push(() => {
+    renderer.dispose();
+    renderer.forceContextLoss();
   });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -211,6 +231,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   // ---- towns ----
   // Speed pass 5: they are built in a worker, which is started here so that it is ready when the
   // land is; without one the page loads the very same file and builds them itself.
+  /** Something near the camera has yet to be put on the map. (The towns' worker may say so early.) */
+  let dirty = true;
   const towns = new Towns({
     start: () => new Worker(townWorkerUrl, { type: 'module' }),
     load: () => builderOf(townWorkerUrl),
@@ -241,6 +263,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       dirty = true;
     },
   });
+  undo.push(() => towns.dispose());
 
   // ---- terrain ----
   const overlays = makeOverlays(map);
@@ -341,7 +364,6 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let dots: TownSigns | null = null;
 
   // ---- state ----
-  let dirty = true;
   let markers: Marker[] = [];
   const markerObjs = new Map<string, Town>();
   let armies: ArmyMarker[] = [];
