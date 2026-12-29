@@ -9,6 +9,7 @@ function renderer(errors: () => number = () => 0, antialias = false, apart = tru
   const kept = new WeakMap<object, Record<string, unknown>>();
   let target: Target = null;
   let asked = 0;
+  let lost = false;
   const drawn: { scene: THREE.Object3D; target: Target; frame: unknown }[] = [];
   const get = (o: object) => {
     if (!kept.has(o)) kept.set(o, {});
@@ -27,7 +28,11 @@ function renderer(errors: () => number = () => 0, antialias = false, apart = tru
   const r = {
     toneMapping: THREE.NeutralToneMapping,
     properties: { get },
-    getContext: () => ({ getError: () => (asked++, errors()), deleteFramebuffer: () => {} }),
+    getContext: () => ({
+      getError: () => (asked++, errors()),
+      deleteFramebuffer: () => {},
+      isContextLost: () => lost,
+    }),
     getContextAttributes: () => ({ antialias }),
     getDrawingBufferSize: (v: THREE.Vector2) => v.set(1201, 761),
     initRenderTarget: init,
@@ -43,6 +48,11 @@ function renderer(errors: () => number = () => 0, antialias = false, apart = tru
     drawn,
     kept,
     asked: () => asked,
+    /** The graphics chip takes everything away, and gives it back empty. */
+    lose(on: boolean) {
+      lost = on;
+      if (!on) for (const d of drawn) if (d.target) kept.delete(d.target);
+    },
     renderer: r as unknown as THREE.WebGLRenderer,
   };
 }
@@ -104,6 +114,25 @@ describe('the finishing passes of the 3D map', () => {
       [true, false],
       [false, true],
     ]);
+  });
+
+  it('tries it anew with every new image, and learns nothing from a lost graphics chip', () => {
+    let refuse = false;
+    const f = renderer(() => (refuse ? 1282 : 0));
+    const post = makePost(f.renderer, scene, camera, 'low');
+    post.setSize(1200, 760, 1);
+    post.render();
+    post.render();
+    expect(f.drawn.length).toBe(2);
+    f.lose(true);
+    const asked = f.asked();
+    post.render();
+    expect([f.drawn.length, f.asked()]).toEqual([2, asked]);
+    f.lose(false);
+    refuse = true;
+    post.render();
+    // Drawn, refused, drawn again and copied.
+    expect(f.drawn.slice(2).map((d) => d.target === null)).toEqual([false, false, true]);
   });
 
   it('copies it also where three.js has no frame of its own for the samples', () => {

@@ -175,7 +175,7 @@ export function makePost(
   });
   Object.assign(plain, { isXRRenderTarget: true });
   const canvasSize = new THREE.Vector2();
-  /** Whether the browser merges that image straight onto the canvas (null: not tried yet). */
+  /** Whether the browser merges that image straight onto the canvas (null: still to be tried). */
   let merges: boolean | null = null;
   const shadeA = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
   const shadeB = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
@@ -240,6 +240,7 @@ export function makePost(
   /** Low on a canvas that does not smooth: the very same picture, by way of an image that does. */
   function renderPlain(): void {
     const gl = renderer.getContext();
+    if (gl.isContextLost()) return; // (nothing can be drawn, and nothing learnt)
     if (merges !== false) {
       // three.js merges the samples into a texture, which would then have to be copied onto the
       // canvas. Without a frame around that texture it merges them onto the canvas itself, as a
@@ -254,8 +255,10 @@ export function makePost(
       if (!own.__webglMultisampledFramebuffer || own.__webglFramebuffer === undefined)
         merges = false;
       else if (own.__webglFramebuffer) {
+        // A new image: at first, at another size, or after the graphics chip was lost.
         gl.deleteFramebuffer(own.__webglFramebuffer);
         own.__webglFramebuffer = null;
+        merges = null;
       }
     }
     if (merges === null) for (let i = 0; i < 8 && gl.getError(); i++); // (older errors)
