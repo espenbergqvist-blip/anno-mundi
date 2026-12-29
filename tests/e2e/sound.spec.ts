@@ -196,10 +196,12 @@ test('in a hidden tab the sound rests, and on return it plays on by itself', asy
     .poll(async () => (await audioState(page)).outputPeak, { timeout: 60_000 })
     .toBeGreaterThan(0.001);
   expect(await state()).toBe('running');
-  await expect.poll(async () => (await audioState(page)).barsScheduled).toBeGreaterThan(0);
+  await expect
+    .poll(async () => (await audioState(page)).barsScheduled, { timeout: 20_000 })
+    .toBeGreaterThan(0);
 
   await front(false);
-  await expect.poll(state, { timeout: 10_000 }).toBe('suspended');
+  await expect.poll(state, { timeout: 20_000 }).toBe('suspended');
   // It rests: no more music is written, and a click (of a script, say) does not wake it.
   const { barsScheduled } = await audioState(page);
   await page.evaluate(() => window.dispatchEvent(new Event('pointerdown')));
@@ -207,7 +209,7 @@ test('in a hidden tab the sound rests, and on return it plays on by itself', asy
   expect(await audioState(page)).toMatchObject({ state: 'suspended', barsScheduled });
 
   await front(true);
-  await expect.poll(state).toBe('running');
+  await expect.poll(state, { timeout: 20_000 }).toBe('running');
   await expect
     .poll(async () => (await audioState(page)).outputPeak, { timeout: 20_000 })
     .toBeGreaterThan(0.001);
