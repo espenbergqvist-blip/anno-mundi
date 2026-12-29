@@ -280,7 +280,7 @@ interface SaveFile {
   pacing: 1 | 2;
   stateHash: string;       // hash of state below
   state: GameState;
-  recentLog: Command[];    // last 20 turns, for replay checks and bug reports
+  recentLog: Command[];    // always an empty list since speed pass 5 (§51); nothing read it
 }
 ```
 
@@ -352,7 +352,7 @@ What Phase 1 built differs from the plan above in these small ways:
 - **Water terrain classes.** Terrain id 3 is `lake`, making 16 classes (brief §4 lists 15 plus lakes). Deep ocean, sea and coastal water are colours only; movement will use `distLand`.
 - **Rendering uses one PixiJS render group for the whole map.** Panning moves only the group (a GPU transform). Chunk sprites and markers are laid out again only when zoom changes or the view crosses into a new chunk. Labels are bitmap text from one atlas. Marker shapes are shared `GraphicsContext`s. This brought the worst pan frame from about 470 ms to under 35 ms (see PROGRESS.md).
 - **Levels of detail:** far = 1 texture pixel per tile (nearest-neighbour), mid = 6, near = 16. Mid textures are prepared in quiet frames after load; near textures are made on demand (at most 2 per frame) and cached up to 20, never evicting one on screen.
-- **Saves:** IndexedDB holds named slots plus `autosave` after every turn. Each save is the gzipped `SaveFile` JSON from §13 with `recentLog` as a list of per-turn command lists. Export and import of files are Phase 2.
+- **Saves:** IndexedDB holds named slots plus `autosave` after every turn. Each save is the gzipped `SaveFile` JSON from §13 (`recentLog` held a list of per-turn command lists until speed pass 5, §51; it is an empty list now). Export and import of files are Phase 2.
 - **No AI and no fog of war yet.** The injected-delay AI determinism test arrives with the first AI (Phase 2 economy AI). The golden, twin, replay and property determinism tests run now.
 - **Save format 2 (owner changes after the Phase 1 playtest):** `GameState.meta.winterSeverity` (0–3, rolled every turn from the game RNG) and `GameState.rules.winterSeverityBp` (copied from `balance.json` at game start, so a save replays with its own rules). Migration 1→2 sets a normal winter and the default weights; `tests/fixtures/save_v1.json` is migrated in a unit test. The snow rule `snowTier(climate, terrain, row)` lives in `sim/climate.ts` so Phase 3 winter attrition uses the same zones the player sees.
 - **Default pacing is 2 turns per year** (owner decision, 28 November 2026), overriding brief §5.1's default of 1. One turn per year remains available in New game.
@@ -891,7 +891,7 @@ Game rules change in this phase. **Save format 16** (`MIGRATIONS[15]` adds an em
 No game rule changed: `packages/sim`, `packages/ai` and `/data` are untouched, the golden hash is unchanged and the save format is still 16.
 
 **Rolling autosaves** (`packages/app/src/saves.ts`).
-- `AUTOSAVE_SLOTS` = `autosave`, `autosave-2` … `autosave-5`, newest first. `putAutosave` shifts them in one IndexedDB transaction, then reads the newest back and compares it byte for byte. A failure flashes "status.autosaveFailed".
+- `AUTOSAVE_SLOTS` = `autosave`, `autosave-2` … `autosave-5`; the newest is `autosave`, the names of the others say nothing about their age since speed pass 5 (§51). `putAutosave` moves the former newest to the place of the oldest in one IndexedDB transaction, then reads the newest back and compares it byte for byte. A failure flashes "status.autosaveFailed".
 - A save is labelled from the state actually saved: `worker.save` returns its own turn, year and season. The autosave runs a moment after the turn (`AUTOSAVE_DELAY_MS`), so a quick second End turn could otherwise label a turn-6 save "turn 5" (found in WebKit).
 - `worker.verifySave(bytes)` checks a save without loading it (unpack, fingerprint, migration). When a load fails, `RecoverDialog` names the reason and offers the newest autosave that verifies (`findGoodAutosave`).
 
@@ -1061,3 +1061,19 @@ The 27 numbers of `docs/SPEED_SEARCH_4.md` that the owner chose. As in §28 and 
   - A value that changes with every move of the pointer (the land under it) is a `watched` value: only the label that shows it is drawn. The clocks of a game with a time limit count in `ClockBar` by themselves.
   - Answers of the worker that say the same as the ones already shown are dropped (`ifNew`, `sameData`).
   - `tests/e2e/redraws.spec.ts` counts the parts drawn while the pointer crosses the map (at most 2).
+- **Saves** (numbers 3, 7, 14 and 22; the format stays number 30, and an older version still opens a new save).
+  - *The fingerprint (`hash.ts`)* gives the same answer for two fifths less work: records that are alike share one order of their field names. Nothing is remembered between two fingerprints.
+  - *What a save holds:* everyone's orders of the last twenty turns are gone; nothing ever read them. `recentLog` is always written as an empty list, and whatever an older save has there is dropped unread. It makes a late save about a third smaller.
+  - *Packing (`packing.ts`, `packer.ts`, `browserPack.ts`):* the game's worker writes the text, a small worker of its own packs it with the browser's `CompressionStream` and unpacks it again before the file is given out. Wherever that does not work (no such packer, no worker within a worker, an error, ten seconds without an answer) the save is packed as before, and so are all that follow. While a player ends turn after turn it is packed in the game's worker, in bites: *each autosave is ready before the next turn is worked out* (`finishNow`).
+  - *Continue:* while the title is shown the page unpacks the newest autosave and the worker reads it in bites (`prepare`, `saveText.ts`, `readSaveSteps`). `load` uses it only for the very same bytes; whatever else begins a game forgets it. `readSave` runs the same steps to the end: there is one way of reading a save. *A rule about a whole save (a Zod check on the outer object or on a whole list) makes the save be checked in one go.*
+  - *Five autosaves (`saves.ts`):* the newest is always `autosave`; the one that was the newest takes the place of the oldest of the other four, so one save is moved instead of five. *The names of the other four say nothing about their age: go by `savedAt`* (`autosaves()`, `slotLabel`).
+  - *Lists of saves:* names, turns, dates and fingerprints are kept beside the store in `localStorage` (`anno-mundi.saves`), as a memory aid only. A row is taken out before its save is written and put back afterwards; when rows are missing, damaged, of another version or do not fit the store, the saves themselves are read. A save is always loaded from the store.
+- **Small things** (numbers 8, 12 and 23, and parts of 10).
+  - *Wonder pictures (`monuments/pictures.ts`)*: the last 40, at most 6 million letters, are kept by wonder, rank and state. An unfinished or damaged wonder is written once into its picture and referred to.
+  - *Ruins (`ruinYears` in `prosperity.ts`)* age in steps, so a sacked town is built anew 7 times in ten years instead of 20.
+  - *Roads (`roads.ts`)*: a new level paints only that road's part of the shape and sends only that part to the graphics chip. A new road or a moved river takes the long way. `work` says what it has done (`RoadNews`): the travellers' ways are made again only when a way has been found.
+  - *Sound (`packages/audio/src/engine.ts`)* rests a second and a half after nobody can hear it (hidden tab, "quiet in the background", volume 0): the browser's sound system is paused and nothing is fetched or written. When the browser refuses to start it again, the game asks ever more seldom, and at every click. Background sounds are fetched from 3% loudness (was 1%), and only when two looks in a row want them. The loudness of every recording is stored in `recordings.json` for 44,100 and 48,000 samples a second; *a new recording needs its figures there* (the browser test `sound.spec.ts` checks them).
+- **The 2D map** (numbers 11 and 25; `packages/render/src/mapView.ts`).
+  - Each of its eleven layers has a flag of its own (`redo('towns')`, …) and is laid out only when something of its own is new or the camera leaves the area laid out. *Whatever changes a value that a layer shows must name every layer that shows it.*
+  - Realm and faith colours (`tint.ts`) are painted again only in the pieces that hold a changed region, at most four pictures long. `names.ts` chooses the names before anything on the map is touched. The sheet of sea monsters is made at the first unknown land.
+  - *Graphics "Low"* (`graphics.ts`), and "Automatic" where the browser draws on the processor, mean one image point per screen point and no smoothing.
