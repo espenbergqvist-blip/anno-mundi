@@ -4,7 +4,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
  * Multiplayer (19 December 2026): three browsers play one online game through the stand-in relay
  * (started by the Playwright config on port 8788), and two players share one computer.
  */
-const RELAY = 'ws://localhost:8788';
+const RELAY = `ws://localhost:${process.env['E2E_RELAY_PORT'] ?? 8788}`;
 const BASE = `/?scenario=regional_slice&relay=${encodeURIComponent(RELAY)}`;
 
 function collectErrors(page: Page): string[] {
