@@ -1052,6 +1052,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       onHover: (tile: HoverTile | null) => hoverRef.current(tile),
       start: cp ? { col: cp.col, row: cp.row, ppt: 10 } : undefined,
       maxFps: Number(new URLSearchParams(window.location.search).get('maxfps')) || 0,
+      graphics: settings.graphics,
       cameraKey: (e: KeyboardEvent): CameraKey | null => {
         const a = actionForKey(keyMapRef.current, keyFromEvent(e));
         return a && (CAMERA_ACTIONS as readonly string[]).includes(a) ? (a as CameraKey) : null;

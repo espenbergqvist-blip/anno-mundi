@@ -137,7 +137,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
 
   // ---- renderer, scene, lights ----
   const renderer = new THREE.WebGLRenderer({
-    antialias: true,
+    // (Speed pass 5: only Low draws the scene on the canvas itself; see post.ts.)
+    antialias: opts.graphics === 'low',
+    depth: opts.graphics === 'low',
     powerPreference: 'high-performance',
   });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
