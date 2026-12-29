@@ -83,7 +83,21 @@ export function sameKeysAs<T extends object>(copy: T, original: object): T {
  */
 export function replacedOne<T extends object>(copy: T, original: object, id: string): T {
   sameKeysAs(copy, original);
-  if (Object.prototype.hasOwnProperty.call(original, id)) noteChange(copy, original, id);
+  if (Object.prototype.hasOwnProperty.call(original, id)) noteChange(copy, original, [id]);
+  return copy;
+}
+
+/**
+ * Speed pass 5: `replacedOne` for a copy in which a few existing entries, `ids`, were replaced (all
+ * of them: a lookup looks at no other).
+ */
+export function replacedSome<T extends object>(
+  copy: T,
+  original: object,
+  ids: readonly string[],
+): T {
+  sameKeysAs(copy, original);
+  noteChange(copy, original, ids);
   return copy;
 }
 
@@ -215,6 +229,31 @@ export function maxKey(record: Readonly<Record<string, number>>): string {
     }
   }
   return best;
+}
+
+/**
+ * Speed pass 5: whether two lists of whole numbers have the same keys, in the same order, with the
+ * same values: what comparing their JSON texts told, without writing the texts. The order counts
+ * because a save writes the keys in it.
+ */
+export function sameEntries(
+  a: Readonly<Record<string, number>>,
+  b: Readonly<Record<string, number>>,
+): boolean {
+  const keys = Object.keys(b);
+  let i = 0;
+  for (const key in a) if (key !== keys[i++] || a[key] !== b[key]) return false;
+  return i === keys.length;
+}
+
+/** Speed pass 5: whether two lists of whole numbers have the same values, in whatever order. */
+export function sameNumbers(
+  a: Readonly<Record<string, number>>,
+  b: Readonly<Record<string, number>>,
+): boolean {
+  for (const key in a) if (a[key] !== b[key]) return false;
+  for (const key in b) if (a[key] !== b[key]) return false;
+  return true;
 }
 
 /**

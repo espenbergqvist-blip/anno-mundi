@@ -21,6 +21,7 @@ import {
   findPath,
   isHostile,
   isLosing,
+  newCommandBatch,
   nextInt,
   previewBattle,
   regionRouteOpen,
@@ -34,6 +35,7 @@ import {
   deepLaneOpen,
   knowsSettlement,
   type Command,
+  type CommandBatch,
   type GameEvent,
   type GameState,
   type Steps,
@@ -313,6 +315,8 @@ export function* planMilitarySteps(
   faction: string,
   settings: MilitarySettings,
   budgets: { targets: Budget; resolves: Budget },
+  /** The batch the orders are tried in (see `planAgentsSteps` in courtAi.ts). */
+  batch: CommandBatch = newCommandBatch(),
 ): Steps<Plan> {
   const fdata = world.factions[faction];
   if (!fdata || !world.map || !state.factions[faction]) return { commands: [], state, events: [] };
@@ -320,7 +324,7 @@ export function* planMilitarySteps(
   const events: GameEvent[] = [];
   let s = state;
   const issue = (cmd: Command) => {
-    const r = applyCommandsStep(world, s, [cmd]);
+    const r = applyCommandsStep(world, s, [cmd], batch, true);
     if (r.events.some((e) => e.type === 'CommandRejected')) return false;
     s = r.state;
     out.push(cmd);

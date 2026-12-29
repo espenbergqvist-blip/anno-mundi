@@ -20,6 +20,7 @@ import {
   armiesOf,
   charactersOf,
   type Command,
+  type CommandBatch,
   dateOfTurn,
   effectiveAttrs,
   findPath,
@@ -85,12 +86,14 @@ export function planCourt(
   faction: string,
   settings: CourtSettings,
   budget: Budget,
+  /** The batch the orders are tried in (see `planAgentsSteps`). */
+  batch: CommandBatch = newCommandBatch(),
 ): Plan {
   const out: Command[] = [];
   const events: GameEvent[] = [];
   let s = state;
   const issue = (cmd: Command) => {
-    const r = applyCommandsStep(world, s, [cmd]);
+    const r = applyCommandsStep(world, s, [cmd], batch, true);
     if (r.events.some((e) => e.type === 'CommandRejected')) return false;
     s = r.state;
     out.push(cmd);
@@ -200,16 +203,19 @@ export function* planAgentsSteps(
   faction: string,
   settings: CourtSettings,
   budget: Budget,
+  /**
+   * The batch the orders are tried in: this planner's own, so that a move can write into the
+   * planner's own copy of the agents; or, speed pass 5, that of the turn in progress, which goes
+   * on from the state the planner arrives at (every order that is carried out here is kept).
+   */
+  batch: CommandBatch = newCommandBatch(),
 ): Steps<Plan> {
   if (!world.map) return { commands: [], state, events: [] };
   const out: Command[] = [];
   const events: GameEvent[] = [];
   let s = state;
-  // One batch for all this realm's agent orders: they are tried one by one on states only this
-  // planner holds, so a move can write into the planner's own copy of the agents record.
-  const batch = newCommandBatch();
   const issue = (cmd: Command) => {
-    const r = applyCommandsStep(world, s, [cmd], batch);
+    const r = applyCommandsStep(world, s, [cmd], batch, true);
     if (r.events.some((e) => e.type === 'CommandRejected')) return false;
     s = r.state;
     out.push(cmd);

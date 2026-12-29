@@ -13,7 +13,10 @@
  * Only the clerics a town has room for work (see `clericWork`).
  */
 import { turnsForYears } from '../calendar.ts';
+import { newCommandBatch, type CommandBatch } from '../commands.ts';
+import type { SettlementState } from '../economy/state.ts';
 import type { World } from '../economy/world.ts';
+import { withEntry } from '../indexes.ts';
 import { calmBpOf } from '../religion/faithRules.ts';
 import { religionOf } from '../religion/realmReligion.ts';
 import { rollBp, type RngState } from '../rng.ts';
@@ -63,6 +66,8 @@ export function clericTasks(
   const events: AgentEvent[] = [];
   let rng = rngIn;
   let state = start;
+  // Speed pass 5: one copy of the agents, and one of the towns, for all the clerics together.
+  const batch = newCommandBatch();
   for (const w of clericWork(world, start))
     for (const id of w.working) {
       const agent = state.agents[id]!;
@@ -73,13 +78,15 @@ export function clericTasks(
       [success, rng] = rollBp(rng, est.chance);
       if (success) {
         state =
-          agent.task === 'calm' ? calmed(world, state, w.town) : preached(world, state, w.town);
+          agent.task === 'calm'
+            ? calmed(world, state, w.town, batch)
+            : preached(world, state, w.town);
         let gain: boolean;
         [gain, rng] = rollBp(rng, world.agents.skillGainBp);
         if (gain && agent.skill < 10)
           state = {
             ...state,
-            agents: { ...state.agents, [id]: { ...agent, skill: agent.skill + 1 } },
+            agents: withEntry(state.agents, id, { ...agent, skill: agent.skill + 1 }, batch),
           };
       }
       events.push({
@@ -99,18 +106,16 @@ export function clericTasks(
 }
 
 /** One more success on top of those still felt; the town's order follows in the same end of turn. */
-function calmed(world: World, state: GameState, town: string): GameState {
+function calmed(world: World, state: GameState, town: string, batch: CommandBatch): GameState {
   const turn = state.meta.turn;
   const before = state.faith.calm[town] ?? [];
   const after = [...before, turn + turnsForYears(world.faith.calmYears, state.meta.pacing)];
   const st = state.settlements[town]!;
   const more = calmBpOf(world.faith, after, turn) - calmBpOf(world.faith, before, turn);
+  const eased: SettlementState = { ...st, holyOrderBp: (st.holyOrderBp ?? 0) + more };
   return {
     ...state,
-    settlements: {
-      ...state.settlements,
-      [town]: { ...st, holyOrderBp: (st.holyOrderBp ?? 0) + more },
-    },
+    settlements: withEntry(state.settlements, town, eased, batch),
     faith: { ...state.faith, calm: { ...state.faith.calm, [town]: after } },
   };
 }

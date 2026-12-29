@@ -7,7 +7,7 @@ import { raiseGuard } from './characters/posts.ts';
 import { movementOf } from './military/armyCommands.ts';
 import { startWar } from './military/war.ts';
 import { emptyRelation, pairKey, withRelation } from './diplomacy/relations.ts';
-import { orderBreakdown } from './economy/formulas.ts';
+import { orderTotal } from './economy/formulas.ts';
 import type { FactionState, GarrisonUnit, SettlementState } from './economy/state.ts';
 import type { World } from './economy/world.ts';
 import { seedRng } from './rng.ts';
@@ -157,7 +157,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
         treasury: Math.trunc((factions[p.factionId]!.treasury * startPct) / 100),
       };
   for (const id of world.settlementIds)
-    settlements[id]!.order = orderBreakdown(world, settlements, factions, id).total;
+    settlements[id]!.order = orderTotal(world, settlements, factions, id);
   const people = initialCharacters(world, sortedIds(factions), config.startYear, rngAfterWinter);
   const rng = people.rng;
 

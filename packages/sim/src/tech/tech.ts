@@ -15,7 +15,8 @@ import type { Technology } from '../data/schemas.ts';
 import type { World } from '../economy/world.ts';
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds, stableIds } from '../util/sortedIds.ts';
+import type { SettlementState } from '../economy/state.ts';
+import { sameEntries, sameKeysAs, sortedIds, stableIds } from '../util/sortedIds.ts';
 import { runSteps, type Steps } from '../util/steps.ts';
 import { contactsOf } from '../diplomacy/reach.ts';
 import { inCulture } from '../culture.ts';
@@ -247,46 +248,57 @@ export function* yearlyTechSteps(
 
 /** Caches the owner's technology effects on each settlement (read by `effect`). */
 export function refreshTechBonus(world: World, state: GameState): GameState {
-  const settlements = { ...state.settlements };
-  let changed = false;
+  // Speed pass 5: what every town of a realm gets is added up once for the realm (it was added up
+  // for each of its towns), the towns are copied when the first of them changes, and the lists are
+  // compared entry by entry instead of as two texts.
+  let settlements: Record<string, SettlementState> | null = null;
   const byOwner = new Map<string, Record<string, number>>();
-  const towns = townFaithBonus(world, state);
-  const ruled = rulingBonus(world, state);
-  for (const sid of stableIds(settlements)) {
-    const st = settlements[sid]!;
-    const bonus: Record<string, number> = {};
-    for (const t of techsOf(state, st.owner)) {
+  const ofRealm = (owner: string): Record<string, number> => {
+    let bonus = byOwner.get(owner);
+    if (bonus) return bonus;
+    bonus = {};
+    for (const t of techsOf(state, owner)) {
       const tech: Technology | undefined = world.technologies[t];
       for (const e of tech?.effects ?? []) bonus[e.kind] = (bonus[e.kind] ?? 0) + e.value;
     }
     // Phase 15a: the lasting bonuses of the owner's finished ambitions count the same way.
-    let realm = byOwner.get(st.owner);
-    if (!realm) {
-      realm = ambitionBonus(world, state, st.owner);
-      // Phase 15a: crises too (granaries while one rages; the survivors' aftermath).
-      const crisis = crisisBonus(world, state, st.owner);
-      for (const k of sortedIds(crisis)) realm[k] = (realm[k] ?? 0) + crisis[k]!;
-      // Phase 18b: religious orders and church lands.
-      const holy = faithBonus(world, state, st.owner);
-      for (const k of sortedIds(holy)) realm[k] = (realm[k] ?? 0) + holy[k]!;
-      byOwner.set(st.owner, realm);
-    }
-    for (const k of sortedIds(realm)) bonus[k] = (bonus[k] ?? 0) + realm[k]!;
+    const realm = ambitionBonus(world, state, owner);
+    // Phase 15a: crises too (granaries while one rages; the survivors' aftermath).
+    addTo(realm, crisisBonus(world, state, owner));
+    // Phase 18b: religious orders and church lands.
+    addTo(realm, faithBonus(world, state, owner));
+    addTo(bonus, realm);
+    byOwner.set(owner, bonus);
+    return bonus;
+  };
+  const towns = townFaithBonus(world, state);
+  const ruled = rulingBonus(world, state);
+  for (const sid of stableIds(state.settlements)) {
+    const st = state.settlements[sid]!;
+    let bonus = ofRealm(st.owner);
     // Phase 18b: religious figures and learned pilgrims, in their own towns.
     const here = towns.get(sid);
-    if (here) for (const k of sortedIds(here)) bonus[k] = (bonus[k] ?? 0) + here[k]!;
     // Phase 18d: movements, and policy towards other faiths.
     const rule = ruled.get(sid);
-    if (rule) for (const k of sortedIds(rule)) bonus[k] = (bonus[k] ?? 0) + rule[k]!;
-    const empty = sortedIds(bonus).length === 0;
-    const same = JSON.stringify(st.techBonus ?? {}) === JSON.stringify(empty ? {} : bonus);
-    if (same) continue;
-    changed = true;
-    if (empty) {
+    if (here || rule) {
+      bonus = { ...bonus };
+      if (here) addTo(bonus, here);
+      if (rule) addTo(bonus, rule);
+    }
+    if (sameEntries(st.techBonus ?? NO_BONUS, bonus)) continue;
+    settlements ??= sameKeysAs({ ...state.settlements }, state.settlements);
+    if (sortedIds(bonus).length === 0) {
       const copy = { ...st };
       delete copy.techBonus;
       settlements[sid] = copy;
-    } else settlements[sid] = { ...st, techBonus: bonus };
+    } else settlements[sid] = { ...st, techBonus: { ...bonus } };
   }
-  return changed ? { ...state, settlements } : state;
+  return settlements ? { ...state, settlements } : state;
+}
+
+const NO_BONUS: Readonly<Record<string, number>> = Object.freeze({});
+
+/** Adds the values of `more` to `sum`, new kinds in id order (the order they are saved in). */
+function addTo(sum: Record<string, number>, more: Readonly<Record<string, number>>): void {
+  for (const k of sortedIds(more)) sum[k] = (sum[k] ?? 0) + more[k]!;
 }

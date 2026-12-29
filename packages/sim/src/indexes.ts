@@ -10,8 +10,10 @@ import type { SettlementState } from './economy/state.ts';
 import type { World } from './economy/world.ts';
 import type { ArmyState } from './military/state.ts';
 import type { CharacterState } from './characters/state.ts';
-import { keysWith, stableIds } from './util/sortedIds.ts';
+import type { CommandBatch } from './commands.ts';
+import { keysWith, replacedOne, stableIds } from './util/sortedIds.ts';
 import {
+  CARRY_BACK,
   changeOf,
   derivedCache,
   forgetDerived,
@@ -70,9 +72,9 @@ function rememberedIndex<R extends object, E, V>(
     cache,
     record,
     () => {
-      // Speed pass 3: a copy with one entry replaced (`replacedOne`) of a record whose index is
-      // known: look at that entry only.
-      const carried = carriedOver(cache, entries, keyOf, patch, 8);
+      // Speed pass 3: a copy with one entry replaced (`replacedOne`; or a few, `replacedSome`) of a
+      // record whose index is known: look at those entries only.
+      const carried = carriedOver(cache, entries, keyOf, patch, CARRY_BACK);
       if (carried !== undefined) {
         if (verifyingCaches() && !same(carried, build()))
           throw new Error(
@@ -138,7 +140,30 @@ export function replacedInPlace(record: object, id: string, before: unknown): vo
 }
 
 /**
- * The index of `entries` from the index of the record it was copied from with one entry replaced
+ * `record` with its (existing) entry `id` replaced by `value` (speed pass 5): a copy that says what
+ * changed in it, which from then on belongs to the caller's batch; or, when `record` already is the
+ * batch's own, `record` itself, written into. A batch is only handed in by a caller that alone
+ * holds the states in between (see `CommandBatch` in commands.ts), so nobody else can be looking.
+ */
+export function withEntry<T>(
+  record: Readonly<Record<string, T>>,
+  id: string,
+  value: NoInfer<T>,
+  batch?: CommandBatch,
+): Record<string, T> {
+  if (batch?.own.has(record)) {
+    const before = record[id];
+    (record as Record<string, T>)[id] = value;
+    replacedInPlace(record, id, before);
+    return record;
+  }
+  const copy = replacedOne({ ...record, [id]: value }, record, id);
+  batch?.own.add(copy);
+  return copy;
+}
+
+/**
+ * The index of `entries` from the index of the record it was copied from with a few entries replaced
  * (following up to `depth` such copies back to one whose index is remembered), or undefined.
  */
 function carriedOver<E, V>(
@@ -158,10 +183,15 @@ function carriedOver<E, V>(
     if (prev === undefined) return undefined;
     cache.set(from, prev);
   }
-  const before = keyOf(from[change.id]!);
-  const after = keyOf(entries[change.id]!);
-  if (before === after) return prev;
-  return patch ? patch(prev, change.id, before, after) : undefined;
+  let index: V = prev;
+  for (const id of change.ids) {
+    const before = keyOf(from[id]!);
+    const after = keyOf(entries[id]!);
+    if (before === after) continue;
+    if (!patch) return undefined;
+    index = patch(index, id, before, after);
+  }
+  return index;
 }
 
 /** An id-list index with one id moved from the list under `before` to the list under `after`. */
@@ -488,5 +518,50 @@ export function buildingEffects(
     },
     (a, b) => a.size === b.size && [...a].every(([k, v]) => b.get(k) === v),
     'building effects',
+  );
+}
+
+/** A place of worship: the faith it serves, its level, and its listed order (basis points). */
+export interface Worship {
+  faith: string;
+  level: number;
+  value: number;
+}
+const worshipLists = derivedCache<object, WeakMap<World, readonly Worship[]>>();
+
+/**
+ * The places of worship among a town's buildings, in id order (shared and frozen). Speed pass 5:
+ * remembered like `buildingEffects`; the order of every town is added up twice a turn, and sorted
+ * the town's buildings anew each time only to find these.
+ */
+export function worshipIn(
+  world: World,
+  buildings: SettlementState['buildings'],
+): readonly Worship[] {
+  let byWorld = worshipLists.get(buildings);
+  if (!byWorld) worshipLists.set(buildings, (byWorld = new WeakMap()));
+  return remembered(
+    byWorld,
+    world,
+    () => {
+      const out: Worship[] = [];
+      for (const chain of stableIds(buildings)) {
+        const b = world.buildings[chain];
+        if (b?.category !== 'religion' || !b.requiresReligion) continue;
+        const level = buildings[chain]!;
+        let value = 0;
+        for (const e of b.levels[level - 1]?.effects ?? [])
+          if (e.kind === 'orderBp') value += e.value;
+        out.push(Object.freeze({ faith: b.requiresReligion, level, value }));
+      }
+      return Object.freeze(out);
+    },
+    (a, b) =>
+      a.length === b.length &&
+      a.every((x, i) => {
+        const y = b[i]!;
+        return x.faith === y.faith && x.level === y.level && x.value === y.value;
+      }),
+    'places of worship',
   );
 }

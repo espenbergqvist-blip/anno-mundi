@@ -14,8 +14,8 @@ import { stepsFrom, type World } from '../economy/world.ts';
 import { buildingEffects, settlementsOf } from '../indexes.ts';
 import { religionOf } from '../religion/realmReligion.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds } from '../util/sortedIds.ts';
-import { derivedCache, remembered } from '../util/verify.ts';
+import { replacedSome, sameNumbers, sortedIds } from '../util/sortedIds.ts';
+import { derivedCache, remembered, verifyingCaches } from '../util/verify.ts';
 import { EFFECTS_BY_RANK, LENT_KINDS, STEP_KINDS, rankIndex } from './rules.ts';
 
 const Id = z.string().min(1);
@@ -345,11 +345,17 @@ export function monumentEffects(world: World, m: Monument, stage: number): Monum
   return out;
 }
 
+const NO_TOWNS: readonly string[] = Object.freeze([]);
+
+/** The towns a monument's holder has (shared and frozen; none for an independent town). */
+function holderTowns(settlements: Settlements, m: Monument): readonly string[] {
+  const owner = settlements[m.settlement]?.owner;
+  return !owner || owner === 'independent' ? NO_TOWNS : settlementsOf(settlements, owner);
+}
+
 /** The other towns of the holder a monument reaches, in id order. */
 export function monumentReach(world: World, settlements: Settlements, m: Monument): string[] {
-  const owner = settlements[m.settlement]?.owner;
-  if (!owner || owner === 'independent') return [];
-  const towns = settlementsOf(settlements, owner).filter((id) => id !== m.settlement);
+  const towns = holderTowns(settlements, m).filter((id) => id !== m.settlement);
   if (m.rank === 'realm') return towns;
   const steps = world.monumentRules?.reachSteps[rankIndex(m.rank)] ?? 0;
   const from = stepsFrom(world, m.settlement);
@@ -376,30 +382,72 @@ export interface MonumentShare {
   value: number;
 }
 
+/** What one working monument gives, with everything that was worked out from. */
+interface Given {
+  held: readonly string[];
+  stage: number;
+  rests: boolean;
+  shares: readonly Readonly<MonumentShare>[];
+}
+const given = new WeakMap<World, Map<string, Given>>();
+
+/**
+ * What a monument at a stage gives to its own town and to every town it reaches (walls, ports and
+ * roads too, although only a town that has some is lent more: see `monumentShares`). Speed pass 5:
+ * remembered until the holder's towns change, or its stage, or whether its religious part rests.
+ * The list of a realm's towns stays the same one until one of them changes hands; so when a town is
+ * captured, only the monuments of its old and its new holder are worked out again.
+ */
+function sharesOf(
+  world: World,
+  state: Pick<GameState, 'factions' | 'settlements'>,
+  m: Monument,
+  stage: number,
+): readonly Readonly<MonumentShare>[] {
+  const held = holderTowns(state.settlements, m);
+  const rests = effectRests(world, state, m, 'conversionBp');
+  let byMonument = given.get(world);
+  if (!byMonument) given.set(world, (byMonument = new Map()));
+  const last = byMonument.get(m.id);
+  const known = last && last.held === held && last.stage === stage && last.rests === rests;
+  if (known && !verifyingCaches()) return last.shares;
+  const shares: MonumentShare[] = [];
+  const give = (settlement: string, kind: MonumentEffectKind, value: number) =>
+    shares.push(Object.freeze({ settlement, monument: m.id, kind, value }));
+  for (const e of monumentEffects(world, m, stage)) {
+    if (effectRests(world, state, m, e.kind)) continue;
+    if (e.home > 0) give(m.settlement, e.kind, e.home);
+    if (e.far > 0)
+      for (const id of monumentReach(world, state.settlements, m)) give(id, e.kind, e.far);
+  }
+  if (known) {
+    if (JSON.stringify(last.shares) !== JSON.stringify(shares))
+      throw new Error('shares of a monument: they depend on more than they are remembered by');
+    return last.shares;
+  }
+  byMonument.set(m.id, { held, stage, rests, shares });
+  return shares;
+}
+
 /** Every share of every working monument, town by town, before the ceiling. */
 export function monumentShares(
   world: World,
   state: Pick<GameState, 'factions' | 'settlements'>,
-): MonumentShare[] {
-  const out: MonumentShare[] = [];
+): Readonly<MonumentShare>[] {
+  const out: Readonly<MonumentShare>[] = [];
   for (const m of world.monuments) {
     const st = state.settlements[m.settlement];
     const stage = monumentStage(st);
     if (!st || stage === 0 || st.monument?.damaged) continue;
-    let reach: string[] | undefined;
-    for (const e of monumentEffects(world, m, stage)) {
-      if (effectRests(world, state, m, e.kind)) continue;
-      if (e.home > 0)
-        out.push({ settlement: m.settlement, monument: m.id, kind: e.kind, value: e.home });
-      if (e.far <= 0) continue;
-      for (const id of (reach ??= monumentReach(world, state.settlements, m))) {
-        if (
-          LENT_KINDS.has(e.kind) &&
-          !buildingEffects(world, state.settlements[id]!.buildings).get(e.kind)
-        )
-          continue;
-        out.push({ settlement: id, monument: m.id, kind: e.kind, value: e.far });
-      }
+    for (const x of sharesOf(world, state, m, stage)) {
+      // Walls, ports and roads are lent only to towns that have their own, asked each time.
+      if (
+        LENT_KINDS.has(x.kind) &&
+        x.settlement !== m.settlement &&
+        !buildingEffects(world, state.settlements[x.settlement]!.buildings).get(x.kind)
+      )
+        continue;
+      out.push(x);
     }
   }
   return out;
@@ -426,24 +474,25 @@ export function refreshMonuments(world: World, state: GameState): GameState {
     row[s.kind] = Math.min(monumentCap(world, s.kind), (row[s.kind] ?? 0) + s.value);
   }
   let settlements: Record<string, SettlementState> | null = null;
+  const changed: string[] = [];
   for (const id of world.settlementIds) {
     const st = state.settlements[id];
     if (!st) continue;
     const row = sums.get(id);
     const old = st.wonderBonus;
     if (!row && !old) continue;
-    if (row && old) {
-      const a = sortedIds(row);
-      if (a.length === sortedIds(old).length && a.every((k) => row[k] === old[k])) continue;
-    }
+    if (row && old && sameNumbers(row, old)) continue;
     settlements ??= { ...state.settlements };
+    changed.push(id);
     const { wonderBonus: _old, ...rest } = st;
     void _old;
     settlements[id] = row
       ? { ...rest, wonderBonus: Object.fromEntries(sortedIds(row).map((k) => [k, row[k]!])) }
       : rest;
   }
-  return settlements ? { ...state, settlements } : state;
+  return settlements
+    ? { ...state, settlements: replacedSome(settlements, state.settlements, changed) }
+    : state;
 }
 
 const prestige = derivedCache<object, Map<string, number>>();

@@ -5,6 +5,8 @@ import { effect, orderBreakdown, settlementIncomeYear } from '../economy/formula
 import type { MonumentState, SettlementState } from '../economy/state.ts';
 import { needProgress } from '../events/ambitions.ts';
 import { enrolAgent } from '../agents/agents.ts';
+import { settlementsOf } from '../indexes.ts';
+import { applyCombatCommand } from '../military/combat.ts';
 import type { GameState } from '../state.ts';
 import { processTurn } from '../turn.ts';
 import { applyCommands } from '../turn.ts';
@@ -19,6 +21,7 @@ import {
   monumentEffects,
   monumentFromYear,
   monumentPrestige,
+  monumentReach,
   monumentShares,
   monumentUpkeepYear,
   refreshMonuments,
@@ -281,6 +284,137 @@ describe('monuments: effects', () => {
     const b = s.settlements['bb']!;
     const walled = town(s, 'bb', { buildings: { ...b.buildings, walls: 1 } });
     expect(refreshMonuments(w, walled).settlements['bb']!.wonderBonus).toEqual({ wallLevel: 1 });
+  });
+});
+
+describe('monuments: whom they reach', () => {
+  const m = testMonument('aa', { rank: 'regional' });
+  const w = monumentWorld([m]);
+  const s = standing(testGame(w), 'aa', { stage: 3 });
+  const reach = (x: GameState, world = w) => monumentReach(world, x.settlements, m);
+
+  it('the towns the holder has near by; a town won or lost counts at once', () => {
+    expect(reach(s)).toEqual(['bb']);
+    const won = town(s, 'cc', { owner: 'alpha' });
+    expect(reach(won)).toEqual(['bb', 'cc']);
+    expect(refreshMonuments(w, won).settlements['cc']!.wonderBonus).toEqual({ orderBp: 300 });
+    const lost = town(won, 'bb', { owner: 'beta' });
+    expect(reach(lost)).toEqual(['cc']);
+    expect(refreshMonuments(w, lost).settlements['bb']!.wonderBonus).toBeUndefined();
+    // The old states still have their own answers.
+    expect(reach(won)).toEqual(['bb', 'cc']);
+    expect(reach(s)).toEqual(['bb']);
+  });
+  it('the town of the monument itself changes hands: the new holder’s towns', () => {
+    const taken = town(s, 'aa', { owner: 'beta' });
+    expect(reach(taken)).toEqual(['dd']);
+    const near = town(taken, 'bb', { owner: 'beta' });
+    expect(reach(near)).toEqual(['bb', 'dd']);
+    expect(reach(town(s, 'aa', { owner: 'independent' }))).toEqual([]);
+  });
+  it('what one gives is kept until something it depends on changes (speed pass 5)', () => {
+    const both = monumentWorld([
+      testMonument('aa', {
+        rank: 'regional',
+        faiths: ['latin_christianity'],
+        effects: { main: 'conversionBp', minor: 'orderBp' },
+      }),
+      testMonument('dd', { rank: 'regional' }),
+    ]);
+    const start = standing(standing(testGame(both), 'aa', { stage: 3 }), 'dd', { stage: 3 });
+    const of = (x: GameState, id: string, world = both) =>
+      monumentShares(world, x).filter((e) => e.monument === both.monumentAt[id]!.id);
+    const same = (x: readonly object[], y: readonly object[]) =>
+      x.length === y.length && x.every((e, i) => e === y[i]);
+    const text = (x: readonly { settlement: string; kind: string; value: number }[]) =>
+      x.map((e) => `${e.settlement} ${e.kind} ${e.value}`);
+    const [aa, dd] = [of(start, 'aa'), of(start, 'dd')];
+    expect(aa.map((e) => e.settlement)).toEqual(['aa', 'bb', 'aa', 'bb']);
+    // Nobody's towns changed: the very same shares.
+    expect(same(of(town(start, 'bb', { population: 9999 }), 'aa'), aa)).toBe(true);
+    // A town won: only the monuments of the realm that has it now, and of the one that lost it.
+    const won = town(start, 'cc', { owner: 'alpha' });
+    const more = of(won, 'aa');
+    expect(more.map((e) => e.settlement)).toEqual(['aa', 'bb', 'cc', 'aa', 'bb', 'cc']);
+    expect(text(of(won, 'dd'))).toEqual(text(dd));
+    expect(text(of(start, 'aa'))).toEqual(text(aa));
+    // Another stage, another faith, harm, and other rules.
+    const less = of(standing(start, 'aa', { stage: 1 }), 'aa');
+    expect(less.every((e, i) => e.value < aa[i]!.value)).toBe(true);
+    const other = {
+      ...start,
+      factions: {
+        ...start.factions,
+        alpha: { ...start.factions['alpha']!, religion: 'sunni_islam' },
+      },
+    };
+    expect(of(other, 'aa').map((e) => e.kind)).toEqual(['orderBp', 'orderBp']);
+    expect(of(standing(start, 'aa', { stage: 3, damaged: true }), 'aa')).toEqual([]);
+    const near = { ...both, monumentRules: { ...both.monumentRules!, reachSteps: [0, 0, 0] } };
+    expect(of(start, 'aa', near).map((e) => e.settlement)).toEqual(['aa', 'aa']);
+    expect(text(of(start, 'aa'))).toEqual(text(aa));
+  });
+  it('a town taken by storm: at once for both realms, and the others keep theirs', () => {
+    const effects = { main: 'orderBp', minor: null } as const;
+    const both = monumentWorld([
+      testMonument('aa', { rank: 'realm', effects }),
+      testMonument('bb', { rank: 'realm', effects }),
+    ]);
+    let x = standing(standing(testGame(both), 'aa', { stage: 3 }), 'bb', { stage: 3 });
+    x = refreshMonuments(both, x);
+    expect(x.settlements['aa']!.wonderBonus).toEqual({ orderBp: 1200 });
+    // An army of the neighbours beside an empty town with a monument.
+    const spot = both.settlementTile['bb']! + 1;
+    x = {
+      ...town(x, 'bb', { garrison: [], buildings: {} }),
+      wars: ['alpha|beta'],
+      armies: {
+        army_1: {
+          id: 'army_1',
+          owner: 'beta',
+          tile: spot,
+          units: [{ unit: 'lw_levy', men: 500, exp: 0 }],
+          captain: { command: 5 },
+          general: null,
+          landed: false,
+          movement: 5000,
+        },
+      },
+    };
+    const lists = settlementsOf(x.settlements, 'independent');
+    const done = applyCombatCommand(both, both.siege, x, {
+      type: 'AttackSettlement',
+      factionId: 'beta',
+      armyId: 'army_1',
+      settlementId: 'bb',
+      stance: 'balanced',
+      onCapture: 'occupy',
+      assault: true,
+    });
+    expect(done.events.map((e) => e.type)).toEqual(['SettlementCaptured', 'MonumentTaken']);
+    const now = done.state.settlements;
+    expect(now['bb']!.owner).toBe('beta');
+    expect(now['aa']!.wonderBonus).toEqual({ orderBp: 1000 });
+    expect(now['bb']!.wonderBonus).toEqual({ orderBp: 1000 });
+    expect(now['dd']!.wonderBonus).toEqual({ orderBp: 200 });
+    expect(settlementsOf(now, 'independent')).toBe(lists);
+    expect(refreshMonuments(both, done.state)).toBe(done.state);
+  });
+  it('a refresh that changes nothing hands back the state it was given', () => {
+    const done = refreshMonuments(w, s);
+    expect(done).not.toBe(s);
+    expect(refreshMonuments(w, done)).toBe(done);
+    // A bonus kept in another order is the same bonus.
+    const two = monumentWorld([
+      testMonument('aa', { effects: { main: 'orderBp', minor: 'healthBp' } }),
+    ]);
+    const full = refreshMonuments(two, s);
+    const kept = full.settlements['aa']!.wonderBonus!;
+    expect(Object.keys(kept)).toEqual(['healthBp', 'orderBp']);
+    const turned = town(full, 'aa', {
+      wonderBonus: Object.fromEntries(Object.entries(kept).reverse()),
+    });
+    expect(refreshMonuments(two, turned)).toBe(turned);
   });
 });
 
