@@ -76,7 +76,7 @@ describe('one try to open a line', () => {
 
 describe('opening a lost line again', () => {
   let letGo = 0;
-  const session = { heard: 0, letGo: () => void letGo++ };
+  const session = { heard: 0, linked: true, letGo: () => void letGo++ };
   const hostRoom = (code: string, key: string) =>
     ({ role: 'host', code, key, session }) as unknown as AnyRoom;
   const reopened = async (room: AnyRoom) => {
@@ -116,6 +116,26 @@ describe('opening a lost line again', () => {
     };
     expect(await openAgain(url, hostRoom('SPEEDR', key), handClock())).toBe('fine');
     expect(letGo).toBe(1);
+  });
+
+  it('takes only the answer to its question for an answer', async () => {
+    const key = newSecret();
+    const own = await line(url, 'SPEEDT', 'host', key);
+    // This laptop's own line works after all, and tells everybody something before it answers.
+    own.onEvent = (e) => {
+      if (e.t !== 'from') return;
+      own.send({ k: 'clock' }, e.from);
+      setTimeout(() => {
+        session.heard++;
+        own.send({ k: 'pong' }, e.from);
+      }, 40);
+    };
+    // (It took itself for a guest of its own line, and the game was left without a host.)
+    expect(await openAgain(url, hostRoom('SPEEDT', key), handClock())).toBe('fine');
+    // Its line answers, but the session has given it up meanwhile: another try is needed.
+    session.linked = false;
+    expect(await openAgain(url, hostRoom('SPEEDT', key), handClock())).toBeNull();
+    session.linked = true;
   });
 
   it('lets go of its own dead line when the relay takes no more', async () => {

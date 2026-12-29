@@ -45,7 +45,8 @@ export async function openAgain<C extends { ok: boolean }, R>(
   const own = room.session.heard !== heard;
   if (answered && !own) return { link, role: 'guest' };
   link.close();
-  if (own) return 'fine';
+  // (The session may have given that line up while the answer was on its way.)
+  if (own) return room.session.linked ? 'fine' : null;
   room.session.letGo();
   return null;
 }
@@ -58,7 +59,12 @@ function hostAnswers(link: Link, clock: Clock): Promise<boolean> {
       done(yes);
     };
     const timer = clock.later(() => answer(false), LIFE.answer);
-    link.onEvent = (e) => answer(e.t === 'data');
+    // (Only the answer counts. When something else that the host tells everybody was taken for it,
+    // a host whose own line still worked could become a guest of itself.)
+    link.onEvent = (e) => {
+      if (e.t === 'hostLeft') answer(false);
+      else if (e.t === 'data' && (e.data as { k?: string } | null)?.k === 'pong') answer(true);
+    };
     link.onClose = () => answer(false);
     link.send({ k: 'ping' });
   });
