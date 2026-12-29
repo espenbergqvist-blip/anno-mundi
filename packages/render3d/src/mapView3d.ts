@@ -1550,10 +1550,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     const gap = now - refreshed;
     refreshed = now;
     // Speed pass 5: the screen is asked for its own pace now and then (a few pictures are left out,
-    // unless the app has just changed something: that is shown at once).
+    // unless the app has just changed something: that is shown at once). Low does not depend on it.
+    const judged = autoScale && !isLow();
     if (autoScale && sharpness.refresh(gap, rhythm.resting)) setSharpness();
     if (sharpness.listening) {
-      if (!rhythm.called) return rhythm.passOver();
+      if (judged && !rhythm.called) return rhythm.passOver();
       if (sharpness.unheard()) setSharpness();
     }
     // Speed pass 5: at rest most refreshes pass by without a picture. What is still to be built and
@@ -1565,7 +1566,6 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       borderWork !== null ||
       trafficStale ||
       (waysStale && cam.dist < WAYS_DIST);
-    const judged = autoScale && !isLow();
     const moving =
       flight !== null ||
       cinematic !== null ||

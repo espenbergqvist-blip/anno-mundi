@@ -4077,11 +4077,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const inGame = screen === 'game';
 
   // Speed pass 5: what now lies over the map, which draws fewer pictures behind a window's veil and
-  // none under a card that hides it whole. Side panels and the town window leave it free to use.
+  // none under the hand-over card. Side panels and the town window leave it free to use. (The loading
+  // picture counts as a veil: what arrives meanwhile is to reach the graphics chip behind it.)
   const covered: MapCover =
-    loading || (handover && inGame)
+    handover && inGame
       ? 'all'
-      : dialog ||
+      : loading ||
+          dialog ||
           battle ||
           report ||
           problem ||
