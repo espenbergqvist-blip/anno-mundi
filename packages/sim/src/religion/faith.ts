@@ -509,9 +509,9 @@ export function refreshFaith(world: World, s: GameState): GameState {
   for (const f of sortedIds(faithOf(s).realms))
     if (faithsUnderPolicy(faithOf(s).realms[f]!).length)
       for (const id of settlementsOf(s.settlements, f)) ruled.add(id);
-  // (Speed pass 5: not sorted; each town's whole numbers are added up by themselves.)
-  for (const id of ruled)
-    if (s.settlements[id]) for (const p of rulingOrder(world, s, id)) add(id, p.value);
+  // (Speed pass 5: in the order of the towns' own list, which is sorted already.)
+  for (const id of stableIds(s.settlements))
+    if (ruled.has(id)) for (const p of rulingOrder(world, s, id)) add(id, p.value);
   // (Speed pass 4: the two registers are copied only when something in them really changes. Speed
   // pass 5: and the copy says which towns changed, so that who holds and governs what is known.)
   let settlements: Record<string, SettlementState> | null = null;
