@@ -74,6 +74,8 @@ const visual = process.env['VISUAL']
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  // A test.only left behind would silently leave out the other tests of its machine.
+  forbidOnly: !!process.env['CI'],
   // The bigger world (Phase 9) takes seconds to load, more so with several tests in parallel or
   // on slow CI machines: checks wait up to 15 s on CI (10 s locally); each test may take 2 minutes
   // (4 on CI: a limit costs nothing when a test passes, and one hit near the end of a long test

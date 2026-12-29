@@ -1,8 +1,9 @@
 # Speed pass 5 (December 2026): Node and the project's packages, the same for every job. Installing
 # the packages took 37 to 65 seconds on each of 13 machines at every push, although they change only
 # with package-lock.json. The finished folder is now kept between runs, exactly as `npm ci` left it,
-# under a name made from that file, the version of Node and the kind of machine; anything new in
-# those installs the packages afresh.
+# under a name made from that file, the package.json files, the version of Node and the kind of
+# machine; anything new in those installs the packages afresh. (The package.json files count so that
+# `npm ci` still stops everything when one of them asks for what the lock file does not hold.)
 name: Tools
 description: Node and the packages of the project, kept between runs
 runs:
@@ -15,7 +16,7 @@ runs:
       uses: actions/cache/restore@v6
       with:
         path: node_modules
-        key: packages-${{ steps.machine.outputs.image }}-${{ hashFiles('.nvmrc', 'package-lock.json') }}
+        key: packages-${{ steps.machine.outputs.image }}-${{ hashFiles('.nvmrc', 'package-lock.json', 'package.json', 'packages/*/package.json') }}
     - uses: actions/setup-node@v7
       with:
         node-version-file: .nvmrc

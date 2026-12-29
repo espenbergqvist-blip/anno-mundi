@@ -3779,9 +3779,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   useEffect(() => {
     const id = window.setInterval(() => {
       const view = viewRef.current;
-      // (Speed pass 5: what nobody can hear is not worked out either.)
-      const heard = audio.heard;
-      if (!view || !(heard.music || heard.ambience)) return;
+      if (!view) return;
       const cam = view.getCamera();
       const here = regionNear(cam.cx, cam.cy, map.cols);
       const g = gameRef.current;
@@ -3813,7 +3811,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         if (scr !== 'game' || m.committed === null || now - m.since > 6000) m.committed = want;
       } else m.pending = null;
       audio.setMusic(m.committed, scr === 'game' ? moodOf(g) : 'title');
-      if (!heard.ambience) return;
+      // (Speed pass 5: background sound that nobody can hear is not worked out. The music follows the
+      // land all the same, so that the right one plays when the sound is turned up again.)
+      if (!audio.heard.ambience) return;
       audio.updateAmbience(
         listenerFor(
           map,

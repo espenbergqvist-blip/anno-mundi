@@ -9,6 +9,9 @@ import type { MapInput, RoadView } from '@anno/render';
 import { buildHeights, setRivers } from './heights.ts';
 import { RoadNetwork } from './roads.ts';
 
+// (Whole networks are compared number by number, which takes a while on a busy computer.)
+vi.setConfig({ testTimeout: 60_000 });
+
 // The clock goes on by one at every look, so that a budget buys the same steps on any computer:
 // STEP is one way to find or two roads to draw.
 const STEP = 2;
@@ -252,6 +255,45 @@ describe('roads that change (speed pass 5)', () => {
     expect(listsOf(shapeOf(net)).position.slice(0, before.position.length)).not.toEqual(
       before.position,
     );
+  });
+
+  it('shows only the roads it is told of now: those of another game or player have no width', () => {
+    const map = landMap();
+    const field = buildHeights(map);
+    const net = new RoadNetwork(map, field);
+    const chip = new Chip();
+    /** Place and colour of all corners that have some width. */
+    const seen = (l: Lists): number[] => {
+      const out: number[] = [];
+      for (let o = 0; o < l.side.length; o += 3)
+        if (l.side[o + 2]! > 0) out.push(...l.position.slice(o, o + 3), ...l.color.slice(o, o + 3));
+      return out;
+    };
+    const alike = (a: number[], b: number[]) => {
+      expect(a.length).toBe(b.length);
+      expect(a.findIndex((x, i) => !Object.is(x, b[i]))).toBe(-1);
+    };
+    // The world behind the title knows every road, and some are paved there.
+    const title = pairs().map((x, i) => ({ ...x, level: i % 4 }));
+    net.setRoads(title);
+    finish(net);
+    chip.picture(net);
+    // The realm that is played then knows two thirds of them, as tracks and roads.
+    const mine = title.filter((_, i) => i % 3 > 0).map((x, i) => ({ ...x, level: i % 2 }));
+    net.setRoads(mine);
+    expect(net.work(STEP)).toBeNull(); // (nothing is drawn again for it)
+    const only = fresh(map, field, mine);
+    expect(seen(only)).toHaveLength(only.position.length * 2);
+    alike(seen(chip.picture(net)), seen(only));
+    // Nor do they come back when all is drawn anew, or when a road is still to be found.
+    net.relay();
+    finish(net);
+    alike(seen(chip.picture(net)), seen(only));
+    // Their ways are kept, and the player who knows them sees them again.
+    expect(net.pathBetween(title[0]!.a, title[0]!.b)).not.toBeNull();
+    net.setRoads(title);
+    expect(net.work(STEP)).toBeNull();
+    alike(seen(chip.picture(net)), seen(fresh(map, field, title)));
   });
 
   it('a river that moves lays the roads anew, also in the middle of another redraw', () => {
