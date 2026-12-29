@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type * as Comlink from 'comlink';
 import {
-  createMapView,
   OPEN_OCEAN,
   RIVER,
   sameRows,
@@ -1060,8 +1059,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       settings.map === '3d' && new URLSearchParams(window.location.search).get('map') !== '2d';
     const make = async (): Promise<MapView> => {
       if (want3d) {
-        const r3 = await import('@anno/render3d');
-        if (r3.isWebGL2Available()) {
+        const r3 = await import('@anno/render3d').catch((err: unknown) => {
+          console.error('3D map failed', err);
+          return null;
+        });
+        if (r3?.isWebGL2Available()) {
           try {
             const shape = await loadLandShape();
             const sites = Object.entries(mapMeta.settlements).map(([id, t]) => ({
@@ -1080,6 +1082,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         }
         flash(t('settings.no3d'));
       }
+      // Speed pass 5: a script of its own (it brings a large library that the 3D map has no use for).
+      const { createMapView } = await import('@anno/render/map2d');
       return createMapView(host, viewOpts);
     };
     setMapReady(false);

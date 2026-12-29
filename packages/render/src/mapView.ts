@@ -33,6 +33,7 @@ import {
   type SnowLevels,
 } from './snow.ts';
 import { patternInk } from './patterns.ts';
+import { defaultCameraKey, type CameraKey } from './cameraKeys.ts';
 import { sameBytes, sameUnknown } from './same.ts';
 import type {
   AgentMarker,
@@ -65,43 +66,6 @@ export interface MapViewOptions {
    * keys are WASD and the arrows, + and −, [ and ], Page Up and Page Down.
    */
   cameraKey?: ((e: KeyboardEvent) => CameraKey | null) | undefined;
-}
-
-/** Camera actions the map views handle themselves. Turning and tilting are 3D-only. */
-export type CameraKey =
-  | 'panUp'
-  | 'panDown'
-  | 'panLeft'
-  | 'panRight'
-  | 'zoomIn'
-  | 'zoomOut'
-  | 'rotateLeft'
-  | 'rotateRight'
-  | 'tiltUp'
-  | 'tiltDown';
-
-const DEFAULT_CAMERA_KEYS: Readonly<Record<string, CameraKey>> = {
-  w: 'panUp',
-  arrowup: 'panUp',
-  s: 'panDown',
-  arrowdown: 'panDown',
-  a: 'panLeft',
-  arrowleft: 'panLeft',
-  d: 'panRight',
-  arrowright: 'panRight',
-  '+': 'zoomIn',
-  '=': 'zoomIn',
-  '-': 'zoomOut',
-  _: 'zoomOut',
-  '[': 'rotateLeft',
-  ']': 'rotateRight',
-  pageup: 'tiltUp',
-  pagedown: 'tiltDown',
-};
-
-/** The camera keys used when no key map is given. */
-export function defaultCameraKey(e: KeyboardEvent): CameraKey | null {
-  return DEFAULT_CAMERA_KEYS[e.key.toLowerCase()] ?? null;
 }
 
 export interface MapView {

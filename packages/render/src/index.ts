@@ -1,10 +1,7 @@
-export {
-  createMapView,
-  defaultCameraKey,
-  type CameraKey,
-  type MapView,
-  type MapViewOptions,
-} from './mapView.ts';
+// Speed pass 5: what the page and the 3D map share with the 2D map. The 2D map itself (createMapView)
+// is '@anno/render/map2d': it brings Pixi, a large library, and is loaded only where it is shown.
+export type { MapView, MapViewOptions } from './mapView.ts';
+export { defaultCameraKey, type CameraKey } from './cameraKeys.ts';
 export type {
   AgentMarker,
   ArmyMarker,
