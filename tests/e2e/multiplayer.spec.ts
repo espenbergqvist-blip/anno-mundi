@@ -16,8 +16,51 @@ function collectErrors(page: Page): string[] {
   return errors;
 }
 
+/** Speed pass 5: a page's lines to the relay: what came in on them, and a network that fails. */
+interface Net {
+  cut: boolean;
+  got: string[];
+  lines: WebSocket[];
+}
+/** The kinds of messages that have come in since the last `forget`. */
+const came = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __net: Net }).__net.got.join(' '));
+const forget = (page: Page) =>
+  page.evaluate(() => {
+    (window as unknown as { __net: Net }).__net.got.length = 0;
+  });
+/** The network is gone: every line closes, and no other can be opened. */
+const cut = (page: Page) =>
+  page.evaluate(() => {
+    const net = (window as unknown as { __net: Net }).__net;
+    net.cut = true;
+    for (const ws of net.lines) ws.close();
+  });
+/** The network is back, and the browser says so. */
+const mend = (page: Page) =>
+  page.evaluate(() => {
+    (window as unknown as { __net: Net }).__net.cut = false;
+    window.dispatchEvent(new Event('online'));
+  });
+
 async function newPage(browser: Browser): Promise<Page> {
   const ctx = await browser.newContext();
+  await ctx.addInitScript(() => {
+    const net: Net = { cut: false, got: [], lines: [] };
+    const Native = window.WebSocket;
+    class Watched extends Native {
+      constructor(url: string | URL) {
+        if (net.cut) throw new Error('no network');
+        super(url);
+        net.lines.push(this);
+        this.addEventListener('message', (m) => {
+          const e = JSON.parse(String(m.data)) as { t: string; data?: { k: string } };
+          net.got.push(e.t === 'data' ? e.data!.k : e.t);
+        });
+      }
+    }
+    Object.assign(window, { WebSocket: Watched, __net: net });
+  });
   return ctx.newPage();
 }
 
@@ -124,7 +167,39 @@ test('three players host, join and play an online game in step', async ({ browse
 
   // The three games are the same.
   await expect.poll(async () => new Set(await Promise.all(all.map(sharedHash))).size).toBe(1);
-  expect(errors.filter((e) => !/favicon|ResizeObserver/.test(e))).toEqual([]);
+  const sound = () => errors.filter((e) => !/favicon|ResizeObserver/.test(e));
+  expect(sound()).toEqual([]);
+
+  // Speed pass 5: Cid's network fails while Bea gives an order. Once it is back he has at once
+  // what he missed, and is not sent the whole game.
+  const inStep = () =>
+    expect.poll(async () => new Set(await Promise.all(all.map(sharedHash))).size).toBe(1);
+  await forget(cid);
+  await cut(cid);
+  await expect(host.getByTestId('mp-player-2')).toHaveAttribute('data-state', 'away');
+  const missed = await bea.evaluate(() =>
+    (window as unknown as { __anno: { send(c: unknown): Promise<unknown> } }).__anno.send({
+      type: 'SetPolicy',
+      factionId: 'fatimids',
+      settlementId: null,
+      policy: 'grow',
+    }),
+  );
+  expect(missed).not.toBe(null);
+  await mend(cid);
+  await expect.poll(() => came(cid)).toMatch(/seq.* fit/);
+  await expect(host.getByTestId('mp-player-2')).toHaveAttribute('data-state', 'playing');
+  await inStep();
+  expect(await came(cid)).not.toContain('snap');
+  // The same for the host: the others wait, and then only say where they stand.
+  for (const p of [bea, cid]) await forget(p);
+  await cut(host);
+  for (const p of [bea, cid]) await expect.poll(() => came(p)).toContain('hostLeft');
+  await mend(host);
+  for (const p of [bea, cid]) await expect.poll(() => came(p)).toMatch(/hostBack.* fit/);
+  await inStep();
+  for (const p of [bea, cid]) expect(await came(p)).not.toContain('snap');
+  expect(sound()).toEqual([]);
 
   // Owner request (24 December 2026): the host closes the game; after a short wait Bea (first in
   // seat order) takes over, and Bea and Cid play on while the computer leads the host's realm.

@@ -1046,6 +1046,7 @@ export class HostSession<C extends { ok: boolean }, R> {
     this.broadcast({ k: 'ping' });
   }
 
+  /** This laptop's line is most likely dead: the app opens it anew. */
   private reopen(): void {
     this.letGo();
     this.o.hooks.notice?.({ kind: 'silent' });
