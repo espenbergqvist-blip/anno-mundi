@@ -1341,7 +1341,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       if (!el) {
         el = document.createElement('span');
         el.style.cssText =
-          'position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:12px;line-height:15px;padding:0 5px;border-radius:3px;border:1px solid rgba(0,0,0,0.55);';
+          'position:absolute;left:0;top:0;white-space:nowrap;font-size:12px;line-height:15px;padding:0 5px;border-radius:3px;border:1px solid rgba(0,0,0,0.55);';
         labelLayer.appendChild(el);
         labelPool.push(el);
         labelState.push({ t: '', k: '', x: NaN, y: NaN, on: true });
@@ -1371,13 +1371,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       }
       const x = Math.round(w.x);
       const y = Math.round(w.y);
-      if (st.x !== x) {
+      if (st.x !== x || st.y !== y) {
         st.x = x;
-        el.style.left = `${x}px`;
-      }
-      if (st.y !== y) {
         st.y = y;
-        el.style.top = `${y}px`;
+        // Speed pass 5: moved by `transform` alone; with `left` and `top` the browser laid the page
+        // out again for every picture of a moving map. (No layer for each plate: there are 220.)
+        el.style.transform = `translate(calc(${x}px - 50%), ${y}px)`;
       }
       // A nameplate in the owner's colour, so who holds a town is clear at every zoom.
       // (Styles change only when the label's owner, selection or rank changes: rewriting them
