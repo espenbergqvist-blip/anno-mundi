@@ -1278,8 +1278,9 @@ function* checkSteps<S extends z.ZodObject>(
       short[field] = [];
     }
   }
-  // A rule about the whole of a list (how long it may be) cannot be checked in lots.
-  if (long.some(({ rule }) => rule.def.checks?.length)) return schema.safeParse(value);
+  // A rule about the whole of something (how long a list may be) cannot be checked in lots.
+  if ([schema, ...long.map(({ rule }) => rule)].some(({ def }) => def.checks?.length))
+    return schema.safeParse(value);
   const r = schema.safeParse(short);
   if (!r.success) return schema.safeParse(value);
   yield;
