@@ -1,6 +1,6 @@
 /** Speed pass 5: the old version stands back for a stored newer one, and never for long. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useStoredUpdate } from './pwa.ts';
+import { switchTo, useStoredUpdate } from './pwa.ts';
 
 /** The browser's side: `waiting` hears the question; `takeOver` is what follows a takeover. */
 function browser(o: { controlled?: boolean; waiting?: ((port: MessagePort) => void) | null }) {
@@ -92,5 +92,40 @@ describe('a stored newer version at the start', () => {
     } as unknown as ServiceWorkerContainer;
     const update = useStoredUpdate(workers, () => {});
     expect(await settled(update.start)).toBe(true);
+  });
+});
+
+describe('"Reload now"', () => {
+  /** The stored version in the state `state`; `takeOver` is what the browser says afterwards. */
+  function stored(state: ServiceWorkerState) {
+    const said: unknown[] = [];
+    let changed = () => {};
+    const next = { state, postMessage: (text: unknown) => void said.push(text) };
+    const workers = {
+      addEventListener: (_: string, f: () => void) => {
+        changed = f;
+      },
+    } as unknown as ServiceWorkerContainer;
+    return { next, workers, said, takeOver: () => changed() };
+  }
+
+  it('asks the waiting version to take over and reloads once it has', () => {
+    const reload = vi.fn();
+    const b = stored('installed');
+    switchTo(b.next, b.workers, reload);
+    expect(b.said).toEqual(['skipWaiting']);
+    expect(reload).not.toHaveBeenCalled();
+    b.takeOver();
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('reloads at once when another tab has switched already, or a newer one took its place', () => {
+    for (const state of ['activating', 'activated', 'redundant'] as const) {
+      const reload = vi.fn();
+      const b = stored(state);
+      switchTo(b.next, b.workers, reload);
+      expect(reload).toHaveBeenCalledTimes(1);
+      expect(b.said).toEqual([]);
+    }
   });
 });

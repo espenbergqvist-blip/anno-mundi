@@ -2,7 +2,7 @@
 
 ## Current phase
 **Speed pass 5: the numbered list** (owner, 29 December 2026: "build 1 to 27 as well. let's discard do 28 to 31"; list `docs/SPEED_SEARCH_4.md` section 3, playtest `docs/PLAYTEST_SPEED_PASS_5.md`, notes `docs/ARCHITECTURE.md` §51). It goes live in groups; the rules and the save format (30) stay as they are.
-- **First group:** numbers 2, 3, 7, 8, 11, 12, 14, 16, 22, 23, 25 and the ruins and roads of number 10.
+- **First group:** numbers 2, 3, 7, 8, 11, 12, 14, 16, 22, 23, 25 and the ruins and roads of number 10. **Live 29 December 2026.**
   - *Saves:* the newest autosave is made ready behind the title; saves no longer hold everyone's orders of the last twenty turns (nothing read them, and no new format was needed); the browser packs them in a small worker of its own; an autosave moves one older save instead of four; lists of saves are not read whole. Version `392a995` opens the new saves, and the new version opens all older ones.
   - *Interface:* moving the pointer over a border or getting an answer from the game draws only the parts of the page whose contents have changed.
   - *2D map:* each layer is laid out on its own; realm colours are painted again only where they changed; "Low" graphics work there too.
@@ -14,6 +14,7 @@
   - *Start:* the title is there before the map, which is then built in steps; a loading picture goes as soon as the map has drawn the game; the game's data is checked when the game is built, not at every start; less to download; after an update the old version no longer begins first.
   - *3D map:* it rests when nobody touches it, stays sharp in a browser's energy saver, redraws its shadows only when needed and holds less graphics memory. Towns are built beside the page, and towns far away are drawn with half the faces.
   - *Online:* the new turn shows at once, a dropped player is back at once with only what they missed, and a line that has died without a word is noticed. The relay is unchanged.
+  - *Mended on the way, in the version before too:* "Reload now" did nothing in a second tab once the first had taken an update.
   - *Rules:* the same games turn for turn, with fewer copies. Counted per turn in a long campaign (turn 150): copies of all towns 246 → about 32, of all agents 138 → about 4, of all realms 124 → about 50, of all armies 668 → about 475; form checks 1,161 → 139. (Counted, not yet timed. Armies and people are still copied by every order.) The one wanted change is number 26: with starting maps, new acquaintances from a trade of maps can be dealt with at once.
   - *Replaced on purpose:* `packages/render3d/assets/terrain/mountains.bin` by `mountains.bin.gz` (the same content, packed), and the `.ttf` fonts got `.woff2` copies beside them.
 

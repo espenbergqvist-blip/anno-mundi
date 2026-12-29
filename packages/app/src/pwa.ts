@@ -34,9 +34,21 @@ export async function install(): Promise<void> {
 
 /** Switches to the waiting version and reloads (the game autosaves every turn). */
 export function applyUpdate(): void {
-  if (!waiting) return;
-  navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload());
-  waiting.postMessage('skipWaiting');
+  if (waiting) switchTo(waiting, navigator.serviceWorker, () => window.location.reload());
+}
+
+/**
+ * Lets `next` take over, then reloads. When another tab has switched to it already, the takeover
+ * this page would wait for is over, and "Reload now" used to do nothing: then it reloads at once.
+ */
+export function switchTo(
+  next: Pick<ServiceWorker, 'state' | 'postMessage'>,
+  workers: Pick<ServiceWorkerContainer, 'addEventListener'>,
+  reload: () => void,
+): void {
+  if (next.state !== 'installed') return reload();
+  workers.addEventListener('controllerchange', reload, { once: true });
+  next.postMessage('skipWaiting');
 }
 
 /**
