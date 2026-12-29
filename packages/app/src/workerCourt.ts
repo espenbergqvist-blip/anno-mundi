@@ -480,8 +480,15 @@ export function planAgentRoute(
   };
 }
 
-/** The nearest settlement to a tile. */
+/** Per square: its nearest settlement (towns do not move, nor do they change their names). */
+const nearest = new WeakMap<World, Map<number, string>>();
+
+/** The nearest settlement to a tile. (Speed pass 4: looked for once per square.) */
 export function nearestTown(world: World, tile: number): string {
+  let byTile = nearest.get(world);
+  if (!byTile) nearest.set(world, (byTile = new Map()));
+  const known = byTile.get(tile);
+  if (known !== undefined) return known;
   let near = '';
   let best = Infinity;
   for (const sid of sortedIds(world.settlementTile)) {
@@ -491,6 +498,7 @@ export function nearestTown(world: World, tile: number): string {
       near = settlementById.get(sid)?.name ?? sid;
     }
   }
+  byTile.set(tile, near);
   return near;
 }
 

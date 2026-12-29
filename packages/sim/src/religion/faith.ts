@@ -17,12 +17,14 @@ import { isHuman } from '../diplomacy/deals.ts';
 import { remember } from '../diplomacy/memory.ts';
 import { changeReputation, withRelation } from '../diplomacy/relations.ts';
 import { capitalOf, majorityReligion } from '../economy/formulas.ts';
+import type { FactionState, SettlementState } from '../economy/state.ts';
 import type { World } from '../economy/world.ts';
-import { postsOf, settlementsOf } from '../indexes.ts';
+import { postsOf, settlementsOf, withPeople } from '../indexes.ts';
 import { endWar, warKeyOf } from '../military/war.ts';
 import { deriveRng, nextInt, rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds, stableIds } from '../util/sortedIds.ts';
+import { sameKeysAs, sortedIds, stableIds } from '../util/sortedIds.ts';
+import { runSteps, type Steps } from '../util/steps.ts';
 import {
   ACCESS,
   EMPTY_FAITH,
@@ -247,8 +249,15 @@ export function standingParts(
 
 /** A year of standing for every realm. */
 export function yearlyStanding(world: World, s: GameState): GameState {
+  return runSteps(yearlyStandingSteps(world, s));
+}
+
+/** `yearlyStanding` in pieces (speed pass 4): a pause is possible after every ten realms. */
+export function* yearlyStandingSteps(world: World, s: GameState): Steps<GameState> {
   const factions = { ...s.factions };
+  let n = 0;
   for (const f of stableIds(s.factions)) {
+    if (++n % 10 === 0) yield;
     if (!world.factions[f] || settlementsOf(s.settlements, f).length === 0) continue;
     const sum = standingParts(world, s, f).reduce((t, p) => t + p.value, 0);
     const next = Math.max(-100, Math.min(100, (factions[f]!.standing ?? 0) + sum));
@@ -497,32 +506,31 @@ export function refreshFaith(world: World, s: GameState): GameState {
   }
   for (const id of [...ruled].sort())
     if (s.settlements[id]) for (const p of rulingOrder(world, s, id)) add(id, p.value);
-  const settlements = { ...s.settlements };
-  let changed = false;
+  // (Speed pass 4: the two registers are copied only when something in them really changes.)
+  let settlements: Record<string, SettlementState> | null = null;
   for (const id of stableIds(s.settlements)) {
     const st = s.settlements[id]!;
     const want = town.get(id) ?? 0;
     if ((st.holyOrderBp ?? 0) === want) continue;
-    changed = true;
+    settlements ??= { ...s.settlements };
     const { holyOrderBp: _old, ...rest } = st;
     void _old;
     settlements[id] = want !== 0 ? { ...rest, holyOrderBp: want } : rest;
   }
-  const factions = { ...s.factions };
-  let moved = false;
+  let factions: Record<string, FactionState> | null = null;
   for (const f of stableIds(s.factions)) {
     const want = realmFaithOrder(world, s, f).reduce((t, p) => t + p.value, 0);
-    if ((factions[f]!.faithOrderBp ?? 0) === want) continue;
-    moved = true;
-    const { faithOrderBp: _old, ...rest } = factions[f]!;
+    if ((s.factions[f]!.faithOrderBp ?? 0) === want) continue;
+    factions ??= { ...s.factions };
+    const { faithOrderBp: _old, ...rest } = s.factions[f]!;
     void _old;
     factions[f] = want !== 0 ? { ...rest, faithOrderBp: want } : rest;
   }
-  return changed || moved
+  return settlements || factions
     ? {
         ...s,
-        settlements: changed ? settlements : s.settlements,
-        factions: moved ? factions : s.factions,
+        settlements: settlements ? sameKeysAs(settlements, s.settlements) : s.settlements,
+        factions: factions ? sameKeysAs(factions, s.factions) : s.factions,
       }
     : s;
 }
@@ -974,7 +982,9 @@ export function turnlyFaith(
       const age = Math.max(1, yearOf(s) - c.birthYear);
       s = {
         ...s,
-        characters: { ...s.characters, [c.id]: { ...c, lifespan: Math.min(c.lifespan, age) } },
+        characters: withPeople(s.characters, {
+          [c.id]: { ...c, lifespan: Math.min(c.lifespan, age) },
+        }),
       };
       events.push({ type: 'RulerLostOnRoad', faction: f, site: j.site });
       continue;
@@ -983,7 +993,7 @@ export function turnlyFaith(
     const changed = world.traits['pilgrim']
       ? changeTrait(world, pious, 'pilgrim', 1).character
       : pious;
-    s = { ...s, characters: { ...s.characters, [c.id]: changed } };
+    s = { ...s, characters: withPeople(s.characters, { [c.id]: changed }) };
     s = shiftStanding(s, f, q.journeyStanding, 'pilgrimage');
     events.push({ type: 'RulerReturned', faction: f, site: j.site });
   }

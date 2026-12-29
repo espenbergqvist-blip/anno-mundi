@@ -39,7 +39,7 @@ import { Precipitation, setSquallScale } from './weatherFx.ts';
 import { townMood } from './townMood.ts';
 import { makePost } from './post.ts';
 import { makeSky } from './sky.ts';
-import { swayTime } from './geometry.ts';
+import { swayTime, wholeWorldBall } from './geometry.ts';
 import { buildSmoke, smokeScale, smokeShow, smokeTime } from './smoke.ts';
 import { borderLift, borderWidth, buildBorders } from './borders.ts';
 import { RoadNetwork, roadLift, roadShow, roadWidth } from './roads.ts';
@@ -274,7 +274,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   water.uniforms.uSun.value.copy(sunDir);
   terrain.uniforms.uSunDir.value.copy(sunDir);
   const clouds = makeClouds(terrain.uniforms.uNoise.value, sunDir);
-  scene.add(clouds);
+  const cloudGroup = new THREE.Group();
+  cloudGroup.add(clouds);
+  scene.add(cloudGroup);
   const sky = makeSky(haze, sunDir);
   scene.add(sky);
   // Phase 14a: snow and season blends, weather, mist, heat haze, northern lights.
@@ -346,6 +348,21 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   // Roads stop where never-known ground begins, like the rivers (owner request, 6 December 2026).
   roads.linkKnown(overlays.known, terrain.uniforms.uFogOn);
   fxRoot.add(roads.group);
+  /**
+   * Speed pass 4: what fades away with the distance is not drawn at all once it has gone (it used to
+   * be sent to the graphics chip, whole, to colour nothing). Each is drawn once at first, so that the
+   * chip is ready for it when it fades in.
+   */
+  const fading: {
+    o: THREE.Object3D;
+    show: { readonly value: number };
+    /** Nothing is painted at or below this. */
+    least: number;
+    drawn: boolean;
+  }[] = [
+    { o: roads.group, show: roadShow, least: 0, drawn: false },
+    { o: cloudGroup, show: cloudShow, least: 0.0099, drawn: false },
+  ];
   const traffic = new Traffic(field, cols);
   fxRoot.add(traffic.group);
   // Phase 14b: armies and fleets walk the route they took, raising dust or marking the snow.
@@ -401,11 +418,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         const holy = (PILGRIM_TOWNS[to] ?? Infinity) <= now;
         const market = m.look?.buildings?.['markets'] ?? 0;
         if (!holy && !market) continue;
+        // (No road yet: `roads.work` says so when one has been found.)
         const pts = roads.pathBetween(from, to);
-        if (!pts) {
-          waysStale = true;
-          continue;
-        }
+        if (!pts) continue;
         const gate = townRadius(m.look?.tier ?? 2) * 0.96;
         const seed = (i * 0.377) % 1;
         if (holy) list.push({ pts, kind: 'pilgrims', count: 2, gate, seed });
@@ -422,7 +437,6 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let trafficBuilt = 0;
   function rebuildTraffic(): void {
     trafficStale = false;
-    let missing = false;
     const groupOf = new Map(markers.map((m) => [m.id, m.look?.group]));
     const list = trafficRoutes.flatMap((r, i) => {
       if (!r.fromId || !r.toId) return [];
@@ -430,16 +444,13 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         r.kind === 'land'
           ? roads.pathBetween(r.fromId, r.toId)
           : roads.seaPath(r.fromId, r.toId, r.from, r.to);
-      if (!pts) {
-        missing = true;
-        return [];
-      }
+      // Routes still being worked out are picked up when `roads.work` has found them. (Speed pass 4:
+      // some can never be found, and the whole list was made again every 0.7 s for ever.)
+      if (!pts) return [];
       const group = groupOf.get(r.fromId);
       return [{ pts, sea: r.kind === 'sea', value: r.value, seed: (i * 0.137) % 1, group }];
     });
     traffic.setPaths(list);
-    // Routes still being worked out are picked up on a later pass.
-    if (missing) trafficStale = true;
   }
   let politicalOn = false;
   let borderKey = '';
@@ -622,6 +633,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       ? 0
       : smoothstep(24, 60, cam.dist) * (1 - smoothstep(110, 240, cam.dist));
     cloudShade.value = politicalOn || isLow() ? 0 : 1;
+    for (const f of fading) f.o.visible = !f.drawn || f.show.value > f.least;
     dirty = true;
   }
 
@@ -1628,6 +1640,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       layoutLabels();
     }
     post.render();
+    for (const f of fading)
+      if (!f.drawn && f.o.visible && f.o.children.some((o) => o.visible)) f.drawn = true;
     if (now - lastMinimap > 250) {
       lastMinimap = now;
       drawMinimap();
@@ -1678,6 +1692,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
 
   // Smoke over the towns (two copies, one each side of the date line, like the borders).
   let smokeMeshes: THREE.Points[] = [];
+  const smokeGroup = new THREE.Group();
+  fxRoot.add(smokeGroup);
+  fading.push({ o: smokeGroup, show: smokeShow, least: 0, drawn: false });
   let smokeKey = '';
   function rebuildSmoke(list: readonly Marker[]): void {
     const sources = list
@@ -1697,17 +1714,17 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     if (key === smokeKey) return;
     smokeKey = key;
     for (const s of sources) s.y = groundAt(field, s.x, s.z);
-    for (const p of smokeMeshes) fxRoot.remove(p);
+    for (const p of smokeMeshes) smokeGroup.remove(p);
     smokeMeshes[0]?.geometry.dispose();
     (smokeMeshes[0]?.material as THREE.Material | undefined)?.dispose();
     smokeMeshes = [];
     const pts = buildSmoke(sources);
     if (!pts) return;
     const twin = new THREE.Points(pts.geometry, pts.material);
-    twin.frustumCulled = false;
     twin.renderOrder = pts.renderOrder;
+    for (const p of [pts, twin]) wholeWorldBall(p, cols, rows);
     smokeMeshes = [pts, twin];
-    fxRoot.add(pts, twin);
+    smokeGroup.add(pts, twin);
   }
 
   // ---- the MapView interface ----
@@ -2318,7 +2335,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           // Two copies, one each side of the date line, placed by the camera.
           const twin = new THREE.Mesh(mesh.geometry, mesh.material);
           twin.renderOrder = mesh.renderOrder;
-          twin.frustumCulled = false;
+          for (const m of [mesh, twin]) wholeWorldBall(m, cols, rows);
           borderMeshes = [mesh, twin];
           fxRoot.add(mesh, twin);
           mesh.visible = twin.visible = !cinematic;

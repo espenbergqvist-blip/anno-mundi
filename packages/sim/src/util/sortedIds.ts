@@ -88,6 +88,33 @@ export function replacedOne<T extends object>(copy: T, original: object, id: str
 }
 
 /**
+ * Speed pass 4: `sameKeysAs` for a copy in which the entries `ids` were replaced or added (none
+ * removed): the new ones are put in their places instead of sorting all the keys again.
+ */
+export function keysWith<T extends object>(copy: T, original: object, ids: readonly string[]): T {
+  const hit = stable.get(original);
+  if (hit === undefined || stable.has(copy)) return copy;
+  const list = hit.slice();
+  for (const id of ids) {
+    let lo = 0;
+    let hi = list.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (list[mid]! < id) lo = mid + 1;
+      else hi = mid;
+    }
+    if (list[lo] !== id) list.splice(lo, 0, id);
+  }
+  if (verifyingCaches()) {
+    if (!sameList(list, Object.keys(copy).sort(compareIds)))
+      throw new Error('keysWith: the copy has other keys than the original and the new ones');
+    Object.seal(copy);
+  }
+  stable.set(copy, Object.freeze(list));
+  return copy;
+}
+
+/**
  * The key with the largest value; among equal values the smallest key (so the answer is the same
  * as walking the sorted keys and keeping the first maximum, without sorting). '' when empty.
  */

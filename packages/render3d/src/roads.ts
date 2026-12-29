@@ -11,6 +11,7 @@
  */
 import * as THREE from 'three';
 import type { MapInput, RoadView } from '@anno/render';
+import { wholeWorldBall } from './geometry.ts';
 import { groundAt, type HeightField } from './heights.ts';
 
 /** Ribbon half-width in world units per unit of camera distance, and the lift above ground. */
@@ -219,8 +220,10 @@ void main() {
   /** Sea routes the other way round, once asked for. */
   private readonly seaBack = new Map<string, [number, number][]>();
 
-  /** Routes a few queued roads (call once a frame); true while work remains. */
+  /** Routes a few queued roads (call once a frame); true when there was work to do. */
   work(budgetMs: number): boolean {
+    if (!this.queue.length && !this.seaQueue.length && !this.dirtyMesh && !this.pending)
+      return false;
     const t0 = performance.now();
     while (this.queue.length && performance.now() - t0 < budgetMs) {
       const r = this.queue.shift()!;
@@ -245,12 +248,11 @@ void main() {
       this.pending = this.startMesh();
       this.dirtyMesh = false;
     }
-    const drawing = this.pending !== null;
     if (this.pending && this.drawSome(this.pending, t0 + budgetMs)) {
       this.showMesh(this.pending);
       this.pending = null;
     }
-    return this.queue.length > 0 || this.seaQueue.length > 0 || drawing;
+    return true;
   }
 
   /** A* over the tile grid between two settlement tiles, within a box around them. */
@@ -510,7 +512,7 @@ void main() {
     this.mesh = new THREE.Mesh(g, this.material);
     this.twin = new THREE.Mesh(g, this.material);
     for (const o of [this.mesh, this.twin]) {
-      o.frustumCulled = false;
+      wholeWorldBall(o, this.map.cols, this.map.rows);
       o.renderOrder = 2;
     }
     this.group.add(this.mesh, this.twin);

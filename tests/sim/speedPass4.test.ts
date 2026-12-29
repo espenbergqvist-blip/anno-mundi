@@ -23,6 +23,8 @@ import {
   stableIds,
 } from '@anno/sim';
 import { loadWorld } from '../../tools/lib/world.ts';
+import { worshipLevel } from '../../packages/sim/src/agents/clerics.ts';
+import { traitAllowed, triggersOf } from '../../packages/sim/src/characters/traits.ts';
 
 const { world, data } = loadWorld();
 const scenario = data.scenarios.find((s) => s.id === 'regional_slice')!;
@@ -83,4 +85,35 @@ describe('a turn in pieces', () => {
       state = whole.state;
     }
   }, 60_000);
+});
+
+describe('short lists instead of long searches', () => {
+  it('a realm’s trait triggers are those the walk over every trait let through, in its order', () => {
+    for (const when of ['yearly', 'governor', 'battle'])
+      for (const faction of stableIds(world.factions)) {
+        const walked = stableIds(world.traits).flatMap((id) => {
+          const trait = world.traits[id]!;
+          const allowed = traitAllowed(world, trait, { faction } as never);
+          return trait.compiled
+            .filter((t) => t.when === when && !(t.gain > 0 && !allowed))
+            .map((trig) => ({ id, trig }));
+        });
+        expect(triggersOf(world, when, faction)).toEqual(walked);
+      }
+  });
+
+  it('each faith’s place of worship is the one the search found, and no faith keeps its answer', () => {
+    const buildings = Object.fromEntries(stableIds(world.buildings).map((b, i) => [b, i + 1]));
+    const faiths = new Set(
+      stableIds(world.buildings).map((b) => world.buildings[b]!.requiresReligion ?? undefined),
+    );
+    for (const faith of [...faiths, 'no_such_faith', undefined]) {
+      const found = stableIds(world.buildings).find(
+        (b) =>
+          world.buildings[b]!.category === 'religion' &&
+          world.buildings[b]!.requiresReligion === faith,
+      );
+      expect(worshipLevel(world, { buildings }, faith)).toBe(found ? buildings[found] : 0);
+    }
+  });
 });

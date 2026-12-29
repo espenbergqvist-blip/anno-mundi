@@ -6,7 +6,7 @@ import { DEFAULT_MEMORY_RULES, forget, newRulerForgets, remember } from './diplo
 import { dateOfTurn } from './calendar.ts';
 import { yearlyLifeSteps, type LifeState } from './characters/life.ts';
 import { moveArmy } from './military/armyCommands.ts';
-import { evictTrespassers } from './military/trespass.ts';
+import { evictTrespassersSteps } from './military/trespass.ts';
 import { afterBattle, applyPostCommand, isPostCommand, refreshPosts } from './characters/posts.ts';
 import { runTriggers } from './characters/traits.ts';
 import { updateIntel } from './fog.ts';
@@ -14,7 +14,7 @@ import { learnFromSight } from './knowledge.ts';
 import { applyDeal, isHuman, itemProblem, valueDeal } from './diplomacy/deals.ts';
 import { changeReputation, tradeAllowed, withRelation } from './diplomacy/relations.ts';
 import { onWarDeclared, turnlyDiplomacy, yearlyDiplomacy } from './diplomacy/upkeep.ts';
-import { yearlyConversion } from './religion/religion.ts';
+import { yearlyConversionSteps } from './religion/religion.ts';
 import {
   applyReligionCommand,
   isReligionCommand,
@@ -27,7 +27,7 @@ import {
   siteTaken,
   turnlyFaith,
   yearlyFaith,
-  yearlyStanding,
+  yearlyStandingSteps,
 } from './religion/faith.ts';
 import {
   agentUpkeepYear,
@@ -75,8 +75,8 @@ import { findPath } from './military/path.ts';
 import type { ArmyState } from './military/state.ts';
 import type { World } from './economy/world.ts';
 import { destroyLandless } from './factionEnd.ts';
-import { applyChooseEvent, applySetEventNudge, resolveStories } from './events/story.ts';
-import { refreshTechBonus, yearlyTech } from './tech/tech.ts';
+import { applyChooseEvent, applySetEventNudge, resolveStoriesSteps } from './events/story.ts';
+import { refreshTechBonus, yearlyTechSteps } from './tech/tech.ts';
 import { resolveWorldEvents } from './events/world.ts';
 import { checkOutcome } from './victory.ts';
 import {
@@ -452,9 +452,10 @@ export function* resolveTurnSteps(
   const settlements: Record<string, SettlementState> = {};
   for (const id of stableIds(state.settlements)) {
     const st = state.settlements[id]!;
+    // (Speed pass 4: the building list is shared, not copied: a finished building makes a new list,
+    // and what the buildings add up to is remembered by the list itself.)
     settlements[id] = {
       ...st,
-      buildings: { ...st.buildings },
       buildQueue: [...st.buildQueue],
       recruitQueue: [...st.recruitQueue],
       garrison: [...st.garrison],
@@ -541,7 +542,9 @@ export function* resolveTurnSteps(
     if (ok === undefined) row.set(b, (ok = tradeAllowed(state, a, b)));
     return ok;
   };
+  let counted = 0;
   for (const id of ids) {
+    if (++counted % 200 === 0) yield;
     const st = settlements[id]!;
     if (st.owner === 'independent') continue;
     income[st.owner] =
@@ -943,20 +946,26 @@ export function* resolveTurnSteps(
     };
   yield;
   // Standing orders: armies with a planned march carry on with the new turn's movement.
+  let marched = false;
   for (const aid of sortedIds(armies)) {
     const plan = armies[aid]?.plan;
     if (!plan || plan.length === 0) continue;
+    yield;
     const moved = moveArmy(world, { ...state, armies, settlements }, aid, plan);
-    // The march's result becomes the working record. (Speed pass: a copy of it, where every army
-    // used to be written back one by one and the missing ones deleted; the same armies in the
-    // same order.)
-    if (moved.state.armies !== armies) armies = { ...moved.state.armies };
+    // The march's result becomes the working record. (Speed pass 4: as it is, so that who stands
+    // where is carried over from one march to the next; the steps after the last march, which
+    // write to the record, get a copy of their own.)
+    if (moved.state.armies !== armies) {
+      armies = moved.state.armies;
+      marched = true;
+    }
     // Owner request (Phase 17c-3): an army that marched into its town's garrison.
     if (moved.stop === 'garrisoned')
       for (const sid of stableIds(settlements))
         if (moved.state.settlements[sid] !== settlements[sid])
           settlements[sid] = moved.state.settlements[sid]!;
   }
+  if (marched) armies = { ...armies };
 
   yield;
   // Order shown to players reflects the new state.
@@ -968,8 +977,11 @@ export function* resolveTurnSteps(
   const nextTurn = turn + 1;
   const yearNow = dateOfTurn(turn, pacing, state.meta.startYear).year;
   const yearNext = dateOfTurn(nextTurn, pacing, state.meta.startYear).year;
+  // (Speed pass 4: the register of people is copied only when a year begins, and else handed on with
+  // everything known of it: nobody is born, marries or dies in the middle of a year here.)
+  const newYear = yearNext > yearNow;
   const life: LifeState = {
-    characters: { ...state.characters },
+    characters: newYear ? { ...state.characters } : state.characters,
     courts: { ...state.courts },
     factions,
     settlements,
@@ -1011,8 +1023,9 @@ export function* resolveTurnSteps(
   yield;
   // The steps above edited their own copies of these records in place. From here on they are
   // only copied, so any lookup worked out while they were changing is dropped now (speed pass).
-  for (const record of [life.settlements, life.factions, life.armies, life.characters, life.courts])
+  for (const record of [life.settlements, life.factions, life.armies, life.courts])
     forgetIndexes(record);
+  if (newYear) forgetIndexes(life.characters);
   const [winterSeverity, rngAfter] = rollWinterSeverity(rng, state.rules.winterSeverityBp);
   const next: GameState = {
     ...state,
@@ -1027,7 +1040,6 @@ export function* resolveTurnSteps(
     courts: life.courts,
   };
   // Diplomacy and religion (brief §5.10–5.11): every turn, and on each new year.
-  const newYear = yearNext > yearNow;
   let after: GameState = newYear ? refreshPosts(world, next) : next;
   // Phase 15a: a new ruler lets part of the realm's old quarrels and debts go.
   if (newYear)
@@ -1067,9 +1079,9 @@ export function* resolveTurnSteps(
     yield;
     const yearly = yearlyDiplomacy(world, after);
     yield;
-    const converted = yearlyConversion(world, yearly.state);
+    const converted = yield* yearlyConversionSteps(world, yearly.state);
     yield;
-    after = yearlyStanding(world, converted);
+    after = yield* yearlyStandingSteps(world, converted);
     events.push(...yearly.events);
     yield;
     // Phase 18b: leaders of the faiths, censures, religious figures and pilgrims.
@@ -1095,7 +1107,7 @@ export function* resolveTurnSteps(
   let techRng = holy.rng;
   yield;
   for (let year = yearNow + 1; year <= yearNext; year++) {
-    const tech = yearlyTech(world, techState, year, techRng);
+    const tech = yield* yearlyTechSteps(world, techState, year, techRng);
     techState = tech.state;
     techRng = tech.rng;
     events.push(...tech.events);
@@ -1104,7 +1116,7 @@ export function* resolveTurnSteps(
   techState = refreshMonuments(world, refreshTechBonus(world, techState));
   // Realm events with choices (Phase 6b).
   yield;
-  const stories = resolveStories(world, techState, techRng);
+  const stories = yield* resolveStoriesSteps(world, techState, techRng);
   events.push(...stories.events);
   // Era crises (Phase 15a): warnings, preparations, outbreaks and aftermaths.
   yield;
@@ -1124,7 +1136,7 @@ export function* resolveTurnSteps(
   events.push(...landless.events);
   // Phase 17b (N13): armies left in a realm they may not enter walk out.
   yield;
-  const evicted = evictTrespassers(world, landless.state);
+  const evicted = yield* evictTrespassersSteps(world, landless.state);
   events.push(...evicted.events);
   yield;
   // Victory, defeat and the campaign's end (Phase 7).

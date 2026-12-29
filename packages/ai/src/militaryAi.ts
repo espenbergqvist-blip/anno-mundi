@@ -24,6 +24,7 @@ import {
   nextInt,
   previewBattle,
   regionRouteOpen,
+  runSteps,
   sameLandMass,
   stanceOf,
   wallPctOf,
@@ -35,6 +36,7 @@ import {
   type Command,
   type GameEvent,
   type GameState,
+  type Steps,
   type World,
 } from '@anno/sim';
 import type { Budget } from './budget.ts';
@@ -301,6 +303,17 @@ export function planMilitary(
   settings: MilitarySettings,
   budgets: { targets: Budget; resolves: Budget },
 ): Plan {
+  return runSteps(planMilitarySteps(world, state, faction, settings, budgets));
+}
+
+/** `planMilitary` in pieces (speed pass 4): a pause is possible after every army. */
+export function* planMilitarySteps(
+  world: World,
+  state: GameState,
+  faction: string,
+  settings: MilitarySettings,
+  budgets: { targets: Budget; resolves: Budget },
+): Steps<Plan> {
   const fdata = world.factions[faction];
   if (!fdata || !world.map || !state.factions[faction]) return { commands: [], state, events: [] };
   const out: Command[] = [];
@@ -410,6 +423,7 @@ export function planMilitary(
     }
   }
 
+  yield;
   // Hostile targets: settlements of enemies at war, plus Independent settlements for expansionist or opportunist factions after the grace years.
   const aggressive = fdata.personality === 'expansionist' || fdata.personality === 'opportunist';
   // (Speed pass: taken owner by owner from the table of who holds what, not by looking at
@@ -644,7 +658,9 @@ export function planMilitary(
       // Stop when the army is gone or nothing about it changed (no progress to build on).
       if (!after || !before || (after.tile === before.tile && after.movement === before.movement))
         break;
+      yield;
     }
+    yield;
   }
 
   // 5. Sally from besieged settlements when the garrison can win.

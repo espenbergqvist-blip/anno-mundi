@@ -10,8 +10,8 @@ import {
 } from '@anno/sim';
 import { Budget } from './budget.ts';
 import { decideEconomy, type AiSettings } from './economyAi.ts';
-import { planMilitary, type MilitarySettings } from './militaryAi.ts';
-import { planAgents, planCourt, type CourtSettings } from './courtAi.ts';
+import { planMilitarySteps, type MilitarySettings } from './militaryAi.ts';
+import { planAgentsSteps, planCourt, type CourtSettings } from './courtAi.ts';
 import { decideDiplomacy, type DiplomacySettings } from './diplomacyAi.ts';
 import { decideFaith } from './faithAi.ts';
 import { decideFleets } from './fleetAi.ts';
@@ -85,10 +85,13 @@ export function* playTurnSteps(
     if (f === 'independent') continue;
     const budget = new Budget(settings.targetsCap, onWork);
     turn.apply(decideEconomy(world, turn.state, f, settings, budget));
+    yield;
     if (diplomacy) turn.apply(decideDiplomacy(world, turn.state, f, diplomacy, budget));
+    yield;
     if (diplomacy?.faith) turn.apply(decideFaith(world, turn.state, f, diplomacy.faith, budget));
     if (diplomacy?.rulings)
       turn.apply(decideRulings(world, turn.state, f, diplomacy.rulings, budget));
+    yield;
     if (court) {
       const plan = planCourt(world, turn.state, f, court, budget);
       turn.take(plan.commands, plan.state, plan.events);
@@ -100,14 +103,15 @@ export function* playTurnSteps(
       // settlements (whose building choices used up the shared one) still lead their armies.
       const targets = new Budget(military.targetsCap, onWork);
       const resolves = new Budget(military.aiResolves * 8, onWork);
-      const plan = planMilitary(world, turn.state, f, military, { targets, resolves });
+      const plan = yield* planMilitarySteps(world, turn.state, f, military, { targets, resolves });
       turn.take(plan.commands, plan.state, plan.events);
       yield;
       turn.apply(decideFleets(world, turn.state, f, military, budget));
       militaryWork = targets.spent + resolves.spent;
+      yield;
     }
     if (court && world.map) {
-      const plan = planAgents(world, turn.state, f, court, budget);
+      const plan = yield* planAgentsSteps(world, turn.state, f, court, budget);
       turn.take(plan.commands, plan.state, plan.events);
     }
     aiWork[f] = budget.spent + militaryWork;

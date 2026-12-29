@@ -10,6 +10,7 @@ import {
   type AgentKind,
   agentsOf,
   agentsHeld,
+  type CharacterState,
   clericPlaces,
   clericTaskChance,
   clericTown,
@@ -32,10 +33,12 @@ import {
   perTurnToYearly,
   postOf,
   regionRouteOpen,
+  runSteps,
   sameLandMass,
   settlementsAround,
   settlementsOf,
   stableIds,
+  type Steps,
   type World,
   religionOf,
 } from '@anno/sim';
@@ -96,10 +99,39 @@ export function planCourt(
   };
   const year = yearOf(s);
   const coa = world.cultures[world.factions[faction]?.culture ?? '']?.comingOfAge ?? 16;
-  const people = () =>
-    charactersOf(s.characters, faction)
-      .map((id) => s.characters[id]!)
-      .filter((c) => isAlive(c) && year - c.birthYear >= coa);
+  // (Speed pass 4: the realm's living adults, looked up again only when somebody has changed, and
+  // each one's skills added up once; the dead of all centuries are in the realm's list too.)
+  let peopleIn: GameState['characters'] | null = null;
+  let adults: CharacterState[] = [];
+  const people = (): readonly CharacterState[] => {
+    if (peopleIn !== s.characters) {
+      peopleIn = s.characters;
+      adults = charactersOf(s.characters, faction)
+        .map((id) => s.characters[id]!)
+        .filter((c) => isAlive(c) && year - c.birthYear >= coa);
+    }
+    return adults;
+  };
+  type Skills = ReturnType<typeof effectiveAttrs>;
+  const skills = new Map<CharacterState, Skills>();
+  const skillsOf = (c: CharacterState): Skills => {
+    let a = skills.get(c);
+    if (!a) skills.set(c, (a = effectiveAttrs(world, c)));
+    return a;
+  };
+  /** The free one best at `skill`, the lowest id first among equals. */
+  const bestFree = (
+    skill: 'command' | 'administration',
+    ok: (c: CharacterState) => boolean,
+  ): CharacterState | undefined => {
+    let best: CharacterState | undefined;
+    for (const c of people()) {
+      if (!ok(c)) continue;
+      const better = best ? skillsOf(c)[skill] - skillsOf(best)[skill] : 1;
+      if ((better > 0 || (better === 0 && c.id < best!.id)) && !postOf(s, c.id)) best = c;
+    }
+    return best;
+  };
 
   // Adoption: a thin dynasty takes in a proven captain.
   const law = lawOf(world, faction);
@@ -113,19 +145,12 @@ export function planCourt(
   }
 
   // Generals: armies without a general get the best free commander.
-  for (const aid of stableIds(s.armies)) {
+  const femaleToo = world.factions[faction]?.femaleRulersAllowed;
+  for (const aid of armiesOf(s.armies, faction)) {
     const army = s.armies[aid]!;
-    if (army.owner !== faction || army.general || !budget.spend()) continue;
-    const free = people()
-      .filter((c) => !postOf(s, c.id) && (c.family || c.adoptable || !c.family))
-      .filter((c) => !c.female || world.factions[faction]?.femaleRulersAllowed)
-      .sort(
-        (a, b) =>
-          effectiveAttrs(world, b).command - effectiveAttrs(world, a).command ||
-          (a.id < b.id ? -1 : 1),
-      );
-    const best = free[0];
-    if (best && effectiveAttrs(world, best).command >= 3)
+    if (army.general || !budget.spend()) continue;
+    const best = bestFree('command', (c) => !c.female || !!femaleToo);
+    if (best && skillsOf(best).command >= 3)
       issue({ type: 'AssignGeneral', factionId: faction, armyId: aid, characterId: best.id });
   }
 
@@ -137,13 +162,7 @@ export function planCourt(
     );
   for (const sid of towns) {
     if (!budget.spend()) break;
-    const best = people()
-      .filter((c) => !postOf(s, c.id))
-      .sort(
-        (a, b) =>
-          effectiveAttrs(world, b).administration - effectiveAttrs(world, a).administration ||
-          (a.id < b.id ? -1 : 1),
-      )[0];
+    const best = bestFree('administration', () => true);
     if (!best) break;
     issue({ type: 'AssignGovernor', factionId: faction, settlementId: sid, characterId: best.id });
   }
@@ -171,6 +190,17 @@ export function planAgents(
   settings: CourtSettings,
   budget: Budget,
 ): Plan {
+  return runSteps(planAgentsSteps(world, state, faction, settings, budget));
+}
+
+/** `planAgents` in pieces (speed pass 4): a pause is possible after every agent that sets out. */
+export function* planAgentsSteps(
+  world: World,
+  state: GameState,
+  faction: string,
+  settings: CourtSettings,
+  budget: Budget,
+): Steps<Plan> {
   if (!world.map) return { commands: [], state, events: [] };
   const out: Command[] = [];
   const events: GameEvent[] = [];
@@ -315,6 +345,7 @@ export function planAgents(
     );
     if (path && path.tiles.length)
       issue({ type: 'MoveAgent', factionId: faction, agentId: aid, path: path.tiles });
+    yield;
   }
   return { commands: out, state: s, events };
 }

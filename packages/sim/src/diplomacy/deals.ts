@@ -14,7 +14,7 @@ import { shareKnowledge } from '../knowledge.ts';
 import { endWar, isLosing, startWar, yearsAtWar } from '../military/war.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
-import { armiesOf, settlementsOf } from '../indexes.ts';
+import { armiesOf, settlementsOf, withPeople } from '../indexes.ts';
 import { attitude } from './attitude.ts';
 import { inContact } from './reach.ts';
 import {
@@ -546,11 +546,10 @@ export function applyDeal(
         const wife = a.female ? a : b;
         s = {
           ...s,
-          characters: {
-            ...s.characters,
+          characters: withPeople(s.characters, {
             [husband.id]: { ...husband, spouse: wife.id },
             [wife.id]: { ...wife, spouse: husband.id, faction: husband.faction },
-          },
+          }),
         };
         s = withRelation(s, proposer, receiver, (r) => ({ ...r, marriages: r.marriages + 1 }));
         // A bride leaving her court gives up any post there.

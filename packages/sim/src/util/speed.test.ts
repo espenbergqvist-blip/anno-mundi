@@ -1,9 +1,17 @@
 /** Speed pass (December 2026): the remembered key lists and lookups, and the checks that guard them. */
 import fc from 'fast-check';
 import { afterEach, describe, expect, it } from 'vitest';
-import { armiesOf, buildingEffects, postsOf, settlementsOf } from '../indexes.ts';
+import {
+  armiesOf,
+  buildingEffects,
+  charactersOf,
+  merchantTiles,
+  postsOf,
+  settlementsOf,
+  withPeople,
+} from '../indexes.ts';
 import { testGame, testWorld } from '../testing/fixtures.ts';
-import { compareIds, maxKey, sortedIds, stableIds } from './sortedIds.ts';
+import { compareIds, maxKey, replacedOne, sortedIds, stableIds } from './sortedIds.ts';
 import { forgetDerived, setVerifyCaches } from './verify.ts';
 
 afterEach(() => setVerifyCaches(true));
@@ -99,6 +107,51 @@ describe('lookups by state record', () => {
           : undefined;
       expect(posts.get(id)).toEqual(expected);
     }
+  });
+
+  it('keep who serves whom when a few people change or join (speed pass 4)', () => {
+    // (With the checks on, every answer below is also compared with one worked out afresh.)
+    const [f, g] = sortedIds(s.factions).filter((x) => charactersOf(s.characters, x).length > 1);
+    const [a, b] = charactersOf(s.characters, f!);
+    const born = { ...s.characters[a!]!, id: 'ch_10x', faction: g! };
+    const last = { ...born, id: 'zz' };
+    const now = withPeople(s.characters, {
+      [b!]: { ...s.characters[b!]!, faction: g! },
+      ch_10x: born,
+      zz: last,
+    });
+    expect([...stableIds(now)]).toEqual(sortedIds(now));
+    for (const x of sortedIds(s.factions))
+      expect([...charactersOf(now, x)]).toEqual(
+        sortedIds(now).filter((id) => now[id]!.faction === x),
+      );
+    // The register it was made from is as it was.
+    expect(charactersOf(s.characters, f!)).toContain(b!);
+    expect(s.characters['ch_10x']).toBeUndefined();
+    // A second change, on top of the first.
+    const then = withPeople(now, { ch_10x: { ...born, faction: f! } });
+    expect(charactersOf(then, f!)).toContain('ch_10x');
+    expect(charactersOf(then, g!)).not.toContain('ch_10x');
+  });
+
+  it('count the merchants on each square as they come and go (speed pass 4)', () => {
+    const at = (kind: string, tile: number) => ({ kind, tile });
+    let agents: Record<string, { kind: string; tile: number }> = {
+      a: at('merchant', 7),
+      b: at('merchant', 7),
+      c: at('spy', 9),
+      d: at('merchant', 8),
+    };
+    const step = (id: string, tile: number) => {
+      merchantTiles(agents);
+      agents = replacedOne({ ...agents, [id]: { ...agents[id]!, tile } }, agents, id);
+      return sortedIds(Object.fromEntries([...merchantTiles(agents)].map(([t]) => [t, 1])));
+    };
+    expect(step('a', 12)).toEqual(['12', '7', '8']);
+    expect(step('b', 12)).toEqual(['12', '8']);
+    expect(step('c', 8)).toEqual(['12', '8']);
+    expect(step('d', 1)).toEqual(['1', '12']);
+    expect(merchantTiles(agents).get(12)).toBe(2);
   });
 
   it('add up a town’s building effects by kind', () => {

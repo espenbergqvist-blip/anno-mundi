@@ -19,16 +19,34 @@ import type { World } from '../economy/world.ts';
 import { settlementsOn } from '../military/movement.ts';
 import type { AgentKind, AgentRules, AgentState } from './agents.ts';
 
+const worshipChains = new WeakMap<World, Map<string | undefined, string | undefined>>();
+
+/**
+ * The building chain that is a faith's own place of worship. (Speed pass 4: looked up once per
+ * faith; the 228 kinds of building were searched again for every town of the realm, each time.)
+ */
+function worshipChain(world: World, faith: string | undefined): string | undefined {
+  let byFaith = worshipChains.get(world);
+  if (!byFaith) worshipChains.set(world, (byFaith = new Map()));
+  if (!byFaith.has(faith))
+    byFaith.set(
+      faith,
+      stableIds(world.buildings).find(
+        (b) =>
+          world.buildings[b]!.category === 'religion' &&
+          world.buildings[b]!.requiresReligion === faith,
+      ),
+    );
+  return byFaith.get(faith);
+}
+
 /** The level of a faith's own place of worship in a town (0 = none). */
 export function worshipLevel(
   world: World,
   st: Pick<SettlementState, 'buildings'>,
   faith: string | undefined,
 ): number {
-  const chain = stableIds(world.buildings).find(
-    (b) =>
-      world.buildings[b]!.category === 'religion' && world.buildings[b]!.requiresReligion === faith,
-  );
+  const chain = worshipChain(world, faith);
   return chain === undefined ? 0 : (st.buildings[chain] ?? 0);
 }
 

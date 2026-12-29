@@ -754,6 +754,7 @@ export function* yearlyLifeSteps(
   yield;
   // 3. Births.
   const kids = childrenIndex(life.characters);
+  yield;
   const [fertileFrom = 16, fertileTo = 42] = r.fertileYears;
   for (const id of ids()) {
     const wife = life.characters[id]!;
@@ -794,6 +795,7 @@ export function* yearlyLifeSteps(
   }
   const fighting = new Set<string>();
   for (const w of life.wars) for (const f of w.split('|')) fighting.add(f);
+  let asked = 0;
   for (const id of ids()) {
     const c = life.characters[id]!;
     if (!isAlive(c) || !life.factions[c.faction]) continue;
@@ -813,6 +815,7 @@ export function* yearlyLifeSteps(
     rng = res.rng;
     life.characters[id] = res.character;
     events.push(...res.events);
+    if (++asked % 200 === 0) yield;
   }
 
   yield;

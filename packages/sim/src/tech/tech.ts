@@ -16,6 +16,7 @@ import type { World } from '../economy/world.ts';
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
+import { runSteps, type Steps } from '../util/steps.ts';
 import { contactsOf } from '../diplomacy/reach.ts';
 import { inCulture } from '../culture.ts';
 import { settlementsOf } from '../indexes.ts';
@@ -192,6 +193,16 @@ export function yearlyTech(
   year: number,
   rngIn: RngState,
 ): { state: GameState; events: TechEvent[]; rng: RngState } {
+  return runSteps(yearlyTechSteps(world, stateIn, year, rngIn));
+}
+
+/** `yearlyTech` in pieces (speed pass 4): a pause is possible after every realm. */
+export function* yearlyTechSteps(
+  world: World,
+  stateIn: GameState,
+  year: number,
+  rngIn: RngState,
+): Steps<{ state: GameState; events: TechEvent[]; rng: RngState }> {
   let rng = rngIn;
   const events: TechEvent[] = [];
   const factions = { ...stateIn.factions };
@@ -210,6 +221,7 @@ export function yearlyTech(
       if (tech.origins.some((o) => inCulture(world, culture, o.culture) && o.year <= year))
         gain(f, t, 'invented');
     }
+    yield;
   }
   // Diffusion, judged on the state at the start of the year (deterministic order).
   const before: GameState = { ...stateIn, factions: { ...factions } };
@@ -228,6 +240,7 @@ export function yearlyTech(
       rng = r;
       if (hit) gain(f, t, 'spread');
     }
+    yield;
   }
   return { state: { ...stateIn, factions }, events, rng };
 }

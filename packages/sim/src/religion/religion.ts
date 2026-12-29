@@ -9,6 +9,7 @@ import type { World } from '../economy/world.ts';
 import { effect, majorityReligion } from '../economy/formulas.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
+import { runSteps, type Steps } from '../util/steps.ts';
 import { faithOf, figureEffect, pilgrimPull, shiftStanding } from './faith.ts';
 import { rulingPull } from './rulings.ts';
 import { religionOf } from './realmReligion.ts';
@@ -196,8 +197,15 @@ export function faithPressure(
 
 /** One year of conversion in every settlement; shares stay whole and sum to 10000. */
 export function yearlyConversion(world: World, s: GameState): GameState {
+  return runSteps(yearlyConversionSteps(world, s));
+}
+
+/** `yearlyConversion` in pieces (speed pass 4): a pause is possible after every hundred towns. */
+export function* yearlyConversionSteps(world: World, s: GameState): Steps<GameState> {
   const settlements = { ...s.settlements };
+  let n = 0;
   for (const id of stableIds(s.settlements)) {
+    if (++n % 100 === 0) yield;
     const pressure = faithPressure(world, s, id);
     const byFaith: Record<string, number> = {};
     for (const p of pressure) byFaith[p.faith] = (byFaith[p.faith] ?? 0) + p.bp;

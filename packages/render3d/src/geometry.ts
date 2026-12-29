@@ -32,6 +32,21 @@ export function sendUsed(list: THREE.BufferAttribute, n: number): void {
   list.needsUpdate = true;
 }
 
+/**
+ * Speed pass 4: a shape that covers the whole world (roads, borders, smoke) is drawn twice, side by
+ * side, so that the map joins up at the date line. With this ball around each copy, and its share
+ * of the land beyond the edge, three.js leaves out the copy that cannot be in the picture (roads
+ * alone are over a million triangles). A line laid across the edge reaches up to 66 tiles over it.
+ */
+export function wholeWorldBall(o: THREE.Object3D, cols: number, rows: number): void {
+  const g = (o as THREE.Mesh).geometry;
+  g.boundingSphere = new THREE.Sphere(
+    new THREE.Vector3(cols / 2, 0, rows / 2),
+    Math.hypot(cols / 2 + 80, rows / 2 + 20, 20),
+  );
+  o.frustumCulled = true;
+}
+
 /** A coloured, placed copy of a geometry (non-indexed: position, normal, colour, wave, surface). */
 export function part(
   geom: THREE.BufferGeometry,

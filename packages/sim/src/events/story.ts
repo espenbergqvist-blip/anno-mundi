@@ -17,6 +17,8 @@ import { changeStanding } from '../religion/religion.ts';
 import { nextInt, rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
+import { runSteps, type Steps } from '../util/steps.ts';
+import { withPeople } from '../indexes.ts';
 import { inCulture } from '../culture.ts';
 
 export interface PendingStory {
@@ -161,7 +163,7 @@ export function applyStoryEffect(
       const c = id ? state.characters[id] : undefined;
       if (!c) return state;
       const r = changeTrait(world, c, e.trait, e.gain);
-      return { ...state, characters: { ...state.characters, [c.id]: r.character } };
+      return { ...state, characters: withPeople(state.characters, { [c.id]: r.character }) };
     }
     case 'population': {
       const sid = placeOf(world, state, faction, e.settlement);
@@ -284,6 +286,15 @@ export function resolveStories(
   stateIn: GameState,
   rngIn: RngState,
 ): { state: GameState; events: StoryEventLog[]; rng: RngState } {
+  return runSteps(resolveStoriesSteps(world, stateIn, rngIn));
+}
+
+/** `resolveStories` in pieces (speed pass 4): a pause is possible after every event. */
+export function* resolveStoriesSteps(
+  world: World,
+  stateIn: GameState,
+  rngIn: RngState,
+): Steps<{ state: GameState; events: StoryEventLog[]; rng: RngState }> {
   let state = stateIn;
   let rng = rngIn;
   const events: StoryEventLog[] = [];
@@ -343,6 +354,7 @@ export function resolveStories(
         events.push({ type: 'StoryResolved', faction, event: ev.id, choice, byDefault: false });
       }
     }
+    yield;
   }
   // Design review, batch 4: a human realm with nothing to decide for several quiet turns is
   // offered one small decision from its region's set.

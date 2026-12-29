@@ -4,6 +4,7 @@ import { ambitionsView, crisisStoriesView } from './workerAmbitions.ts';
 import { faithMap, faithStoriesView, religionView } from './workerFaith.ts';
 import { faithLegacy } from './workerRulings.ts';
 import { prosperity } from './prosperity.ts';
+import { shownContacts } from './workerContacts.ts';
 import { walkedRoute } from './trails.ts';
 import { isIdle, isIdleAgent, waitsAboard } from './idle.ts';
 import { causewaySegments, type Segment } from './causeway.ts';
@@ -871,7 +872,7 @@ function view(): WorkerGameView {
           greatCityNames: greatCitiesFor(world, me).map((c) => settlementById.get(c)?.name ?? c),
         }
       : null,
-    contacts: me ? contactsOf(world, s, me) : [],
+    contacts: me ? shownContacts(world, s, me) : [],
     standing: me ? standingOf(s, me) : { enemies: [], friends: [], neighbours: [] },
     idle: me
       ? sortedIds(s.settlements)

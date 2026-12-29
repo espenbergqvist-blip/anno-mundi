@@ -96,19 +96,52 @@ function triggersFor(world: World, when: string): readonly { id: string; trigger
   return list;
 }
 
-const allowedCache = new WeakMap<World, Map<string, boolean>>();
+interface TraitTrigger {
+  readonly id: string;
+  readonly trig: Compiled;
+}
+const realmTriggers = new WeakMap<World, Map<string, Map<string, readonly TraitTrigger[]>>>();
 
-/** `traitAllowed` for a trait and a realm: it depends only on the character's realm. */
-function allowedFor(world: World, traitId: string, faction: string): boolean {
-  let m = allowedCache.get(world);
-  if (!m) allowedCache.set(world, (m = new Map()));
-  const key = `${traitId}|${faction}`;
-  let v = m.get(key);
-  if (v === undefined) {
-    v = traitAllowed(world, world.traits[traitId]!, { faction } as CharacterState);
-    m.set(key, v);
+/**
+ * The triggers for `when` that can touch a realm's people, in the order they are checked. (Speed
+ * pass 4: of the 185 traits looked at each New Year 160 belong to other cultures or realms, and
+ * every adult was asked about each of them. Those never rolled a die; they are left out. A trigger
+ * that takes a trait away stays, whoever may gain it.)
+ */
+export function triggersOf(world: World, when: string, faction: string): readonly TraitTrigger[] {
+  let byWhen = realmTriggers.get(world);
+  if (!byWhen) realmTriggers.set(world, (byWhen = new Map()));
+  let byRealm = byWhen.get(when);
+  if (!byRealm) byWhen.set(when, (byRealm = new Map()));
+  let list = byRealm.get(faction);
+  if (!list) {
+    const out: TraitTrigger[] = [];
+    for (const { id, triggers } of triggersFor(world, when)) {
+      const allowed = traitAllowed(world, world.traits[id]!, { faction } as CharacterState);
+      for (const trig of triggers) if (allowed || trig.gain < 0) out.push({ id, trig });
+    }
+    byRealm.set(faction, (list = out));
   }
-  return v;
+  return list;
+}
+
+type Offer = World['retinue'][string]['compiled'][number];
+const offerLists = new WeakMap<World, Map<string, { id: string; offers: Offer[] }[]>>();
+
+/** The retinue members (in id order) who may offer their service at `when`, with those offers. */
+function offersFor(world: World, when: string): readonly { id: string; offers: Offer[] }[] {
+  let byWhen = offerLists.get(world);
+  if (!byWhen) offerLists.set(world, (byWhen = new Map()));
+  let list = byWhen.get(when);
+  if (!list) {
+    list = [];
+    for (const id of stableIds(world.retinue)) {
+      const offers = world.retinue[id]!.compiled.filter((o) => o.when === when);
+      if (offers.length) list.push({ id, offers });
+    }
+    byWhen.set(when, list);
+  }
+  return list;
 }
 
 /** Gains (+1) or loses (−1) a level of a trait. Gaining a trait first wears down an opposing one. */
@@ -168,33 +201,29 @@ export function runTriggers(
     }
     return ownVars;
   };
-  // Speed pass 3: only the traits with a trigger for this occasion, each with those triggers (the
-  // others were skipped without a roll); whether the trait is allowed is remembered per realm.
-  for (const { id, triggers } of triggersFor(world, when)) {
-    const allowed = allowedFor(world, id, ch.faction);
-    for (const trig of triggers) {
-      if (trig.gain > 0 && !allowed) continue;
-      if (!evalCondition(trig.cond, own())) continue;
-      const [hit, r] = rollBp(rng, trig.chanceBp);
-      rng = r;
-      if (!hit) continue;
-      const res = changeTrait(world, ch, id, trig.gain);
-      ch = res.character;
-      if (res.changed)
-        events.push({
-          type: 'TraitChanged',
-          characterId: ch.id,
-          faction: ch.faction,
-          trait: res.changed.trait,
-          level: res.changed.level,
-        });
-    }
+  // Only the triggers for this occasion that can touch the character's realm (speed passes 3 and
+  // 4): the others were skipped without a roll.
+  for (const { id, trig } of triggersOf(world, when, ch.faction)) {
+    if (!evalCondition(trig.cond, own())) continue;
+    const [hit, r] = rollBp(rng, trig.chanceBp);
+    rng = r;
+    if (!hit) continue;
+    const res = changeTrait(world, ch, id, trig.gain);
+    ch = res.character;
+    if (res.changed)
+      events.push({
+        type: 'TraitChanged',
+        characterId: ch.id,
+        faction: ch.faction,
+        trait: res.changed.trait,
+        level: res.changed.level,
+      });
   }
   // At most one new retinue member per check.
-  offers: for (const id of stableIds(world.retinue)) {
+  offers: for (const { id, offers } of offersFor(world, when)) {
     if (ch.retinue.length >= MAX_RETINUE || ch.retinue.includes(id)) continue;
-    for (const offer of world.retinue[id]!.compiled) {
-      if (offer.when !== when || !evalCondition(offer.cond, own())) continue;
+    for (const offer of offers) {
+      if (!evalCondition(offer.cond, own())) continue;
       const [hit, r] = rollBp(rng, offer.chanceBp);
       rng = r;
       if (!hit) continue;

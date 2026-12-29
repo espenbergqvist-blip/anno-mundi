@@ -19,7 +19,7 @@ import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { replacedOne, sortedIds, stableIds } from '../util/sortedIds.ts';
 import type { CommandBatch } from '../commands.ts';
-import { agentsOf, postsOf, replacedInPlace, settlementsOf } from '../indexes.ts';
+import { agentsOf, postsOf, replacedInPlace, settlementsOf, withPeople } from '../indexes.ts';
 import { effectiveAttrs } from '../characters/traits.ts';
 import { namesOf } from '../culture.ts';
 import {
@@ -722,7 +722,10 @@ function applySuccess(
     }
     case 'assassinate': {
       const c = state.characters[cmd.targetId]!;
-      return { ...state, characters: { ...state.characters, [c.id]: { ...c, deathYear: year } } };
+      return {
+        ...state,
+        characters: withPeople(state.characters, { [c.id]: { ...c, deathYear: year } }),
+      };
     }
     case 'sabotage': {
       const st = state.settlements[cmd.targetId]!;

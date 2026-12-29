@@ -9,13 +9,15 @@
 import type { SettlementState } from './economy/state.ts';
 import type { World } from './economy/world.ts';
 import type { ArmyState } from './military/state.ts';
-import { stableIds } from './util/sortedIds.ts';
+import type { CharacterState } from './characters/state.ts';
+import { keysWith, stableIds } from './util/sortedIds.ts';
 import {
   changeOf,
   derivedCache,
   forgetDerived,
   remembered,
   sameList,
+  sameMap,
   verifyingCaches,
 } from './util/verify.ts';
 
@@ -24,8 +26,8 @@ type Armies = Readonly<Record<string, ArmyState>>;
 const NONE: readonly string[] = Object.freeze([]);
 
 function sameIndex(
-  a: ReadonlyMap<string, readonly string[]>,
-  b: ReadonlyMap<string, readonly string[]>,
+  a: ReadonlyMap<string | null, readonly string[]>,
+  b: ReadonlyMap<string | null, readonly string[]>,
 ): boolean {
   if (a.size !== b.size) return false;
   for (const [k, v] of a) {
@@ -312,6 +314,30 @@ export function charactersOf(
   );
 }
 
+/**
+ * The register of people with a few of them replaced or added (speed pass 4). The dead stay in the
+ * register, so in a long campaign it holds many thousands; a battle, a marriage or a story changes
+ * one or two. The copy keeps what is known of the register: its sorted ids and who serves whom.
+ */
+export function withPeople(
+  characters: Readonly<Record<string, CharacterState>>,
+  changed: Readonly<Record<string, CharacterState>>,
+): Record<string, CharacterState> {
+  const copy = { ...characters, ...changed };
+  const ids = stableIds(changed);
+  keysWith(copy, characters, ids);
+  let index = characterFactions.get(characters);
+  if (index) {
+    for (const id of ids) {
+      const before = characters[id]?.faction;
+      const after = changed[id]!.faction;
+      if (before !== after) index = moveId(index, id, before, after);
+    }
+    characterFactions.set(copy, index);
+  }
+  return copy;
+}
+
 const agentOwners = derivedCache<object, Map<string, readonly string[]>>();
 const agentOwnersLast: { c?: Carried<Map<string, readonly string[]>> } = {};
 
@@ -335,13 +361,16 @@ export function agentsOf(
   );
 }
 
-const merchantTileSets = derivedCache<object, Set<number>>();
-const merchantTilesLast: { c?: Carried<Set<number>> } = {};
+const merchantTileSets = derivedCache<object, Map<number, number>>();
+const merchantTilesLast: { c?: Carried<Map<number, number>> } = {};
 
-/** The tiles a merchant (of any realm) stands on. */
+/**
+ * The tiles a merchant (of any realm) stands on, with how many. (Speed pass 4: counted, so that
+ * one merchant's step changes two entries instead of going through every agent again.)
+ */
 export function merchantTiles(
   agents: Readonly<Record<string, { kind: string; tile: number }>>,
-): ReadonlySet<number> {
+): ReadonlyMap<number, number> {
   return rememberedIndex(
     merchantTileSets,
     merchantTilesLast,
@@ -349,56 +378,88 @@ export function merchantTiles(
     agents,
     (a) => (a.kind === 'merchant' ? a.tile : -1),
     () => {
-      const out = new Set<number>();
-      for (const id of stableIds(agents))
-        if (agents[id]!.kind === 'merchant') out.add(agents[id]!.tile);
+      const out = new Map<number, number>();
+      for (const id of stableIds(agents)) {
+        const a = agents[id]!;
+        if (a.kind === 'merchant') out.set(a.tile, (out.get(a.tile) ?? 0) + 1);
+      }
       return out;
     },
-    (a, b) => a.size === b.size && [...a].every((t) => b.has(t)),
+    sameMap,
     'merchant tiles',
+    (index, _id, before, after) => {
+      const out = new Map(index);
+      const left = (out.get(before as number) ?? 0) - 1;
+      if (left > 0) out.set(before as number, left);
+      else out.delete(before as number);
+      if (after !== -1) out.set(after as number, (out.get(after as number) ?? 0) + 1);
+      return out;
+    },
   );
 }
 
 export type Post = { kind: 'general'; armyId: string } | { kind: 'governor'; settlementId: string };
-const postMaps = derivedCache<object, WeakMap<object, Map<string, Post>>>();
+const armyGenerals = derivedCache<object, Map<string | null, readonly string[]>>();
+const armyGeneralsLast: { c?: Carried<Map<string | null, readonly string[]>> } = {};
+const townGovernors = derivedCache<object, Map<string | null, readonly string[]>>();
+const townGovernorsLast: { c?: Carried<Map<string | null, readonly string[]>> } = {};
+
+function idsBy<E>(
+  record: Readonly<Record<string, E>>,
+  keyOf: (e: E) => string | null,
+): Map<string | null, readonly string[]> {
+  const out = new Map<string | null, string[]>();
+  for (const id of stableIds(record)) {
+    const key = keyOf(record[id]!);
+    const list = out.get(key);
+    if (list) list.push(id);
+    else out.set(key, [id]);
+  }
+  for (const list of out.values()) Object.freeze(list);
+  return out;
+}
+const generalOf = (a: ArmyState) => a.general ?? null;
+const governorOf = (s: SettlementState) => s.governor ?? null;
 
 /**
  * Where each character serves: the first army (in id order) they lead, else the first settlement
- * they govern. Remembered by the armies and settlements records together.
+ * they govern. (Speed pass 4: who leads and who governs are remembered apart, so that an army's
+ * new general does not make the game ask all 1,516 towns again who governs them.)
  */
-export function postsOf(armies: Armies, settlements: Settlements): ReadonlyMap<string, Post> {
-  // (The settlements record is the listed key: it is the one that can be edited in place.)
-  let byArmies = postMaps.get(settlements);
-  if (!byArmies) postMaps.set(settlements, (byArmies = new WeakMap()));
-  return remembered(
-    byArmies,
+export function postsOf(
+  armies: Armies,
+  settlements: Settlements,
+): { get(id: string): Post | undefined } {
+  const led = rememberedIndex(
+    armyGenerals,
+    armyGeneralsLast,
     armies,
-    () => {
-      const out = new Map<string, Post>();
-      for (const aid of stableIds(armies)) {
-        const g = armies[aid]!.general;
-        if (g && !out.has(g)) out.set(g, Object.freeze({ kind: 'general', armyId: aid }));
-      }
-      for (const sid of stableIds(settlements)) {
-        const g = settlements[sid]!.governor;
-        if (g && !out.has(g)) out.set(g, Object.freeze({ kind: 'governor', settlementId: sid }));
-      }
-      return out;
-    },
-    (a, b) =>
-      a.size === b.size &&
-      [...a].every(([k, v]) => {
-        const w = b.get(k);
-        return (
-          !!w &&
-          w.kind === v.kind &&
-          (v.kind === 'general'
-            ? w.kind === 'general' && w.armyId === v.armyId
-            : w.kind === 'governor' && w.settlementId === v.settlementId)
-        );
-      }),
-    'posts',
+    armies,
+    generalOf,
+    () => idsBy(armies, generalOf),
+    sameIndex,
+    'armies by general',
+    moveId,
   );
+  const governed = rememberedIndex(
+    townGovernors,
+    townGovernorsLast,
+    settlements,
+    settlements,
+    governorOf,
+    () => idsBy(settlements, governorOf),
+    sameIndex,
+    'settlements by governor',
+    moveId,
+  );
+  return {
+    get(id) {
+      const armyId = led.get(id)?.[0];
+      if (armyId !== undefined) return { kind: 'general', armyId };
+      const settlementId = governed.get(id)?.[0];
+      return settlementId === undefined ? undefined : { kind: 'governor', settlementId };
+    },
+  };
 }
 
 const effectTotals = derivedCache<object, WeakMap<World, Map<string, number>>>();

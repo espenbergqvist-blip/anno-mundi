@@ -13,8 +13,8 @@ import type { BattleRecord } from '../military/combat.ts';
 import { bodyguardUnit } from '../economy/eligibility.ts';
 import type { RngState } from '../rng.ts';
 import type { ArmyState, GameState } from '../state.ts';
-import { sameKeysAs, sortedIds, stableIds } from '../util/sortedIds.ts';
-import { postsOf } from '../indexes.ts';
+import { replacedOne, sortedIds, stableIds } from '../util/sortedIds.ts';
+import { postsOf, withPeople } from '../indexes.ts';
 import { ageOf, isAlive, isEligible, lawOf, type LifeEvent } from './life.ts';
 import type { CharacterState } from './state.ts';
 import { effectSum, effectiveAttrs, runTriggers, type TraitEvent } from './traits.ts';
@@ -302,23 +302,35 @@ export function applyPostCommand(world: World, state: GameState, cmd: PostComman
     case 'AssignGeneral':
       return {
         ...state,
-        armies: {
-          ...state.armies,
-          [cmd.armyId]: { ...state.armies[cmd.armyId]!, general: cmd.characterId },
-        },
+        armies: replacedOne(
+          {
+            ...state.armies,
+            [cmd.armyId]: { ...state.armies[cmd.armyId]!, general: cmd.characterId },
+          },
+          state.armies,
+          cmd.armyId,
+        ),
       };
     case 'AssignGovernor': {
-      const settlements = sameKeysAs({ ...state.settlements }, state.settlements);
+      // (Speed pass 4: a copy for each town changed, so that what is known of the others stays.)
+      let settlements = state.settlements;
+      const change = (sid: string, to: Partial<GameState['settlements'][string]>) => {
+        settlements = replacedOne(
+          { ...settlements, [sid]: { ...settlements[sid]!, ...to } },
+          settlements,
+          sid,
+        );
+      };
       // A governor holds one settlement at a time.
-      for (const sid of stableIds(settlements))
-        if (cmd.characterId && settlements[sid]!.governor === cmd.characterId)
-          settlements[sid] = { ...settlements[sid]!, governor: null, governorBonus: null };
+      if (cmd.characterId)
+        for (const sid of stableIds(state.settlements))
+          if (state.settlements[sid]!.governor === cmd.characterId)
+            change(sid, { governor: null, governorBonus: null });
       const c = cmd.characterId ? state.characters[cmd.characterId]! : null;
-      settlements[cmd.settlementId] = {
-        ...settlements[cmd.settlementId]!,
+      change(cmd.settlementId, {
         governor: cmd.characterId,
         governorBonus: c ? governorBonusOf(world, c) : null,
-      };
+      });
       return { ...state, settlements };
     }
     case 'DesignateHeir':
@@ -335,8 +347,7 @@ export function applyPostCommand(world: World, state: GameState, cmd: PostComman
       const rulerC = ruler ? state.characters[ruler] : undefined;
       return {
         ...state,
-        characters: {
-          ...state.characters,
+        characters: withPeople(state.characters, {
           [c.id]: {
             ...c,
             family: true,
@@ -345,7 +356,7 @@ export function applyPostCommand(world: World, state: GameState, cmd: PostComman
             father: rulerC && !rulerC.female ? rulerC.id : c.father,
             mother: rulerC?.female ? rulerC.id : c.mother,
           },
-        },
+        }),
       };
     }
   }
@@ -420,12 +431,13 @@ export function afterBattle(
       theirs: menA,
     },
   ];
-  // (Speed pass: the record of every character is copied only if this battle changes one.)
+  // (Speed pass: the record of every character is copied only if this battle changes one; speed
+  // pass 4: once at the end, together with what is known of it.)
   const charactersBefore = state.characters;
-  let characters: Readonly<Record<string, CharacterState>> = charactersBefore;
+  const changed: Record<string, CharacterState> = {};
+  const person = (id: string): CharacterState | undefined => changed[id] ?? charactersBefore[id];
   const setCharacter = (id: string, c: CharacterState) => {
-    if (characters === charactersBefore) characters = { ...charactersBefore };
-    (characters as Record<string, CharacterState>)[id] = c;
+    changed[id] = c;
   };
   const armies = { ...state.armies };
   for (const side of sides) {
@@ -435,12 +447,12 @@ export function afterBattle(
     const won = (record.winner === 'attacker') === side.attacker;
     const after = armies[side.armyId];
     let generalId = before.general;
-    if (generalId && !characters[generalId]) generalId = null;
+    if (generalId && !person(generalId)) generalId = null;
     // A leader whose guard is cut down falls with it.
     const hadGuard = generalId && before.units.some((u) => u.guardOf === generalId);
     const keptGuard = generalId && after?.units.some((u) => u.guardOf === generalId && u.men > 0);
     if (after && generalId && hadGuard && !keptGuard) {
-      const g = characters[generalId]!;
+      const g = person(generalId)!;
       if (isAlive(g)) {
         setCharacter(generalId, { ...g, deathYear: year });
         events.push({
@@ -455,7 +467,7 @@ export function afterBattle(
     }
     // An army destroyed in battle loses its general (killed or lost in the rout).
     if (!after && generalId) {
-      const g = characters[generalId]!;
+      const g = person(generalId)!;
       if (isAlive(g)) {
         setCharacter(generalId, { ...g, deathYear: year });
         events.push({
@@ -511,10 +523,10 @@ export function afterBattle(
       armies[side.armyId] = { ...after, general: id };
       events.push({ type: 'CaptainNamed', characterId: id, faction: before.owner });
       generalId = id;
-    } else if (generalId && won && record.decisive && !characters[generalId]!.family) {
-      setCharacter(generalId, { ...characters[generalId]!, adoptable: true });
+    } else if (generalId && won && record.decisive && !person(generalId)!.family) {
+      setCharacter(generalId, { ...person(generalId)!, adoptable: true });
     }
-    if (!generalId || !isAlive(characters[generalId]!)) continue;
+    if (!generalId || !isAlive(person(generalId)!)) continue;
     const vars = {
       'battle.won': won ? 1 : 0,
       'battle.decisive': record.decisive ? 1 : 0,
@@ -530,12 +542,15 @@ export function afterBattle(
       'battle.sea': before.landed ? 1 : 0,
       'battle.sacked': side.attacker && won && sackedOrOccupied === 'sacked' ? 1 : 0,
       'battle.occupied': side.attacker && won && sackedOrOccupied === 'occupied' ? 1 : 0,
-      age: ageOf(characters[generalId]!, year),
+      age: ageOf(person(generalId)!, year),
     };
-    const res = runTriggers(world, characters[generalId]!, 'battle', vars, rng);
+    const res = runTriggers(world, person(generalId)!, 'battle', vars, rng);
     rng = res.rng;
-    if (res.character !== characters[generalId]) setCharacter(generalId, res.character);
+    if (res.character !== person(generalId)) setCharacter(generalId, res.character);
     events.push(...res.events);
   }
+  const characters = sortedIds(changed).length
+    ? withPeople(charactersBefore, changed)
+    : charactersBefore;
   return { state: { ...state, characters, armies, rng }, events };
 }

@@ -5,6 +5,7 @@ import {
   type AgentState,
   type FleetState,
   type GameState,
+  type SettlementState,
   type World,
 } from '@anno/sim';
 
@@ -16,6 +17,18 @@ import {
 export function isIdle(world: World, s: GameState, id: string): boolean {
   const st = s.settlements[id];
   if (!st || st.buildQueue.length > 0) return false;
+  // (Speed pass 4: the top bar, the side list and the counsellors each ask this of every own town
+  // after every order; the second and third time the answer is ready.)
+  let known = asked.get(s);
+  if (!known) asked.set(s, (known = new Map()));
+  let idle = known.get(id);
+  if (idle === undefined) known.set(id, (idle = canBuildNow(world, s, id, st)));
+  return idle;
+}
+
+const asked = new WeakMap<GameState, Map<string, boolean>>();
+
+function canBuildNow(world: World, s: GameState, id: string, st: SettlementState): boolean {
   const techs = s.factions[st.owner]?.techs ?? [];
   return buildOptions(
     world,

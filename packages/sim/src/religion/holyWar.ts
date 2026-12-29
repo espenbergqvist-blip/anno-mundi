@@ -19,7 +19,7 @@ import { capitalOf, majorityReligion } from '../economy/formulas.ts';
 import type { World } from '../economy/world.ts';
 import type { GameEvent } from '../events.ts';
 import { emerge, fireWorldEvent } from '../events/world.ts';
-import { settlementsOf } from '../indexes.ts';
+import { settlementsOf, withPeople } from '../indexes.ts';
 import { endWar, startWar, warKeyOf } from '../military/war.ts';
 import { deriveRng, rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
@@ -1026,10 +1026,9 @@ function succeed(
     const c = s.characters[rid]!;
     s = {
       ...s,
-      characters: {
-        ...s.characters,
+      characters: withPeople(s.characters, {
         [rid]: { ...c, attrs: { ...c.attrs, piety: Math.min(10, c.attrs.piety + 1) } },
-      },
+      }),
     };
   }
   s = shiftPrestige(world, s, war.by, q.prestige[1]!);
