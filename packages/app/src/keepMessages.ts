@@ -5,12 +5,17 @@
  * arrives while they are handed on waits for its turn behind them.
  */
 
+/** Held so that no browser can tidy it away before its message has come (one at a time). */
+let underWay: MessageChannel | null = null;
+
 /** Lets everything else that is waiting run first. */
 const nextTask = () =>
   new Promise<void>((resolve) => {
     const c = new MessageChannel();
+    underWay = c;
     c.port1.onmessage = () => {
-      c.port1.close();
+      underWay?.port1.close();
+      underWay = null;
       resolve();
     };
     c.port2.postMessage(0);

@@ -6,11 +6,16 @@
  * animation frames stand still and timers are held back to one a second, but messages go on.
  */
 
+/** The pauses under way, held so that no browser can tidy one away before its message has come. */
+const underWay = new Set<MessageChannel>();
+
 /** Lets all that is waiting run first: clicks, keys, a picture that is due. */
 export function pause(): Promise<void> {
   return new Promise((go) => {
     const c = new MessageChannel();
+    underWay.add(c);
     c.port1.onmessage = () => {
+      underWay.delete(c);
       c.port1.close();
       go();
     };
