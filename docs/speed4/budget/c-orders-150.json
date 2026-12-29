@@ -1,0 +1,689 @@
+[
+ {
+  "part": "orders",
+  "game": "late-150",
+  "name": "select an own town",
+  "round": 0,
+  "ms": 22.6,
+  "settledMs": 131.8,
+  "commits": 5,
+  "drawnParts": 823,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "settlementDetail",
+    "ms": 20,
+    "unpackMs": 0.1,
+    "size": 14681
+   }
+  ]
+ },
+ {
+  "part": "orders",
+  "game": "late-150",
+  "name": "order: tax",
+  "round": 0,
+  "ms": 136.6,
+  "settledMs": 119.1,
+  "commits": 4,
+  "drawnParts": 1464,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "command",
+    "ms": 15,
+    "unpackMs": 2.2,
+    "size": 88240
+   },
+   {
+    "name": "townLooks",
+    "ms": 18,
+    "unpackMs": 0.2,
+    "size": 27777
+   },
+   {
+    "name": "roads",
+    "ms": 47,
+    "unpackMs": 0.5,
+    "size": 152142
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 48,
+    "unpackMs": 0.1,
+    "size": 46824
+   },
+   {
+    "name": "stories",
+    "ms": 59,
+    "unpackMs": 0,
+    "size": 3060
+   },
+   {
+    "name": "advisor",
+    "ms": 59,
+    "unpackMs": 0.1,
+    "size": 2137
+   },
+   {
+    "name": "settlementDetail",
+    "ms": 60,
+    "unpackMs": 0.1,
+    "size": 14732
+   },
+   {
+    "name": "armies",
+    "ms": 60,
+    "unpackMs": 0,
+    "size": 3722
+   },
+   {
+    "name": "agents",
+    "ms": 60,
+    "unpackMs": 0,
+    "size": 3035
+   },
+   {
+    "name": "fog",
+    "ms": 60,
+    "unpackMs": 0.1,
+    "size": 737280
+   },
+   {
+    "name": "outliner",
+    "ms": 81,
+    "unpackMs": 0.1,
+    "size": 18522
+   }
+  ]
+ },
+ {
+  "part": "orders",
+  "game": "late-150",
+  "name": "order: build",
+  "round": 0,
+  "ms": 133.7,
+  "settledMs": 595.1,
+  "commits": 37,
+  "drawnParts": 1875,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "command",
+    "ms": 15,
+    "unpackMs": 0.3,
+    "size": 88240
+   },
+   {
+    "name": "townLooks",
+    "ms": 11,
+    "unpackMs": 0.1,
+    "size": 27777
+   },
+   {
+    "name": "roads",
+    "ms": 33,
+    "unpackMs": 0.5,
+    "size": 152142
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 42,
+    "unpackMs": 0.2,
+    "size": 46824
+   },
+   {
+    "name": "stories",
+    "ms": 44,
+    "unpackMs": 0,
+    "size": 3060
+   },
+   {
+    "name": "advisor",
+    "ms": 47,
+    "unpackMs": 0,
+    "size": 2137
+   },
+   {
+    "name": "settlementDetail",
+    "ms": 47,
+    "unpackMs": 0,
+    "size": 14877
+   },
+   {
+    "name": "armies",
+    "ms": 47,
+    "unpackMs": 0.1,
+    "size": 3722
+   },
+   {
+    "name": "agents",
+    "ms": 48,
+    "unpackMs": 0,
+    "size": 3035
+   },
+   {
+    "name": "fog",
+    "ms": 48,
+    "unpackMs": 0,
+    "size": 737280
+   },
+   {
+    "name": "outliner",
+    "ms": 89,
+    "unpackMs": 0.1,
+    "size": 18522
+   }
+  ]
+ },
+ {
+  "part": "orders",
+  "game": "late-150",
+  "name": "order: stop building",
+  "round": 0,
+  "ms": 83.5,
+  "settledMs": 583.5,
+  "commits": 37,
+  "drawnParts": 1508,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "command",
+    "ms": 15,
+    "unpackMs": 0.4,
+    "size": 88240
+   },
+   {
+    "name": "townLooks",
+    "ms": 1,
+    "unpackMs": 0,
+    "size": 27777
+   },
+   {
+    "name": "roads",
+    "ms": 18,
+    "unpackMs": 0.5,
+    "size": 152142
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 18,
+    "unpackMs": 0.1,
+    "size": 46824
+   },
+   {
+    "name": "stories",
+    "ms": 21,
+    "unpackMs": 0,
+    "size": 3060
+   },
+   {
+    "name": "advisor",
+    "ms": 21,
+    "unpackMs": 0,
+    "size": 2137
+   },
+   {
+    "name": "settlementDetail",
+    "ms": 21,
+    "unpackMs": 0.1,
+    "size": 14732
+   },
+   {
+    "name": "armies",
+    "ms": 21,
+    "unpackMs": 0,
+    "size": 3722
+   },
+   {
+    "name": "agents",
+    "ms": 22,
+    "unpackMs": 0,
+    "size": 3035
+   },
+   {
+    "name": "fog",
+    "ms": 22,
+    "unpackMs": 0,
+    "size": 737280
+   },
+   {
+    "name": "outliner",
+    "ms": 48,
+    "unpackMs": 0.1,
+    "size": 18522
+   }
+  ]
+ },
+ {
+  "part": "orders",
+  "game": "late-150",
+  "name": "order: recruit",
+  "round": 0,
+  "ms": 64.8,
+  "settledMs": 597.9,
+  "commits": 39,
+  "drawnParts": 1517,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "command",
+    "ms": 15,
+    "unpackMs": 0.4,
+    "size": 88240
+   },
+   {
+    "name": "townLooks",
+    "ms": 2,
+    "unpackMs": 0.2,
+    "size": 27777
+   },
+   {
+    "name": "roads",
+    "ms": 18,
+    "unpackMs": 0.6,
+    "size": 152142
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 19,
+    "unpackMs": 0.1,
+    "size": 46824
+   },
+   {
+    "name": "stories",
+    "ms": 22,
+    "unpackMs": 0,
+    "size": 3060
+   },
+   {
+    "name": "advisor",
+    "ms": 22,
+    "unpackMs": 0,
+    "size": 2137
+   },
+   {
+    "name": "settlementDetail",
+    "ms": 22,
+    "unpackMs": 0.1,
+    "size": 14884
+   },
+   {
+    "name": "armies",
+    "ms": 22,
+    "unpackMs": 0,
+    "size": 3722
+   },
+   {
+    "name": "agents",
+    "ms": 22,
+    "unpackMs": 0,
+    "size": 3035
+   },
+   {
+    "name": "fog",
+    "ms": 24,
+    "unpackMs": 0.1,
+    "size": 737280
+   },
+   {
+    "name": "outliner",
+    "ms": 40,
+    "unpackMs": 0,
+    "size": 18522
+   }
+  ]
+ },
+ {
+  "part": "orders",
+  "game": "late-150",
+  "name": "order: form an army",
+  "round": 0,
+  "ms": 82.3,
+  "settledMs": 97.9,
+  "commits": 7,
+  "drawnParts": 1579,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "command",
+    "ms": 17,
+    "unpackMs": 0.5,
+    "size": 88332
+   },
+   {
+    "name": "armies",
+    "ms": 3,
+    "unpackMs": 0,
+    "size": 4027
+   },
+   {
+    "name": "townLooks",
+    "ms": 1,
+    "unpackMs": 0,
+    "size": 27777
+   },
+   {
+    "name": "roads",
+    "ms": 18,
+    "unpackMs": 0.6,
+    "size": 152142
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 18,
+    "unpackMs": 0.1,
+    "size": 46824
+   },
+   {
+    "name": "stories",
+    "ms": 21,
+    "unpackMs": 0,
+    "size": 3060
+   },
+   {
+    "name": "advisor",
+    "ms": 21,
+    "unpackMs": 0.1,
+    "size": 2137
+   },
+   {
+    "name": "settlementDetail",
+    "ms": 28,
+    "unpackMs": 0,
+    "size": 13616
+   },
+   {
+    "name": "armies",
+    "ms": 28,
+    "unpackMs": 0.1,
+    "size": 4027
+   },
+   {
+    "name": "agents",
+    "ms": 29,
+    "unpackMs": 0,
+    "size": 3035
+   },
+   {
+    "name": "fog",
+    "ms": 29,
+    "unpackMs": 0,
+    "size": 737280
+   },
+   {
+    "name": "outliner",
+    "ms": 50,
+    "unpackMs": 0.1,
+    "size": 18627
+   },
+   {
+    "name": "embarkOptions",
+    "ms": 29,
+    "unpackMs": 0,
+    "size": 2
+   },
+   {
+    "name": "armyDetail",
+    "ms": 29,
+    "unpackMs": 0,
+    "size": 2421
+   }
+  ]
+ },
+ {
+  "part": "orders",
+  "game": "late-150",
+  "name": "order: march",
+  "round": 0,
+  "ms": 68.3,
+  "settledMs": 68,
+  "commits": 6,
+  "drawnParts": 995,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "boardPlan",
+    "ms": 5,
+    "unpackMs": 0,
+    "size": 0
+   },
+   {
+    "name": "planRoute",
+    "ms": 5,
+    "unpackMs": 0,
+    "size": 190
+   },
+   {
+    "name": "planRoute",
+    "ms": 3,
+    "unpackMs": 0,
+    "size": 190
+   },
+   {
+    "name": "command",
+    "ms": 8,
+    "unpackMs": 0.4,
+    "size": 88240
+   },
+   {
+    "name": "adjacentEnemies",
+    "ms": 7,
+    "unpackMs": 0,
+    "size": 2
+   },
+   {
+    "name": "armyDetail",
+    "ms": 1,
+    "unpackMs": 0.1,
+    "size": 2411
+   },
+   {
+    "name": "townLooks",
+    "ms": 1,
+    "unpackMs": 0,
+    "size": 27777
+   },
+   {
+    "name": "roads",
+    "ms": 13,
+    "unpackMs": 0.5,
+    "size": 152142
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 14,
+    "unpackMs": 0.1,
+    "size": 46824
+   },
+   {
+    "name": "embarkOptions",
+    "ms": 16,
+    "unpackMs": 0,
+    "size": 2
+   },
+   {
+    "name": "stories",
+    "ms": 16,
+    "unpackMs": 0,
+    "size": 3060
+   },
+   {
+    "name": "advisor",
+    "ms": 19,
+    "unpackMs": 0,
+    "size": 2137
+   },
+   {
+    "name": "armies",
+    "ms": 19,
+    "unpackMs": 0,
+    "size": 4106
+   },
+   {
+    "name": "agents",
+    "ms": 20,
+    "unpackMs": 0,
+    "size": 3035
+   },
+   {
+    "name": "fog",
+    "ms": 20,
+    "unpackMs": 0,
+    "size": 737280
+   },
+   {
+    "name": "armyDetail",
+    "ms": 33,
+    "unpackMs": 0,
+    "size": 2411
+   },
+   {
+    "name": "outliner",
+    "ms": 34,
+    "unpackMs": 0,
+    "size": 18628
+   }
+  ]
+ },
+ {
+  "part": "orders",
+  "game": "late-150",
+  "name": "choose an army in the list",
+  "round": 0,
+  "ms": 39.1,
+  "settledMs": 24.9,
+  "commits": 3,
+  "drawnParts": 693,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "embarkOptions",
+    "ms": 20,
+    "unpackMs": 0,
+    "size": 2
+   },
+   {
+    "name": "armyDetail",
+    "ms": 20,
+    "unpackMs": 0,
+    "size": 1407
+   }
+  ]
+ },
+ {
+  "part": "orders",
+  "game": "late-150",
+  "name": "order: march",
+  "round": 0,
+  "ms": 76.8,
+  "settledMs": 71.6,
+  "commits": 5,
+  "drawnParts": 716,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "boardPlan",
+    "ms": 15,
+    "unpackMs": 0,
+    "size": 0
+   },
+   {
+    "name": "planRoute",
+    "ms": 5,
+    "unpackMs": 0,
+    "size": 190
+   },
+   {
+    "name": "planRoute",
+    "ms": 2,
+    "unpackMs": 0.1,
+    "size": 190
+   },
+   {
+    "name": "command",
+    "ms": 7,
+    "unpackMs": 0.4,
+    "size": 88151
+   },
+   {
+    "name": "adjacentEnemies",
+    "ms": 1,
+    "unpackMs": 0,
+    "size": 2
+   },
+   {
+    "name": "armyDetail",
+    "ms": 6,
+    "unpackMs": 0,
+    "size": 1406
+   },
+   {
+    "name": "townLooks",
+    "ms": 6,
+    "unpackMs": 0.1,
+    "size": 27777
+   },
+   {
+    "name": "roads",
+    "ms": 18,
+    "unpackMs": 0.6,
+    "size": 152142
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 18,
+    "unpackMs": 0.2,
+    "size": 46824
+   },
+   {
+    "name": "embarkOptions",
+    "ms": 21,
+    "unpackMs": 0,
+    "size": 2
+   },
+   {
+    "name": "stories",
+    "ms": 21,
+    "unpackMs": 0,
+    "size": 3060
+   },
+   {
+    "name": "advisor",
+    "ms": 21,
+    "unpackMs": 0,
+    "size": 2137
+   },
+   {
+    "name": "armies",
+    "ms": 21,
+    "unpackMs": 0,
+    "size": 4106
+   },
+   {
+    "name": "agents",
+    "ms": 21,
+    "unpackMs": 0,
+    "size": 3035
+   },
+   {
+    "name": "fog",
+    "ms": 28,
+    "unpackMs": 0,
+    "size": 737280
+   },
+   {
+    "name": "armyDetail",
+    "ms": 41,
+    "unpackMs": 0.1,
+    "size": 1406
+   },
+   {
+    "name": "outliner",
+    "ms": 41,
+    "unpackMs": 0,
+    "size": 18629
+   }
+  ]
+ }
+]

@@ -1,0 +1,797 @@
+[
+ {
+  "part": "hotseat",
+  "game": "new",
+  "name": "hand over after the first player",
+  "round": 0,
+  "ms": 212,
+  "settledMs": 655.8,
+  "commits": 24,
+  "worstTaskMs": 108,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 46,
+    "unpackMs": 1.5
+   },
+   {
+    "name": "save",
+    "ms": 244,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "offers",
+    "ms": 244,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 226,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "roads",
+    "ms": 263,
+    "unpackMs": 1.1
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 326,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "stories",
+    "ms": 226,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 226,
+    "unpackMs": 0
+   },
+   {
+    "name": "armies",
+    "ms": 226,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 228,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 228,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 283,
+    "unpackMs": 0.1
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 12.5,
+    "syncMs": 0.1
+   },
+   {
+    "op": "get",
+    "ms": 6.4,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 7.8,
+    "syncMs": 0.1
+   },
+   {
+    "op": "get",
+    "ms": 0.6,
+    "syncMs": 0.1
+   },
+   {
+    "op": "put",
+    "ms": 0.8,
+    "syncMs": 0.1,
+    "bytes": 123871
+   },
+   {
+    "op": "get",
+    "ms": 0.6,
+    "syncMs": 0
+   }
+  ]
+ },
+ {
+  "part": "hotseat",
+  "game": "new",
+  "name": "next player takes over",
+  "round": 0,
+  "ms": 20.5,
+  "settledMs": 20,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "hotseat",
+  "game": "new",
+  "name": "hand over after the second player",
+  "round": 0,
+  "ms": 712.3,
+  "settledMs": 1316.8,
+  "commits": 35,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 638,
+    "unpackMs": 1
+   },
+   {
+    "name": "addLedger",
+    "ms": 5,
+    "unpackMs": 0
+   },
+   {
+    "name": "save",
+    "ms": 83,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 83,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 77,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "roads",
+    "ms": 119,
+    "unpackMs": 0.4
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 147,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "stories",
+    "ms": 106,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "advisor",
+    "ms": 106,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "armies",
+    "ms": 106,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "agents",
+    "ms": 107,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 123,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 150,
+    "unpackMs": 0.1
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 1.9,
+    "syncMs": 0.1
+   },
+   {
+    "op": "get",
+    "ms": 0.3,
+    "syncMs": 0.1
+   },
+   {
+    "op": "get",
+    "ms": 0.2,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 0.5,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 1,
+    "syncMs": 0.1,
+    "bytes": 123871
+   },
+   {
+    "op": "put",
+    "ms": 0.8,
+    "syncMs": 0.1,
+    "bytes": 155757
+   },
+   {
+    "op": "get",
+    "ms": 9.5,
+    "syncMs": 0
+   }
+  ]
+ },
+ {
+  "part": "hotseat",
+  "game": "new",
+  "name": "next player takes over",
+  "round": 0,
+  "ms": 22.4,
+  "settledMs": 22,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "hotseat",
+  "game": "new",
+  "name": "hand over after the first player",
+  "round": 1,
+  "ms": 71.5,
+  "settledMs": 595.4,
+  "commits": 34,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 13,
+    "unpackMs": 0.8
+   },
+   {
+    "name": "save",
+    "ms": 90,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 90,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 88,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "roads",
+    "ms": 115,
+    "unpackMs": 0.6
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 115,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "stories",
+    "ms": 79,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 79,
+    "unpackMs": 0
+   },
+   {
+    "name": "armies",
+    "ms": 79,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 80,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 87,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 122,
+    "unpackMs": 0.1
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 2.9,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 0.3,
+    "syncMs": 0.1
+   },
+   {
+    "op": "get",
+    "ms": 0.6,
+    "syncMs": 0.1
+   },
+   {
+    "op": "put",
+    "ms": 0.6,
+    "syncMs": 0.1,
+    "bytes": 123871
+   },
+   {
+    "op": "get",
+    "ms": 0.5,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 0.6,
+    "syncMs": 0.2,
+    "bytes": 155757
+   },
+   {
+    "op": "put",
+    "ms": 0.6,
+    "syncMs": 0.1,
+    "bytes": 155757
+   },
+   {
+    "op": "get",
+    "ms": 0.6,
+    "syncMs": 0
+   }
+  ]
+ },
+ {
+  "part": "hotseat",
+  "game": "new",
+  "name": "next player takes over",
+  "round": 1,
+  "ms": 15.8,
+  "settledMs": 165.7,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "hotseat",
+  "game": "new",
+  "name": "hand over after the second player",
+  "round": 1,
+  "ms": 536.1,
+  "settledMs": 1121.6,
+  "commits": 37,
+  "worstTaskMs": 59,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 485,
+    "unpackMs": 2.1
+   },
+   {
+    "name": "addLedger",
+    "ms": 6,
+    "unpackMs": 0
+   },
+   {
+    "name": "save",
+    "ms": 96,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "offers",
+    "ms": 96,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 96,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "roads",
+    "ms": 156,
+    "unpackMs": 0.5
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 157,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "stories",
+    "ms": 134,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 134,
+    "unpackMs": 0
+   },
+   {
+    "name": "armies",
+    "ms": 134,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 135,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 160,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 198,
+    "unpackMs": 0
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 13,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 0.9,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 32.9,
+    "syncMs": 0.2,
+    "bytes": 123871
+   },
+   {
+    "op": "get",
+    "ms": 22.5,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 12.5,
+    "syncMs": 0.1,
+    "bytes": 155757
+   },
+   {
+    "op": "get",
+    "ms": 7.8,
+    "syncMs": 0.1
+   },
+   {
+    "op": "put",
+    "ms": 6.3,
+    "syncMs": 0.4,
+    "bytes": 155757
+   },
+   {
+    "op": "put",
+    "ms": 5.6,
+    "syncMs": 0.3,
+    "bytes": 185718
+   },
+   {
+    "op": "get",
+    "ms": 2.8,
+    "syncMs": 0.1
+   }
+  ]
+ },
+ {
+  "part": "hotseat",
+  "game": "new",
+  "name": "next player takes over",
+  "round": 1,
+  "ms": 45.3,
+  "settledMs": 294.7,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "hotseat",
+  "game": "new",
+  "name": "hand over after the first player",
+  "round": 2,
+  "ms": 98.7,
+  "settledMs": 919.8,
+  "commits": 34,
+  "worstTaskMs": 52,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 16,
+    "unpackMs": 5.8
+   },
+   {
+    "name": "save",
+    "ms": 112,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 112,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 96,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "roads",
+    "ms": 118,
+    "unpackMs": 0.9
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 119,
+    "unpackMs": 0
+   },
+   {
+    "name": "stories",
+    "ms": 78,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 78,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "armies",
+    "ms": 78,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 79,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 79,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "outliner",
+    "ms": 147,
+    "unpackMs": 0.1
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 0.6,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 0.3,
+    "syncMs": 0,
+    "bytes": 123871
+   },
+   {
+    "op": "get",
+    "ms": 0.3,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 0.3,
+    "syncMs": 0,
+    "bytes": 155757
+   },
+   {
+    "op": "get",
+    "ms": 0.4,
+    "syncMs": 0.1
+   },
+   {
+    "op": "put",
+    "ms": 0.4,
+    "syncMs": 0.1,
+    "bytes": 155757
+   },
+   {
+    "op": "get",
+    "ms": 0.5,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 0.7,
+    "syncMs": 0.2,
+    "bytes": 185718
+   },
+   {
+    "op": "put",
+    "ms": 0.6,
+    "syncMs": 0.2,
+    "bytes": 185719
+   },
+   {
+    "op": "get",
+    "ms": 0.4,
+    "syncMs": 0
+   }
+  ]
+ },
+ {
+  "part": "hotseat",
+  "game": "new",
+  "name": "next player takes over",
+  "round": 2,
+  "ms": 17.5,
+  "settledMs": 17.4,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "hotseat",
+  "game": "new",
+  "name": "hand over after the second player",
+  "round": 2,
+  "ms": 235.1,
+  "settledMs": 834.8,
+  "commits": 38,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 206,
+    "unpackMs": 0.7
+   },
+   {
+    "name": "addLedger",
+    "ms": 3,
+    "unpackMs": 0
+   },
+   {
+    "name": "save",
+    "ms": 72,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 72,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 68,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "roads",
+    "ms": 106,
+    "unpackMs": 0.3
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 106,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "stories",
+    "ms": 91,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "advisor",
+    "ms": 91,
+    "unpackMs": 0
+   },
+   {
+    "name": "armies",
+    "ms": 91,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 92,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 92,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 130,
+    "unpackMs": 0
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 0.7,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 0.4,
+    "syncMs": 0.1,
+    "bytes": 155757
+   },
+   {
+    "op": "get",
+    "ms": 0.5,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 0.3,
+    "syncMs": 0,
+    "bytes": 155757
+   },
+   {
+    "op": "get",
+    "ms": 0.4,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 0.4,
+    "syncMs": 0.1,
+    "bytes": 185718
+   },
+   {
+    "op": "get",
+    "ms": 0.4,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 0.8,
+    "syncMs": 0,
+    "bytes": 185719
+   },
+   {
+    "op": "put",
+    "ms": 1.7,
+    "syncMs": 0.6,
+    "bytes": 201527
+   },
+   {
+    "op": "get",
+    "ms": 0.6,
+    "syncMs": 0
+   }
+  ]
+ },
+ {
+  "part": "hotseat",
+  "game": "new",
+  "name": "next player takes over",
+  "round": 2,
+  "ms": 15.1,
+  "settledMs": 65.9,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": []
+ }
+]

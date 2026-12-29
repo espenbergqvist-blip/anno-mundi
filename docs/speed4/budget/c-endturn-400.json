@@ -1,0 +1,298 @@
+[
+ {
+  "part": "endturn",
+  "game": "late-400",
+  "name": "end turn: next turn shows",
+  "round": 0,
+  "ms": 682.5,
+  "settledMs": 1733.6,
+  "commits": 38,
+  "drawnParts": 2402,
+  "worstTaskMs": 69,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 661,
+    "unpackMs": 2.9,
+    "size": 159514
+   },
+   {
+    "name": "addLedger",
+    "ms": 2,
+    "unpackMs": 0.1,
+    "size": 0
+   },
+   {
+    "name": "save",
+    "ms": 290,
+    "unpackMs": 0,
+    "size": 17872670
+   },
+   {
+    "name": "offers",
+    "ms": 359,
+    "unpackMs": 0,
+    "size": 2
+   },
+   {
+    "name": "townLooks",
+    "ms": 353,
+    "unpackMs": 0.1,
+    "size": 33750
+   },
+   {
+    "name": "roads",
+    "ms": 364,
+    "unpackMs": 0.5,
+    "size": 152142
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 364,
+    "unpackMs": 0.5,
+    "size": 213530
+   },
+   {
+    "name": "stories",
+    "ms": 369,
+    "unpackMs": 0,
+    "size": 3557
+   },
+   {
+    "name": "advisor",
+    "ms": 393,
+    "unpackMs": 0.1,
+    "size": 3360
+   },
+   {
+    "name": "armies",
+    "ms": 393,
+    "unpackMs": 0.1,
+    "size": 13456
+   },
+   {
+    "name": "agents",
+    "ms": 394,
+    "unpackMs": 0,
+    "size": 1956
+   },
+   {
+    "name": "fog",
+    "ms": 395,
+    "unpackMs": 0,
+    "size": 737280
+   },
+   {
+    "name": "outliner",
+    "ms": 414,
+    "unpackMs": 0,
+    "size": 22390
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 61.3,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 6.2,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 5,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 0.8,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 1.6,
+    "syncMs": 0.5,
+    "bytes": 1398927
+   },
+   {
+    "op": "get",
+    "ms": 0.4,
+    "syncMs": 0
+   }
+  ],
+  "extra": {
+   "again": 678.9000005722046,
+   "frames": {
+    "pictures": 130,
+    "perSecond": 57.3,
+    "middleMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 83.3,
+    "over25": 3,
+    "over50": 1,
+    "workMs": 2,
+    "workWorstMs": 35.5,
+    "redraws": 38,
+    "asks": 13,
+    "draws": 107,
+    "triangles": 3400439,
+    "uniforms": 122,
+    "programs": 20,
+    "uploadsKb": 198
+   }
+  }
+ },
+ {
+  "part": "endturn",
+  "game": "late-400",
+  "name": "end turn: next turn shows",
+  "round": 1,
+  "ms": 682.5,
+  "settledMs": 1280.9,
+  "commits": 38,
+  "drawnParts": 1726,
+  "worstTaskMs": 73,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 659,
+    "unpackMs": 1.6,
+    "size": 259347
+   },
+   {
+    "name": "addLedger",
+    "ms": 2,
+    "unpackMs": 0,
+    "size": 0
+   },
+   {
+    "name": "save",
+    "ms": 280,
+    "unpackMs": 0,
+    "size": 18284302
+   },
+   {
+    "name": "offers",
+    "ms": 353,
+    "unpackMs": 0,
+    "size": 2
+   },
+   {
+    "name": "townLooks",
+    "ms": 352,
+    "unpackMs": 0.2,
+    "size": 33750
+   },
+   {
+    "name": "roads",
+    "ms": 363,
+    "unpackMs": 0.5,
+    "size": 152142
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 363,
+    "unpackMs": 0.5,
+    "size": 213530
+   },
+   {
+    "name": "stories",
+    "ms": 366,
+    "unpackMs": 0,
+    "size": 3557
+   },
+   {
+    "name": "advisor",
+    "ms": 369,
+    "unpackMs": 0,
+    "size": 3354
+   },
+   {
+    "name": "armies",
+    "ms": 369,
+    "unpackMs": 0.1,
+    "size": 14904
+   },
+   {
+    "name": "agents",
+    "ms": 369,
+    "unpackMs": 0,
+    "size": 1623
+   },
+   {
+    "name": "fog",
+    "ms": 370,
+    "unpackMs": 0,
+    "size": 737280
+   },
+   {
+    "name": "outliner",
+    "ms": 382,
+    "unpackMs": 0.1,
+    "size": 22384
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 31.4,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 7,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 4,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 2.5,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 1.3,
+    "syncMs": 0.4,
+    "bytes": 1398927
+   },
+   {
+    "op": "put",
+    "ms": 1.5,
+    "syncMs": 0.5,
+    "bytes": 1429195
+   },
+   {
+    "op": "get",
+    "ms": 0.4,
+    "syncMs": 0
+   }
+  ],
+  "extra": {
+   "again": 680.5999994277954,
+   "frames": {
+    "pictures": 105,
+    "perSecond": 58.3,
+    "middleMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 66.7,
+    "over25": 1,
+    "over50": 1,
+    "workMs": 2.1,
+    "workWorstMs": 22.3,
+    "redraws": 38,
+    "asks": 13,
+    "draws": 107,
+    "triangles": 3400176,
+    "uniforms": 123,
+    "programs": 20,
+    "uploadsKb": 199
+   }
+  }
+ }
+]

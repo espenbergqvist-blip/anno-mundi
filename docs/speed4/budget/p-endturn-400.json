@@ -1,0 +1,2395 @@
+[
+ {
+  "part": "endturn",
+  "game": "late-400",
+  "name": "end turn: next turn shows",
+  "round": 0,
+  "ms": 885.4,
+  "settledMs": 1797.7,
+  "commits": 46,
+  "worstTaskMs": 158,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 859,
+    "unpackMs": 2.5
+   },
+   {
+    "name": "addLedger",
+    "ms": 4,
+    "unpackMs": 0
+   },
+   {
+    "name": "save",
+    "ms": 294,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "offers",
+    "ms": 294,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 294,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "roads",
+    "ms": 309,
+    "unpackMs": 0.6
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 310,
+    "unpackMs": 0.5
+   },
+   {
+    "name": "stories",
+    "ms": 314,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 372,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "armies",
+    "ms": 373,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "agents",
+    "ms": 374,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 374,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 394,
+    "unpackMs": 0
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 2.5,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 16.4,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 7.8,
+    "syncMs": 0.1
+   },
+   {
+    "op": "get",
+    "ms": 6,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 2.6,
+    "syncMs": 0.5,
+    "bytes": 1398927
+   },
+   {
+    "op": "get",
+    "ms": 0.6,
+    "syncMs": 0
+   }
+  ],
+  "split": {
+   "ms": 885.2,
+   "settledMs": 1797.6,
+   "waitedFor": {
+    "worker: rules": 658.4,
+    "nothing running": 97.9,
+    "worker: computer realms": 54.5,
+    "worker: clearing memory": 25.5,
+    "page: map drawing": 12.5,
+    "worker: checking data": 7.7,
+    "worker: browser": 6.8,
+    "page: browser": 6,
+    "worker: answers": 5.6,
+    "page: sound": 2.9,
+    "page: painting": 1.8,
+    "page: React": 1.4,
+    "page: clearing memory": 1.2,
+    "worker: copying": 0.9,
+    "worker: reading data": 0.7,
+    "page: layout": 0.6,
+    "page: windows": 0.4,
+    "page: page logic": 0.3,
+    "page: copying": 0.1
+   },
+   "after": {
+    "nothing running": 429.4,
+    "worker: rules": 160.5,
+    "worker: packing": 134.5,
+    "worker: answers": 70,
+    "page: map drawing": 44.7,
+    "page: browser": 18.4,
+    "page: 2D map drawing": 15.4,
+    "page: sound": 13.6,
+    "page: painting": 7.3,
+    "page: layout": 5.6,
+    "page: React": 5,
+    "worker: copying": 2.5,
+    "worker: browser": 1.8,
+    "page: clearing memory": 1.7,
+    "worker: clearing memory": 1.4,
+    "page: windows": 0.4,
+    "page: page logic": 0.3,
+    "page: storage": 0.1
+   },
+   "page": {
+    "idle": 760,
+    "map drawing": 78.6,
+    "browser": 26.7,
+    "React": 5.6,
+    "painting": 5.5,
+    "clearing memory": 3.7,
+    "page logic": 3.5,
+    "sound": 2.9,
+    "windows": 2.3,
+    "layout": 2.2,
+    "copying": 0.4
+   },
+   "worker": {
+    "rules": 658.4,
+    "computer realms": 54.5,
+    "clearing memory": 25.5,
+    "checking data": 7.7,
+    "browser": 6.8,
+    "answers": 5.6,
+    "idle": 1.3,
+    "copying": 0.9,
+    "reading data": 0.7
+   },
+   "explainedPct": 89,
+   "workerTree": [
+    "713.8 ms  endTurn [app/src/worker.ts]",
+    "  713.7 ms  resolveTurn [app/src/worker.ts]",
+    "    696.0 ms  playTurn [ai/src/playTurn.ts]",
+    "      324.0 ms  planMilitary [ai/src/militaryAi.ts]",
+    "        299.9 ms  actOnce [ai/src/militaryAi.ts]",
+    "          202.6 ms  findPath [sim/src/military/path.ts]",
+    "            195.5 ms  searchFrom [sim/src/military/path.ts]",
+    "      157.4 ms  finish [sim/src/turn.ts]",
+    "        155.5 ms  resolveTurn$1 [sim/src/turn.ts]",
+    "          38.0 ms  evictTrespassers [sim/src/military/trespass.ts]",
+    "      85.2 ms  planAgents [ai/src/courtAi.ts]",
+    "292.5 ms  save [app/src/worker.ts]",
+    "  128.4 ms  currentHash [app/src/worker.ts]",
+    "    128.4 ms  hashState [sim/src/hash.ts]",
+    "      128.3 ms  walk [sim/src/hash.ts]",
+    "        127.6 ms  walk [sim/src/hash.ts]",
+    "          106.1 ms  walk [sim/src/hash.ts]",
+    "            59.0 ms  walk [sim/src/hash.ts]",
+    "  118.0 ms  gzipSync [~fflate/esm/browser.js]",
+    "    97.0 ms  dopt [~fflate/esm/browser.js]",
+    "      95.8 ms  dflt [~fflate/esm/browser.js]",
+    "73.1 ms  advisor [app/src/worker.ts]",
+    "  67.7 ms  pickCounsellor [app/src/advisor.ts]",
+    "    66.1 ms  characterView [app/src/workerCourt.ts]"
+   ],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     165.8
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     105.1
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     103.4
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     43.7
+    ],
+    [
+     "(unnamed) [app/src/App.tsx]",
+     43.1
+    ],
+    [
+     "rebuildTraffic [render3d/src/mapView3d.ts]",
+     34.1
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     29.9
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     25.5
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     25.3
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     24.7
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     24.6
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     23.7
+    ],
+    [
+     "(unnamed) [render3d/src/mapView3d.ts]",
+     23.7
+    ],
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     19.5
+    ],
+    [
+     "setFog [render3d/src/mapView3d.ts]",
+     19.3
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     19
+    ],
+    [
+     "performWorkOnRootViaSchedulerTask [~react-dom/cjs/react-dom-client.production.js]",
+     17.9
+    ],
+    [
+     "knownField [render/src/uncharted.ts]",
+     17.4
+    ],
+    [
+     "setPaths [render3d/src/merchants.ts]",
+     17
+    ],
+    [
+     "(unnamed) [render3d/src/merchants.ts]",
+     16
+    ],
+    [
+     "pathBetween [render3d/src/roads.ts]",
+     15.5
+    ],
+    [
+     "measureLevelsInSlices [audio/src/engine.ts]",
+     15
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     13.5
+    ],
+    [
+     "setMarkers [render3d/src/mapView3d.ts]",
+     13.5
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     13.3
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     11.7
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     11.4
+    ],
+    [
+     "placeAll [render3d/src/mapView3d.ts]",
+     9.7
+    ],
+    [
+     "update [~three/build/three.module.js]",
+     9
+    ],
+    [
+     "setTowns [render3d/src/wildlife.ts]",
+     7.3
+    ],
+    [
+     "layoutLabels [render3d/src/mapView3d.ts]",
+     7.2
+    ],
+    [
+     "landHeight [render3d/src/landform.ts]",
+     7
+    ],
+    [
+     "setup [~three/build/three.module.js]",
+     6.9
+    ],
+    [
+     "heightAt [render3d/src/heights.ts]",
+     6.8
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     6.7
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     6.5
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     6
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     6
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     6
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     5.7
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     5.7
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     5.6
+    ],
+    [
+     "sampleSmooth [render3d/src/landform.ts]",
+     5.1
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     4.5
+    ],
+    [
+     "commitHostUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     4.2
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     1091.2
+    ],
+    [
+     "endTurn [app/src/worker.ts]",
+     713.8
+    ],
+    [
+     "resolveTurn [app/src/worker.ts]",
+     713.7
+    ],
+    [
+     "playTurn [ai/src/playTurn.ts]",
+     696
+    ],
+    [
+     "planMilitary [ai/src/militaryAi.ts]",
+     324
+    ],
+    [
+     "actOnce [ai/src/militaryAi.ts]",
+     299.9
+    ],
+    [
+     "save [app/src/worker.ts]",
+     292.5
+    ],
+    [
+     "findPath [sim/src/military/path.ts]",
+     228.9
+    ],
+    [
+     "searchFrom [sim/src/military/path.ts]",
+     219.2
+    ],
+    [
+     "finish [sim/src/turn.ts]",
+     157.4
+    ],
+    [
+     "resolveTurn$1 [sim/src/turn.ts]",
+     155.5
+    ],
+    [
+     "hashState [sim/src/hash.ts]",
+     128.4
+    ],
+    [
+     "currentHash [app/src/worker.ts]",
+     128.4
+    ],
+    [
+     "walk [sim/src/hash.ts]",
+     128.3
+    ],
+    [
+     "gzipSync [~fflate/esm/browser.js]",
+     118
+    ],
+    [
+     "dopt [~fflate/esm/browser.js]",
+     97
+    ],
+    [
+     "applyCommandsStep [sim/src/turn.ts]",
+     96.7
+    ],
+    [
+     "dflt [~fflate/esm/browser.js]",
+     95.8
+    ],
+    [
+     "planAgents [ai/src/courtAi.ts]",
+     85.2
+    ],
+    [
+     "advisor [app/src/worker.ts]",
+     73.1
+    ],
+    [
+     "rememberedIndex [sim/src/indexes.ts]",
+     70
+    ],
+    [
+     "characterView [app/src/workerCourt.ts]",
+     67.9
+    ],
+    [
+     "pickCounsellor [app/src/advisor.ts]",
+     67.7
+    ],
+    [
+     "issue [ai/src/militaryAi.ts]",
+     65.6
+    ],
+    [
+     "(unnamed) [sim/src/military/movement.ts]",
+     62.5
+    ],
+    [
+     "sortedIds [sim/src/util/sortedIds.ts]",
+     60.3
+    ],
+    [
+     "(unnamed) [sim/src/indexes.ts]",
+     50.5
+    ],
+    [
+     "blocked [sim/src/military/path.ts]",
+     39.6
+    ],
+    [
+     "pop [sim/src/military/path.ts]",
+     38.9
+    ],
+    [
+     "evictTrespassers [sim/src/military/trespass.ts]",
+     38
+    ],
+    [
+     "feedText [sim/src/hash.ts]",
+     36
+    ],
+    [
+     "planCourt [ai/src/courtAi.ts]",
+     33.7
+    ],
+    [
+     "nearestOpenTile [sim/src/military/trespass.ts]",
+     33.6
+    ],
+    [
+     "moveArmy [sim/src/military/armyCommands.ts]",
+     31.1
+    ],
+    [
+     "attack [ai/src/militaryAi.ts]",
+     30.3
+    ],
+    [
+     "afterBattle [sim/src/characters/posts.ts]",
+     24.9
+    ],
+    [
+     "winChance [ai/src/militaryAi.ts]",
+     24.3
+    ],
+    [
+     "previewBattle [sim/src/battle/preview.ts]",
+     23.7
+    ],
+    [
+     "decideFleets [ai/src/fleetAi.ts]",
+     23.3
+    ],
+    [
+     "resolveStories [sim/src/events/story.ts]",
+     23.1
+    ],
+    [
+     "people [ai/src/courtAi.ts]",
+     22.5
+    ],
+    [
+     "settlementIncomeYear [sim/src/economy/formulas.ts]",
+     22.2
+    ],
+    [
+     "setCharacter [sim/src/characters/posts.ts]",
+     21.4
+    ],
+    [
+     "applyChoice [sim/src/events/story.ts]",
+     21.3
+    ],
+    [
+     "charactersOf [sim/src/indexes.ts]",
+     21
+    ]
+   ]
+  },
+  "extra": {
+   "again": 882.1000003814697,
+   "frames": {
+    "pictures": 174,
+    "perSecond": 57.3,
+    "middleMs": 16.7,
+    "p95Ms": 16.7,
+    "worstMs": 150,
+    "over25": 1,
+    "over50": 1,
+    "workMs": 2.6,
+    "workWorstMs": 158.3,
+    "redraws": 46,
+    "asks": 13
+   }
+  }
+ },
+ {
+  "part": "endturn",
+  "game": "late-400",
+  "name": "end turn: next turn shows",
+  "round": 1,
+  "ms": 811.4,
+  "settledMs": 1430.3,
+  "commits": 43,
+  "worstTaskMs": 108,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 789,
+    "unpackMs": 1.8
+   },
+   {
+    "name": "addLedger",
+    "ms": 2,
+    "unpackMs": 0
+   },
+   {
+    "name": "save",
+    "ms": 297,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 298,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 297,
+    "unpackMs": 0
+   },
+   {
+    "name": "roads",
+    "ms": 309,
+    "unpackMs": 0.4
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 310,
+    "unpackMs": 0.4
+   },
+   {
+    "name": "stories",
+    "ms": 313,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 360,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "armies",
+    "ms": 360,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "agents",
+    "ms": 361,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 363,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 376,
+    "unpackMs": 0.1
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 1.5,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 12.9,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 5.6,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 1.7,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 2,
+    "syncMs": 0.4,
+    "bytes": 1398927
+   },
+   {
+    "op": "put",
+    "ms": 1.3,
+    "syncMs": 0.4,
+    "bytes": 1429195
+   },
+   {
+    "op": "get",
+    "ms": 0.5,
+    "syncMs": 0
+   }
+  ],
+  "split": {
+   "ms": 811.3,
+   "settledMs": 1430.3,
+   "waitedFor": {
+    "worker: rules": 663.2,
+    "worker: computer realms": 50,
+    "nothing running": 48.3,
+    "worker: clearing memory": 13.4,
+    "page: map drawing": 8.1,
+    "worker: answers": 6.3,
+    "worker: browser": 6,
+    "page: browser": 4.7,
+    "page: page logic": 3.4,
+    "worker: checking data": 3.1,
+    "page: windows": 1.5,
+    "worker: copying": 1.4,
+    "page: React": 0.9,
+    "worker: reading data": 0.3,
+    "page: painting": 0.3,
+    "page: sound": 0.1,
+    "page: layout": 0.1,
+    "page: clearing memory": 0.1
+   },
+   "after": {
+    "nothing running": 195.5,
+    "worker: rules": 147.4,
+    "worker: packing": 142.6,
+    "worker: answers": 60.7,
+    "page: map drawing": 37,
+    "page: page logic": 11.9,
+    "page: browser": 6.5,
+    "page: painting": 5.8,
+    "page: layout": 3.8,
+    "page: React": 2.5,
+    "page: clearing memory": 1.8,
+    "worker: copying": 1.6,
+    "worker: browser": 0.9,
+    "worker: clearing memory": 0.5,
+    "page: windows": 0.4
+   },
+   "page": {
+    "idle": 693.7,
+    "map drawing": 86.7,
+    "browser": 15.2,
+    "page logic": 4.7,
+    "painting": 4.6,
+    "clearing memory": 3.5,
+    "layout": 3.4,
+    "React": 2.8,
+    "windows": 2.3,
+    "sound": 0.2,
+    "copying": 0.1
+   },
+   "worker": {
+    "rules": 663.2,
+    "computer realms": 50,
+    "clearing memory": 13.4,
+    "idle": 8,
+    "answers": 6.3,
+    "browser": 6,
+    "checking data": 3.1,
+    "copying": 1.4,
+    "reading data": 0.3
+   },
+   "explainedPct": 94,
+   "workerTree": [
+    "708.9 ms  endTurn [app/src/worker.ts]",
+    "  708.9 ms  resolveTurn [app/src/worker.ts]",
+    "    692.1 ms  playTurn [ai/src/playTurn.ts]",
+    "      311.7 ms  finish [sim/src/turn.ts]",
+    "        309.8 ms  resolveTurn$1 [sim/src/turn.ts]",
+    "          96.9 ms  yearlyLife [sim/src/characters/life.ts]",
+    "            39.2 ms  runTriggers [sim/src/characters/traits.ts]",
+    "          42.2 ms  evictTrespassers [sim/src/military/trespass.ts]",
+    "            35.2 ms  nearestOpenTile [sim/src/military/trespass.ts]",
+    "          35.2 ms  yearlyConversion [sim/src/religion/religion.ts]",
+    "            29.8 ms  faithPressure [sim/src/religion/religion.ts]",
+    "      179.7 ms  planMilitary [ai/src/militaryAi.ts]",
+    "        154.0 ms  actOnce [ai/src/militaryAi.ts]",
+    "          60.6 ms  findPath [sim/src/military/path.ts]",
+    "            55.0 ms  searchFrom [sim/src/military/path.ts]",
+    "          31.7 ms  issue [ai/src/militaryAi.ts]",
+    "            31.6 ms  applyCommandsStep [sim/src/turn.ts]",
+    "      62.3 ms  planAgents [ai/src/courtAi.ts]",
+    "      40.0 ms  planCourt [ai/src/courtAi.ts]",
+    "        37.1 ms  people [ai/src/courtAi.ts]",
+    "          35.5 ms  charactersOf [sim/src/indexes.ts]",
+    "            34.5 ms  rememberedIndex [sim/src/indexes.ts]",
+    "296.2 ms  save [app/src/worker.ts]",
+    "  126.4 ms  gzipSync [~fflate/esm/browser.js]",
+    "    106.3 ms  dopt [~fflate/esm/browser.js]",
+    "      105.4 ms  dflt [~fflate/esm/browser.js]",
+    "  124.5 ms  currentHash [app/src/worker.ts]",
+    "    124.4 ms  hashState [sim/src/hash.ts]",
+    "      124.4 ms  walk [sim/src/hash.ts]",
+    "        122.2 ms  walk [sim/src/hash.ts]",
+    "          103.3 ms  walk [sim/src/hash.ts]",
+    "            56.7 ms  walk [sim/src/hash.ts]",
+    "58.6 ms  advisor [app/src/worker.ts]",
+    "  55.1 ms  pickCounsellor [app/src/advisor.ts]",
+    "    53.1 ms  characterView [app/src/workerCourt.ts]",
+    "      28.7 ms  sortedIds [sim/src/util/sortedIds.ts]"
+   ],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     152.4
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     77.1
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     75.2
+    ],
+    [
+     "(unnamed) [app/src/App.tsx]",
+     34.1
+    ],
+    [
+     "rebuildTraffic [render3d/src/mapView3d.ts]",
+     33.8
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     30.2
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     24.5
+    ],
+    [
+     "(unnamed) [render3d/src/mapView3d.ts]",
+     23.8
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     18.7
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     18.5
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     18.4
+    ],
+    [
+     "setPaths [render3d/src/merchants.ts]",
+     16.9
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     16.1
+    ],
+    [
+     "pathBetween [render3d/src/roads.ts]",
+     15.6
+    ],
+    [
+     "(unnamed) [render3d/src/merchants.ts]",
+     15.4
+    ],
+    [
+     "placeAll [render3d/src/mapView3d.ts]",
+     15
+    ],
+    [
+     "layoutLabels [render3d/src/mapView3d.ts]",
+     14.2
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     14.2
+    ],
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     12.4
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     11.9
+    ],
+    [
+     "performWorkOnRootViaSchedulerTask [~react-dom/cjs/react-dom-client.production.js]",
+     11.1
+    ],
+    [
+     "setMarkers [render3d/src/mapView3d.ts]",
+     10.2
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     9.3
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     8.8
+    ],
+    [
+     "performUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     8.6
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     8.6
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     7.4
+    ],
+    [
+     "setTowns [render3d/src/wildlife.ts]",
+     7.4
+    ],
+    [
+     "update [~three/build/three.module.js]",
+     6.7
+    ],
+    [
+     "landHeight [render3d/src/landform.ts]",
+     6.1
+    ],
+    [
+     "heightAt [render3d/src/heights.ts]",
+     5.4
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     4.4
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     4.2
+    ],
+    [
+     "project [render3d/src/mapView3d.ts]",
+     3.9
+    ],
+    [
+     "manageChunks [render3d/src/mapView3d.ts]",
+     3.8
+    ],
+    [
+     "place [render3d/src/townSigns.ts]",
+     3.8
+    ],
+    [
+     "(unnamed) [render3d/src/townSigns.ts]",
+     3.7
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     3.6
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     3.5
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     3.5
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     3.5
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     3.4
+    ],
+    [
+     "setup [~three/build/three.module.js]",
+     3.4
+    ],
+    [
+     "sampleSmooth [render3d/src/landform.ts]",
+     3.4
+    ],
+    [
+     "summaryLines [app/src/App.tsx]",
+     3.4
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     1073
+    ],
+    [
+     "resolveTurn [app/src/worker.ts]",
+     708.9
+    ],
+    [
+     "endTurn [app/src/worker.ts]",
+     708.9
+    ],
+    [
+     "playTurn [ai/src/playTurn.ts]",
+     692.1
+    ],
+    [
+     "finish [sim/src/turn.ts]",
+     311.7
+    ],
+    [
+     "resolveTurn$1 [sim/src/turn.ts]",
+     309.8
+    ],
+    [
+     "save [app/src/worker.ts]",
+     296.2
+    ],
+    [
+     "planMilitary [ai/src/militaryAi.ts]",
+     179.7
+    ],
+    [
+     "actOnce [ai/src/militaryAi.ts]",
+     154
+    ],
+    [
+     "gzipSync [~fflate/esm/browser.js]",
+     126.4
+    ],
+    [
+     "currentHash [app/src/worker.ts]",
+     124.5
+    ],
+    [
+     "walk [sim/src/hash.ts]",
+     124.4
+    ],
+    [
+     "hashState [sim/src/hash.ts]",
+     124.4
+    ],
+    [
+     "dopt [~fflate/esm/browser.js]",
+     106.3
+    ],
+    [
+     "dflt [~fflate/esm/browser.js]",
+     105.4
+    ],
+    [
+     "applyCommandsStep [sim/src/turn.ts]",
+     101.7
+    ],
+    [
+     "yearlyLife [sim/src/characters/life.ts]",
+     96.9
+    ],
+    [
+     "findPath [sim/src/military/path.ts]",
+     88.4
+    ],
+    [
+     "searchFrom [sim/src/military/path.ts]",
+     81
+    ],
+    [
+     "rememberedIndex [sim/src/indexes.ts]",
+     80.8
+    ],
+    [
+     "sortedIds [sim/src/util/sortedIds.ts]",
+     77.6
+    ],
+    [
+     "issue [ai/src/militaryAi.ts]",
+     71.8
+    ],
+    [
+     "(unnamed) [sim/src/indexes.ts]",
+     66.4
+    ],
+    [
+     "planAgents [ai/src/courtAi.ts]",
+     62.3
+    ],
+    [
+     "advisor [app/src/worker.ts]",
+     58.6
+    ],
+    [
+     "pickCounsellor [app/src/advisor.ts]",
+     55.1
+    ],
+    [
+     "characterView [app/src/workerCourt.ts]",
+     55
+    ],
+    [
+     "runTriggers [sim/src/characters/traits.ts]",
+     45
+    ],
+    [
+     "evictTrespassers [sim/src/military/trespass.ts]",
+     42.2
+    ],
+    [
+     "charactersOf [sim/src/indexes.ts]",
+     40.6
+    ],
+    [
+     "planCourt [ai/src/courtAi.ts]",
+     40
+    ],
+    [
+     "remembered [sim/src/util/verify.ts]",
+     37.5
+    ],
+    [
+     "people [ai/src/courtAi.ts]",
+     37.1
+    ],
+    [
+     "yearlyConversion [sim/src/religion/religion.ts]",
+     35.2
+    ],
+    [
+     "nearestOpenTile [sim/src/military/trespass.ts]",
+     35.2
+    ],
+    [
+     "feedText [sim/src/hash.ts]",
+     34
+    ],
+    [
+     "afterBattle [sim/src/characters/posts.ts]",
+     32.5
+    ],
+    [
+     "faithPressure [sim/src/religion/religion.ts]",
+     29.8
+    ],
+    [
+     "allowedFor [sim/src/characters/traits.ts]",
+     29.2
+    ],
+    [
+     "setCharacter [sim/src/characters/posts.ts]",
+     29
+    ],
+    [
+     "moveArmy [sim/src/military/armyCommands.ts]",
+     28.1
+    ],
+    [
+     "apply [sim/src/turn.ts]",
+     27.3
+    ],
+    [
+     "attack [ai/src/militaryAi.ts]",
+     27
+    ],
+    [
+     "stableIds [sim/src/util/sortedIds.ts]",
+     26.4
+    ],
+    [
+     "yearlyTech [sim/src/tech/tech.ts]",
+     26.2
+    ]
+   ]
+  },
+  "extra": {
+   "again": 809.2999992370605,
+   "frames": {
+    "pictures": 141,
+    "perSecond": 57.5,
+    "middleMs": 16.7,
+    "p95Ms": 16.7,
+    "worstMs": 116.7,
+    "over25": 1,
+    "over50": 1,
+    "workMs": 1.9,
+    "workWorstMs": 20.8,
+    "redraws": 43,
+    "asks": 13
+   }
+  }
+ },
+ {
+  "part": "endturn",
+  "game": "late-400",
+  "name": "end turn: next turn shows",
+  "round": 2,
+  "ms": 650.5,
+  "settledMs": 1264.5,
+  "commits": 44,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 639,
+    "unpackMs": 0.7
+   },
+   {
+    "name": "addLedger",
+    "ms": 0,
+    "unpackMs": 0
+   },
+   {
+    "name": "save",
+    "ms": 342,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 342,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 341,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "roads",
+    "ms": 355,
+    "unpackMs": 0.5
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 356,
+    "unpackMs": 0.5
+   },
+   {
+    "name": "stories",
+    "ms": 359,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 418,
+    "unpackMs": 0
+   },
+   {
+    "name": "armies",
+    "ms": 419,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 421,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 421,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 433,
+    "unpackMs": 0
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 1.2,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 14.4,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 7.7,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 5.1,
+    "syncMs": 0.7,
+    "bytes": 1398927
+   },
+   {
+    "op": "get",
+    "ms": 0.9,
+    "syncMs": 0.1
+   },
+   {
+    "op": "put",
+    "ms": 2.3,
+    "syncMs": 0.4,
+    "bytes": 1429195
+   },
+   {
+    "op": "put",
+    "ms": 2.9,
+    "syncMs": 0.5,
+    "bytes": 1453229
+   },
+   {
+    "op": "get",
+    "ms": 0.7,
+    "syncMs": 0.1
+   }
+  ],
+  "split": {
+   "ms": 650.5,
+   "settledMs": 1264.6,
+   "waitedFor": {
+    "worker: rules": 505.5,
+    "nothing running": 62,
+    "worker: computer realms": 46.4,
+    "worker: clearing memory": 9.9,
+    "page: map drawing": 5.3,
+    "worker: answers": 5.2,
+    "worker: browser": 4.1,
+    "page: page logic": 3,
+    "page: browser": 2.7,
+    "worker: checking data": 2.5,
+    "page: React": 1.4,
+    "worker: copying": 1,
+    "page: painting": 0.7,
+    "page: windows": 0.5,
+    "page: layout": 0.1,
+    "page: sound": 0.1
+   },
+   "after": {
+    "worker: rules": 187.8,
+    "nothing running": 150.1,
+    "worker: packing": 146.4,
+    "worker: answers": 76.6,
+    "page: map drawing": 18.1,
+    "page: page logic": 10,
+    "page: painting": 6.1,
+    "worker: browser": 5,
+    "page: browser": 4.4,
+    "page: layout": 3.4,
+    "worker: copying": 2.6,
+    "page: React": 2,
+    "worker: clearing memory": 0.6,
+    "page: windows": 0.4,
+    "page: copying": 0.2,
+    "page: sound": 0.1
+   },
+   "page": {
+    "idle": 556.1,
+    "map drawing": 67.8,
+    "browser": 12.7,
+    "painting": 4.2,
+    "React": 3.8,
+    "page logic": 3.6,
+    "clearing memory": 3.6,
+    "layout": 1.9,
+    "windows": 1.2,
+    "sound": 0.1,
+    "copying": 0.1
+   },
+   "worker": {
+    "rules": 505.5,
+    "computer realms": 46.4,
+    "clearing memory": 9.9,
+    "answers": 5.2,
+    "browser": 4.1,
+    "idle": 3,
+    "checking data": 2.5,
+    "copying": 1
+   },
+   "explainedPct": 90,
+   "workerTree": [
+    "552.0 ms  endTurn [app/src/worker.ts]",
+    "  552.0 ms  resolveTurn [app/src/worker.ts]",
+    "    535.9 ms  playTurn [ai/src/playTurn.ts]",
+    "      201.6 ms  planMilitary [ai/src/militaryAi.ts]",
+    "        165.8 ms  actOnce [ai/src/militaryAi.ts]",
+    "          78.6 ms  findPath [sim/src/military/path.ts]",
+    "          28.7 ms  attack [ai/src/militaryAi.ts]",
+    "            28.5 ms  applyCommandsStep [sim/src/turn.ts]",
+    "          26.5 ms  applyCommandsStep [sim/src/turn.ts]",
+    "      129.7 ms  finish [sim/src/turn.ts]",
+    "        128.1 ms  resolveTurn$1 [sim/src/turn.ts]",
+    "          37.4 ms  evictTrespassers [sim/src/military/trespass.ts]",
+    "            27.7 ms  nearestOpenTile [sim/src/military/trespass.ts]",
+    "      64.1 ms  planAgents [ai/src/courtAi.ts]",
+    "      45.3 ms  planCourt [ai/src/courtAi.ts]",
+    "        37.4 ms  people [ai/src/courtAi.ts]",
+    "          35.5 ms  charactersOf [sim/src/indexes.ts]",
+    "            32.1 ms  rememberedIndex [sim/src/indexes.ts]",
+    "      28.8 ms  apply [sim/src/turn.ts]",
+    "        28.7 ms  applyCommandsStep [sim/src/turn.ts]",
+    "336.9 ms  save [app/src/worker.ts]",
+    "  157.1 ms  currentHash [app/src/worker.ts]",
+    "    157.1 ms  hashState [sim/src/hash.ts]",
+    "      157.1 ms  walk [sim/src/hash.ts]",
+    "        155.7 ms  walk [sim/src/hash.ts]",
+    "          129.6 ms  walk [sim/src/hash.ts]",
+    "            76.0 ms  walk [sim/src/hash.ts]",
+    "  125.2 ms  gzipSync [~fflate/esm/browser.js]",
+    "    104.3 ms  dopt [~fflate/esm/browser.js]",
+    "70.7 ms  advisor [app/src/worker.ts]",
+    "  66.3 ms  characterView [app/src/workerCourt.ts]",
+    "    30.8 ms  sortedIds [sim/src/util/sortedIds.ts]"
+   ],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     136.4
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     70
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     69
+    ],
+    [
+     "rebuildTraffic [render3d/src/mapView3d.ts]",
+     33.6
+    ],
+    [
+     "(unnamed) [app/src/App.tsx]",
+     32.8
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     27.5
+    ],
+    [
+     "(unnamed) [render3d/src/mapView3d.ts]",
+     22.2
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     21.3
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     17.5
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     17.5
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     17.1
+    ],
+    [
+     "setPaths [render3d/src/merchants.ts]",
+     17.1
+    ],
+    [
+     "(unnamed) [render3d/src/merchants.ts]",
+     16.2
+    ],
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     15.5
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     15.5
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     14.7
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     14.2
+    ],
+    [
+     "pathBetween [render3d/src/roads.ts]",
+     13.6
+    ],
+    [
+     "performWorkOnRootViaSchedulerTask [~react-dom/cjs/react-dom-client.production.js]",
+     13.6
+    ],
+    [
+     "setMarkers [render3d/src/mapView3d.ts]",
+     12.4
+    ],
+    [
+     "placeAll [render3d/src/mapView3d.ts]",
+     12
+    ],
+    [
+     "layoutLabels [render3d/src/mapView3d.ts]",
+     11
+    ],
+    [
+     "performUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     10.9
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     10.9
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     10.9
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     9.8
+    ],
+    [
+     "setTowns [render3d/src/wildlife.ts]",
+     8.8
+    ],
+    [
+     "landHeight [render3d/src/landform.ts]",
+     7.8
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     7.7
+    ],
+    [
+     "heightAt [render3d/src/heights.ts]",
+     6.9
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     6.5
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     6.2
+    ],
+    [
+     "update [~three/build/three.module.js]",
+     6
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     5.1
+    ],
+    [
+     "sampleSmooth [render3d/src/landform.ts]",
+     5
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     4.6
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     4.6
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     4.6
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     4.3
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     4.3
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     4.3
+    ],
+    [
+     "commitHostUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     3.8
+    ],
+    [
+     "place [render3d/src/townSigns.ts]",
+     3.8
+    ],
+    [
+     "(unnamed) [render3d/src/townSigns.ts]",
+     3.6
+    ],
+    [
+     "setup [~three/build/three.module.js]",
+     3.6
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     971.1
+    ],
+    [
+     "resolveTurn [app/src/worker.ts]",
+     552
+    ],
+    [
+     "endTurn [app/src/worker.ts]",
+     552
+    ],
+    [
+     "playTurn [ai/src/playTurn.ts]",
+     535.9
+    ],
+    [
+     "save [app/src/worker.ts]",
+     336.9
+    ],
+    [
+     "planMilitary [ai/src/militaryAi.ts]",
+     201.6
+    ],
+    [
+     "actOnce [ai/src/militaryAi.ts]",
+     165.8
+    ],
+    [
+     "walk [sim/src/hash.ts]",
+     157.3
+    ],
+    [
+     "hashState [sim/src/hash.ts]",
+     157.1
+    ],
+    [
+     "currentHash [app/src/worker.ts]",
+     157.1
+    ],
+    [
+     "finish [sim/src/turn.ts]",
+     129.7
+    ],
+    [
+     "resolveTurn$1 [sim/src/turn.ts]",
+     128.1
+    ],
+    [
+     "gzipSync [~fflate/esm/browser.js]",
+     125.2
+    ],
+    [
+     "applyCommandsStep [sim/src/turn.ts]",
+     120
+    ],
+    [
+     "dopt [~fflate/esm/browser.js]",
+     104.3
+    ],
+    [
+     "findPath [sim/src/military/path.ts]",
+     100.9
+    ],
+    [
+     "remembered [sim/src/util/verify.ts]",
+     80.1
+    ],
+    [
+     "(unnamed) [sim/src/indexes.ts]",
+     71.9
+    ],
+    [
+     "advisor [app/src/worker.ts]",
+     70.7
+    ],
+    [
+     "rememberedIndex [sim/src/indexes.ts]",
+     68.8
+    ],
+    [
+     "characterView [app/src/workerCourt.ts]",
+     66.3
+    ],
+    [
+     "planAgents [ai/src/courtAi.ts]",
+     64.1
+    ],
+    [
+     "sortedIds [sim/src/util/sortedIds.ts]",
+     63
+    ],
+    [
+     "charactersOf [sim/src/indexes.ts]",
+     45.9
+    ],
+    [
+     "planCourt [ai/src/courtAi.ts]",
+     45.3
+    ],
+    [
+     "afterBattle [sim/src/characters/posts.ts]",
+     38.4
+    ],
+    [
+     "feedText [sim/src/hash.ts]",
+     38.1
+    ],
+    [
+     "people [ai/src/courtAi.ts]",
+     37.4
+    ],
+    [
+     "evictTrespassers [sim/src/military/trespass.ts]",
+     37.4
+    ],
+    [
+     "setCharacter [sim/src/characters/posts.ts]",
+     34.7
+    ],
+    [
+     "stableIds [sim/src/util/sortedIds.ts]",
+     28.9
+    ],
+    [
+     "apply [sim/src/turn.ts]",
+     28.8
+    ],
+    [
+     "attack [ai/src/militaryAi.ts]",
+     28.7
+    ],
+    [
+     "nearestOpenTile [sim/src/military/trespass.ts]",
+     27.7
+    ],
+    [
+     "moveArmy [sim/src/military/armyCommands.ts]",
+     25.2
+    ],
+    [
+     "decideDiplomacy [ai/src/diplomacyAi.ts]",
+     23.8
+    ],
+    [
+     "strToU8 [~fflate/esm/browser.js]",
+     21.1
+    ],
+    [
+     "destination [ai/src/courtAi.ts]",
+     19.5
+    ],
+    [
+     "applyDeal [sim/src/diplomacy/deals.ts]",
+     19.4
+    ],
+    [
+     "applyCommand [sim/src/commands.ts]",
+     19.3
+    ],
+    [
+     "applyCombatCommand [sim/src/military/combat.ts]",
+     19.2
+    ],
+    [
+     "(unnamed) [sim/src/military/trespass.ts]",
+     18.2
+    ],
+    [
+     "winChance [ai/src/militaryAi.ts]",
+     17.7
+    ],
+    [
+     "previewBattle [sim/src/battle/preview.ts]",
+     17.5
+    ],
+    [
+     "feed [sim/src/hash.ts]",
+     17.3
+    ]
+   ]
+  },
+  "extra": {
+   "again": 647.3999996185303,
+   "frames": {
+    "pictures": 130,
+    "perSecond": 57.8,
+    "middleMs": 16.7,
+    "p95Ms": 16.7,
+    "worstMs": 100,
+    "over25": 1,
+    "over50": 1,
+    "workMs": 1.8,
+    "workWorstMs": 20.5,
+    "redraws": 44,
+    "asks": 13
+   }
+  }
+ },
+ {
+  "part": "endturn",
+  "game": "late-400",
+  "name": "end turn: next turn shows",
+  "round": 3,
+  "ms": 810.4,
+  "settledMs": 1427.2,
+  "commits": 44,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 786,
+    "unpackMs": 1.7
+   },
+   {
+    "name": "addLedger",
+    "ms": 3,
+    "unpackMs": 0
+   },
+   {
+    "name": "save",
+    "ms": 319,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 320,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 316,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "roads",
+    "ms": 329,
+    "unpackMs": 0.6
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 331,
+    "unpackMs": 0.5
+   },
+   {
+    "name": "stories",
+    "ms": 336,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 399,
+    "unpackMs": 0
+   },
+   {
+    "name": "armies",
+    "ms": 400,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 401,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 401,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 418,
+    "unpackMs": 0.2
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 1.5,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 13.8,
+    "syncMs": 0.1
+   },
+   {
+    "op": "put",
+    "ms": 6.5,
+    "syncMs": 0.4,
+    "bytes": 1398927
+   },
+   {
+    "op": "get",
+    "ms": 5.7,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 5.9,
+    "syncMs": 0.4,
+    "bytes": 1429195
+   },
+   {
+    "op": "get",
+    "ms": 1.4,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 1.5,
+    "syncMs": 0.4,
+    "bytes": 1453229
+   },
+   {
+    "op": "put",
+    "ms": 3.8,
+    "syncMs": 0.5,
+    "bytes": 1478312
+   },
+   {
+    "op": "get",
+    "ms": 1,
+    "syncMs": 0.1
+   }
+  ],
+  "split": {
+   "ms": 810.5,
+   "settledMs": 1427.3,
+   "waitedFor": {
+    "worker: rules": 636.2,
+    "nothing running": 72.3,
+    "worker: computer realms": 48.7,
+    "worker: clearing memory": 12.3,
+    "page: map drawing": 9.9,
+    "worker: browser": 7.3,
+    "page: browser": 6,
+    "page: page logic": 5.9,
+    "worker: answers": 5,
+    "page: React": 2.5,
+    "worker: checking data": 1.4,
+    "worker: copying": 1.3,
+    "page: painting": 0.5,
+    "page: windows": 0.5,
+    "page: layout": 0.4,
+    "page: copying": 0.2
+   },
+   "after": {
+    "worker: rules": 153.5,
+    "worker: packing": 153.1,
+    "nothing running": 149.3,
+    "worker: answers": 84.4,
+    "page: map drawing": 35,
+    "page: page logic": 11.3,
+    "page: browser": 7.5,
+    "page: painting": 6.6,
+    "page: layout": 5.3,
+    "worker: copying": 3.8,
+    "page: React": 2.3,
+    "page: clearing memory": 2,
+    "worker: browser": 1.2,
+    "worker: clearing memory": 0.9,
+    "page: windows": 0.5,
+    "page: storage": 0.1,
+    "page: copying": 0.1
+   },
+   "page": {
+    "idle": 688.3,
+    "map drawing": 84.7,
+    "browser": 17.4,
+    "page logic": 6.1,
+    "painting": 5.9,
+    "React": 5.4,
+    "layout": 3.8,
+    "clearing memory": 2.8,
+    "windows": 1.1,
+    "copying": 0.5,
+    "sound": 0.2
+   },
+   "worker": {
+    "rules": 636.2,
+    "computer realms": 48.7,
+    "clearing memory": 12.3,
+    "idle": 11.4,
+    "browser": 7.3,
+    "answers": 5,
+    "checking data": 1.4,
+    "copying": 1.3
+   },
+   "explainedPct": 91,
+   "workerTree": [
+    "678.2 ms  endTurn [app/src/worker.ts]",
+    "  678.2 ms  resolveTurn [app/src/worker.ts]",
+    "    663.3 ms  playTurn [ai/src/playTurn.ts]",
+    "      285.0 ms  finish [sim/src/turn.ts]",
+    "        283.6 ms  resolveTurn$1 [sim/src/turn.ts]",
+    "          98.0 ms  yearlyLife [sim/src/characters/life.ts]",
+    "            37.6 ms  runTriggers [sim/src/characters/traits.ts]",
+    "          40.2 ms  evictTrespassers [sim/src/military/trespass.ts]",
+    "            30.3 ms  nearestOpenTile [sim/src/military/trespass.ts]",
+    "      190.3 ms  planMilitary [ai/src/militaryAi.ts]",
+    "        158.8 ms  actOnce [ai/src/militaryAi.ts]",
+    "          56.2 ms  findPath [sim/src/military/path.ts]",
+    "          48.6 ms  issue [ai/src/militaryAi.ts]",
+    "            48.1 ms  applyCommandsStep [sim/src/turn.ts]",
+    "      60.6 ms  planAgents [ai/src/courtAi.ts]",
+    "      42.2 ms  planCourt [ai/src/courtAi.ts]",
+    "        38.8 ms  people [ai/src/courtAi.ts]",
+    "          37.5 ms  charactersOf [sim/src/indexes.ts]",
+    "            33.3 ms  rememberedIndex [sim/src/indexes.ts]",
+    "317.1 ms  save [app/src/worker.ts]",
+    "  131.6 ms  gzipSync [~fflate/esm/browser.js]",
+    "    110.9 ms  dopt [~fflate/esm/browser.js]",
+    "  127.8 ms  currentHash [app/src/worker.ts]",
+    "    127.8 ms  hashState [sim/src/hash.ts]",
+    "      127.8 ms  walk [sim/src/hash.ts]",
+    "        125.5 ms  walk [sim/src/hash.ts]",
+    "          105.3 ms  walk [sim/src/hash.ts]",
+    "            60.1 ms  walk [sim/src/hash.ts]",
+    "78.1 ms  advisor [app/src/worker.ts]",
+    "  74.5 ms  pickCounsellor [app/src/advisor.ts]",
+    "    71.8 ms  characterView [app/src/workerCourt.ts]",
+    "      30.9 ms  sortedIds [sim/src/util/sortedIds.ts]"
+   ],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     145.3
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     84.2
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     82.5
+    ],
+    [
+     "(unnamed) [app/src/App.tsx]",
+     37.6
+    ],
+    [
+     "rebuildTraffic [render3d/src/mapView3d.ts]",
+     34.7
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     34.1
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     25.1
+    ],
+    [
+     "(unnamed) [render3d/src/mapView3d.ts]",
+     22.6
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     20.1
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     20
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     20
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     17.5
+    ],
+    [
+     "setPaths [render3d/src/merchants.ts]",
+     17.2
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     16.9
+    ],
+    [
+     "(unnamed) [render3d/src/merchants.ts]",
+     16.3
+    ],
+    [
+     "pathBetween [render3d/src/roads.ts]",
+     15.8
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     14
+    ],
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     13.9
+    ],
+    [
+     "performWorkOnRootViaSchedulerTask [~react-dom/cjs/react-dom-client.production.js]",
+     12.8
+    ],
+    [
+     "setMarkers [render3d/src/mapView3d.ts]",
+     11.1
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     9.3
+    ],
+    [
+     "performUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     9.1
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     9.1
+    ],
+    [
+     "layoutLabels [render3d/src/mapView3d.ts]",
+     8.8
+    ],
+    [
+     "placeAll [render3d/src/mapView3d.ts]",
+     8.1
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     8
+    ],
+    [
+     "landHeight [render3d/src/landform.ts]",
+     7.8
+    ],
+    [
+     "setTowns [render3d/src/wildlife.ts]",
+     7.7
+    ],
+    [
+     "heightAt [render3d/src/heights.ts]",
+     7.4
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     7.1
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     5
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     5
+    ],
+    [
+     "summaryLines [app/src/App.tsx]",
+     4.9
+    ],
+    [
+     "militaryLines [app/src/military.ts]",
+     4.8
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     4.6
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     4.6
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     4.6
+    ],
+    [
+     "update [~three/build/three.module.js]",
+     4.3
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     4.1
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     4.1
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     4
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     3.6
+    ],
+    [
+     "manageChunks [render3d/src/mapView3d.ts]",
+     3.6
+    ],
+    [
+     "sampleSmooth [render3d/src/landform.ts]",
+     3.6
+    ],
+    [
+     "setup [~three/build/three.module.js]",
+     3.4
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     1084.3
+    ],
+    [
+     "resolveTurn [app/src/worker.ts]",
+     678.2
+    ],
+    [
+     "endTurn [app/src/worker.ts]",
+     678.2
+    ],
+    [
+     "playTurn [ai/src/playTurn.ts]",
+     663.3
+    ],
+    [
+     "save [app/src/worker.ts]",
+     317.1
+    ],
+    [
+     "finish [sim/src/turn.ts]",
+     285
+    ],
+    [
+     "resolveTurn$1 [sim/src/turn.ts]",
+     283.6
+    ],
+    [
+     "planMilitary [ai/src/militaryAi.ts]",
+     190.3
+    ],
+    [
+     "actOnce [ai/src/militaryAi.ts]",
+     158.8
+    ],
+    [
+     "gzipSync [~fflate/esm/browser.js]",
+     131.6
+    ],
+    [
+     "walk [sim/src/hash.ts]",
+     127.9
+    ],
+    [
+     "hashState [sim/src/hash.ts]",
+     127.8
+    ],
+    [
+     "currentHash [app/src/worker.ts]",
+     127.8
+    ],
+    [
+     "applyCommandsStep [sim/src/turn.ts]",
+     122.4
+    ],
+    [
+     "dopt [~fflate/esm/browser.js]",
+     110.9
+    ],
+    [
+     "yearlyLife [sim/src/characters/life.ts]",
+     98
+    ],
+    [
+     "issue [ai/src/militaryAi.ts]",
+     89.9
+    ],
+    [
+     "sortedIds [sim/src/util/sortedIds.ts]",
+     88.4
+    ],
+    [
+     "advisor [app/src/worker.ts]",
+     78.1
+    ],
+    [
+     "findPath [sim/src/military/path.ts]",
+     75.6
+    ],
+    [
+     "pickCounsellor [app/src/advisor.ts]",
+     74.5
+    ],
+    [
+     "characterView [app/src/workerCourt.ts]",
+     73.8
+    ],
+    [
+     "remembered [sim/src/util/verify.ts]",
+     70.8
+    ],
+    [
+     "(unnamed) [sim/src/indexes.ts]",
+     61.1
+    ],
+    [
+     "rememberedIndex [sim/src/indexes.ts]",
+     61
+    ],
+    [
+     "planAgents [ai/src/courtAi.ts]",
+     60.7
+    ],
+    [
+     "afterBattle [sim/src/characters/posts.ts]",
+     45.2
+    ],
+    [
+     "runTriggers [sim/src/characters/traits.ts]",
+     43.8
+    ],
+    [
+     "planCourt [ai/src/courtAi.ts]",
+     42.2
+    ],
+    [
+     "evictTrespassers [sim/src/military/trespass.ts]",
+     40.2
+    ],
+    [
+     "charactersOf [sim/src/indexes.ts]",
+     39.8
+    ],
+    [
+     "setCharacter [sim/src/characters/posts.ts]",
+     39.5
+    ],
+    [
+     "people [ai/src/courtAi.ts]",
+     38.8
+    ],
+    [
+     "feedText [sim/src/hash.ts]",
+     37.3
+    ],
+    [
+     "allowedFor [sim/src/characters/traits.ts]",
+     31.8
+    ],
+    [
+     "moveArmy [sim/src/military/armyCommands.ts]",
+     31.3
+    ],
+    [
+     "nearestOpenTile [sim/src/military/trespass.ts]",
+     30.3
+    ],
+    [
+     "stableIds [sim/src/util/sortedIds.ts]",
+     27.8
+    ],
+    [
+     "applyCommand [sim/src/commands.ts]",
+     26.9
+    ],
+    [
+     "apply [sim/src/turn.ts]",
+     24.9
+    ],
+    [
+     "attack [ai/src/militaryAi.ts]",
+     23
+    ],
+    [
+     "applyArmyCommand [sim/src/military/armyCommands.ts]",
+     22.4
+    ],
+    [
+     "(unnamed) [sim/src/military/trespass.ts]",
+     21.2
+    ],
+    [
+     "strToU8 [~fflate/esm/browser.js]",
+     21.2
+    ],
+    [
+     "mayEnter [sim/src/diplomacy/relations.ts]",
+     20.7
+    ]
+   ]
+  },
+  "extra": {
+   "again": 807.8000001907349,
+   "frames": {
+    "pictures": 144,
+    "perSecond": 58,
+    "middleMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 100,
+    "over25": 1,
+    "over50": 1,
+    "workMs": 1.9,
+    "workWorstMs": 23.6,
+    "redraws": 44,
+    "asks": 13
+   }
+  }
+ }
+]

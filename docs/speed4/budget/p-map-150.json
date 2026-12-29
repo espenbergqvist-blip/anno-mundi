@@ -1,0 +1,708 @@
+[
+ {
+  "part": "map",
+  "game": "late-150",
+  "name": "still, near",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 243,
+   "perSecond": 58.6,
+   "middleMs": 16.7,
+   "p95Ms": 16.8,
+   "worstMs": 116.7,
+   "over25": 1,
+   "over50": 1,
+   "workMs": 2.7,
+   "workWorstMs": 4.6,
+   "redraws": 0,
+   "asks": 0,
+   "map": "3d",
+   "graphics": "auto"
+  },
+  "split": {
+   "ms": 4002.3,
+   "settledMs": null,
+   "waitedFor": {
+    "nothing running": 3313,
+    "page: map drawing": 638.2,
+    "page: browser": 37.1,
+    "page: painting": 10.3,
+    "page: clearing memory": 1.5,
+    "page: page logic": 1.1,
+    "page: sound": 1.1
+   },
+   "after": {},
+   "page": {
+    "idle": 3337.2,
+    "map drawing": 638.2,
+    "browser": 37.1,
+    "painting": 10.3,
+    "clearing memory": 1.5,
+    "page logic": 1.1,
+    "sound": 1.1
+   },
+   "worker": {},
+   "explainedPct": 17,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     635
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     472.9
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     470.4
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     196.5
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     166.1
+    ],
+    [
+     "WebGLShadowMap.render [~three/build/three.module.js]",
+     157.4
+    ],
+    [
+     "update [render3d/src/merchants.ts]",
+     138.6
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     131.5
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     96.7
+    ],
+    [
+     "landHeight [render3d/src/landform.ts]",
+     69.4
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     69.4
+    ],
+    [
+     "heightAt [render3d/src/heights.ts]",
+     67
+    ],
+    [
+     "setup [~three/build/three.module.js]",
+     45
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     44.8
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     43.8
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     43.4
+    ],
+    [
+     "update [~three/build/three.module.js]",
+     42.1
+    ],
+    [
+     "sampleSmooth [render3d/src/landform.ts]",
+     41.6
+    ],
+    [
+     "bindVertexArrayObject [~three/build/three.module.js]",
+     27
+    ],
+    [
+     "setValue [~three/build/three.module.js]",
+     19
+    ],
+    [
+     "setValueM4 [~three/build/three.module.js]",
+     15.7
+    ],
+    [
+     "rebuildTraffic [render3d/src/mapView3d.ts]",
+     10.6
+    ],
+    [
+     "needsUpdate [~three/build/three.module.js]",
+     8.6
+    ],
+    [
+     "getProgram [~three/build/three.module.js]",
+     7.1
+    ],
+    [
+     "updateBuffer [~three/build/three.module.js]",
+     6.7
+    ],
+    [
+     "render [~three/build/three.module.js]",
+     6.5
+    ],
+    [
+     "upload [~three/build/three.module.js]",
+     6.1
+    ],
+    [
+     "getDepthMaterial [~three/build/three.module.js]",
+     5.7
+    ],
+    [
+     "mountAt [render3d/src/landform.ts]",
+     5.4
+    ],
+    [
+     "setMaterial [~three/build/three.module.js]",
+     5.3
+    ],
+    [
+     "copyArray [~three/build/three.module.js]",
+     5
+    ],
+    [
+     "arraysEqual [~three/build/three.module.js]",
+     4.9
+    ],
+    [
+     "setPaths [render3d/src/merchants.ts]",
+     4.7
+    ],
+    [
+     "intersectsFrustum [~three/build/three.core.js]",
+     4.4
+    ],
+    [
+     "drawMinimap [render3d/src/mapView3d.ts]",
+     4.1
+    ],
+    [
+     "pathBetween [render3d/src/roads.ts]",
+     4.1
+    ],
+    [
+     "getParameters [~three/build/three.module.js]",
+     3.9
+    ],
+    [
+     "groundPoint [render3d/src/mapView3d.ts]",
+     3.3
+    ],
+    [
+     "(unnamed) [render3d/src/mapView3d.ts]",
+     3.3
+    ],
+    [
+     "applyMatrix4 [~three/build/three.core.js]",
+     3.1
+    ],
+    [
+     "sort [~three/build/three.module.js]",
+     3
+    ],
+    [
+     "getBindingState [~three/build/three.module.js]",
+     2.9
+    ],
+    [
+     "intersectsObject [~three/build/three.core.js]",
+     2.8
+    ],
+    [
+     "WebGLRenderer.setRenderTarget [~three/build/three.module.js]",
+     2.8
+    ],
+    [
+     "updateMatrices [~three/build/three.core.js]",
+     2.6
+    ]
+   ],
+   "workerTop": []
+  }
+ },
+ {
+  "part": "map",
+  "game": "late-150",
+  "name": "move, near",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 241,
+   "perSecond": 59.3,
+   "middleMs": 16.7,
+   "p95Ms": 16.7,
+   "worstMs": 66.7,
+   "over25": 1,
+   "over50": 1,
+   "workMs": 6,
+   "workWorstMs": 12.4,
+   "redraws": 1,
+   "asks": 0,
+   "map": "3d",
+   "graphics": "auto"
+  },
+  "split": {
+   "ms": 4013.3,
+   "settledMs": null,
+   "waitedFor": {
+    "nothing running": 2164.8,
+    "page: map drawing": 1439.5,
+    "page: painting": 145.4,
+    "page: browser": 115.7,
+    "page: layout": 80.5,
+    "page: clearing memory": 42.2,
+    "page: sound": 17.5,
+    "page: page logic": 7.2,
+    "page: React": 0.3,
+    "page: reading code": 0.2
+   },
+   "after": {},
+   "page": {
+    "idle": 2190.9,
+    "map drawing": 1439.5,
+    "painting": 145.4,
+    "browser": 115.7,
+    "layout": 80.5,
+    "clearing memory": 42.2,
+    "sound": 17.5,
+    "page logic": 7.2,
+    "React": 0.3,
+    "reading code": 0.2
+   },
+   "worker": {},
+   "explainedPct": 46,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     1430.6
+    ],
+    [
+     "placeAll [render3d/src/mapView3d.ts]",
+     591.8
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     555.6
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     552.6
+    ],
+    [
+     "settlementModel [render3d/src/settlements.ts]",
+     507.9
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     258.2
+    ],
+    [
+     "WebGLShadowMap.render [~three/build/three.module.js]",
+     206.3
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     172.9
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     172.5
+    ],
+    [
+     "manageChunks [render3d/src/mapView3d.ts]",
+     138.6
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     109.4
+    ],
+    [
+     "landHeight [render3d/src/landform.ts]",
+     104.3
+    ],
+    [
+     "worshipKit [render3d/src/settlements.ts]",
+     94.1
+    ],
+    [
+     "mergeParts [render3d/src/geometry.ts]",
+     74.5
+    ],
+    [
+     "worship [render3d/src/settlements.ts]",
+     73.4
+    ],
+    [
+     "part [render3d/src/geometry.ts]",
+     71.7
+    ],
+    [
+     "buildChunkGeometry [render3d/src/terrain.ts]",
+     70.2
+    ],
+    [
+     "(unnamed) [render3d/src/settlements.ts]",
+     69.9
+    ],
+    [
+     "setup [~three/build/three.module.js]",
+     66.6
+    ],
+    [
+     "sampleSmooth [render3d/src/landform.ts]",
+     64.2
+    ],
+    [
+     "layoutLabels [render3d/src/mapView3d.ts]",
+     63.5
+    ],
+    [
+     "tri [render3d/src/pen.ts]",
+     62.2
+    ],
+    [
+     "update [~three/build/three.module.js]",
+     62.1
+    ],
+    [
+     "mosque [render3d/src/landmarkKits.ts]",
+     61.9
+    ],
+    [
+     "drawFields [render3d/src/townBuild.ts]",
+     61.1
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     60.6
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     55.8
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     55.6
+    ],
+    [
+     "drawHouse [render3d/src/townBuild.ts]",
+     55
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     53
+    ],
+    [
+     "parcel [render3d/src/townBuild.ts]",
+     44.8
+    ],
+    [
+     "computeBoundingSphere [~three/build/three.core.js]",
+     42.8
+    ],
+    [
+     "bindVertexArrayObject [~three/build/three.module.js]",
+     39
+    ],
+    [
+     "update [render3d/src/merchants.ts]",
+     38.1
+    ],
+    [
+     "box [render3d/src/geometry.ts]",
+     37.1
+    ],
+    [
+     "toNonIndexed [~three/build/three.core.js]",
+     36
+    ],
+    [
+     "forestFor [render3d/src/forests.ts]",
+     36
+    ],
+    [
+     "mergeGeometries [~three/examples/jsm/utils/BufferGeometryUtils.js]",
+     34.7
+    ],
+    [
+     "box [render3d/src/pen.ts]",
+     32.6
+    ],
+    [
+     "drum [render3d/src/pen.ts]",
+     32.1
+    ],
+    [
+     "BoxGeometry [~three/build/three.core.js]",
+     31.9
+    ],
+    [
+     "heightAt [render3d/src/heights.ts]",
+     31.7
+    ],
+    [
+     "TownPlan [render3d/src/townPlan.ts]",
+     31.1
+    ],
+    [
+     "applyMatrix4 [~three/build/three.core.js]",
+     30.8
+    ],
+    [
+     "drawWalls [render3d/src/townBuild.ts]",
+     26.9
+    ]
+   ],
+   "workerTop": []
+  }
+ },
+ {
+  "part": "map",
+  "game": "late-150",
+  "name": "turn, near",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 241,
+   "perSecond": 58.8,
+   "middleMs": 16.7,
+   "p95Ms": 16.7,
+   "worstMs": 100.1,
+   "over25": 1,
+   "over50": 1,
+   "workMs": 5,
+   "workWorstMs": 11.8,
+   "redraws": 0,
+   "asks": 0,
+   "map": "3d",
+   "graphics": "auto"
+  },
+  "split": {
+   "ms": 4024.2,
+   "settledMs": null,
+   "waitedFor": {
+    "nothing running": 2530.4,
+    "page: map drawing": 1188.6,
+    "page: painting": 135.5,
+    "page: browser": 82.8,
+    "page: layout": 73,
+    "page: clearing memory": 6.9,
+    "page: page logic": 6.3,
+    "page: React": 0.4,
+    "page: sound": 0.4
+   },
+   "after": {},
+   "page": {
+    "idle": 2556.8,
+    "map drawing": 1188.6,
+    "painting": 135.5,
+    "browser": 82.8,
+    "layout": 73,
+    "clearing memory": 6.9,
+    "page logic": 6.3,
+    "React": 0.4,
+    "sound": 0.4
+   },
+   "worker": {},
+   "explainedPct": 37,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     1182.8
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     759.6
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     754
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     315.2
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     253.1
+    ],
+    [
+     "WebGLShadowMap.render [~three/build/three.module.js]",
+     243.9
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     209
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     170.7
+    ],
+    [
+     "update [render3d/src/merchants.ts]",
+     113.5
+    ],
+    [
+     "placeAll [render3d/src/mapView3d.ts]",
+     105.4
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     100.5
+    ],
+    [
+     "manageChunks [render3d/src/mapView3d.ts]",
+     89.4
+    ],
+    [
+     "landHeight [render3d/src/landform.ts]",
+     88.4
+    ],
+    [
+     "setup [~three/build/three.module.js]",
+     82.1
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     78.7
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     78
+    ],
+    [
+     "layoutLabels [render3d/src/mapView3d.ts]",
+     76.4
+    ],
+    [
+     "update [~three/build/three.module.js]",
+     73.1
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     69
+    ],
+    [
+     "sampleSmooth [render3d/src/landform.ts]",
+     57.2
+    ],
+    [
+     "heightAt [render3d/src/heights.ts]",
+     52.7
+    ],
+    [
+     "bindVertexArrayObject [~three/build/three.module.js]",
+     47.1
+    ],
+    [
+     "settlementModel [render3d/src/settlements.ts]",
+     44
+    ],
+    [
+     "buildChunkGeometry [render3d/src/terrain.ts]",
+     42
+    ],
+    [
+     "setValue [~three/build/three.module.js]",
+     30.8
+    ],
+    [
+     "setValueM4 [~three/build/three.module.js]",
+     24.4
+    ],
+    [
+     "forestFor [render3d/src/forests.ts]",
+     19.3
+    ],
+    [
+     "project [render3d/src/mapView3d.ts]",
+     18.7
+    ],
+    [
+     "needsUpdate [~three/build/three.module.js]",
+     17.2
+    ],
+    [
+     "rebuildTraffic [render3d/src/mapView3d.ts]",
+     15.1
+    ],
+    [
+     "upload [~three/build/three.module.js]",
+     12.4
+    ],
+    [
+     "getDepthMaterial [~three/build/three.module.js]",
+     11.4
+    ],
+    [
+     "intersectsFrustum [~three/build/three.core.js]",
+     10.2
+    ],
+    [
+     "getProgram [~three/build/three.module.js]",
+     10.1
+    ],
+    [
+     "updateBuffer [~three/build/three.module.js]",
+     9.6
+    ],
+    [
+     "copyArray [~three/build/three.module.js]",
+     9
+    ],
+    [
+     "setPaths [render3d/src/merchants.ts]",
+     8.6
+    ],
+    [
+     "mountAt [render3d/src/landform.ts]",
+     8
+    ],
+    [
+     "worship [render3d/src/settlements.ts]",
+     7.2
+    ],
+    [
+     "arraysEqual [~three/build/three.module.js]",
+     7
+    ],
+    [
+     "(unnamed) [render3d/src/mapView3d.ts]",
+     6.8
+    ],
+    [
+     "WebGLRenderer.setRenderTarget [~three/build/three.module.js]",
+     6.6
+    ],
+    [
+     "applyMatrix4 [~three/build/three.core.js]",
+     6.5
+    ],
+    [
+     "computeBoundingSphere [~three/build/three.core.js]",
+     6.3
+    ],
+    [
+     "(unnamed) [render3d/src/settlements.ts]",
+     5.9
+    ]
+   ],
+   "workerTop": []
+  }
+ }
+]

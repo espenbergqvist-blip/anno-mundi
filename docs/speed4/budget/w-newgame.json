@@ -1,0 +1,443 @@
+[
+ {
+  "part": "newgame",
+  "game": "new",
+  "name": "title: New game → realms",
+  "round": 0,
+  "ms": 174.3,
+  "settledMs": 173.9,
+  "commits": 2,
+  "worstTaskMs": 122,
+  "requests": [
+   {
+    "name": "armies",
+    "ms": 59,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 59,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 59,
+    "unpackMs": 0
+   }
+  ]
+ },
+ {
+  "part": "newgame",
+  "game": "new",
+  "name": "choose a realm",
+  "round": 0,
+  "ms": 19.5,
+  "settledMs": 10.9,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "newgame",
+  "game": "new",
+  "name": "start the new game (until its opening film)",
+  "round": 0,
+  "ms": 1842.6,
+  "settledMs": 1809.8,
+  "commits": 7,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "newGame",
+    "ms": 173,
+    "unpackMs": 0.3
+   },
+   {
+    "name": "townLooks",
+    "ms": 31,
+    "unpackMs": 0
+   },
+   {
+    "name": "roads",
+    "ms": 45,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 45,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "stories",
+    "ms": 16,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 16,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "armies",
+    "ms": 16,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 17,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 17,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 17,
+    "unpackMs": 0
+   },
+   {
+    "name": "ambitions",
+    "ms": 2,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "armies",
+    "ms": 1,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "agents",
+    "ms": 2,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 3,
+    "unpackMs": 0
+   }
+  ]
+ },
+ {
+  "part": "newgame",
+  "game": "new",
+  "name": "skip the opening film",
+  "round": 0,
+  "ms": 59.8,
+  "settledMs": 42.1,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "armies",
+    "ms": 35,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 35,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 36,
+    "unpackMs": 0
+   }
+  ]
+ },
+ {
+  "part": "newgame",
+  "game": "new",
+  "name": "title: New game → realms",
+  "round": 1,
+  "ms": 73,
+  "settledMs": 72.3,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "armies",
+    "ms": 55,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 56,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 56,
+    "unpackMs": 0
+   }
+  ]
+ },
+ {
+  "part": "newgame",
+  "game": "new",
+  "name": "choose a realm",
+  "round": 1,
+  "ms": 16.6,
+  "settledMs": 7.8,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "newgame",
+  "game": "new",
+  "name": "start the new game (until its opening film)",
+  "round": 1,
+  "ms": 1842.5,
+  "settledMs": 1813.7,
+  "commits": 7,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "newGame",
+    "ms": 183,
+    "unpackMs": 0.4
+   },
+   {
+    "name": "townLooks",
+    "ms": 34,
+    "unpackMs": 0
+   },
+   {
+    "name": "roads",
+    "ms": 41,
+    "unpackMs": 0.4
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 41,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "stories",
+    "ms": 17,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 17,
+    "unpackMs": 0
+   },
+   {
+    "name": "armies",
+    "ms": 17,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 18,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 18,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 18,
+    "unpackMs": 0
+   },
+   {
+    "name": "ambitions",
+    "ms": 2,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "armies",
+    "ms": 1,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 2,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 6,
+    "unpackMs": 0
+   }
+  ]
+ },
+ {
+  "part": "newgame",
+  "game": "new",
+  "name": "skip the opening film",
+  "round": 1,
+  "ms": 58.3,
+  "settledMs": 41.7,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "armies",
+    "ms": 34,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 35,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 35,
+    "unpackMs": 0
+   }
+  ]
+ },
+ {
+  "part": "newgame",
+  "game": "new",
+  "name": "title: New game → realms",
+  "round": 2,
+  "ms": 76.2,
+  "settledMs": 75.9,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "armies",
+    "ms": 59,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "agents",
+    "ms": 60,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "fog",
+    "ms": 60,
+    "unpackMs": 0.1
+   }
+  ]
+ },
+ {
+  "part": "newgame",
+  "game": "new",
+  "name": "choose a realm",
+  "round": 2,
+  "ms": 20.7,
+  "settledMs": 11.6,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "newgame",
+  "game": "new",
+  "name": "start the new game (until its opening film)",
+  "round": 2,
+  "ms": 1843.4,
+  "settledMs": 1814.6,
+  "commits": 7,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "newGame",
+    "ms": 171,
+    "unpackMs": 0.3
+   },
+   {
+    "name": "townLooks",
+    "ms": 33,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "roads",
+    "ms": 40,
+    "unpackMs": 0.3
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 47,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "stories",
+    "ms": 16,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 16,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "armies",
+    "ms": 16,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 16,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 16,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 16,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "ambitions",
+    "ms": 1,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "armies",
+    "ms": 1,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 2,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 6,
+    "unpackMs": 0
+   }
+  ]
+ },
+ {
+  "part": "newgame",
+  "game": "new",
+  "name": "skip the opening film",
+  "round": 2,
+  "ms": 63,
+  "settledMs": 46.2,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "armies",
+    "ms": 38,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "agents",
+    "ms": 38,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 38,
+    "unpackMs": 0
+   }
+  ]
+ }
+]

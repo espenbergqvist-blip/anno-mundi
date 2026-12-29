@@ -1,0 +1,219 @@
+[
+ {
+  "part": "map",
+  "game": "late-150",
+  "name": "still, middle",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 239,
+   "perSecond": 60,
+   "middleMs": 16.7,
+   "p95Ms": 16.8,
+   "worstMs": 16.8,
+   "over25": 0,
+   "over50": 0,
+   "workMs": 2.6,
+   "workWorstMs": 7.7,
+   "redraws": 0,
+   "asks": 0,
+   "heat": {
+    "browser": 0,
+    "renderer": 26,
+    "GPU": 15,
+    "network.mojom.NetworkService": 0,
+    "storage.mojom.StorageService": 0,
+    "audio.mojom.AudioService": 1
+   },
+   "map": "3d",
+   "graphics": "auto"
+  }
+ },
+ {
+  "part": "map",
+  "game": "late-150",
+  "name": "move, middle",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 239,
+   "perSecond": 59.8,
+   "middleMs": 16.7,
+   "p95Ms": 16.8,
+   "worstMs": 33.3,
+   "over25": 1,
+   "over50": 0,
+   "workMs": 2.6,
+   "workWorstMs": 9.3,
+   "redraws": 1,
+   "asks": 0,
+   "heat": {
+    "browser": 1,
+    "renderer": 48,
+    "GPU": 44,
+    "network.mojom.NetworkService": 0,
+    "storage.mojom.StorageService": 0,
+    "audio.mojom.AudioService": 1
+   },
+   "map": "3d",
+   "graphics": "auto"
+  }
+ },
+ {
+  "part": "map",
+  "game": "late-150",
+  "name": "turn, middle",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 231,
+   "perSecond": 57.7,
+   "middleMs": 16.7,
+   "p95Ms": 16.8,
+   "worstMs": 33.4,
+   "over25": 9,
+   "over50": 0,
+   "workMs": 2.4,
+   "workWorstMs": 6.1,
+   "redraws": 0,
+   "asks": 0,
+   "heat": {
+    "browser": 1,
+    "renderer": 40,
+    "GPU": 40,
+    "network.mojom.NetworkService": 0,
+    "storage.mojom.StorageService": 0,
+    "audio.mojom.AudioService": 1
+   },
+   "map": "3d",
+   "graphics": "auto"
+  }
+ },
+ {
+  "part": "map",
+  "game": "late-150",
+  "name": "still, close",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 240,
+   "perSecond": 60,
+   "middleMs": 16.7,
+   "p95Ms": 16.7,
+   "worstMs": 16.8,
+   "over25": 0,
+   "over50": 0,
+   "workMs": 3.2,
+   "workWorstMs": 8.5,
+   "redraws": 0,
+   "asks": 0,
+   "heat": {
+    "browser": 1,
+    "renderer": 33,
+    "GPU": 15,
+    "network.mojom.NetworkService": 0,
+    "storage.mojom.StorageService": 0,
+    "audio.mojom.AudioService": 1
+   },
+   "map": "3d",
+   "graphics": "auto"
+  }
+ },
+ {
+  "part": "map",
+  "game": "late-150",
+  "name": "move, close",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 239,
+   "perSecond": 60,
+   "middleMs": 16.7,
+   "p95Ms": 16.8,
+   "worstMs": 16.8,
+   "over25": 0,
+   "over50": 0,
+   "workMs": 4.2,
+   "workWorstMs": 12.3,
+   "redraws": 0,
+   "asks": 0,
+   "heat": {
+    "browser": 1,
+    "renderer": 47,
+    "GPU": 32,
+    "network.mojom.NetworkService": 0,
+    "storage.mojom.StorageService": 0,
+    "audio.mojom.AudioService": 1
+   },
+   "map": "3d",
+   "graphics": "auto"
+  }
+ },
+ {
+  "part": "map",
+  "game": "late-150",
+  "name": "turn, close",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 226,
+   "perSecond": 56.7,
+   "middleMs": 16.7,
+   "p95Ms": 33.3,
+   "worstMs": 33.4,
+   "over25": 13,
+   "over50": 0,
+   "workMs": 3.7,
+   "workWorstMs": 11.3,
+   "redraws": 0,
+   "asks": 0,
+   "heat": {
+    "browser": 1,
+    "renderer": 36,
+    "GPU": 33,
+    "network.mojom.NetworkService": 0,
+    "storage.mojom.StorageService": 0,
+    "audio.mojom.AudioService": 1
+   },
+   "map": "3d",
+   "graphics": "auto"
+  }
+ },
+ {
+  "part": "map",
+  "game": "late-150",
+  "name": "zoom in and out",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 312,
+   "perSecond": 58.1,
+   "middleMs": 16.7,
+   "p95Ms": 16.8,
+   "worstMs": 33.4,
+   "over25": 10,
+   "over50": 0,
+   "workMs": 4.5,
+   "workWorstMs": 42,
+   "redraws": 2,
+   "asks": 0,
+   "heat": {
+    "browser": 1,
+    "renderer": 45,
+    "GPU": 18,
+    "network.mojom.NetworkService": 0,
+    "storage.mojom.StorageService": 0,
+    "audio.mojom.AudioService": 1
+   },
+   "map": "3d",
+   "graphics": "auto"
+  }
+ }
+]

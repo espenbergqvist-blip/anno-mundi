@@ -1,0 +1,543 @@
+[
+ {
+  "part": "battle",
+  "game": "late-150",
+  "name": "event card",
+  "round": 0,
+  "ms": 59.2,
+  "settledMs": 64.3,
+  "commits": 4,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "debugWarnCrisis",
+    "ms": 10,
+    "unpackMs": 0.5
+   },
+   {
+    "name": "townLooks",
+    "ms": 1,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "roads",
+    "ms": 16,
+    "unpackMs": 0.6
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 17,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "stories",
+    "ms": 19,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "advisor",
+    "ms": 22,
+    "unpackMs": 0
+   },
+   {
+    "name": "armies",
+    "ms": 22,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 23,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 23,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 37,
+    "unpackMs": 0.1
+   }
+  ]
+ },
+ {
+  "part": "battle",
+  "game": "late-150",
+  "name": "wonder card",
+  "round": 0,
+  "ms": 11.4,
+  "settledMs": 21.5,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "battle",
+  "game": "late-150",
+  "name": "wonder card",
+  "round": 1,
+  "ms": 10.7,
+  "settledMs": 11.4,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "battle",
+  "game": "late-150",
+  "name": "wonder card",
+  "round": 2,
+  "ms": 10.5,
+  "settledMs": 10.3,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "battle",
+  "game": "late-150",
+  "name": "choose an army in the list",
+  "round": 0,
+  "ms": 58.6,
+  "settledMs": 126.7,
+  "commits": 5,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "embarkOptions",
+    "ms": 21,
+    "unpackMs": 0
+   },
+   {
+    "name": "armyDetail",
+    "ms": 21,
+    "unpackMs": 0.1
+   }
+  ]
+ },
+ {
+  "part": "battle",
+  "game": "late-150",
+  "name": "battle preview",
+  "round": 0,
+  "ms": 379.7,
+  "settledMs": 2351.3,
+  "commits": 8,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "boardPlan",
+    "ms": 35,
+    "unpackMs": 0
+   },
+   {
+    "name": "planRoute",
+    "ms": 35,
+    "unpackMs": 0
+   },
+   {
+    "name": "planRoute",
+    "ms": 38,
+    "unpackMs": 0
+   },
+   {
+    "name": "command",
+    "ms": 42,
+    "unpackMs": 0.8
+   },
+   {
+    "name": "planRoute",
+    "ms": 52,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "armyDetail",
+    "ms": 22,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 12,
+    "unpackMs": 0.3
+   },
+   {
+    "name": "roads",
+    "ms": 39,
+    "unpackMs": 1.3
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 40,
+    "unpackMs": 0.3
+   },
+   {
+    "name": "embarkOptions",
+    "ms": 44,
+    "unpackMs": 0
+   },
+   {
+    "name": "stories",
+    "ms": 44,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "advisor",
+    "ms": 64,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "armies",
+    "ms": 64,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "agents",
+    "ms": 66,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 67,
+    "unpackMs": 0
+   },
+   {
+    "name": "armyDetail",
+    "ms": 99,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 99,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "battlePreview",
+    "ms": 99,
+    "unpackMs": 0
+   }
+  ]
+ },
+ {
+  "part": "battle",
+  "game": "late-150",
+  "name": "battle: fight",
+  "round": 0,
+  "ms": null,
+  "settledMs": 6049.1,
+  "commits": 5,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "command",
+    "ms": 43,
+    "unpackMs": 0.9
+   },
+   {
+    "name": "townLooks",
+    "ms": 2,
+    "unpackMs": 0.3
+   },
+   {
+    "name": "roads",
+    "ms": 63,
+    "unpackMs": 1.4
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 65,
+    "unpackMs": 0.3
+   },
+   {
+    "name": "embarkOptions",
+    "ms": 70,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "stories",
+    "ms": 70,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "advisor",
+    "ms": 71,
+    "unpackMs": 0
+   },
+   {
+    "name": "armies",
+    "ms": 71,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 72,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 72,
+    "unpackMs": 0
+   },
+   {
+    "name": "armyDetail",
+    "ms": 103,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "outliner",
+    "ms": 103,
+    "unpackMs": 0.2
+   }
+  ]
+ },
+ {
+  "part": "battle",
+  "game": "late-150",
+  "name": "choose an army in the list",
+  "round": 1,
+  "ms": 35.2,
+  "settledMs": 25.6,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "embarkOptions",
+    "ms": 18,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "armyDetail",
+    "ms": 18,
+    "unpackMs": 0.2
+   }
+  ]
+ },
+ {
+  "part": "battle",
+  "game": "late-150",
+  "name": "battle preview",
+  "round": 1,
+  "ms": 161.4,
+  "settledMs": 161.3,
+  "commits": 10,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "boardPlan",
+    "ms": 12,
+    "unpackMs": 0
+   },
+   {
+    "name": "planRoute",
+    "ms": 6,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "planRoute",
+    "ms": 3,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "command",
+    "ms": 21,
+    "unpackMs": 0.7
+   },
+   {
+    "name": "planRoute",
+    "ms": 3,
+    "unpackMs": 0
+   },
+   {
+    "name": "armyDetail",
+    "ms": 8,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "townLooks",
+    "ms": 2,
+    "unpackMs": 0.3
+   },
+   {
+    "name": "roads",
+    "ms": 27,
+    "unpackMs": 0.9
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 33,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "embarkOptions",
+    "ms": 38,
+    "unpackMs": 0
+   },
+   {
+    "name": "stories",
+    "ms": 39,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 47,
+    "unpackMs": 0
+   },
+   {
+    "name": "armies",
+    "ms": 46,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "agents",
+    "ms": 48,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 58,
+    "unpackMs": 0
+   },
+   {
+    "name": "armyDetail",
+    "ms": 89,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 89,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "battlePreview",
+    "ms": 89,
+    "unpackMs": 0.1
+   }
+  ]
+ },
+ {
+  "part": "battle",
+  "game": "late-150",
+  "name": "battle: fight",
+  "round": 1,
+  "ms": null,
+  "settledMs": 6039,
+  "commits": 5,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "command",
+    "ms": 33,
+    "unpackMs": 0.7
+   },
+   {
+    "name": "townLooks",
+    "ms": 1,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "roads",
+    "ms": 48,
+    "unpackMs": 1
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 49,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "embarkOptions",
+    "ms": 59,
+    "unpackMs": 0
+   },
+   {
+    "name": "stories",
+    "ms": 59,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "advisor",
+    "ms": 59,
+    "unpackMs": 0
+   },
+   {
+    "name": "armies",
+    "ms": 59,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 60,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "fog",
+    "ms": 61,
+    "unpackMs": 0
+   },
+   {
+    "name": "armyDetail",
+    "ms": 92,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "outliner",
+    "ms": 92,
+    "unpackMs": 0
+   }
+  ]
+ },
+ {
+  "part": "battle",
+  "game": "late-150",
+  "name": "choose an army in the list",
+  "round": 2,
+  "ms": 36.7,
+  "settledMs": 22.7,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "embarkOptions",
+    "ms": 14,
+    "unpackMs": 0
+   },
+   {
+    "name": "armyDetail",
+    "ms": 14,
+    "unpackMs": 0
+   }
+  ]
+ },
+ {
+  "part": "battle",
+  "game": "late-150",
+  "name": "battle preview",
+  "round": 2,
+  "ms": 41.3,
+  "settledMs": 40.8,
+  "commits": 6,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "boardPlan",
+    "ms": 14,
+    "unpackMs": 0
+   },
+   {
+    "name": "planRoute",
+    "ms": 6,
+    "unpackMs": 0
+   },
+   {
+    "name": "planRoute",
+    "ms": 3,
+    "unpackMs": 0
+   },
+   {
+    "name": "battlePreview",
+    "ms": 3,
+    "unpackMs": 0
+   }
+  ]
+ }
+]

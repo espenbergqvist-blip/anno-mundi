@@ -1,0 +1,1742 @@
+[
+ {
+  "part": "endturn",
+  "game": "late-400",
+  "name": "end turn: next turn shows",
+  "round": 0,
+  "ms": 716.1,
+  "settledMs": 1319.8,
+  "commits": 44,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 683,
+    "unpackMs": 2.6
+   },
+   {
+    "name": "addLedger",
+    "ms": 2,
+    "unpackMs": 0
+   },
+   {
+    "name": "save",
+    "ms": 284,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 284,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 281,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "roads",
+    "ms": 294,
+    "unpackMs": 0.5
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 294,
+    "unpackMs": 0.4
+   },
+   {
+    "name": "stories",
+    "ms": 298,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "advisor",
+    "ms": 354,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "armies",
+    "ms": 355,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 356,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 357,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 377,
+    "unpackMs": 0.1
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 1.8,
+    "syncMs": 0.1
+   },
+   {
+    "op": "get",
+    "ms": 13,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 4.7,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 6.1,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 1.5,
+    "syncMs": 0.5,
+    "bytes": 1398927
+   },
+   {
+    "op": "get",
+    "ms": 0.4,
+    "syncMs": 0.1
+   }
+  ],
+  "extra": {
+   "again": 715.1999998092651,
+   "frames": {
+    "pictures": 111,
+    "perSecond": 60,
+    "middleMs": 16.7,
+    "p95Ms": 16.7,
+    "worstMs": 16.8,
+    "over25": 0,
+    "over50": 0,
+    "workMs": 1.7,
+    "workWorstMs": 19.9,
+    "redraws": 44,
+    "asks": 13
+   }
+  }
+ },
+ {
+  "part": "endturn",
+  "game": "late-400",
+  "name": "end turn: next turn shows",
+  "round": 1,
+  "ms": 747.4,
+  "settledMs": 1346,
+  "commits": 43,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 725,
+    "unpackMs": 2
+   },
+   {
+    "name": "addLedger",
+    "ms": 2,
+    "unpackMs": 0
+   },
+   {
+    "name": "save",
+    "ms": 305,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 306,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 305,
+    "unpackMs": 0
+   },
+   {
+    "name": "roads",
+    "ms": 316,
+    "unpackMs": 0.6
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 317,
+    "unpackMs": 0.4
+   },
+   {
+    "name": "stories",
+    "ms": 319,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 358,
+    "unpackMs": 0
+   },
+   {
+    "name": "armies",
+    "ms": 360,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 361,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 361,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 376,
+    "unpackMs": 0.1
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 1.3,
+    "syncMs": 0.1
+   },
+   {
+    "op": "get",
+    "ms": 12,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 5.2,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 1.3,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 2.5,
+    "syncMs": 0.5,
+    "bytes": 1398927
+   },
+   {
+    "op": "put",
+    "ms": 2.5,
+    "syncMs": 0.3,
+    "bytes": 1429195
+   },
+   {
+    "op": "get",
+    "ms": 0.5,
+    "syncMs": 0
+   }
+  ],
+  "extra": {
+   "again": 745.5,
+   "frames": {
+    "pictures": 114,
+    "perSecond": 60,
+    "middleMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 16.8,
+    "over25": 0,
+    "over50": 0,
+    "workMs": 2.1,
+    "workWorstMs": 22.2,
+    "redraws": 43,
+    "asks": 13
+   }
+  }
+ },
+ {
+  "part": "endturn",
+  "game": "late-400",
+  "name": "end turn: next turn shows",
+  "round": 2,
+  "ms": 549.9,
+  "settledMs": 1148.2,
+  "commits": 43,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 537,
+    "unpackMs": 0.6
+   },
+   {
+    "name": "addLedger",
+    "ms": 0,
+    "unpackMs": 0
+   },
+   {
+    "name": "save",
+    "ms": 311,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 312,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 310,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "roads",
+    "ms": 321,
+    "unpackMs": 0.4
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 321,
+    "unpackMs": 0.4
+   },
+   {
+    "name": "stories",
+    "ms": 324,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 368,
+    "unpackMs": 0
+   },
+   {
+    "name": "armies",
+    "ms": 369,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 369,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 370,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 385,
+    "unpackMs": 0
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 1.1,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 11.2,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 5.5,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 2,
+    "syncMs": 0.3,
+    "bytes": 1398927
+   },
+   {
+    "op": "get",
+    "ms": 0.5,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 1.7,
+    "syncMs": 0.4,
+    "bytes": 1429195
+   },
+   {
+    "op": "put",
+    "ms": 1.6,
+    "syncMs": 0.3,
+    "bytes": 1453229
+   },
+   {
+    "op": "get",
+    "ms": 0.4,
+    "syncMs": 0
+   }
+  ],
+  "extra": {
+   "again": 548.1999998092651,
+   "frames": {
+    "pictures": 101,
+    "perSecond": 60,
+    "middleMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 16.8,
+    "over25": 0,
+    "over50": 0,
+    "workMs": 2,
+    "workWorstMs": 30.1,
+    "redraws": 43,
+    "asks": 13
+   }
+  }
+ },
+ {
+  "part": "endturn",
+  "game": "late-400",
+  "name": "end turn: next turn shows",
+  "round": 3,
+  "ms": 670,
+  "settledMs": 1279.8,
+  "commits": 44,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 653,
+    "unpackMs": 2.1
+   },
+   {
+    "name": "addLedger",
+    "ms": 2,
+    "unpackMs": 0
+   },
+   {
+    "name": "save",
+    "ms": 336,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 336,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 331,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "roads",
+    "ms": 345,
+    "unpackMs": 0.7
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 346,
+    "unpackMs": 0.5
+   },
+   {
+    "name": "stories",
+    "ms": 349,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 413,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "armies",
+    "ms": 415,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 416,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 416,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 431,
+    "unpackMs": 0.2
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 16.2,
+    "syncMs": 0
+   },
+   {
+    "op": "get",
+    "ms": 6.6,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 3.3,
+    "syncMs": 0.5,
+    "bytes": 1398927
+   },
+   {
+    "op": "get",
+    "ms": 0.6,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 4.4,
+    "syncMs": 0.4,
+    "bytes": 1429195
+   },
+   {
+    "op": "get",
+    "ms": 0.6,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 2.2,
+    "syncMs": 0.6,
+    "bytes": 1453229
+   },
+   {
+    "op": "put",
+    "ms": 2.3,
+    "syncMs": 0.4,
+    "bytes": 1478312
+   },
+   {
+    "op": "get",
+    "ms": 0.5,
+    "syncMs": 0
+   }
+  ],
+  "extra": {
+   "again": 667.3000001907349,
+   "frames": {
+    "pictures": 108,
+    "perSecond": 59.4,
+    "middleMs": 16.7,
+    "p95Ms": 16.7,
+    "worstMs": 33.3,
+    "over25": 1,
+    "over50": 0,
+    "workMs": 2.3,
+    "workWorstMs": 33.1,
+    "redraws": 44,
+    "asks": 13
+   }
+  }
+ },
+ {
+  "part": "endturn",
+  "game": "late-400",
+  "name": "end turn: next turn shows",
+  "round": 4,
+  "ms": 765.7,
+  "settledMs": 1710.3,
+  "commits": 42,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 738,
+    "unpackMs": 0.8
+   },
+   {
+    "name": "addLedger",
+    "ms": 0,
+    "unpackMs": 0
+   },
+   {
+    "name": "save",
+    "ms": 472,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 472,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 470,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "roads",
+    "ms": 488,
+    "unpackMs": 0.9
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 489,
+    "unpackMs": 0.9
+   },
+   {
+    "name": "stories",
+    "ms": 493,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 588,
+    "unpackMs": 0
+   },
+   {
+    "name": "armies",
+    "ms": 590,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "agents",
+    "ms": 591,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 591,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 613,
+    "unpackMs": 0.1
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 19.6,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 8.6,
+    "syncMs": 0.5,
+    "bytes": 1398927
+   },
+   {
+    "op": "get",
+    "ms": 8.5,
+    "syncMs": 0.1
+   },
+   {
+    "op": "put",
+    "ms": 3.1,
+    "syncMs": 0.5,
+    "bytes": 1429195
+   },
+   {
+    "op": "get",
+    "ms": 0.7,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 3,
+    "syncMs": 0.5,
+    "bytes": 1453229
+   },
+   {
+    "op": "get",
+    "ms": 5,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 2.3,
+    "syncMs": 0.5,
+    "bytes": 1478312
+   },
+   {
+    "op": "put",
+    "ms": 2.7,
+    "syncMs": 0.5,
+    "bytes": 1502864
+   },
+   {
+    "op": "get",
+    "ms": 0.8,
+    "syncMs": 0
+   }
+  ],
+  "extra": {
+   "again": 763.3000001907349,
+   "frames": {
+    "pictures": 133,
+    "perSecond": 59.1,
+    "middleMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 33.3,
+    "over25": 2,
+    "over50": 0,
+    "workMs": 2.5,
+    "workWorstMs": 32.1,
+    "redraws": 42,
+    "asks": 13
+   }
+  }
+ },
+ {
+  "part": "endturn",
+  "game": "late-400",
+  "name": "end turn: next turn shows",
+  "round": 5,
+  "ms": 1000.8,
+  "settledMs": 2070.6,
+  "commits": 44,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 981,
+    "unpackMs": 3
+   },
+   {
+    "name": "addLedger",
+    "ms": 0,
+    "unpackMs": 0
+   },
+   {
+    "name": "save",
+    "ms": 482,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 482,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 482,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "roads",
+    "ms": 502,
+    "unpackMs": 0.9
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 507,
+    "unpackMs": 0.8
+   },
+   {
+    "name": "stories",
+    "ms": 512,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 602,
+    "unpackMs": 0
+   },
+   {
+    "name": "armies",
+    "ms": 606,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "agents",
+    "ms": 607,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 607,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 632,
+    "unpackMs": 0.3
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 21.1,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 11.2,
+    "syncMs": 0.5,
+    "bytes": 1429195
+   },
+   {
+    "op": "get",
+    "ms": 4.1,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 3.6,
+    "syncMs": 0.7,
+    "bytes": 1453229
+   },
+   {
+    "op": "get",
+    "ms": 0.9,
+    "syncMs": 0.1
+   },
+   {
+    "op": "put",
+    "ms": 3.3,
+    "syncMs": 0.6,
+    "bytes": 1478312
+   },
+   {
+    "op": "get",
+    "ms": 0.9,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 3.4,
+    "syncMs": 0.9,
+    "bytes": 1502864
+   },
+   {
+    "op": "put",
+    "ms": 3.1,
+    "syncMs": 0.7,
+    "bytes": 1531696
+   },
+   {
+    "op": "get",
+    "ms": 3,
+    "syncMs": 0
+   }
+  ],
+  "extra": {
+   "again": 997.7999992370605,
+   "frames": {
+    "pictures": 154,
+    "perSecond": 59.6,
+    "middleMs": 16.7,
+    "p95Ms": 16.7,
+    "worstMs": 33.3,
+    "over25": 1,
+    "over50": 0,
+    "workMs": 2.7,
+    "workWorstMs": 32.5,
+    "redraws": 44,
+    "asks": 13
+   }
+  }
+ },
+ {
+  "part": "endturn",
+  "game": "late-400",
+  "name": "end turn: next turn shows",
+  "round": 6,
+  "ms": 831.5,
+  "settledMs": 1460.8,
+  "commits": 41,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 804,
+    "unpackMs": 4.1
+   },
+   {
+    "name": "addLedger",
+    "ms": 2,
+    "unpackMs": 0
+   },
+   {
+    "name": "save",
+    "ms": 448,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 448,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 448,
+    "unpackMs": 0.4
+   },
+   {
+    "name": "roads",
+    "ms": 470,
+    "unpackMs": 1
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 471,
+    "unpackMs": 0.9
+   },
+   {
+    "name": "stories",
+    "ms": 476,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "advisor",
+    "ms": 573,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "armies",
+    "ms": 575,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 576,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 576,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "outliner",
+    "ms": 635,
+    "unpackMs": 0
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 23.4,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 10.4,
+    "syncMs": 0.6,
+    "bytes": 1453229
+   },
+   {
+    "op": "get",
+    "ms": 6.4,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 2.9,
+    "syncMs": 0.6,
+    "bytes": 1478312
+   },
+   {
+    "op": "get",
+    "ms": 0.7,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 6.2,
+    "syncMs": 0.5,
+    "bytes": 1502864
+   },
+   {
+    "op": "get",
+    "ms": 1.1,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 3.6,
+    "syncMs": 0.7,
+    "bytes": 1531696
+   },
+   {
+    "op": "put",
+    "ms": 3.1,
+    "syncMs": 0.6,
+    "bytes": 1554041
+   },
+   {
+    "op": "get",
+    "ms": 0.7,
+    "syncMs": 0.1
+   }
+  ],
+  "extra": {
+   "again": 829.1000003814697,
+   "frames": {
+    "pictures": 119,
+    "perSecond": 58.5,
+    "middleMs": 16.7,
+    "p95Ms": 16.7,
+    "worstMs": 50,
+    "over25": 2,
+    "over50": 0,
+    "workMs": 3.1,
+    "workWorstMs": 35.1,
+    "redraws": 41,
+    "asks": 13
+   }
+  }
+ },
+ {
+  "part": "endturn",
+  "game": "late-400",
+  "name": "end turn: next turn shows",
+  "round": 7,
+  "ms": 989.9,
+  "settledMs": 2147.1,
+  "commits": 41,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 970,
+    "unpackMs": 2.9
+   },
+   {
+    "name": "addLedger",
+    "ms": 0,
+    "unpackMs": 0
+   },
+   {
+    "name": "save",
+    "ms": 513,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "offers",
+    "ms": 513,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 503,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "roads",
+    "ms": 528,
+    "unpackMs": 1.1
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 533,
+    "unpackMs": 1
+   },
+   {
+    "name": "stories",
+    "ms": 538,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "advisor",
+    "ms": 638,
+    "unpackMs": 0
+   },
+   {
+    "name": "armies",
+    "ms": 648,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "agents",
+    "ms": 650,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "fog",
+    "ms": 650,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 688,
+    "unpackMs": 0.2
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 25.4,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 11.5,
+    "syncMs": 0.7,
+    "bytes": 1478312
+   },
+   {
+    "op": "get",
+    "ms": 6.4,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 3.8,
+    "syncMs": 0.6,
+    "bytes": 1502864
+   },
+   {
+    "op": "get",
+    "ms": 0.8,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 3.1,
+    "syncMs": 0.6,
+    "bytes": 1531696
+   },
+   {
+    "op": "get",
+    "ms": 0.6,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 6.3,
+    "syncMs": 0.5,
+    "bytes": 1554041
+   },
+   {
+    "op": "put",
+    "ms": 3.9,
+    "syncMs": 1,
+    "bytes": 1577272
+   },
+   {
+    "op": "get",
+    "ms": 0.6,
+    "syncMs": 0
+   }
+  ],
+  "extra": {
+   "again": 986,
+   "frames": {
+    "pictures": 155,
+    "perSecond": 57.8,
+    "middleMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 50,
+    "over25": 5,
+    "over50": 0,
+    "workMs": 3.1,
+    "workWorstMs": 43.7,
+    "redraws": 41,
+    "asks": 13
+   }
+  }
+ },
+ {
+  "part": "endturn",
+  "game": "late-400",
+  "name": "end turn: next turn shows",
+  "round": 8,
+  "ms": 835.1,
+  "settledMs": 1538.4,
+  "commits": 42,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 806,
+    "unpackMs": 1
+   },
+   {
+    "name": "addLedger",
+    "ms": 0,
+    "unpackMs": 0
+   },
+   {
+    "name": "save",
+    "ms": 499,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 500,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 495,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "roads",
+    "ms": 516,
+    "unpackMs": 1.1
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 517,
+    "unpackMs": 1
+   },
+   {
+    "name": "stories",
+    "ms": 523,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "advisor",
+    "ms": 642,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "armies",
+    "ms": 642,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 643,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 644,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 670,
+    "unpackMs": 0.2
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 0.8,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 23.1,
+    "syncMs": 0.6,
+    "bytes": 1502864
+   },
+   {
+    "op": "get",
+    "ms": 14.4,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 6.2,
+    "syncMs": 0.5,
+    "bytes": 1531696
+   },
+   {
+    "op": "get",
+    "ms": 2,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 3.7,
+    "syncMs": 0.6,
+    "bytes": 1554041
+   },
+   {
+    "op": "get",
+    "ms": 0.6,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 3.1,
+    "syncMs": 0.6,
+    "bytes": 1577272
+   },
+   {
+    "op": "put",
+    "ms": 9.3,
+    "syncMs": 0.6,
+    "bytes": 1599840
+   },
+   {
+    "op": "get",
+    "ms": 0.6,
+    "syncMs": 0
+   }
+  ],
+  "extra": {
+   "again": 831.7999992370605,
+   "frames": {
+    "pictures": 115,
+    "perSecond": 56.1,
+    "middleMs": 16.7,
+    "p95Ms": 33.2,
+    "worstMs": 66.6,
+    "over25": 6,
+    "over50": 1,
+    "workMs": 3.7,
+    "workWorstMs": 46.8,
+    "redraws": 42,
+    "asks": 13
+   }
+  }
+ },
+ {
+  "part": "endturn",
+  "game": "late-400",
+  "name": "end turn: next turn shows",
+  "round": 9,
+  "ms": 966.6,
+  "settledMs": 1611.8,
+  "commits": 42,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 935,
+    "unpackMs": 2.9
+   },
+   {
+    "name": "addLedger",
+    "ms": 0,
+    "unpackMs": 0
+   },
+   {
+    "name": "save",
+    "ms": 502,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 502,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 496,
+    "unpackMs": 0
+   },
+   {
+    "name": "roads",
+    "ms": 518,
+    "unpackMs": 0.8
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 519,
+    "unpackMs": 0.9
+   },
+   {
+    "name": "stories",
+    "ms": 523,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 621,
+    "unpackMs": 0
+   },
+   {
+    "name": "armies",
+    "ms": 622,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 623,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 624,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 649,
+    "unpackMs": 0.1
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 21.1,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 9.8,
+    "syncMs": 0.6,
+    "bytes": 1531696
+   },
+   {
+    "op": "get",
+    "ms": 6.1,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 2.9,
+    "syncMs": 0.5,
+    "bytes": 1554041
+   },
+   {
+    "op": "get",
+    "ms": 0.6,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 2.5,
+    "syncMs": 0.5,
+    "bytes": 1577272
+   },
+   {
+    "op": "get",
+    "ms": 0.8,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 6.2,
+    "syncMs": 0.6,
+    "bytes": 1599840
+   },
+   {
+    "op": "put",
+    "ms": 2.8,
+    "syncMs": 0.5,
+    "bytes": 1626646
+   },
+   {
+    "op": "get",
+    "ms": 0.6,
+    "syncMs": 0
+   }
+  ],
+  "extra": {
+   "again": 964.1000003814697,
+   "frames": {
+    "pictures": 127,
+    "perSecond": 59.5,
+    "middleMs": 16.7,
+    "p95Ms": 16.7,
+    "worstMs": 33.4,
+    "over25": 1,
+    "over50": 0,
+    "workMs": 2.9,
+    "workWorstMs": 33.3,
+    "redraws": 42,
+    "asks": 13
+   }
+  }
+ },
+ {
+  "part": "endturn",
+  "game": "late-400",
+  "name": "end turn: next turn shows",
+  "round": 10,
+  "ms": 798.9,
+  "settledMs": 1533.4,
+  "commits": 43,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 773,
+    "unpackMs": 0.7
+   },
+   {
+    "name": "addLedger",
+    "ms": 3,
+    "unpackMs": 0
+   },
+   {
+    "name": "save",
+    "ms": 511,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 511,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 504,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "roads",
+    "ms": 524,
+    "unpackMs": 1
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 529,
+    "unpackMs": 1
+   },
+   {
+    "name": "stories",
+    "ms": 535,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 717,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "armies",
+    "ms": 717,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 718,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 719,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "outliner",
+    "ms": 739,
+    "unpackMs": 0.2
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 19.6,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 11.6,
+    "syncMs": 0.5,
+    "bytes": 1554041
+   },
+   {
+    "op": "get",
+    "ms": 4.6,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 4.4,
+    "syncMs": 0.5,
+    "bytes": 1577272
+   },
+   {
+    "op": "get",
+    "ms": 1.2,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 25.8,
+    "syncMs": 0.6,
+    "bytes": 1599840
+   },
+   {
+    "op": "get",
+    "ms": 7.3,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 6.1,
+    "syncMs": 0.7,
+    "bytes": 1626646
+   },
+   {
+    "op": "put",
+    "ms": 9.9,
+    "syncMs": 0.6,
+    "bytes": 1648091
+   },
+   {
+    "op": "get",
+    "ms": 1,
+    "syncMs": 0
+   }
+  ],
+  "extra": {
+   "again": 797.5,
+   "frames": {
+    "pictures": 122,
+    "perSecond": 59,
+    "middleMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 33.4,
+    "over25": 2,
+    "over50": 0,
+    "workMs": 3.2,
+    "workWorstMs": 45.3,
+    "redraws": 43,
+    "asks": 13
+   }
+  }
+ },
+ {
+  "part": "endturn",
+  "game": "late-400",
+  "name": "end turn: next turn shows",
+  "round": 11,
+  "ms": 1150.2,
+  "settledMs": 2033.6,
+  "commits": 43,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "endTurn",
+    "ms": 1126,
+    "unpackMs": 6.6
+   },
+   {
+    "name": "addLedger",
+    "ms": 3,
+    "unpackMs": 0
+   },
+   {
+    "name": "save",
+    "ms": 551,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 551,
+    "unpackMs": 0
+   },
+   {
+    "name": "townLooks",
+    "ms": 550,
+    "unpackMs": 0.4
+   },
+   {
+    "name": "roads",
+    "ms": 576,
+    "unpackMs": 1
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 582,
+    "unpackMs": 1.1
+   },
+   {
+    "name": "stories",
+    "ms": 588,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "advisor",
+    "ms": 684,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "armies",
+    "ms": 686,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "agents",
+    "ms": 687,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 692,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 718,
+    "unpackMs": 0.2
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 26.2,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 13,
+    "syncMs": 0.7,
+    "bytes": 1577272
+   },
+   {
+    "op": "get",
+    "ms": 4.8,
+    "syncMs": 0.1
+   },
+   {
+    "op": "put",
+    "ms": 4.8,
+    "syncMs": 0.8,
+    "bytes": 1599840
+   },
+   {
+    "op": "get",
+    "ms": 1.5,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 6.3,
+    "syncMs": 0.9,
+    "bytes": 1626646
+   },
+   {
+    "op": "get",
+    "ms": 1.1,
+    "syncMs": 0
+   },
+   {
+    "op": "put",
+    "ms": 3.4,
+    "syncMs": 0.6,
+    "bytes": 1648091
+   },
+   {
+    "op": "put",
+    "ms": 3.4,
+    "syncMs": 0.7,
+    "bytes": 1677912
+   },
+   {
+    "op": "get",
+    "ms": 0.8,
+    "syncMs": 0
+   }
+  ],
+  "extra": {
+   "again": 1147.6999998092651,
+   "frames": {
+    "pictures": 150,
+    "perSecond": 58.8,
+    "middleMs": 16.7,
+    "p95Ms": 16.8,
+    "worstMs": 33.3,
+    "over25": 3,
+    "over50": 0,
+    "workMs": 2.8,
+    "workWorstMs": 37.1,
+    "redraws": 43,
+    "asks": 13
+   }
+  }
+ }
+]

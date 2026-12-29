@@ -1,0 +1,290 @@
+[
+ {
+  "part": "select",
+  "game": "late-400",
+  "name": "select an own town",
+  "round": 0,
+  "ms": 45.9,
+  "settledMs": 4087.8,
+  "commits": 7,
+  "worstTaskMs": 87,
+  "requests": [
+   {
+    "name": "settlementDetail",
+    "ms": 39,
+    "unpackMs": 0.2
+   }
+  ]
+ },
+ {
+  "part": "select",
+  "game": "late-400",
+  "name": "switch to another town",
+  "round": 0,
+  "ms": 67.4,
+  "settledMs": 84.5,
+  "commits": 5,
+  "worstTaskMs": 86,
+  "requests": [
+   {
+    "name": "settlementDetail",
+    "ms": 53,
+    "unpackMs": 0.1
+   }
+  ]
+ },
+ {
+  "part": "select",
+  "game": "late-400",
+  "name": "close the town window",
+  "round": 0,
+  "ms": 38.1,
+  "settledMs": 296.3,
+  "commits": 3,
+  "worstTaskMs": 80,
+  "requests": []
+ },
+ {
+  "part": "select",
+  "game": "late-400",
+  "name": "select a foreign town",
+  "round": 0,
+  "ms": 34,
+  "settledMs": 40.3,
+  "commits": 4,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "settlementDetail",
+    "ms": 30,
+    "unpackMs": 0.1
+   }
+  ]
+ },
+ {
+  "part": "select",
+  "game": "late-400",
+  "name": "select an own town",
+  "round": 1,
+  "ms": 32,
+  "settledMs": 104.9,
+  "commits": 4,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "settlementDetail",
+    "ms": 40,
+    "unpackMs": 0.3
+   }
+  ]
+ },
+ {
+  "part": "select",
+  "game": "late-400",
+  "name": "switch to another town",
+  "round": 1,
+  "ms": 60,
+  "settledMs": 198.7,
+  "commits": 6,
+  "worstTaskMs": 94,
+  "requests": [
+   {
+    "name": "settlementDetail",
+    "ms": 51,
+    "unpackMs": 0.1
+   }
+  ]
+ },
+ {
+  "part": "select",
+  "game": "late-400",
+  "name": "close the town window",
+  "round": 1,
+  "ms": 38.4,
+  "settledMs": 38.1,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "select",
+  "game": "late-400",
+  "name": "select a foreign town",
+  "round": 1,
+  "ms": 22.9,
+  "settledMs": 27.9,
+  "commits": 4,
+  "worstTaskMs": 59,
+  "requests": [
+   {
+    "name": "settlementDetail",
+    "ms": 20,
+    "unpackMs": 0.2
+   }
+  ]
+ },
+ {
+  "part": "select",
+  "game": "late-400",
+  "name": "select an own town",
+  "round": 2,
+  "ms": 20.5,
+  "settledMs": 324.3,
+  "commits": 5,
+  "worstTaskMs": 50,
+  "requests": [
+   {
+    "name": "settlementDetail",
+    "ms": 18,
+    "unpackMs": 0.1
+   }
+  ]
+ },
+ {
+  "part": "select",
+  "game": "late-400",
+  "name": "switch to another town",
+  "round": 2,
+  "ms": 40.8,
+  "settledMs": 59.3,
+  "commits": 6,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "settlementDetail",
+    "ms": 33,
+    "unpackMs": 0.1
+   }
+  ]
+ },
+ {
+  "part": "select",
+  "game": "late-400",
+  "name": "close the town window",
+  "round": 2,
+  "ms": 26.9,
+  "settledMs": 136.8,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "select",
+  "game": "late-400",
+  "name": "select a foreign town",
+  "round": 2,
+  "ms": 15.9,
+  "settledMs": 19.3,
+  "commits": 4,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "settlementDetail",
+    "ms": 13,
+    "unpackMs": 0.2
+   }
+  ]
+ },
+ {
+  "part": "select",
+  "game": "late-400",
+  "name": "hover over land, nothing chosen",
+  "round": 0,
+  "ms": 1018,
+  "settledMs": null,
+  "extra": {
+   "pictures": 59,
+   "perSecond": 60,
+   "middleMs": 16.7,
+   "p95Ms": 16.7,
+   "worstMs": 16.8,
+   "over25": 0,
+   "over50": 0,
+   "workMs": 3.4,
+   "workWorstMs": 34,
+   "redraws": 39,
+   "asks": 0
+  }
+ },
+ {
+  "part": "select",
+  "game": "late-400",
+  "name": "choose an army in the list",
+  "round": 0,
+  "ms": 54.4,
+  "settledMs": 43.1,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "embarkOptions",
+    "ms": 35,
+    "unpackMs": 0
+   },
+   {
+    "name": "armyDetail",
+    "ms": 35,
+    "unpackMs": 0
+   }
+  ]
+ },
+ {
+  "part": "select",
+  "game": "late-400",
+  "name": "hover with an army chosen",
+  "round": 0,
+  "ms": 996,
+  "settledMs": null,
+  "extra": {
+   "pictures": 59,
+   "perSecond": 60,
+   "middleMs": 16.7,
+   "p95Ms": 16.7,
+   "worstMs": 16.8,
+   "over25": 0,
+   "over50": 0,
+   "workMs": 3,
+   "workWorstMs": 28.3,
+   "redraws": 48,
+   "asks": 94
+  }
+ },
+ {
+  "part": "select",
+  "game": "late-400",
+  "name": "choose a fleet in the list",
+  "round": 0,
+  "ms": 32.3,
+  "settledMs": 22.7,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "fleetDetail",
+    "ms": 18,
+    "unpackMs": 0
+   }
+  ]
+ },
+ {
+  "part": "select",
+  "game": "late-400",
+  "name": "hover with a fleet chosen",
+  "round": 0,
+  "ms": 1010,
+  "settledMs": null,
+  "extra": {
+   "pictures": 59,
+   "perSecond": 59,
+   "middleMs": 16.7,
+   "p95Ms": 16.8,
+   "worstMs": 33.2,
+   "over25": 1,
+   "over50": 0,
+   "workMs": 3.4,
+   "workWorstMs": 31.4,
+   "redraws": 34,
+   "asks": 58
+  }
+ }
+]

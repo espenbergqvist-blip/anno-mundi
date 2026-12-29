@@ -1,0 +1,4663 @@
+[
+ {
+  "part": "open",
+  "game": "-",
+  "name": "open the game, first time",
+  "round": 0,
+  "ms": 2032,
+  "settledMs": 2152,
+  "extra": {
+   "mapReady": 2139,
+   "clock": 2665,
+   "long": [
+    "158+87",
+    "678+793",
+    "1472+90",
+    "1630+299"
+   ],
+   "asks": [
+    "init 274→551",
+    "newGame 555→1563",
+    "setColourBlind 556→1566",
+    "townLooks 1630→1937",
+    "roads 1630→1979",
+    "tradeRoutes 1630→1979",
+    "stories 1928→1984",
+    "advisor 1928→1984",
+    "setColourBlind 1929→1984",
+    "armies 1929→1984",
+    "agents 1929→1985",
+    "fog 1929→1985",
+    "outliner 1929→2014",
+    "view 1984→2016",
+    "stories 2049→2079",
+    "advisor 2049→2098",
+    "armies 2049→2098",
+    "agents 2049→2098",
+    "fog 2049→2099"
+   ],
+   "files": [
+    {
+     "file": "index-CSlLd12Y.js",
+     "start": 7,
+     "end": 137,
+     "kb": 1338
+    },
+    {
+     "file": "canvasUtils-BE3gh0QA.js",
+     "start": 7,
+     "end": 17,
+     "kb": 3
+    },
+    {
+     "file": "RenderTargetSystem-BayUqtKQ.js",
+     "start": 7,
+     "end": 24,
+     "kb": 41
+    },
+    {
+     "file": "CanvasPool-Bo5cl3_B.js",
+     "start": 7,
+     "end": 33,
+     "kb": 88
+    },
+    {
+     "file": "getTextureBatchBindGroup-DoGWXg1E.js",
+     "start": 7,
+     "end": 18,
+     "kb": 1
+    },
+    {
+     "file": "getTexelRangeRects-Cetlh3Mr.js",
+     "start": 7,
+     "end": 21,
+     "kb": 5
+    },
+    {
+     "file": "index-C6oWyrT_.css",
+     "start": 7,
+     "end": 24,
+     "kb": 20
+    },
+    {
+     "file": "recordings.json",
+     "start": 242,
+     "end": 244,
+     "kb": 4
+    },
+    {
+     "file": "tiles.bin-DOelbXxi.gz",
+     "start": 245,
+     "end": 254,
+     "kb": 314
+    },
+    {
+     "file": "andalusian_pink_quran.jpg",
+     "start": 250,
+     "end": 254,
+     "kb": 275
+    },
+    {
+     "file": "worker-7HWK2cl3.js",
+     "start": 252,
+     "end": 346,
+     "kb": 1099
+    },
+    {
+     "file": "CinzelDecorative-Bold-Duf8SfEq.ttf",
+     "start": 276,
+     "end": 284,
+     "kb": 61
+    },
+    {
+     "file": "Alegreya-CPbJo30u.ttf",
+     "start": 276,
+     "end": 285,
+     "kb": 416
+    },
+    {
+     "file": "src-K9mgIoB2.js",
+     "start": 556,
+     "end": 635,
+     "kb": 629
+    },
+    {
+     "file": "relief.bin-CTBJp2vl.gz",
+     "start": 656,
+     "end": 668,
+     "kb": 1495
+    },
+    {
+     "file": "mountains-DNizqUUt.bin",
+     "start": 656,
+     "end": 661,
+     "kb": 512
+    },
+    {
+     "file": "coast.bin-OW_CvYvE.gz",
+     "start": 656,
+     "end": 671,
+     "kb": 389
+    },
+    {
+     "file": "0_leafy_grass_albedo-URXCun3K.jpg",
+     "start": 1106,
+     "end": 1110,
+     "kb": 155
+    },
+    {
+     "file": "1_grass_ground_albedo-d4djExIt.jpg",
+     "start": 1106,
+     "end": 1110,
+     "kb": 103
+    },
+    {
+     "file": "3_farm_soil_albedo-CZKrnuN_.jpg",
+     "start": 1106,
+     "end": 1110,
+     "kb": 99
+    },
+    {
+     "file": "2_forest_leaves_02_albedo-CI2XFx3B.jpg",
+     "start": 1106,
+     "end": 1111,
+     "kb": 173
+    },
+    {
+     "file": "4_aerial_rocks_02_albedo-DrnSywqJ.jpg",
+     "start": 1106,
+     "end": 1111,
+     "kb": 149
+    },
+    {
+     "file": "5_aerial_beach_01_albedo-CEkjXjVH.jpg",
+     "start": 1106,
+     "end": 1110,
+     "kb": 58
+    },
+    {
+     "file": "6_dry_ground_rocks_albedo-dN5aHUOm.jpg",
+     "start": 1106,
+     "end": 1112,
+     "kb": 160
+    },
+    {
+     "file": "7_snow_02_albedo-kxHDIEfN.jpg",
+     "start": 1106,
+     "end": 1112,
+     "kb": 70
+    },
+    {
+     "file": "0_leafy_grass_normal-ZG00u6jz.jpg",
+     "start": 1106,
+     "end": 1113,
+     "kb": 178
+    },
+    {
+     "file": "1_grass_ground_normal-CHQMhcHQ.jpg",
+     "start": 1106,
+     "end": 1113,
+     "kb": 133
+    },
+    {
+     "file": "2_forest_leaves_02_normal-C-QO1dqG.jpg",
+     "start": 1106,
+     "end": 1113,
+     "kb": 199
+    },
+    {
+     "file": "3_farm_soil_normal-BvrinJHi.jpg",
+     "start": 1106,
+     "end": 1113,
+     "kb": 205
+    },
+    {
+     "file": "4_aerial_rocks_02_normal-DNv_t0Dp.jpg",
+     "start": 1106,
+     "end": 1114,
+     "kb": 166
+    },
+    {
+     "file": "5_aerial_beach_01_normal-BtfCSi7B.jpg",
+     "start": 1106,
+     "end": 1114,
+     "kb": 131
+    },
+    {
+     "file": "6_dry_ground_rocks_normal-nUNFp0nc.jpg",
+     "start": 1106,
+     "end": 1114,
+     "kb": 167
+    },
+    {
+     "file": "7_snow_02_normal-BIAn1WWN.jpg",
+     "start": 1106,
+     "end": 1114,
+     "kb": 135
+    },
+    {
+     "file": "0_plaster-DRc6n_JP.jpg",
+     "start": 2098,
+     "end": 2098,
+     "kb": 0
+    },
+    {
+     "file": "1_tiles-B0pPgYJg.jpg",
+     "start": 2194,
+     "end": 2194,
+     "kb": 0
+    },
+    {
+     "file": "2_thatch-B7dFPNwM.jpg",
+     "start": 2209,
+     "end": 2211,
+     "kb": 0
+    },
+    {
+     "file": "3_stone-CP9eTD_6.jpg",
+     "start": 2224,
+     "end": 2225,
+     "kb": 0
+    },
+    {
+     "file": "4_planks-t3WFga--.jpg",
+     "start": 2237,
+     "end": 2239,
+     "kb": 0
+    },
+    {
+     "file": "5_mud-CKWiFS7h.jpg",
+     "start": 2241,
+     "end": 2241,
+     "kb": 0
+    },
+    {
+     "file": "6_slate-B5v85QJX.jpg",
+     "start": 2243,
+     "end": 2244,
+     "kb": 0
+    },
+    {
+     "file": "7_brick-CbWx13p2.jpg",
+     "start": 2252,
+     "end": 2253,
+     "kb": 0
+    }
+   ]
+  },
+  "split": {
+   "ms": 2031.9000005722046,
+   "settledMs": 2151.6000003814697,
+   "waitedFor": {
+    "nothing running": 1666.6,
+    "page: map drawing": 307.7,
+    "page: browser": 26.9,
+    "page: layout": 10.1,
+    "page: clearing memory": 10,
+    "page: painting": 4.3,
+    "page: reading code": 3.8,
+    "page: React": 1.2,
+    "page: page logic": 1.2,
+    "page: windows": 0.1
+   },
+   "after": {
+    "nothing running": 119.7
+   },
+   "page": {
+    "map drawing": 307.7,
+    "idle": 294.9,
+    "browser": 26.9,
+    "layout": 10.1,
+    "clearing memory": 10,
+    "painting": 4.3,
+    "reading code": 3.8,
+    "React": 1.2,
+    "page logic": 1.2,
+    "windows": 0.1
+   },
+   "worker": {
+    "idle": 649.9,
+    "rules": 1.3,
+    "answers": 0.8,
+    "copying": 0.1
+   },
+   "explainedPct": 0,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     261.1
+    ],
+    [
+     "work [render3d/src/roads.ts]",
+     111.1
+    ],
+    [
+     "route [render3d/src/roads.ts]",
+     106.3
+    ],
+    [
+     "placeAll [render3d/src/mapView3d.ts]",
+     56
+    ],
+    [
+     "g.userData.build [render3d/src/armies.ts]",
+     43.7
+    ],
+    [
+     "armyModel [render3d/src/armies.ts]",
+     43.5
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     38.8
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     38.3
+    ],
+    [
+     "manageChunks [render3d/src/mapView3d.ts]",
+     37.5
+    ],
+    [
+     "(unnamed) [render3d/src/armies.ts]",
+     28.7
+    ],
+    [
+     "figureAt [render3d/src/soldiers.ts]",
+     28.2
+    ],
+    [
+     "pop [render3d/src/roads.ts]",
+     27.5
+    ],
+    [
+     "buildChunkGeometry [render3d/src/terrain.ts]",
+     26.7
+    ],
+    [
+     "(unnamed) [render3d/src/soldiers.ts]",
+     22.8
+    ],
+    [
+     "withPlain [render3d/src/soldiers.ts]",
+     22.8
+    ],
+    [
+     "figure [render3d/src/soldiers.ts]",
+     19.7
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     19.2
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     18.8
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     18.8
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     18.6
+    ],
+    [
+     "pixels [render3d/src/groundTextures.ts]",
+     16.2
+    ],
+    [
+     "at [render3d/src/terrain.ts]",
+     16.1
+    ],
+    [
+     "landHeight [render3d/src/landform.ts]",
+     15.9
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     15.7
+    ],
+    [
+     "part [render3d/src/geometry.ts]",
+     13.8
+    ],
+    [
+     "loadGroundTextures [render3d/src/groundTextures.ts]",
+     13.8
+    ],
+    [
+     "(unnamed) [render3d/src/groundTextures.ts]",
+     13.4
+    ],
+    [
+     "upload [~three/build/three.module.js]",
+     13.3
+    ],
+    [
+     "push [render3d/src/roads.ts]",
+     13
+    ],
+    [
+     "texSubImage3D [~three/build/three.module.js]",
+     11.8
+    ],
+    [
+     "uploadTexture [~three/build/three.module.js]",
+     11.8
+    ],
+    [
+     "setTexture2DArray [~three/build/three.module.js]",
+     11.8
+    ],
+    [
+     "setValueT2DArray1 [~three/build/three.module.js]",
+     11.8
+    ],
+    [
+     "loadTownSurfaces [render3d/src/townSurfaces.ts]",
+     11.7
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     10.9
+    ],
+    [
+     "sampleSmooth [render3d/src/landform.ts]",
+     10.6
+    ],
+    [
+     "lin [render3d/src/groundTextures.ts]",
+     10.2
+    ],
+    [
+     "person [render3d/src/soldiers.ts]",
+     10
+    ],
+    [
+     "layoutLabels [render3d/src/mapView3d.ts]",
+     9.1
+    ],
+    [
+     "horse$1 [render3d/src/soldiers.ts]",
+     8.8
+    ],
+    [
+     "mergeFigures [render3d/src/soldiers.ts]",
+     8
+    ],
+    [
+     "limb [render3d/src/soldiers.ts]",
+     7.3
+    ],
+    [
+     "place [render3d/src/townSigns.ts]",
+     6.8
+    ],
+    [
+     "mergeParts [render3d/src/geometry.ts]",
+     6.8
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     6.7
+    ],
+    [
+     "(unnamed) [render3d/src/townSigns.ts]",
+     6.6
+    ],
+    [
+     "ball [render3d/src/soldiers.ts]",
+     6.2
+    ],
+    [
+     "applyMatrix4 [~three/build/three.core.js]",
+     6.2
+    ],
+    [
+     "(unnamed) [render3d/src/mapView3d.ts]",
+     6.1
+    ],
+    [
+     "idx [render3d/src/roads.ts]",
+     5.2
+    ],
+    [
+     "toNonIndexed [~three/build/three.core.js]",
+     5.1
+    ],
+    [
+     "mergeGeometries [~three/examples/jsm/utils/BufferGeometryUtils.js]",
+     4.3
+    ],
+    [
+     "convertBufferAttribute [~three/build/three.core.js]",
+     4.2
+    ],
+    [
+     "bearer [render3d/src/soldiers.ts]",
+     3.9
+    ],
+    [
+     "CylinderGeometry [~three/build/three.core.js]",
+     3.8
+    ],
+    [
+     "mergeAttributes [~three/examples/jsm/utils/BufferGeometryUtils.js]",
+     3.6
+    ],
+    [
+     "riverMesh [render3d/src/rivers.ts]",
+     3.5
+    ],
+    [
+     "shield [render3d/src/soldiers.ts]",
+     3.5
+    ],
+    [
+     "clone [~three/build/three.core.js]",
+     3.5
+    ],
+    [
+     "arm [render3d/src/soldiers.ts]",
+     3.4
+    ],
+    [
+     "computeBoundingSphere [~three/build/three.core.js]",
+     3.4
+    ],
+    [
+     "translate [~three/build/three.core.js]",
+     3.2
+    ],
+    [
+     "img.onload [render3d/src/armies.ts]",
+     3.1
+    ],
+    [
+     "copy [~three/build/three.core.js]",
+     3
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     2.9
+    ],
+    [
+     "applyNormalMatrix [~three/build/three.core.js]",
+     2.8
+    ],
+    [
+     "update [~three/build/three.module.js]",
+     2.7
+    ],
+    [
+     "SphereGeometry [~three/build/three.core.js]",
+     2.7
+    ],
+    [
+     "fromBufferAttribute [~three/build/three.core.js]",
+     2.6
+    ],
+    [
+     "setFromBufferAttribute [~three/build/three.core.js]",
+     2.5
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     2.1
+    ],
+    [
+     "advisor [app/src/worker.ts]",
+     1.4
+    ],
+    [
+     "advisorFacts [app/src/advisor.ts]",
+     1.1
+    ],
+    [
+     "checkBuild [sim/src/economy/eligibility.ts]",
+     0.7
+    ],
+    [
+     "(unnamed) [sim/src/economy/eligibility.ts]",
+     0.7
+    ],
+    [
+     "buildOptions [sim/src/economy/eligibility.ts]",
+     0.7
+    ],
+    [
+     "(unnamed) [app/src/advisor.ts]",
+     0.7
+    ],
+    [
+     "mapKnowledge [app/src/workerVis.ts]",
+     0.7
+    ],
+    [
+     "fog [app/src/worker.ts]",
+     0.7
+    ],
+    [
+     "needProgress [sim/src/events/ambitions.ts]",
+     0.4
+    ],
+    [
+     "needLine [app/src/workerAmbitions.ts]",
+     0.4
+    ],
+    [
+     "(unnamed) [app/src/workerAmbitions.ts]",
+     0.4
+    ],
+    [
+     "ambitionsView [app/src/workerAmbitions.ts]",
+     0.4
+    ],
+    [
+     "characterView [app/src/workerCourt.ts]",
+     0.3
+    ],
+    [
+     "pickCounsellor [app/src/advisor.ts]",
+     0.3
+    ],
+    [
+     "realmShares [sim/src/religion/rulings.ts]",
+     0.2
+    ],
+    [
+     "otherFaithTemple [sim/src/economy/eligibility.ts]",
+     0.1
+    ],
+    [
+     "(unnamed) [app/src/workerCourt.ts]",
+     0.1
+    ],
+    [
+     "sortedIds [sim/src/util/sortedIds.ts]",
+     0.1
+    ],
+    [
+     "(unnamed) [~comlink/dist/esm/comlink.mjs]",
+     0.1
+    ],
+    [
+     "(unnamed) [app/src/worker.ts]",
+     0
+    ],
+    [
+     "armies [app/src/worker.ts]",
+     0
+    ]
+   ]
+  }
+ },
+ {
+  "part": "open",
+  "game": "-",
+  "name": "open the game, again",
+  "round": 0,
+  "ms": 1927,
+  "settledMs": 2028,
+  "extra": {
+   "mapReady": 2016,
+   "clock": 2540,
+   "long": [
+    "149+69",
+    "579+898",
+    "1478+65",
+    "1555+287"
+   ],
+   "asks": [
+    "init 268→517",
+    "newGame 518→1543",
+    "setColourBlind 518→1546",
+    "townLooks 1555→1851",
+    "roads 1555→1885",
+    "tradeRoutes 1555→1886",
+    "stories 1843→1895",
+    "advisor 1843→1895",
+    "setColourBlind 1843→1895",
+    "armies 1843→1895",
+    "agents 1843→1896",
+    "fog 1843→1896",
+    "outliner 1843→1914",
+    "view 1895→1916",
+    "stories 1931→1950",
+    "advisor 1931→1966",
+    "armies 1931→1966",
+    "agents 1931→1967",
+    "fog 1931→1967"
+   ],
+   "files": [
+    {
+     "file": "index-CSlLd12Y.js",
+     "start": 79,
+     "end": 113,
+     "kb": 7949
+    },
+    {
+     "file": "getTextureBatchBindGroup-DoGWXg1E.js",
+     "start": 79,
+     "end": 84,
+     "kb": 1
+    },
+    {
+     "file": "canvasUtils-BE3gh0QA.js",
+     "start": 79,
+     "end": 83,
+     "kb": 13
+    },
+    {
+     "file": "RenderTargetSystem-BayUqtKQ.js",
+     "start": 79,
+     "end": 84,
+     "kb": 175
+    },
+    {
+     "file": "CanvasPool-Bo5cl3_B.js",
+     "start": 79,
+     "end": 83,
+     "kb": 368
+    },
+    {
+     "file": "index-C6oWyrT_.css",
+     "start": 79,
+     "end": 84,
+     "kb": 93
+    },
+    {
+     "file": "getTexelRangeRects-Cetlh3Mr.js",
+     "start": 79,
+     "end": 84,
+     "kb": 19
+    },
+    {
+     "file": "recordings.json",
+     "start": 213,
+     "end": 213,
+     "kb": 16
+    },
+    {
+     "file": "tiles.bin-DOelbXxi.gz",
+     "start": 218,
+     "end": 245,
+     "kb": 4320
+    },
+    {
+     "file": "kyiv_temple_pendant.jpg",
+     "start": 241,
+     "end": 246,
+     "kb": 173
+    },
+    {
+     "file": "Alegreya-CPbJo30u.ttf",
+     "start": 242,
+     "end": 243,
+     "kb": 415
+    },
+    {
+     "file": "CinzelDecorative-Bold-Duf8SfEq.ttf",
+     "start": 242,
+     "end": 243,
+     "kb": 61
+    },
+    {
+     "file": "worker-7HWK2cl3.js",
+     "start": 243,
+     "end": 252,
+     "kb": 0
+    },
+    {
+     "file": "src-K9mgIoB2.js",
+     "start": 518,
+     "end": 522,
+     "kb": 2640
+    },
+    {
+     "file": "relief.bin-CTBJp2vl.gz",
+     "start": 557,
+     "end": 566,
+     "kb": 2880
+    },
+    {
+     "file": "mountains-DNizqUUt.bin",
+     "start": 557,
+     "end": 559,
+     "kb": 512
+    },
+    {
+     "file": "coast.bin-OW_CvYvE.gz",
+     "start": 557,
+     "end": 569,
+     "kb": 11520
+    },
+    {
+     "file": "0_leafy_grass_albedo-URXCun3K.jpg",
+     "start": 1100,
+     "end": 1103,
+     "kb": 0
+    },
+    {
+     "file": "1_grass_ground_albedo-d4djExIt.jpg",
+     "start": 1100,
+     "end": 1103,
+     "kb": 0
+    },
+    {
+     "file": "2_forest_leaves_02_albedo-CI2XFx3B.jpg",
+     "start": 1100,
+     "end": 1104,
+     "kb": 0
+    },
+    {
+     "file": "3_farm_soil_albedo-CZKrnuN_.jpg",
+     "start": 1100,
+     "end": 1104,
+     "kb": 0
+    },
+    {
+     "file": "4_aerial_rocks_02_albedo-DrnSywqJ.jpg",
+     "start": 1100,
+     "end": 1104,
+     "kb": 0
+    },
+    {
+     "file": "5_aerial_beach_01_albedo-CEkjXjVH.jpg",
+     "start": 1100,
+     "end": 1104,
+     "kb": 0
+    },
+    {
+     "file": "6_dry_ground_rocks_albedo-dN5aHUOm.jpg",
+     "start": 1100,
+     "end": 1104,
+     "kb": 0
+    },
+    {
+     "file": "7_snow_02_albedo-kxHDIEfN.jpg",
+     "start": 1100,
+     "end": 1104,
+     "kb": 0
+    },
+    {
+     "file": "0_leafy_grass_normal-ZG00u6jz.jpg",
+     "start": 1100,
+     "end": 1104,
+     "kb": 0
+    },
+    {
+     "file": "1_grass_ground_normal-CHQMhcHQ.jpg",
+     "start": 1101,
+     "end": 1104,
+     "kb": 0
+    },
+    {
+     "file": "2_forest_leaves_02_normal-C-QO1dqG.jpg",
+     "start": 1101,
+     "end": 1105,
+     "kb": 0
+    },
+    {
+     "file": "3_farm_soil_normal-BvrinJHi.jpg",
+     "start": 1101,
+     "end": 1105,
+     "kb": 0
+    },
+    {
+     "file": "4_aerial_rocks_02_normal-DNv_t0Dp.jpg",
+     "start": 1101,
+     "end": 1105,
+     "kb": 0
+    },
+    {
+     "file": "5_aerial_beach_01_normal-BtfCSi7B.jpg",
+     "start": 1101,
+     "end": 1105,
+     "kb": 0
+    },
+    {
+     "file": "6_dry_ground_rocks_normal-nUNFp0nc.jpg",
+     "start": 1101,
+     "end": 1105,
+     "kb": 0
+    },
+    {
+     "file": "7_snow_02_normal-BIAn1WWN.jpg",
+     "start": 1101,
+     "end": 1105,
+     "kb": 0
+    },
+    {
+     "file": "0_plaster-DRc6n_JP.jpg",
+     "start": 1966,
+     "end": 1967,
+     "kb": 0
+    },
+    {
+     "file": "1_tiles-B0pPgYJg.jpg",
+     "start": 2030,
+     "end": 2031,
+     "kb": 0
+    },
+    {
+     "file": "2_thatch-B7dFPNwM.jpg",
+     "start": 2058,
+     "end": 2059,
+     "kb": 0
+    },
+    {
+     "file": "3_stone-CP9eTD_6.jpg",
+     "start": 2063,
+     "end": 2064,
+     "kb": 0
+    },
+    {
+     "file": "4_planks-t3WFga--.jpg",
+     "start": 2079,
+     "end": 2080,
+     "kb": 0
+    },
+    {
+     "file": "5_mud-CKWiFS7h.jpg",
+     "start": 2094,
+     "end": 2095,
+     "kb": 0
+    },
+    {
+     "file": "6_slate-B5v85QJX.jpg",
+     "start": 2097,
+     "end": 2097,
+     "kb": 0
+    },
+    {
+     "file": "7_brick-CbWx13p2.jpg",
+     "start": 2110,
+     "end": 2110,
+     "kb": 0
+    }
+   ]
+  },
+  "split": {
+   "ms": 1927.4000005722046,
+   "settledMs": 2027.5,
+   "waitedFor": {
+    "page: map drawing": 1479.2,
+    "nothing running": 126.9,
+    "worker: rules": 84.7,
+    "page: browser": 72.7,
+    "worker: checking data": 56.2,
+    "page: clearing memory": 25.2,
+    "worker: browser": 16.1,
+    "page: rules": 15.4,
+    "worker: clearing memory": 12.6,
+    "page: page logic": 8.7,
+    "worker: answers": 6.6,
+    "page: layout": 5.2,
+    "page: reading code": 4.7,
+    "page: painting": 4,
+    "page: reading data": 1.7,
+    "page: windows": 1.7,
+    "page: React": 1.5,
+    "worker: copying": 1.3,
+    "page: copying": 1.2,
+    "worker: packing": 0.5,
+    "page: 2D map drawing": 0.4,
+    "page: storage": 0.3,
+    "worker: reading data": 0.3,
+    "page: sound": 0.2,
+    "worker: computer realms": 0.1
+   },
+   "after": {
+    "nothing running": 70.1,
+    "page: map drawing": 25.6,
+    "page: clearing memory": 1.4,
+    "page: browser": 1.3,
+    "page: painting": 1,
+    "page: layout": 0.6
+   },
+   "page": {
+    "map drawing": 1479.2,
+    "idle": 311.2,
+    "browser": 72.7,
+    "clearing memory": 25.2,
+    "rules": 15.4,
+    "page logic": 8.7,
+    "layout": 5.2,
+    "reading code": 4.7,
+    "painting": 4,
+    "reading data": 1.7,
+    "windows": 1.7,
+    "React": 1.5,
+    "copying": 1.2,
+    "2D map drawing": 0.4,
+    "storage": 0.3,
+    "sound": 0.2
+   },
+   "worker": {
+    "idle": 1399,
+    "rules": 326.1,
+    "checking data": 56.2,
+    "browser": 21.7,
+    "answers": 19.3,
+    "clearing memory": 17.2,
+    "copying": 3.6,
+    "packing": 0.5,
+    "reading data": 0.3,
+    "computer realms": 0.1
+   },
+   "explainedPct": 0,
+   "workerTree": [
+    "257.2 ms  newGame [app/src/worker.ts]",
+    "  242.0 ms  newGame [sim/src/newGame.ts]",
+    "    107.7 ms  startingDiplomacy [sim/src/newGame.ts]",
+    "      106.5 ms  inContact [sim/src/diplomacy/reach.ts]",
+    "        102.4 ms  reachedBy [sim/src/diplomacy/reach.ts]",
+    "          99.8 ms  computeReach [sim/src/diplomacy/reach.ts]",
+    "            72.0 ms  nearOf [sim/src/diplomacy/reach.ts]",
+    "    61.7 ms  placeRoyals [sim/src/newGame.ts]",
+    "      50.0 ms  raiseGuard [sim/src/characters/posts.ts]",
+    "138.0 ms  (unnamed) [worker-7HWK2cl3.js]",
+    "  65.7 ms  buildGameWorld [app/src/staticData.ts]",
+    "    60.7 ms  buildWorld [sim/src/economy/world.ts]",
+    "  36.2 ms  (unnamed) [app/src/staticData.ts]",
+    "    35.6 ms  _parse [~zod/v4/classic/schemas.js]",
+    "      35.4 ms  fn [~zod/v4/core/parse.js]"
+   ],
+   "pageTop": [
+    [
+     "make [app/src/App.tsx]",
+     884.5
+    ],
+    [
+     "createMapView3D [render3d/src/mapView3d.ts]",
+     881.2
+    ],
+    [
+     "setRivers [render3d/src/heights.ts]",
+     486.9
+    ],
+    [
+     "buildHeights [render3d/src/heights.ts]",
+     402.9
+    ],
+    [
+     "buildChunkGeometry [render3d/src/terrain.ts]",
+     370.2
+    ],
+    [
+     "(unnamed) [app/src/App.tsx]",
+     317.4
+    ],
+    [
+     "boxBlur [render3d/src/heights.ts]",
+     313.8
+    ],
+    [
+     "colorField [render3d/src/terrain.ts]",
+     309.8
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     281.5
+    ],
+    [
+     "landHeight [render3d/src/landform.ts]",
+     278.7
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     278.4
+    ],
+    [
+     "commitHookEffectListMount [~react-dom/cjs/react-dom-client.production.js]",
+     278.1
+    ],
+    [
+     "commitPassiveMountOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     278.1
+    ],
+    [
+     "recursivelyTraversePassiveMountEffects [~react-dom/cjs/react-dom-client.production.js]",
+     278.1
+    ],
+    [
+     "flushPassiveEffects [~react-dom/cjs/react-dom-client.production.js]",
+     278.1
+    ],
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     264.3
+    ],
+    [
+     "refreshRivers [render3d/src/mapView3d.ts]",
+     235.9
+    ],
+    [
+     "stampRivers [render3d/src/riverNetwork.ts]",
+     139.2
+    ],
+    [
+     "sampleSmooth [render3d/src/landform.ts]",
+     130.6
+    ],
+    [
+     "aridity [render3d/src/terrain.ts]",
+     110.9
+    ],
+    [
+     "sampleGrid [render3d/src/landform.ts]",
+     98.3
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     94.7
+    ],
+    [
+     "(unnamed) [render3d/src/terrain.ts]",
+     93.4
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     93
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     79.4
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     79.3
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     79.2
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     79
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     76.2
+    ],
+    [
+     "makeReliefTexture [render3d/src/relief.ts]",
+     72.9
+    ],
+    [
+     "buildRivers [render3d/src/riverNetwork.ts]",
+     71.4
+    ],
+    [
+     "work [render3d/src/roads.ts]",
+     63.7
+    ],
+    [
+     "route [render3d/src/roads.ts]",
+     59.4
+    ],
+    [
+     "placeAll [render3d/src/mapView3d.ts]",
+     55.8
+    ],
+    [
+     "armyModel [render3d/src/armies.ts]",
+     46.5
+    ],
+    [
+     "g.userData.build [render3d/src/armies.ts]",
+     46.5
+    ],
+    [
+     "WebGLProgram.getUniforms [~three/build/three.module.js]",
+     44.2
+    ],
+    [
+     "onFirstUse [~three/build/three.module.js]",
+     44
+    ],
+    [
+     "setRealmColors [render3d/src/mapView3d.ts]",
+     40.5
+    ],
+    [
+     "manageChunks [render3d/src/mapView3d.ts]",
+     37.3
+    ],
+    [
+     "buildBorders [render3d/src/borders.ts]",
+     36.3
+    ],
+    [
+     "shoreAt [render3d/src/landform.ts]",
+     34.4
+    ],
+    [
+     "refreshLandTextures [render3d/src/shore.ts]",
+     32.7
+    ],
+    [
+     "(unnamed) [render3d/src/armies.ts]",
+     32
+    ],
+    [
+     "figureAt [render3d/src/soldiers.ts]",
+     31.6
+    ],
+    [
+     "setMarkers [render3d/src/mapView3d.ts]",
+     28.3
+    ],
+    [
+     "at [render3d/src/terrain.ts]",
+     27
+    ],
+    [
+     "(unnamed) [render3d/src/soldiers.ts]",
+     26.6
+    ],
+    [
+     "withPlain [render3d/src/soldiers.ts]",
+     26.6
+    ],
+    [
+     "upload [~three/build/three.module.js]",
+     23.7
+    ],
+    [
+     "part [render3d/src/geometry.ts]",
+     22.9
+    ],
+    [
+     "uploadTexture [~three/build/three.module.js]",
+     22.5
+    ],
+    [
+     "figure [render3d/src/soldiers.ts]",
+     21.5
+    ],
+    [
+     "makeLandTextures [render3d/src/shore.ts]",
+     19.6
+    ],
+    [
+     "pop [render3d/src/roads.ts]",
+     18.2
+    ],
+    [
+     "loadMap [app/src/mapData.ts]",
+     17.6
+    ],
+    [
+     "snowTiers [sim/src/climate.ts]",
+     15.1
+    ],
+    [
+     "loadGroundTextures [render3d/src/groundTextures.ts]",
+     14.1
+    ],
+    [
+     "computeBoundingSphere [~three/build/three.core.js]",
+     14
+    ],
+    [
+     "townMood [render3d/src/townMood.ts]",
+     14
+    ],
+    [
+     "(unnamed) [render3d/src/groundTextures.ts]",
+     13.1
+    ],
+    [
+     "(unnamed) [render3d/src/riverNetwork.ts]",
+     12.6
+    ],
+    [
+     "riverAt [render3d/src/landform.ts]",
+     12.3
+    ],
+    [
+     "CylinderGeometry [~three/build/three.core.js]",
+     12.2
+    ],
+    [
+     "loadTownSurfaces [render3d/src/townSurfaces.ts]",
+     12.1
+    ],
+    [
+     "heightAt [render3d/src/heights.ts]",
+     12
+    ],
+    [
+     "person [render3d/src/soldiers.ts]",
+     11.8
+    ],
+    [
+     "setValueT1 [~three/build/three.module.js]",
+     11.6
+    ],
+    [
+     "setTexture2D [~three/build/three.module.js]",
+     11.3
+    ],
+    [
+     "setTexture2DArray [~three/build/three.module.js]",
+     11.3
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     279.6
+    ],
+    [
+     "newGame [app/src/worker.ts]",
+     257.2
+    ],
+    [
+     "newGame [sim/src/newGame.ts]",
+     242
+    ],
+    [
+     "(unnamed) [worker-7HWK2cl3.js]",
+     138
+    ],
+    [
+     "inContact [sim/src/diplomacy/reach.ts]",
+     110.8
+    ],
+    [
+     "startingDiplomacy [sim/src/newGame.ts]",
+     107.7
+    ],
+    [
+     "reachedBy [sim/src/diplomacy/reach.ts]",
+     106.7
+    ],
+    [
+     "computeReach [sim/src/diplomacy/reach.ts]",
+     102.9
+    ],
+    [
+     "nearOf [sim/src/diplomacy/reach.ts]",
+     72
+    ],
+    [
+     "buildGameWorld [app/src/staticData.ts]",
+     65.7
+    ],
+    [
+     "placeRoyals [sim/src/newGame.ts]",
+     61.7
+    ],
+    [
+     "buildWorld [sim/src/economy/world.ts]",
+     60.7
+    ],
+    [
+     "raiseGuard [sim/src/characters/posts.ts]",
+     50
+    ],
+    [
+     "_parse [~zod/v4/classic/schemas.js]",
+     47.6
+    ],
+    [
+     "fn [~zod/v4/core/parse.js]",
+     47.4
+    ],
+    [
+     "inst._zod.parse [~zod/v4/core/schemas.js]",
+     46.7
+    ],
+    [
+     "(unnamed) [app/src/staticData.ts]",
+     36.8
+    ],
+    [
+     "inst._zod.run [~zod/v4/core/schemas.js]",
+     34.1
+    ],
+    [
+     "wrapped [~zod/v4/core/memoizer.js]",
+     30
+    ],
+    [
+     "(unnamed) [sim/src/economy/world.ts]",
+     22.1
+    ],
+    [
+     "orderBreakdown [sim/src/economy/formulas.ts]",
+     22
+    ],
+    [
+     "distanceKm [sim/src/diplomacy/reach.ts]",
+     21.4
+    ],
+    [
+     "initialSettlement [sim/src/newGame.ts]",
+     19.4
+    ],
+    [
+     "initialCharacters [sim/src/characters/life.ts]",
+     18
+    ],
+    [
+     "stepsFrom [sim/src/economy/world.ts]",
+     17.1
+    ],
+    [
+     "view [app/src/worker.ts]",
+     17.1
+    ],
+    [
+     "sortedIds [sim/src/util/sortedIds.ts]",
+     10.9
+    ],
+    [
+     "basicInfantry [sim/src/newGame.ts]",
+     10.6
+    ],
+    [
+     "(unnamed) [sim/src/diplomacy/reach.ts]",
+     10.5
+    ],
+    [
+     "expectedHeir [sim/src/characters/life.ts]",
+     10
+    ],
+    [
+     "runChecks [~zod/v4/core/schemas.js]",
+     9.2
+    ],
+    [
+     "stableIds [sim/src/util/sortedIds.ts]",
+     8.1
+    ],
+    [
+     "(unnamed) [app/src/worker.ts]",
+     6.5
+    ],
+    [
+     "generateFamily [sim/src/characters/life.ts]",
+     6.3
+    ],
+    [
+     "_ [~zod/v4/core/core.js]",
+     6.2
+    ],
+    [
+     "(unnamed) [sim/src/economy/eligibility.ts]",
+     6.2
+    ],
+    [
+     "init [~zod/v4/core/core.js]",
+     6
+    ],
+    [
+     "generateFastpass [~zod/v4/core/schemas.js]",
+     5.9
+    ],
+    [
+     "guard [sim/src/economy/eligibility.ts]",
+     5.5
+    ],
+    [
+     "bodyguardUnit [sim/src/economy/eligibility.ts]",
+     5.5
+    ]
+   ]
+  }
+ },
+ {
+  "part": "open",
+  "game": "-",
+  "name": "open the game, again",
+  "round": 0,
+  "ms": 1293,
+  "settledMs": 1825,
+  "extra": {
+   "mapReady": 1750,
+   "clock": 2337,
+   "long": [
+    "122+60",
+    "458+834",
+    "1292+67",
+    "1397+271"
+   ],
+   "asks": [
+    "init 203→424",
+    "newGame 425→1360",
+    "setColourBlind 425→1363",
+    "townLooks 1397→1678",
+    "roads 1397→1711",
+    "tradeRoutes 1397→1712",
+    "stories 1668→1716",
+    "advisor 1668→1716",
+    "setColourBlind 1668→1716",
+    "armies 1668→1716",
+    "agents 1668→1716",
+    "fog 1668→1717",
+    "outliner 1668→1734",
+    "view 1716→1734",
+    "stories 1762→1783",
+    "advisor 1762→1802",
+    "armies 1762→1802",
+    "agents 1762→1803",
+    "fog 1762→1803"
+   ],
+   "files": [
+    {
+     "file": "index-CSlLd12Y.js",
+     "start": 85,
+     "end": 104,
+     "kb": 7949
+    },
+    {
+     "file": "CanvasPool-Bo5cl3_B.js",
+     "start": 85,
+     "end": 92,
+     "kb": 368
+    },
+    {
+     "file": "canvasUtils-BE3gh0QA.js",
+     "start": 85,
+     "end": 92,
+     "kb": 13
+    },
+    {
+     "file": "getTextureBatchBindGroup-DoGWXg1E.js",
+     "start": 85,
+     "end": 92,
+     "kb": 1
+    },
+    {
+     "file": "index-C6oWyrT_.css",
+     "start": 85,
+     "end": 93,
+     "kb": 93
+    },
+    {
+     "file": "RenderTargetSystem-BayUqtKQ.js",
+     "start": 85,
+     "end": 93,
+     "kb": 175
+    },
+    {
+     "file": "getTexelRangeRects-Cetlh3Mr.js",
+     "start": 85,
+     "end": 93,
+     "kb": 19
+    },
+    {
+     "file": "recordings.json",
+     "start": 177,
+     "end": 177,
+     "kb": 16
+    },
+    {
+     "file": "tiles.bin-DOelbXxi.gz",
+     "start": 182,
+     "end": 185,
+     "kb": 4320
+    },
+    {
+     "file": "byzantine_psalter.jpg",
+     "start": 183,
+     "end": 188,
+     "kb": 291
+    },
+    {
+     "file": "worker-7HWK2cl3.js",
+     "start": 185,
+     "end": 191,
+     "kb": 0
+    },
+    {
+     "file": "Alegreya-CPbJo30u.ttf",
+     "start": 204,
+     "end": 205,
+     "kb": 415
+    },
+    {
+     "file": "CinzelDecorative-Bold-Duf8SfEq.ttf",
+     "start": 204,
+     "end": 206,
+     "kb": 61
+    },
+    {
+     "file": "src-K9mgIoB2.js",
+     "start": 425,
+     "end": 429,
+     "kb": 2640
+    },
+    {
+     "file": "relief.bin-CTBJp2vl.gz",
+     "start": 444,
+     "end": 447,
+     "kb": 2880
+    },
+    {
+     "file": "coast.bin-OW_CvYvE.gz",
+     "start": 444,
+     "end": 449,
+     "kb": 11520
+    },
+    {
+     "file": "mountains-DNizqUUt.bin",
+     "start": 444,
+     "end": 446,
+     "kb": 512
+    },
+    {
+     "file": "0_leafy_grass_albedo-URXCun3K.jpg",
+     "start": 928,
+     "end": 931,
+     "kb": 0
+    },
+    {
+     "file": "1_grass_ground_albedo-d4djExIt.jpg",
+     "start": 929,
+     "end": 932,
+     "kb": 0
+    },
+    {
+     "file": "2_forest_leaves_02_albedo-CI2XFx3B.jpg",
+     "start": 929,
+     "end": 932,
+     "kb": 0
+    },
+    {
+     "file": "3_farm_soil_albedo-CZKrnuN_.jpg",
+     "start": 929,
+     "end": 932,
+     "kb": 0
+    },
+    {
+     "file": "4_aerial_rocks_02_albedo-DrnSywqJ.jpg",
+     "start": 929,
+     "end": 932,
+     "kb": 0
+    },
+    {
+     "file": "5_aerial_beach_01_albedo-CEkjXjVH.jpg",
+     "start": 929,
+     "end": 932,
+     "kb": 0
+    },
+    {
+     "file": "6_dry_ground_rocks_albedo-dN5aHUOm.jpg",
+     "start": 929,
+     "end": 932,
+     "kb": 0
+    },
+    {
+     "file": "7_snow_02_albedo-kxHDIEfN.jpg",
+     "start": 929,
+     "end": 932,
+     "kb": 0
+    },
+    {
+     "file": "0_leafy_grass_normal-ZG00u6jz.jpg",
+     "start": 929,
+     "end": 933,
+     "kb": 0
+    },
+    {
+     "file": "1_grass_ground_normal-CHQMhcHQ.jpg",
+     "start": 929,
+     "end": 933,
+     "kb": 0
+    },
+    {
+     "file": "2_forest_leaves_02_normal-C-QO1dqG.jpg",
+     "start": 929,
+     "end": 933,
+     "kb": 0
+    },
+    {
+     "file": "3_farm_soil_normal-BvrinJHi.jpg",
+     "start": 929,
+     "end": 933,
+     "kb": 0
+    },
+    {
+     "file": "4_aerial_rocks_02_normal-DNv_t0Dp.jpg",
+     "start": 929,
+     "end": 933,
+     "kb": 0
+    },
+    {
+     "file": "5_aerial_beach_01_normal-BtfCSi7B.jpg",
+     "start": 929,
+     "end": 933,
+     "kb": 0
+    },
+    {
+     "file": "6_dry_ground_rocks_normal-nUNFp0nc.jpg",
+     "start": 929,
+     "end": 933,
+     "kb": 0
+    },
+    {
+     "file": "7_snow_02_normal-BIAn1WWN.jpg",
+     "start": 929,
+     "end": 933,
+     "kb": 0
+    },
+    {
+     "file": "0_plaster-DRc6n_JP.jpg",
+     "start": 1802,
+     "end": 1803,
+     "kb": 0
+    },
+    {
+     "file": "1_tiles-B0pPgYJg.jpg",
+     "start": 1857,
+     "end": 1859,
+     "kb": 0
+    },
+    {
+     "file": "2_thatch-B7dFPNwM.jpg",
+     "start": 1874,
+     "end": 1876,
+     "kb": 0
+    },
+    {
+     "file": "3_stone-CP9eTD_6.jpg",
+     "start": 1889,
+     "end": 1891,
+     "kb": 0
+    },
+    {
+     "file": "4_planks-t3WFga--.jpg",
+     "start": 1893,
+     "end": 1894,
+     "kb": 0
+    },
+    {
+     "file": "5_mud-CKWiFS7h.jpg",
+     "start": 1909,
+     "end": 1909,
+     "kb": 0
+    },
+    {
+     "file": "6_slate-B5v85QJX.jpg",
+     "start": 1911,
+     "end": 1911,
+     "kb": 0
+    },
+    {
+     "file": "7_brick-CbWx13p2.jpg",
+     "start": 1927,
+     "end": 1928,
+     "kb": 0
+    }
+   ]
+  },
+  "split": {
+   "ms": 1292.7000007629395,
+   "settledMs": 1824.5,
+   "waitedFor": {
+    "page: map drawing": 966.7,
+    "nothing running": 81.1,
+    "worker: rules": 58,
+    "page: browser": 57.9,
+    "worker: checking data": 47.6,
+    "page: clearing memory": 21.4,
+    "worker: browser": 15,
+    "worker: clearing memory": 11.8,
+    "page: rules": 11.7,
+    "worker: answers": 5.1,
+    "page: reading code": 3.9,
+    "page: page logic": 3.3,
+    "page: layout": 2.1,
+    "page: painting": 2.1,
+    "page: reading data": 1.4,
+    "page: copying": 1.1,
+    "page: React": 0.6,
+    "worker: copying": 0.6,
+    "worker: packing": 0.5,
+    "worker: reading data": 0.4,
+    "page: 2D map drawing": 0.3,
+    "page: storage": 0.1
+   },
+   "after": {
+    "page: map drawing": 438.8,
+    "nothing running": 43.1,
+    "page: browser": 24.7,
+    "page: clearing memory": 14.1,
+    "page: page logic": 4.3,
+    "page: layout": 2.4,
+    "page: painting": 2,
+    "page: React": 1.2,
+    "page: windows": 1,
+    "page: copying": 0.1
+   },
+   "page": {
+    "map drawing": 966.7,
+    "idle": 221.2,
+    "browser": 57.9,
+    "clearing memory": 21.4,
+    "rules": 11.7,
+    "reading code": 3.9,
+    "page logic": 3.3,
+    "layout": 2.1,
+    "painting": 2.1,
+    "reading data": 1.4,
+    "copying": 1.1,
+    "React": 0.6,
+    "2D map drawing": 0.3,
+    "storage": 0.1
+   },
+   "worker": {
+    "idle": 835.6,
+    "rules": 279.1,
+    "checking data": 47.8,
+    "browser": 19,
+    "clearing memory": 17.5,
+    "answers": 10.3,
+    "copying": 4.2,
+    "packing": 0.5,
+    "reading data": 0.4
+   },
+   "explainedPct": 0,
+   "workerTree": [
+    "226.3 ms  newGame [app/src/worker.ts]",
+    "  214.2 ms  newGame [sim/src/newGame.ts]",
+    "    92.0 ms  startingDiplomacy [sim/src/newGame.ts]",
+    "      90.5 ms  inContact [sim/src/diplomacy/reach.ts]",
+    "        86.9 ms  reachedBy [sim/src/diplomacy/reach.ts]",
+    "          84.6 ms  computeReach [sim/src/diplomacy/reach.ts]",
+    "            54.5 ms  nearOf [sim/src/diplomacy/reach.ts]",
+    "    59.2 ms  placeRoyals [sim/src/newGame.ts]",
+    "      47.9 ms  raiseGuard [sim/src/characters/posts.ts]",
+    "118.3 ms  (unnamed) [worker-7HWK2cl3.js]",
+    "  55.6 ms  buildGameWorld [app/src/staticData.ts]",
+    "    51.4 ms  buildWorld [sim/src/economy/world.ts]",
+    "  30.3 ms  (unnamed) [app/src/staticData.ts]",
+    "    29.5 ms  _parse [~zod/v4/classic/schemas.js]",
+    "      29.5 ms  fn [~zod/v4/core/parse.js]"
+   ],
+   "pageTop": [
+    [
+     "make [app/src/App.tsx]",
+     818.7
+    ],
+    [
+     "createMapView3D [render3d/src/mapView3d.ts]",
+     815.5
+    ],
+    [
+     "setRivers [render3d/src/heights.ts]",
+     443.3
+    ],
+    [
+     "buildChunkGeometry [render3d/src/terrain.ts]",
+     360.9
+    ],
+    [
+     "buildHeights [render3d/src/heights.ts]",
+     354.3
+    ],
+    [
+     "colorField [render3d/src/terrain.ts]",
+     302.1
+    ],
+    [
+     "(unnamed) [app/src/App.tsx]",
+     297.6
+    ],
+    [
+     "boxBlur [render3d/src/heights.ts]",
+     295.5
+    ],
+    [
+     "landHeight [render3d/src/landform.ts]",
+     265.8
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     263.2
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     260.5
+    ],
+    [
+     "flushPassiveEffects [~react-dom/cjs/react-dom-client.production.js]",
+     260.1
+    ],
+    [
+     "commitHookEffectListMount [~react-dom/cjs/react-dom-client.production.js]",
+     260
+    ],
+    [
+     "commitPassiveMountOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     260
+    ],
+    [
+     "recursivelyTraversePassiveMountEffects [~react-dom/cjs/react-dom-client.production.js]",
+     260
+    ],
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     247.2
+    ],
+    [
+     "refreshRivers [render3d/src/mapView3d.ts]",
+     224.1
+    ],
+    [
+     "stampRivers [render3d/src/riverNetwork.ts]",
+     125.7
+    ],
+    [
+     "sampleSmooth [render3d/src/landform.ts]",
+     125.2
+    ],
+    [
+     "aridity [render3d/src/terrain.ts]",
+     109.7
+    ],
+    [
+     "sampleGrid [render3d/src/landform.ts]",
+     98
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     95.1
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     93
+    ],
+    [
+     "(unnamed) [render3d/src/terrain.ts]",
+     91.1
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     79
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     78.9
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     78.6
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     78.4
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     74.5
+    ],
+    [
+     "makeReliefTexture [render3d/src/relief.ts]",
+     68.8
+    ],
+    [
+     "buildRivers [render3d/src/riverNetwork.ts]",
+     62.8
+    ],
+    [
+     "placeAll [render3d/src/mapView3d.ts]",
+     57.8
+    ],
+    [
+     "armyModel [render3d/src/armies.ts]",
+     50.2
+    ],
+    [
+     "g.userData.build [render3d/src/armies.ts]",
+     50.2
+    ],
+    [
+     "WebGLProgram.getUniforms [~three/build/three.module.js]",
+     44.7
+    ],
+    [
+     "onFirstUse [~three/build/three.module.js]",
+     44.3
+    ],
+    [
+     "work [render3d/src/roads.ts]",
+     42.5
+    ],
+    [
+     "manageChunks [render3d/src/mapView3d.ts]",
+     39.6
+    ],
+    [
+     "route [render3d/src/roads.ts]",
+     38.7
+    ],
+    [
+     "(unnamed) [render3d/src/armies.ts]",
+     35.4
+    ],
+    [
+     "figureAt [render3d/src/soldiers.ts]",
+     34.8
+    ],
+    [
+     "setRealmColors [render3d/src/mapView3d.ts]",
+     34.1
+    ],
+    [
+     "shoreAt [render3d/src/landform.ts]",
+     33.3
+    ],
+    [
+     "buildBorders [render3d/src/borders.ts]",
+     32.2
+    ],
+    [
+     "refreshLandTextures [render3d/src/shore.ts]",
+     31.3
+    ],
+    [
+     "part [render3d/src/geometry.ts]",
+     30.1
+    ],
+    [
+     "setMarkers [render3d/src/mapView3d.ts]",
+     28.3
+    ],
+    [
+     "(unnamed) [render3d/src/soldiers.ts]",
+     27.3
+    ],
+    [
+     "withPlain [render3d/src/soldiers.ts]",
+     27.3
+    ],
+    [
+     "at [render3d/src/terrain.ts]",
+     25.2
+    ],
+    [
+     "upload [~three/build/three.module.js]",
+     23.8
+    ],
+    [
+     "figure [render3d/src/soldiers.ts]",
+     22.8
+    ],
+    [
+     "uploadTexture [~three/build/three.module.js]",
+     22.5
+    ],
+    [
+     "makeLandTextures [render3d/src/shore.ts]",
+     18.1
+    ],
+    [
+     "loadGroundTextures [render3d/src/groundTextures.ts]",
+     14.9
+    ],
+    [
+     "heightAt [render3d/src/heights.ts]",
+     14.9
+    ],
+    [
+     "townMood [render3d/src/townMood.ts]",
+     14.7
+    ],
+    [
+     "(unnamed) [render3d/src/groundTextures.ts]",
+     13.7
+    ],
+    [
+     "loadMap [app/src/mapData.ts]",
+     13.4
+    ],
+    [
+     "(unnamed) [render3d/src/riverNetwork.ts]",
+     12.7
+    ],
+    [
+     "setTexture2D [~three/build/three.module.js]",
+     12.6
+    ],
+    [
+     "setValueT1 [~three/build/three.module.js]",
+     12.6
+    ],
+    [
+     "loadTownSurfaces [render3d/src/townSurfaces.ts]",
+     12.6
+    ],
+    [
+     "riverAt [render3d/src/landform.ts]",
+     12.5
+    ],
+    [
+     "pixels [render3d/src/groundTextures.ts]",
+     12.4
+    ],
+    [
+     "computeBoundingSphere [~three/build/three.core.js]",
+     11.7
+    ],
+    [
+     "person [render3d/src/soldiers.ts]",
+     11.7
+    ],
+    [
+     "snowTiers [sim/src/climate.ts]",
+     11.3
+    ],
+    [
+     "texSubImage2D [~three/build/three.module.js]",
+     11.2
+    ],
+    [
+     "updateTexture [~three/build/three.module.js]",
+     11.2
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     250.4
+    ],
+    [
+     "newGame [app/src/worker.ts]",
+     226.3
+    ],
+    [
+     "newGame [sim/src/newGame.ts]",
+     214.2
+    ],
+    [
+     "(unnamed) [worker-7HWK2cl3.js]",
+     118.3
+    ],
+    [
+     "inContact [sim/src/diplomacy/reach.ts]",
+     93.7
+    ],
+    [
+     "startingDiplomacy [sim/src/newGame.ts]",
+     92
+    ],
+    [
+     "reachedBy [sim/src/diplomacy/reach.ts]",
+     89.7
+    ],
+    [
+     "computeReach [sim/src/diplomacy/reach.ts]",
+     86.4
+    ],
+    [
+     "placeRoyals [sim/src/newGame.ts]",
+     59.2
+    ],
+    [
+     "buildGameWorld [app/src/staticData.ts]",
+     55.6
+    ],
+    [
+     "nearOf [sim/src/diplomacy/reach.ts]",
+     54.5
+    ],
+    [
+     "buildWorld [sim/src/economy/world.ts]",
+     51.4
+    ],
+    [
+     "raiseGuard [sim/src/characters/posts.ts]",
+     47.9
+    ],
+    [
+     "fn [~zod/v4/core/parse.js]",
+     40.1
+    ],
+    [
+     "_parse [~zod/v4/classic/schemas.js]",
+     40.1
+    ],
+    [
+     "inst._zod.parse [~zod/v4/core/schemas.js]",
+     39.2
+    ],
+    [
+     "(unnamed) [app/src/staticData.ts]",
+     30.5
+    ],
+    [
+     "inst._zod.run [~zod/v4/core/schemas.js]",
+     27.9
+    ],
+    [
+     "wrapped [~zod/v4/core/memoizer.js]",
+     25.3
+    ],
+    [
+     "initialSettlement [sim/src/newGame.ts]",
+     19.2
+    ],
+    [
+     "(unnamed) [sim/src/economy/world.ts]",
+     18.3
+    ],
+    [
+     "orderBreakdown [sim/src/economy/formulas.ts]",
+     17.8
+    ],
+    [
+     "distanceKm [sim/src/diplomacy/reach.ts]",
+     17.8
+    ],
+    [
+     "initialCharacters [sim/src/characters/life.ts]",
+     15.4
+    ],
+    [
+     "stepsFrom [sim/src/economy/world.ts]",
+     15.1
+    ],
+    [
+     "view [app/src/worker.ts]",
+     14.6
+    ],
+    [
+     "(unnamed) [sim/src/diplomacy/reach.ts]",
+     9.9
+    ],
+    [
+     "sortedIds [sim/src/util/sortedIds.ts]",
+     9.5
+    ],
+    [
+     "expectedHeir [sim/src/characters/life.ts]",
+     8.1
+    ],
+    [
+     "basicInfantry [sim/src/newGame.ts]",
+     8
+    ],
+    [
+     "runChecks [~zod/v4/core/schemas.js]",
+     7.7
+    ],
+    [
+     "stableIds [sim/src/util/sortedIds.ts]",
+     7.5
+    ],
+    [
+     "(unnamed) [app/src/worker.ts]",
+     6.6
+    ],
+    [
+     "generateFastpass [~zod/v4/core/schemas.js]",
+     6.5
+    ],
+    [
+     "buildOptions [sim/src/economy/eligibility.ts]",
+     6.1
+    ],
+    [
+     "(unnamed) [sim/src/economy/eligibility.ts]",
+     6
+    ],
+    [
+     "_ [~zod/v4/core/core.js]",
+     5.5
+    ],
+    [
+     "generateFamily [sim/src/characters/life.ts]",
+     5.5
+    ],
+    [
+     "bodyguardUnit [sim/src/economy/eligibility.ts]",
+     5.3
+    ],
+    [
+     "isIdle [app/src/idle.ts]",
+     5.3
+    ]
+   ]
+  }
+ },
+ {
+  "part": "open",
+  "game": "-",
+  "name": "open the game, first time",
+  "round": 1,
+  "ms": 1973,
+  "settledMs": 2093,
+  "extra": {
+   "mapReady": 2078,
+   "clock": 2598,
+   "long": [
+    "147+88",
+    "651+814",
+    "1466+73",
+    "1554+313"
+   ],
+   "asks": [
+    "init 273→536",
+    "newGame 541→1540",
+    "setColourBlind 541→1543",
+    "townLooks 1554→1875",
+    "roads 1554→1919",
+    "tradeRoutes 1554→1919",
+    "stories 1867→1924",
+    "advisor 1867→1924",
+    "setColourBlind 1867→1924",
+    "armies 1867→1924",
+    "agents 1867→1925",
+    "fog 1867→1954",
+    "outliner 1867→1955",
+    "view 1924→1956",
+    "stories 1988→2017",
+    "advisor 1988→2036",
+    "armies 1988→2036",
+    "agents 1988→2037",
+    "fog 1988→2037"
+   ],
+   "files": [
+    {
+     "file": "index-CSlLd12Y.js",
+     "start": 4,
+     "end": 125,
+     "kb": 1338
+    },
+    {
+     "file": "getTextureBatchBindGroup-DoGWXg1E.js",
+     "start": 4,
+     "end": 11,
+     "kb": 1
+    },
+    {
+     "file": "canvasUtils-BE3gh0QA.js",
+     "start": 4,
+     "end": 11,
+     "kb": 3
+    },
+    {
+     "file": "index-C6oWyrT_.css",
+     "start": 4,
+     "end": 14,
+     "kb": 20
+    },
+    {
+     "file": "getTexelRangeRects-Cetlh3Mr.js",
+     "start": 4,
+     "end": 14,
+     "kb": 5
+    },
+    {
+     "file": "RenderTargetSystem-BayUqtKQ.js",
+     "start": 4,
+     "end": 17,
+     "kb": 41
+    },
+    {
+     "file": "CanvasPool-Bo5cl3_B.js",
+     "start": 4,
+     "end": 20,
+     "kb": 88
+    },
+    {
+     "file": "recordings.json",
+     "start": 231,
+     "end": 232,
+     "kb": 4
+    },
+    {
+     "file": "tiles.bin-DOelbXxi.gz",
+     "start": 234,
+     "end": 250,
+     "kb": 314
+    },
+    {
+     "file": "kyiv_temple_pendant.jpg",
+     "start": 239,
+     "end": 241,
+     "kb": 174
+    },
+    {
+     "file": "Alegreya-CPbJo30u.ttf",
+     "start": 240,
+     "end": 250,
+     "kb": 416
+    },
+    {
+     "file": "CinzelDecorative-Bold-Duf8SfEq.ttf",
+     "start": 240,
+     "end": 249,
+     "kb": 61
+    },
+    {
+     "file": "worker-7HWK2cl3.js",
+     "start": 241,
+     "end": 332,
+     "kb": 1099
+    },
+    {
+     "file": "src-K9mgIoB2.js",
+     "start": 541,
+     "end": 610,
+     "kb": 629
+    },
+    {
+     "file": "relief.bin-CTBJp2vl.gz",
+     "start": 630,
+     "end": 641,
+     "kb": 1495
+    },
+    {
+     "file": "coast.bin-OW_CvYvE.gz",
+     "start": 630,
+     "end": 644,
+     "kb": 389
+    },
+    {
+     "file": "mountains-DNizqUUt.bin",
+     "start": 630,
+     "end": 638,
+     "kb": 512
+    },
+    {
+     "file": "0_leafy_grass_albedo-URXCun3K.jpg",
+     "start": 1095,
+     "end": 1099,
+     "kb": 155
+    },
+    {
+     "file": "1_grass_ground_albedo-d4djExIt.jpg",
+     "start": 1095,
+     "end": 1099,
+     "kb": 103
+    },
+    {
+     "file": "2_forest_leaves_02_albedo-CI2XFx3B.jpg",
+     "start": 1095,
+     "end": 1099,
+     "kb": 173
+    },
+    {
+     "file": "3_farm_soil_albedo-CZKrnuN_.jpg",
+     "start": 1095,
+     "end": 1099,
+     "kb": 99
+    },
+    {
+     "file": "5_aerial_beach_01_albedo-CEkjXjVH.jpg",
+     "start": 1095,
+     "end": 1099,
+     "kb": 58
+    },
+    {
+     "file": "4_aerial_rocks_02_albedo-DrnSywqJ.jpg",
+     "start": 1095,
+     "end": 1099,
+     "kb": 149
+    },
+    {
+     "file": "6_dry_ground_rocks_albedo-dN5aHUOm.jpg",
+     "start": 1095,
+     "end": 1101,
+     "kb": 160
+    },
+    {
+     "file": "7_snow_02_albedo-kxHDIEfN.jpg",
+     "start": 1096,
+     "end": 1101,
+     "kb": 70
+    },
+    {
+     "file": "0_leafy_grass_normal-ZG00u6jz.jpg",
+     "start": 1096,
+     "end": 1102,
+     "kb": 178
+    },
+    {
+     "file": "1_grass_ground_normal-CHQMhcHQ.jpg",
+     "start": 1096,
+     "end": 1102,
+     "kb": 133
+    },
+    {
+     "file": "2_forest_leaves_02_normal-C-QO1dqG.jpg",
+     "start": 1096,
+     "end": 1102,
+     "kb": 199
+    },
+    {
+     "file": "3_farm_soil_normal-BvrinJHi.jpg",
+     "start": 1096,
+     "end": 1102,
+     "kb": 205
+    },
+    {
+     "file": "4_aerial_rocks_02_normal-DNv_t0Dp.jpg",
+     "start": 1096,
+     "end": 1103,
+     "kb": 166
+    },
+    {
+     "file": "5_aerial_beach_01_normal-BtfCSi7B.jpg",
+     "start": 1096,
+     "end": 1103,
+     "kb": 131
+    },
+    {
+     "file": "6_dry_ground_rocks_normal-nUNFp0nc.jpg",
+     "start": 1096,
+     "end": 1103,
+     "kb": 167
+    },
+    {
+     "file": "7_snow_02_normal-BIAn1WWN.jpg",
+     "start": 1096,
+     "end": 1103,
+     "kb": 135
+    },
+    {
+     "file": "0_plaster-DRc6n_JP.jpg",
+     "start": 2036,
+     "end": 2037,
+     "kb": 0
+    },
+    {
+     "file": "1_tiles-B0pPgYJg.jpg",
+     "start": 2121,
+     "end": 2122,
+     "kb": 0
+    },
+    {
+     "file": "2_thatch-B7dFPNwM.jpg",
+     "start": 2138,
+     "end": 2139,
+     "kb": 0
+    },
+    {
+     "file": "3_stone-CP9eTD_6.jpg",
+     "start": 2155,
+     "end": 2155,
+     "kb": 0
+    },
+    {
+     "file": "4_planks-t3WFga--.jpg",
+     "start": 2170,
+     "end": 2171,
+     "kb": 0
+    },
+    {
+     "file": "5_mud-CKWiFS7h.jpg",
+     "start": 2181,
+     "end": 2183,
+     "kb": 0
+    },
+    {
+     "file": "6_slate-B5v85QJX.jpg",
+     "start": 2185,
+     "end": 2185,
+     "kb": 0
+    },
+    {
+     "file": "7_brick-CbWx13p2.jpg",
+     "start": 2188,
+     "end": 2188,
+     "kb": 0
+    }
+   ]
+  },
+  "split": {
+   "ms": 1973.4000005722046,
+   "settledMs": 2093.1000003814697,
+   "waitedFor": {
+    "nothing running": 1605.9,
+    "page: map drawing": 310.5,
+    "page: browser": 28.7,
+    "page: layout": 9.3,
+    "page: clearing memory": 8.5,
+    "page: painting": 4.4,
+    "page: reading code": 3.8,
+    "page: React": 1.3,
+    "page: page logic": 0.9
+   },
+   "after": {
+    "nothing running": 119.7
+   },
+   "page": {
+    "map drawing": 310.5,
+    "idle": 287.8,
+    "browser": 28.7,
+    "layout": 9.3,
+    "clearing memory": 8.5,
+    "painting": 4.4,
+    "reading code": 3.8,
+    "React": 1.3,
+    "page logic": 0.9
+   },
+   "worker": {
+    "idle": 639.8,
+    "answers": 1.5,
+    "rules": 0.8
+   },
+   "explainedPct": 0,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     263.7
+    ],
+    [
+     "work [render3d/src/roads.ts]",
+     110.6
+    ],
+    [
+     "route [render3d/src/roads.ts]",
+     104.9
+    ],
+    [
+     "placeAll [render3d/src/mapView3d.ts]",
+     56.1
+    ],
+    [
+     "armyModel [render3d/src/armies.ts]",
+     43.1
+    ],
+    [
+     "g.userData.build [render3d/src/armies.ts]",
+     43.1
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     42.4
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     41.3
+    ],
+    [
+     "manageChunks [render3d/src/mapView3d.ts]",
+     35.5
+    ],
+    [
+     "(unnamed) [render3d/src/armies.ts]",
+     28.2
+    ],
+    [
+     "figureAt [render3d/src/soldiers.ts]",
+     27.9
+    ],
+    [
+     "pop [render3d/src/roads.ts]",
+     27.4
+    ],
+    [
+     "buildChunkGeometry [render3d/src/terrain.ts]",
+     25.6
+    ],
+    [
+     "(unnamed) [render3d/src/soldiers.ts]",
+     23.2
+    ],
+    [
+     "withPlain [render3d/src/soldiers.ts]",
+     23.2
+    ],
+    [
+     "figure [render3d/src/soldiers.ts]",
+     19.2
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     19
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     18.9
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     18.8
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     18.4
+    ],
+    [
+     "loadGroundTextures [render3d/src/groundTextures.ts]",
+     15.3
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     15.2
+    ],
+    [
+     "(unnamed) [render3d/src/groundTextures.ts]",
+     14.8
+    ],
+    [
+     "at [render3d/src/terrain.ts]",
+     14.6
+    ],
+    [
+     "landHeight [render3d/src/landform.ts]",
+     14.3
+    ],
+    [
+     "pixels [render3d/src/groundTextures.ts]",
+     14.2
+    ],
+    [
+     "push [render3d/src/roads.ts]",
+     13.9
+    ],
+    [
+     "upload [~three/build/three.module.js]",
+     13
+    ],
+    [
+     "part [render3d/src/geometry.ts]",
+     12.2
+    ],
+    [
+     "loadTownSurfaces [render3d/src/townSurfaces.ts]",
+     12
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     11.7
+    ],
+    [
+     "uploadTexture [~three/build/three.module.js]",
+     11.3
+    ],
+    [
+     "setTexture2DArray [~three/build/three.module.js]",
+     11.3
+    ],
+    [
+     "setValueT2DArray1 [~three/build/three.module.js]",
+     11.3
+    ],
+    [
+     "lin [render3d/src/groundTextures.ts]",
+     11.2
+    ],
+    [
+     "texSubImage3D [~three/build/three.module.js]",
+     11.2
+    ],
+    [
+     "person [render3d/src/soldiers.ts]",
+     10.6
+    ],
+    [
+     "layoutLabels [render3d/src/mapView3d.ts]",
+     10.6
+    ],
+    [
+     "sampleSmooth [render3d/src/landform.ts]",
+     9
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     8.8
+    ],
+    [
+     "horse$1 [render3d/src/soldiers.ts]",
+     8.5
+    ],
+    [
+     "limb [render3d/src/soldiers.ts]",
+     8
+    ],
+    [
+     "mergeFigures [render3d/src/soldiers.ts]",
+     7.9
+    ],
+    [
+     "place [render3d/src/townSigns.ts]",
+     7
+    ],
+    [
+     "mergeParts [render3d/src/geometry.ts]",
+     6.5
+    ],
+    [
+     "idx [render3d/src/roads.ts]",
+     6.4
+    ],
+    [
+     "(unnamed) [render3d/src/townSigns.ts]",
+     6.2
+    ],
+    [
+     "ball [render3d/src/soldiers.ts]",
+     6.1
+    ],
+    [
+     "(unnamed) [render3d/src/mapView3d.ts]",
+     5.7
+    ],
+    [
+     "applyMatrix4 [~three/build/three.core.js]",
+     5.5
+    ],
+    [
+     "toNonIndexed [~three/build/three.core.js]",
+     5
+    ],
+    [
+     "CylinderGeometry [~three/build/three.core.js]",
+     4.9
+    ],
+    [
+     "convertBufferAttribute [~three/build/three.core.js]",
+     4.1
+    ],
+    [
+     "bearer [render3d/src/soldiers.ts]",
+     4
+    ],
+    [
+     "mergeGeometries [~three/examples/jsm/utils/BufferGeometryUtils.js]",
+     3.9
+    ],
+    [
+     "mergeAttributes [~three/examples/jsm/utils/BufferGeometryUtils.js]",
+     3.8
+    ],
+    [
+     "computeBoundingSphere [~three/build/three.core.js]",
+     3.8
+    ],
+    [
+     "img.onload [render3d/src/armies.ts]",
+     3.7
+    ],
+    [
+     "Float32BufferAttribute [~three/build/three.core.js]",
+     3.7
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     3.7
+    ],
+    [
+     "update [~three/build/three.module.js]",
+     3.4
+    ],
+    [
+     "fromBufferAttribute [~three/build/three.core.js]",
+     3.3
+    ],
+    [
+     "shield [render3d/src/soldiers.ts]",
+     3.3
+    ],
+    [
+     "riverMesh [render3d/src/rivers.ts]",
+     3
+    ],
+    [
+     "translate [~three/build/three.core.js]",
+     2.8
+    ],
+    [
+     "setup [~three/build/three.module.js]",
+     2.8
+    ],
+    [
+     "arm [render3d/src/soldiers.ts]",
+     2.7
+    ],
+    [
+     "SphereGeometry [~three/build/three.core.js]",
+     2.4
+    ],
+    [
+     "clone [~three/build/three.core.js]",
+     2.3
+    ],
+    [
+     "setMatrixAt [~three/build/three.core.js]",
+     2.2
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     2.2
+    ],
+    [
+     "advisor [app/src/worker.ts]",
+     1.2
+    ],
+    [
+     "advisorFacts [app/src/advisor.ts]",
+     0.8
+    ],
+    [
+     "mapKnowledge [app/src/workerVis.ts]",
+     0.7
+    ],
+    [
+     "fog [app/src/worker.ts]",
+     0.7
+    ],
+    [
+     "(unnamed) [sim/src/economy/eligibility.ts]",
+     0.6
+    ],
+    [
+     "checkBuild [sim/src/economy/eligibility.ts]",
+     0.6
+    ],
+    [
+     "buildOptions [sim/src/economy/eligibility.ts]",
+     0.6
+    ],
+    [
+     "(unnamed) [app/src/advisor.ts]",
+     0.6
+    ],
+    [
+     "(unnamed) [app/src/workerRulings.ts]",
+     0.4
+    ],
+    [
+     "rulingSections [app/src/workerRulings.ts]",
+     0.4
+    ],
+    [
+     "rulingCards [app/src/workerRulings.ts]",
+     0.4
+    ],
+    [
+     "faithStoriesView [app/src/workerFaith.ts]",
+     0.4
+    ],
+    [
+     "stories [app/src/worker.ts]",
+     0.4
+    ],
+    [
+     "characterView [app/src/workerCourt.ts]",
+     0.3
+    ],
+    [
+     "pickCounsellor [app/src/advisor.ts]",
+     0.3
+    ],
+    [
+     "sortedIds [sim/src/util/sortedIds.ts]",
+     0.2
+    ],
+    [
+     "needLine [app/src/workerAmbitions.ts]",
+     0.1
+    ],
+    [
+     "(unnamed) [app/src/workerAmbitions.ts]",
+     0.1
+    ],
+    [
+     "ambitionsView [app/src/workerAmbitions.ts]",
+     0.1
+    ],
+    [
+     "(unnamed) [app/src/worker.ts]",
+     0
+    ],
+    [
+     "armyMarkers [app/src/worker.ts]",
+     0
+    ],
+    [
+     "armies [app/src/worker.ts]",
+     0
+    ]
+   ]
+  }
+ },
+ {
+  "part": "open",
+  "game": "-",
+  "name": "open the game, again",
+  "round": 1,
+  "ms": 1821,
+  "settledMs": 1924,
+  "extra": {
+   "mapReady": 1909,
+   "clock": 2433,
+   "long": [
+    "134+67",
+    "529+834",
+    "1364+69",
+    "1445+291"
+   ],
+   "asks": [
+    "init 246→475",
+    "newGame 476→1434",
+    "setColourBlind 476→1437",
+    "townLooks 1446→1745",
+    "roads 1446→1779",
+    "tradeRoutes 1446→1779",
+    "stories 1736→1789",
+    "advisor 1736→1789",
+    "setColourBlind 1736→1789",
+    "armies 1736→1789",
+    "agents 1736→1789",
+    "fog 1736→1789",
+    "outliner 1736→1806",
+    "view 1789→1807",
+    "stories 1835→1856",
+    "advisor 1835→1873",
+    "armies 1835→1873",
+    "agents 1835→1873",
+    "fog 1835→1873"
+   ],
+   "files": [
+    {
+     "file": "index-CSlLd12Y.js",
+     "start": 76,
+     "end": 104,
+     "kb": 7949
+    },
+    {
+     "file": "getTextureBatchBindGroup-DoGWXg1E.js",
+     "start": 76,
+     "end": 78,
+     "kb": 1
+    },
+    {
+     "file": "canvasUtils-BE3gh0QA.js",
+     "start": 76,
+     "end": 78,
+     "kb": 13
+    },
+    {
+     "file": "getTexelRangeRects-Cetlh3Mr.js",
+     "start": 76,
+     "end": 78,
+     "kb": 19
+    },
+    {
+     "file": "RenderTargetSystem-BayUqtKQ.js",
+     "start": 76,
+     "end": 78,
+     "kb": 175
+    },
+    {
+     "file": "CanvasPool-Bo5cl3_B.js",
+     "start": 76,
+     "end": 78,
+     "kb": 368
+    },
+    {
+     "file": "index-C6oWyrT_.css",
+     "start": 76,
+     "end": 78,
+     "kb": 93
+    },
+    {
+     "file": "recordings.json",
+     "start": 196,
+     "end": 196,
+     "kb": 16
+    },
+    {
+     "file": "tiles.bin-DOelbXxi.gz",
+     "start": 201,
+     "end": 224,
+     "kb": 4320
+    },
+    {
+     "file": "balkan_silver_hanap.jpg",
+     "start": 221,
+     "end": 229,
+     "kb": 335
+    },
+    {
+     "file": "CinzelDecorative-Bold-Duf8SfEq.ttf",
+     "start": 222,
+     "end": 223,
+     "kb": 61
+    },
+    {
+     "file": "Alegreya-CPbJo30u.ttf",
+     "start": 222,
+     "end": 223,
+     "kb": 415
+    },
+    {
+     "file": "worker-7HWK2cl3.js",
+     "start": 223,
+     "end": 231,
+     "kb": 0
+    },
+    {
+     "file": "src-K9mgIoB2.js",
+     "start": 476,
+     "end": 478,
+     "kb": 2640
+    },
+    {
+     "file": "relief.bin-CTBJp2vl.gz",
+     "start": 510,
+     "end": 518,
+     "kb": 2880
+    },
+    {
+     "file": "mountains-DNizqUUt.bin",
+     "start": 510,
+     "end": 512,
+     "kb": 512
+    },
+    {
+     "file": "coast.bin-OW_CvYvE.gz",
+     "start": 510,
+     "end": 521,
+     "kb": 11520
+    },
+    {
+     "file": "0_leafy_grass_albedo-URXCun3K.jpg",
+     "start": 996,
+     "end": 998,
+     "kb": 0
+    },
+    {
+     "file": "1_grass_ground_albedo-d4djExIt.jpg",
+     "start": 996,
+     "end": 999,
+     "kb": 0
+    },
+    {
+     "file": "2_forest_leaves_02_albedo-CI2XFx3B.jpg",
+     "start": 996,
+     "end": 999,
+     "kb": 0
+    },
+    {
+     "file": "3_farm_soil_albedo-CZKrnuN_.jpg",
+     "start": 996,
+     "end": 1000,
+     "kb": 0
+    },
+    {
+     "file": "4_aerial_rocks_02_albedo-DrnSywqJ.jpg",
+     "start": 996,
+     "end": 1000,
+     "kb": 0
+    },
+    {
+     "file": "5_aerial_beach_01_albedo-CEkjXjVH.jpg",
+     "start": 996,
+     "end": 1000,
+     "kb": 0
+    },
+    {
+     "file": "6_dry_ground_rocks_albedo-dN5aHUOm.jpg",
+     "start": 996,
+     "end": 1000,
+     "kb": 0
+    },
+    {
+     "file": "7_snow_02_albedo-kxHDIEfN.jpg",
+     "start": 996,
+     "end": 1000,
+     "kb": 0
+    },
+    {
+     "file": "0_leafy_grass_normal-ZG00u6jz.jpg",
+     "start": 996,
+     "end": 1000,
+     "kb": 0
+    },
+    {
+     "file": "1_grass_ground_normal-CHQMhcHQ.jpg",
+     "start": 996,
+     "end": 1000,
+     "kb": 0
+    },
+    {
+     "file": "2_forest_leaves_02_normal-C-QO1dqG.jpg",
+     "start": 996,
+     "end": 1000,
+     "kb": 0
+    },
+    {
+     "file": "3_farm_soil_normal-BvrinJHi.jpg",
+     "start": 996,
+     "end": 1000,
+     "kb": 0
+    },
+    {
+     "file": "4_aerial_rocks_02_normal-DNv_t0Dp.jpg",
+     "start": 996,
+     "end": 1000,
+     "kb": 0
+    },
+    {
+     "file": "5_aerial_beach_01_normal-BtfCSi7B.jpg",
+     "start": 996,
+     "end": 1000,
+     "kb": 0
+    },
+    {
+     "file": "6_dry_ground_rocks_normal-nUNFp0nc.jpg",
+     "start": 996,
+     "end": 1000,
+     "kb": 0
+    },
+    {
+     "file": "7_snow_02_normal-BIAn1WWN.jpg",
+     "start": 996,
+     "end": 1001,
+     "kb": 0
+    },
+    {
+     "file": "0_plaster-DRc6n_JP.jpg",
+     "start": 1873,
+     "end": 1873,
+     "kb": 0
+    },
+    {
+     "file": "1_tiles-B0pPgYJg.jpg",
+     "start": 1950,
+     "end": 1952,
+     "kb": 0
+    },
+    {
+     "file": "2_thatch-B7dFPNwM.jpg",
+     "start": 1965,
+     "end": 1967,
+     "kb": 0
+    },
+    {
+     "file": "3_stone-CP9eTD_6.jpg",
+     "start": 1981,
+     "end": 1982,
+     "kb": 0
+    },
+    {
+     "file": "4_planks-t3WFga--.jpg",
+     "start": 1994,
+     "end": 1994,
+     "kb": 0
+    },
+    {
+     "file": "5_mud-CKWiFS7h.jpg",
+     "start": 1997,
+     "end": 1997,
+     "kb": 0
+    },
+    {
+     "file": "6_slate-B5v85QJX.jpg",
+     "start": 1999,
+     "end": 2000,
+     "kb": 0
+    },
+    {
+     "file": "7_brick-CbWx13p2.jpg",
+     "start": 2010,
+     "end": 2011,
+     "kb": 0
+    }
+   ]
+  },
+  "split": {
+   "ms": 1821,
+   "settledMs": 1924.0999994277954,
+   "waitedFor": {
+    "page: map drawing": 1410.3,
+    "nothing running": 113.2,
+    "worker: rules": 75.5,
+    "page: browser": 67,
+    "worker: checking data": 50.2,
+    "page: clearing memory": 25.9,
+    "worker: browser": 15.8,
+    "page: rules": 15,
+    "worker: clearing memory": 12.4,
+    "page: page logic": 8.3,
+    "worker: answers": 5.2,
+    "page: layout": 4.5,
+    "page: reading code": 4.4,
+    "page: painting": 3.7,
+    "page: windows": 2.1,
+    "page: reading data": 1.6,
+    "page: copying": 1.6,
+    "page: React": 1.5,
+    "worker: copying": 0.9,
+    "worker: reading data": 0.6,
+    "worker: packing": 0.6,
+    "page: 2D map drawing": 0.4,
+    "page: storage": 0.2,
+    "worker: reading code": 0.1
+   },
+   "after": {
+    "nothing running": 70.5,
+    "page: map drawing": 29.5,
+    "page: browser": 1,
+    "page: painting": 0.8,
+    "page: clearing memory": 0.7,
+    "page: layout": 0.6
+   },
+   "page": {
+    "map drawing": 1410.3,
+    "idle": 278.4,
+    "browser": 67,
+    "clearing memory": 25.9,
+    "rules": 15,
+    "page logic": 8.3,
+    "layout": 4.5,
+    "reading code": 4.4,
+    "painting": 3.7,
+    "windows": 2.1,
+    "reading data": 1.6,
+    "copying": 1.6,
+    "React": 1.5,
+    "2D map drawing": 0.4,
+    "storage": 0.2
+   },
+   "worker": {
+    "idle": 1339,
+    "rules": 289.4,
+    "checking data": 50.2,
+    "browser": 21.3,
+    "answers": 19.7,
+    "clearing memory": 16.1,
+    "copying": 4.4,
+    "reading data": 0.6,
+    "packing": 0.6,
+    "reading code": 0.1
+   },
+   "explainedPct": 0,
+   "workerTree": [
+    "225.7 ms  newGame [app/src/worker.ts]",
+    "  212.9 ms  newGame [sim/src/newGame.ts]",
+    "    94.5 ms  startingDiplomacy [sim/src/newGame.ts]",
+    "      93.0 ms  inContact [sim/src/diplomacy/reach.ts]",
+    "        89.9 ms  reachedBy [sim/src/diplomacy/reach.ts]",
+    "          87.9 ms  computeReach [sim/src/diplomacy/reach.ts]",
+    "            59.5 ms  nearOf [sim/src/diplomacy/reach.ts]",
+    "    53.7 ms  placeRoyals [sim/src/newGame.ts]",
+    "      43.8 ms  raiseGuard [sim/src/characters/posts.ts]",
+    "125.0 ms  (unnamed) [worker-7HWK2cl3.js]",
+    "  59.4 ms  buildGameWorld [app/src/staticData.ts]",
+    "    55.1 ms  buildWorld [sim/src/economy/world.ts]",
+    "  33.0 ms  (unnamed) [app/src/staticData.ts]",
+    "    32.2 ms  _parse [~zod/v4/classic/schemas.js]",
+    "      32.2 ms  fn [~zod/v4/core/parse.js]"
+   ],
+   "pageTop": [
+    [
+     "make [app/src/App.tsx]",
+     824.7
+    ],
+    [
+     "createMapView3D [render3d/src/mapView3d.ts]",
+     821.5
+    ],
+    [
+     "setRivers [render3d/src/heights.ts]",
+     457.3
+    ],
+    [
+     "buildChunkGeometry [render3d/src/terrain.ts]",
+     365
+    ],
+    [
+     "buildHeights [render3d/src/heights.ts]",
+     357
+    ],
+    [
+     "(unnamed) [app/src/App.tsx]",
+     317.1
+    ],
+    [
+     "colorField [render3d/src/terrain.ts]",
+     306.4
+    ],
+    [
+     "boxBlur [render3d/src/heights.ts]",
+     298.5
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     281.2
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     278.6
+    ],
+    [
+     "commitHookEffectListMount [~react-dom/cjs/react-dom-client.production.js]",
+     278
+    ],
+    [
+     "commitPassiveMountOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     278
+    ],
+    [
+     "recursivelyTraversePassiveMountEffects [~react-dom/cjs/react-dom-client.production.js]",
+     278
+    ],
+    [
+     "flushPassiveEffects [~react-dom/cjs/react-dom-client.production.js]",
+     278
+    ],
+    [
+     "landHeight [render3d/src/landform.ts]",
+     262.1
+    ],
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     261.4
+    ],
+    [
+     "refreshRivers [render3d/src/mapView3d.ts]",
+     240.1
+    ],
+    [
+     "stampRivers [render3d/src/riverNetwork.ts]",
+     128.5
+    ],
+    [
+     "sampleSmooth [render3d/src/landform.ts]",
+     123.2
+    ],
+    [
+     "aridity [render3d/src/terrain.ts]",
+     108.3
+    ],
+    [
+     "sampleGrid [render3d/src/landform.ts]",
+     96.4
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     93.9
+    ],
+    [
+     "(unnamed) [render3d/src/terrain.ts]",
+     92.6
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     92.3
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     77.3
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     76.9
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     76.9
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     76.7
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     73.2
+    ],
+    [
+     "buildRivers [render3d/src/riverNetwork.ts]",
+     71.4
+    ],
+    [
+     "makeReliefTexture [render3d/src/relief.ts]",
+     67.6
+    ],
+    [
+     "work [render3d/src/roads.ts]",
+     61.5
+    ],
+    [
+     "route [render3d/src/roads.ts]",
+     56.1
+    ],
+    [
+     "placeAll [render3d/src/mapView3d.ts]",
+     52.1
+    ],
+    [
+     "g.userData.build [render3d/src/armies.ts]",
+     43.9
+    ],
+    [
+     "armyModel [render3d/src/armies.ts]",
+     43.6
+    ],
+    [
+     "onFirstUse [~three/build/three.module.js]",
+     42
+    ],
+    [
+     "WebGLProgram.getUniforms [~three/build/three.module.js]",
+     42
+    ],
+    [
+     "manageChunks [render3d/src/mapView3d.ts]",
+     40
+    ],
+    [
+     "shoreAt [render3d/src/landform.ts]",
+     37.4
+    ],
+    [
+     "setRealmColors [render3d/src/mapView3d.ts]",
+     36.2
+    ],
+    [
+     "refreshLandTextures [render3d/src/shore.ts]",
+     30.9
+    ],
+    [
+     "(unnamed) [render3d/src/armies.ts]",
+     30
+    ],
+    [
+     "figureAt [render3d/src/soldiers.ts]",
+     29.8
+    ],
+    [
+     "buildBorders [render3d/src/borders.ts]",
+     29.5
+    ],
+    [
+     "setMarkers [render3d/src/mapView3d.ts]",
+     28.7
+    ],
+    [
+     "at [render3d/src/terrain.ts]",
+     26.6
+    ],
+    [
+     "part [render3d/src/geometry.ts]",
+     25.1
+    ],
+    [
+     "(unnamed) [render3d/src/soldiers.ts]",
+     24.3
+    ],
+    [
+     "withPlain [render3d/src/soldiers.ts]",
+     24.3
+    ],
+    [
+     "upload [~three/build/three.module.js]",
+     23.6
+    ],
+    [
+     "uploadTexture [~three/build/three.module.js]",
+     22.6
+    ],
+    [
+     "figure [render3d/src/soldiers.ts]",
+     20.8
+    ],
+    [
+     "makeLandTextures [render3d/src/shore.ts]",
+     17.5
+    ],
+    [
+     "loadMap [app/src/mapData.ts]",
+     16.7
+    ],
+    [
+     "(unnamed) [render3d/src/riverNetwork.ts]",
+     15.2
+    ],
+    [
+     "townMood [render3d/src/townMood.ts]",
+     15.1
+    ],
+    [
+     "loadGroundTextures [render3d/src/groundTextures.ts]",
+     14.6
+    ],
+    [
+     "snowTiers [sim/src/climate.ts]",
+     14.4
+    ],
+    [
+     "heightAt [render3d/src/heights.ts]",
+     13.9
+    ],
+    [
+     "(unnamed) [render3d/src/groundTextures.ts]",
+     13.5
+    ],
+    [
+     "CylinderGeometry [~three/build/three.core.js]",
+     12.2
+    ],
+    [
+     "computeBoundingSphere [~three/build/three.core.js]",
+     12.2
+    ],
+    [
+     "pop [render3d/src/roads.ts]",
+     12.2
+    ],
+    [
+     "loadTownSurfaces [render3d/src/townSurfaces.ts]",
+     11.9
+    ],
+    [
+     "setTexture2D [~three/build/three.module.js]",
+     11.5
+    ],
+    [
+     "setValueT1 [~three/build/three.module.js]",
+     11.5
+    ],
+    [
+     "person [render3d/src/soldiers.ts]",
+     11.4
+    ],
+    [
+     "texSubImage3D [~three/build/three.module.js]",
+     11.3
+    ],
+    [
+     "setTexture2DArray [~three/build/three.module.js]",
+     11.3
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     249.8
+    ],
+    [
+     "newGame [app/src/worker.ts]",
+     225.7
+    ],
+    [
+     "newGame [sim/src/newGame.ts]",
+     212.9
+    ],
+    [
+     "(unnamed) [worker-7HWK2cl3.js]",
+     125
+    ],
+    [
+     "inContact [sim/src/diplomacy/reach.ts]",
+     96.4
+    ],
+    [
+     "startingDiplomacy [sim/src/newGame.ts]",
+     94.6
+    ],
+    [
+     "reachedBy [sim/src/diplomacy/reach.ts]",
+     93.2
+    ],
+    [
+     "computeReach [sim/src/diplomacy/reach.ts]",
+     90.4
+    ],
+    [
+     "nearOf [sim/src/diplomacy/reach.ts]",
+     59.7
+    ],
+    [
+     "buildGameWorld [app/src/staticData.ts]",
+     59.4
+    ],
+    [
+     "buildWorld [sim/src/economy/world.ts]",
+     55.1
+    ],
+    [
+     "placeRoyals [sim/src/newGame.ts]",
+     53.7
+    ],
+    [
+     "raiseGuard [sim/src/characters/posts.ts]",
+     43.8
+    ],
+    [
+     "fn [~zod/v4/core/parse.js]",
+     42.8
+    ],
+    [
+     "_parse [~zod/v4/classic/schemas.js]",
+     42.8
+    ],
+    [
+     "inst._zod.parse [~zod/v4/core/schemas.js]",
+     41.9
+    ],
+    [
+     "(unnamed) [app/src/staticData.ts]",
+     33.4
+    ],
+    [
+     "inst._zod.run [~zod/v4/core/schemas.js]",
+     30.4
+    ],
+    [
+     "wrapped [~zod/v4/core/memoizer.js]",
+     27.3
+    ],
+    [
+     "(unnamed) [sim/src/economy/world.ts]",
+     20.1
+    ],
+    [
+     "orderBreakdown [sim/src/economy/formulas.ts]",
+     18.9
+    ],
+    [
+     "initialCharacters [sim/src/characters/life.ts]",
+     18.2
+    ],
+    [
+     "distanceKm [sim/src/diplomacy/reach.ts]",
+     17.6
+    ],
+    [
+     "initialSettlement [sim/src/newGame.ts]",
+     16.5
+    ],
+    [
+     "stepsFrom [sim/src/economy/world.ts]",
+     16.3
+    ],
+    [
+     "view [app/src/worker.ts]",
+     15.4
+    ],
+    [
+     "sortedIds [sim/src/util/sortedIds.ts]",
+     11.6
+    ],
+    [
+     "expectedHeir [sim/src/characters/life.ts]",
+     8.9
+    ],
+    [
+     "basicInfantry [sim/src/newGame.ts]",
+     8.2
+    ],
+    [
+     "(unnamed) [sim/src/diplomacy/reach.ts]",
+     7.6
+    ],
+    [
+     "runChecks [~zod/v4/core/schemas.js]",
+     7
+    ],
+    [
+     "stableIds [sim/src/util/sortedIds.ts]",
+     6.4
+    ],
+    [
+     "generateFastpass [~zod/v4/core/schemas.js]",
+     6
+    ],
+    [
+     "generateFamily [sim/src/characters/life.ts]",
+     5.9
+    ],
+    [
+     "(unnamed) [app/src/worker.ts]",
+     5.8
+    ],
+    [
+     "_ [~zod/v4/core/core.js]",
+     5.3
+    ],
+    [
+     "init [~zod/v4/core/core.js]",
+     5.1
+    ],
+    [
+     "(unnamed) [sim/src/economy/eligibility.ts]",
+     4.8
+    ],
+    [
+     "contactsOf [sim/src/diplomacy/reach.ts]",
+     4.2
+    ],
+    [
+     "buildOptions [sim/src/economy/eligibility.ts]",
+     4.2
+    ]
+   ]
+  }
+ },
+ {
+  "part": "open",
+  "game": "-",
+  "name": "open the game, again",
+  "round": 1,
+  "ms": 1793,
+  "settledMs": 1892,
+  "extra": {
+   "mapReady": 1880,
+   "clock": 2404,
+   "long": [
+    "147+64",
+    "514+839",
+    "1353+71",
+    "1435+276"
+   ],
+   "asks": [
+    "init 235→479",
+    "newGame 479→1425",
+    "setColourBlind 480→1427",
+    "townLooks 1436→1721",
+    "roads 1436→1755",
+    "tradeRoutes 1436→1756",
+    "stories 1712→1762",
+    "advisor 1712→1762",
+    "setColourBlind 1712→1762",
+    "armies 1712→1762",
+    "agents 1712→1763",
+    "fog 1712→1763",
+    "outliner 1712→1780",
+    "view 1762→1781",
+    "stories 1806→1835",
+    "advisor 1806→1835",
+    "armies 1806→1835",
+    "agents 1806→1835",
+    "fog 1806→1835"
+   ],
+   "files": [
+    {
+     "file": "index-CSlLd12Y.js",
+     "start": 113,
+     "end": 130,
+     "kb": 7949
+    },
+    {
+     "file": "canvasUtils-BE3gh0QA.js",
+     "start": 113,
+     "end": 120,
+     "kb": 13
+    },
+    {
+     "file": "getTextureBatchBindGroup-DoGWXg1E.js",
+     "start": 113,
+     "end": 120,
+     "kb": 1
+    },
+    {
+     "file": "CanvasPool-Bo5cl3_B.js",
+     "start": 113,
+     "end": 120,
+     "kb": 368
+    },
+    {
+     "file": "RenderTargetSystem-BayUqtKQ.js",
+     "start": 113,
+     "end": 121,
+     "kb": 175
+    },
+    {
+     "file": "index-C6oWyrT_.css",
+     "start": 113,
+     "end": 121,
+     "kb": 93
+    },
+    {
+     "file": "getTexelRangeRects-Cetlh3Mr.js",
+     "start": 113,
+     "end": 121,
+     "kb": 19
+    },
+    {
+     "file": "recordings.json",
+     "start": 205,
+     "end": 206,
+     "kb": 16
+    },
+    {
+     "file": "tiles.bin-DOelbXxi.gz",
+     "start": 211,
+     "end": 215,
+     "kb": 4320
+    },
+    {
+     "file": "limoges_chasse.jpg",
+     "start": 213,
+     "end": 218,
+     "kb": 319
+    },
+    {
+     "file": "worker-7HWK2cl3.js",
+     "start": 214,
+     "end": 221,
+     "kb": 0
+    },
+    {
+     "file": "Alegreya-CPbJo30u.ttf",
+     "start": 236,
+     "end": 237,
+     "kb": 415
+    },
+    {
+     "file": "CinzelDecorative-Bold-Duf8SfEq.ttf",
+     "start": 236,
+     "end": 238,
+     "kb": 61
+    },
+    {
+     "file": "src-K9mgIoB2.js",
+     "start": 480,
+     "end": 484,
+     "kb": 2640
+    },
+    {
+     "file": "mountains-DNizqUUt.bin",
+     "start": 499,
+     "end": 501,
+     "kb": 512
+    },
+    {
+     "file": "relief.bin-CTBJp2vl.gz",
+     "start": 499,
+     "end": 502,
+     "kb": 2880
+    },
+    {
+     "file": "coast.bin-OW_CvYvE.gz",
+     "start": 499,
+     "end": 505,
+     "kb": 11520
+    },
+    {
+     "file": "0_leafy_grass_albedo-URXCun3K.jpg",
+     "start": 986,
+     "end": 988,
+     "kb": 0
+    },
+    {
+     "file": "1_grass_ground_albedo-d4djExIt.jpg",
+     "start": 986,
+     "end": 989,
+     "kb": 0
+    },
+    {
+     "file": "2_forest_leaves_02_albedo-CI2XFx3B.jpg",
+     "start": 986,
+     "end": 989,
+     "kb": 0
+    },
+    {
+     "file": "3_farm_soil_albedo-CZKrnuN_.jpg",
+     "start": 986,
+     "end": 990,
+     "kb": 0
+    },
+    {
+     "file": "4_aerial_rocks_02_albedo-DrnSywqJ.jpg",
+     "start": 986,
+     "end": 990,
+     "kb": 0
+    },
+    {
+     "file": "5_aerial_beach_01_albedo-CEkjXjVH.jpg",
+     "start": 986,
+     "end": 990,
+     "kb": 0
+    },
+    {
+     "file": "6_dry_ground_rocks_albedo-dN5aHUOm.jpg",
+     "start": 986,
+     "end": 990,
+     "kb": 0
+    },
+    {
+     "file": "7_snow_02_albedo-kxHDIEfN.jpg",
+     "start": 986,
+     "end": 990,
+     "kb": 0
+    },
+    {
+     "file": "0_leafy_grass_normal-ZG00u6jz.jpg",
+     "start": 986,
+     "end": 990,
+     "kb": 0
+    },
+    {
+     "file": "1_grass_ground_normal-CHQMhcHQ.jpg",
+     "start": 986,
+     "end": 990,
+     "kb": 0
+    },
+    {
+     "file": "2_forest_leaves_02_normal-C-QO1dqG.jpg",
+     "start": 986,
+     "end": 990,
+     "kb": 0
+    },
+    {
+     "file": "3_farm_soil_normal-BvrinJHi.jpg",
+     "start": 986,
+     "end": 990,
+     "kb": 0
+    },
+    {
+     "file": "4_aerial_rocks_02_normal-DNv_t0Dp.jpg",
+     "start": 986,
+     "end": 990,
+     "kb": 0
+    },
+    {
+     "file": "5_aerial_beach_01_normal-BtfCSi7B.jpg",
+     "start": 986,
+     "end": 990,
+     "kb": 0
+    },
+    {
+     "file": "6_dry_ground_rocks_normal-nUNFp0nc.jpg",
+     "start": 986,
+     "end": 990,
+     "kb": 0
+    },
+    {
+     "file": "7_snow_02_normal-BIAn1WWN.jpg",
+     "start": 987,
+     "end": 990,
+     "kb": 0
+    },
+    {
+     "file": "0_plaster-DRc6n_JP.jpg",
+     "start": 1831,
+     "end": 1831,
+     "kb": 0
+    },
+    {
+     "file": "1_tiles-B0pPgYJg.jpg",
+     "start": 1895,
+     "end": 1896,
+     "kb": 0
+    },
+    {
+     "file": "2_thatch-B7dFPNwM.jpg",
+     "start": 1924,
+     "end": 1925,
+     "kb": 0
+    },
+    {
+     "file": "3_stone-CP9eTD_6.jpg",
+     "start": 1929,
+     "end": 1930,
+     "kb": 0
+    },
+    {
+     "file": "4_planks-t3WFga--.jpg",
+     "start": 1944,
+     "end": 1946,
+     "kb": 0
+    },
+    {
+     "file": "5_mud-CKWiFS7h.jpg",
+     "start": 1960,
+     "end": 1961,
+     "kb": 0
+    },
+    {
+     "file": "6_slate-B5v85QJX.jpg",
+     "start": 1975,
+     "end": 1975,
+     "kb": 0
+    },
+    {
+     "file": "7_brick-CbWx13p2.jpg",
+     "start": 1978,
+     "end": 1979,
+     "kb": 0
+    }
+   ]
+  },
+  "split": {
+   "ms": 1793.0999994277954,
+   "settledMs": 1892.0999994277954,
+   "waitedFor": {
+    "page: map drawing": 1400.3,
+    "nothing running": 108.3,
+    "worker: rules": 62.4,
+    "page: browser": 59.9,
+    "worker: checking data": 56.8,
+    "page: clearing memory": 28.3,
+    "worker: browser": 16.3,
+    "page: rules": 13.8,
+    "worker: clearing memory": 12.3,
+    "page: page logic": 8.3,
+    "worker: answers": 5.3,
+    "page: layout": 4.6,
+    "page: painting": 4.4,
+    "page: reading code": 4.1,
+    "page: React": 1.9,
+    "page: reading data": 1.6,
+    "page: copying": 1.3,
+    "page: windows": 1,
+    "worker: copying": 0.7,
+    "worker: reading data": 0.6,
+    "worker: packing": 0.4,
+    "page: 2D map drawing": 0.3,
+    "page: storage": 0.1
+   },
+   "after": {
+    "nothing running": 63.6,
+    "page: map drawing": 32,
+    "page: browser": 1.3,
+    "page: layout": 0.8,
+    "page: clearing memory": 0.8,
+    "page: painting": 0.4
+   },
+   "page": {
+    "map drawing": 1400.3,
+    "idle": 269.5,
+    "browser": 59.9,
+    "clearing memory": 28.3,
+    "rules": 13.8,
+    "page logic": 8.3,
+    "layout": 4.6,
+    "painting": 4.4,
+    "reading code": 4.1,
+    "React": 1.9,
+    "reading data": 1.6,
+    "copying": 1.3,
+    "windows": 1,
+    "2D map drawing": 0.3,
+    "storage": 0.1
+   },
+   "worker": {
+    "idle": 1288.8,
+    "rules": 298.2,
+    "checking data": 57,
+    "browser": 21.2,
+    "answers": 17.4,
+    "clearing memory": 17.1,
+    "copying": 4.1,
+    "reading data": 0.6,
+    "packing": 0.4
+   },
+   "explainedPct": 0,
+   "workerTree": [
+    "233.1 ms  newGame [app/src/worker.ts]",
+    "  220.3 ms  newGame [sim/src/newGame.ts]",
+    "    94.6 ms  startingDiplomacy [sim/src/newGame.ts]",
+    "      92.9 ms  inContact [sim/src/diplomacy/reach.ts]",
+    "        90.1 ms  reachedBy [sim/src/diplomacy/reach.ts]",
+    "          88.2 ms  computeReach [sim/src/diplomacy/reach.ts]",
+    "            61.2 ms  nearOf [sim/src/diplomacy/reach.ts]",
+    "    58.2 ms  placeRoyals [sim/src/newGame.ts]",
+    "      46.5 ms  raiseGuard [sim/src/characters/posts.ts]",
+    "132.4 ms  (unnamed) [worker-7HWK2cl3.js]",
+    "  58.2 ms  buildGameWorld [app/src/staticData.ts]",
+    "    54.1 ms  buildWorld [sim/src/economy/world.ts]",
+    "  34.8 ms  (unnamed) [app/src/staticData.ts]",
+    "    34.0 ms  _parse [~zod/v4/classic/schemas.js]",
+    "      34.0 ms  fn [~zod/v4/core/parse.js]"
+   ],
+   "pageTop": [
+    [
+     "make [app/src/App.tsx]",
+     829.3
+    ],
+    [
+     "createMapView3D [render3d/src/mapView3d.ts]",
+     826.3
+    ],
+    [
+     "setRivers [render3d/src/heights.ts]",
+     449.5
+    ],
+    [
+     "buildChunkGeometry [render3d/src/terrain.ts]",
+     364.6
+    ],
+    [
+     "buildHeights [render3d/src/heights.ts]",
+     360
+    ],
+    [
+     "colorField [render3d/src/terrain.ts]",
+     304.4
+    ],
+    [
+     "(unnamed) [app/src/App.tsx]",
+     302.1
+    ],
+    [
+     "boxBlur [render3d/src/heights.ts]",
+     298.7
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     267.2
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     264.8
+    ],
+    [
+     "commitHookEffectListMount [~react-dom/cjs/react-dom-client.production.js]",
+     264.6
+    ],
+    [
+     "commitPassiveMountOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     264.6
+    ],
+    [
+     "recursivelyTraversePassiveMountEffects [~react-dom/cjs/react-dom-client.production.js]",
+     264.6
+    ],
+    [
+     "flushPassiveEffects [~react-dom/cjs/react-dom-client.production.js]",
+     264.6
+    ],
+    [
+     "landHeight [render3d/src/landform.ts]",
+     264.6
+    ],
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     257.4
+    ],
+    [
+     "refreshRivers [render3d/src/mapView3d.ts]",
+     228.8
+    ],
+    [
+     "stampRivers [render3d/src/riverNetwork.ts]",
+     129.9
+    ],
+    [
+     "sampleSmooth [render3d/src/landform.ts]",
+     125.5
+    ],
+    [
+     "aridity [render3d/src/terrain.ts]",
+     107.6
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     93.6
+    ],
+    [
+     "sampleGrid [render3d/src/landform.ts]",
+     92.9
+    ],
+    [
+     "(unnamed) [render3d/src/terrain.ts]",
+     91.9
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     91.6
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     78
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     77.8
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     77.5
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     77.2
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     73.3
+    ],
+    [
+     "makeReliefTexture [render3d/src/relief.ts]",
+     69.9
+    ],
+    [
+     "buildRivers [render3d/src/riverNetwork.ts]",
+     65.4
+    ],
+    [
+     "work [render3d/src/roads.ts]",
+     54.5
+    ],
+    [
+     "placeAll [render3d/src/mapView3d.ts]",
+     54.5
+    ],
+    [
+     "route [render3d/src/roads.ts]",
+     50.3
+    ],
+    [
+     "g.userData.build [render3d/src/armies.ts]",
+     45.6
+    ],
+    [
+     "armyModel [render3d/src/armies.ts]",
+     45.4
+    ],
+    [
+     "manageChunks [render3d/src/mapView3d.ts]",
+     41.7
+    ],
+    [
+     "WebGLProgram.getUniforms [~three/build/three.module.js]",
+     41.7
+    ],
+    [
+     "onFirstUse [~three/build/three.module.js]",
+     41.5
+    ],
+    [
+     "setRealmColors [render3d/src/mapView3d.ts]",
+     33.6
+    ],
+    [
+     "shoreAt [render3d/src/landform.ts]",
+     33
+    ],
+    [
+     "(unnamed) [render3d/src/armies.ts]",
+     31.7
+    ],
+    [
+     "figureAt [render3d/src/soldiers.ts]",
+     31.5
+    ],
+    [
+     "refreshLandTextures [render3d/src/shore.ts]",
+     31.2
+    ],
+    [
+     "buildBorders [render3d/src/borders.ts]",
+     30.8
+    ],
+    [
+     "setMarkers [render3d/src/mapView3d.ts]",
+     27.8
+    ],
+    [
+     "at [render3d/src/terrain.ts]",
+     27.5
+    ],
+    [
+     "part [render3d/src/geometry.ts]",
+     25.1
+    ],
+    [
+     "(unnamed) [render3d/src/soldiers.ts]",
+     25
+    ],
+    [
+     "withPlain [render3d/src/soldiers.ts]",
+     25
+    ],
+    [
+     "upload [~three/build/three.module.js]",
+     24.3
+    ],
+    [
+     "uploadTexture [~three/build/three.module.js]",
+     23.6
+    ],
+    [
+     "figure [render3d/src/soldiers.ts]",
+     19.9
+    ],
+    [
+     "makeLandTextures [render3d/src/shore.ts]",
+     17.9
+    ],
+    [
+     "loadMap [app/src/mapData.ts]",
+     15.9
+    ],
+    [
+     "heightAt [render3d/src/heights.ts]",
+     15.7
+    ],
+    [
+     "computeBoundingSphere [~three/build/three.core.js]",
+     15.5
+    ],
+    [
+     "townMood [render3d/src/townMood.ts]",
+     14.9
+    ],
+    [
+     "loadGroundTextures [render3d/src/groundTextures.ts]",
+     14.8
+    ],
+    [
+     "pop [render3d/src/roads.ts]",
+     14.6
+    ],
+    [
+     "(unnamed) [render3d/src/groundTextures.ts]",
+     13.9
+    ],
+    [
+     "snowTiers [sim/src/climate.ts]",
+     13.5
+    ],
+    [
+     "(unnamed) [render3d/src/riverNetwork.ts]",
+     13
+    ],
+    [
+     "loadTownSurfaces [render3d/src/townSurfaces.ts]",
+     12.8
+    ],
+    [
+     "riverMesh [render3d/src/rivers.ts]",
+     12.7
+    ],
+    [
+     "setValueT1 [~three/build/three.module.js]",
+     11.9
+    ],
+    [
+     "setTexture2DArray [~three/build/three.module.js]",
+     11.9
+    ],
+    [
+     "setValueT2DArray1 [~three/build/three.module.js]",
+     11.9
+    ],
+    [
+     "setTexture2D [~three/build/three.module.js]",
+     11.8
+    ],
+    [
+     "texSubImage3D [~three/build/three.module.js]",
+     11.7
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     256.8
+    ],
+    [
+     "newGame [app/src/worker.ts]",
+     233.1
+    ],
+    [
+     "newGame [sim/src/newGame.ts]",
+     220.3
+    ],
+    [
+     "(unnamed) [worker-7HWK2cl3.js]",
+     132.4
+    ],
+    [
+     "inContact [sim/src/diplomacy/reach.ts]",
+     96.5
+    ],
+    [
+     "startingDiplomacy [sim/src/newGame.ts]",
+     94.6
+    ],
+    [
+     "reachedBy [sim/src/diplomacy/reach.ts]",
+     93.4
+    ],
+    [
+     "computeReach [sim/src/diplomacy/reach.ts]",
+     90.5
+    ],
+    [
+     "nearOf [sim/src/diplomacy/reach.ts]",
+     61.2
+    ],
+    [
+     "buildGameWorld [app/src/staticData.ts]",
+     58.2
+    ],
+    [
+     "placeRoyals [sim/src/newGame.ts]",
+     58.2
+    ],
+    [
+     "buildWorld [sim/src/economy/world.ts]",
+     54.1
+    ],
+    [
+     "raiseGuard [sim/src/characters/posts.ts]",
+     46.5
+    ],
+    [
+     "fn [~zod/v4/core/parse.js]",
+     44.9
+    ],
+    [
+     "_parse [~zod/v4/classic/schemas.js]",
+     44.9
+    ],
+    [
+     "inst._zod.parse [~zod/v4/core/schemas.js]",
+     44.5
+    ],
+    [
+     "(unnamed) [app/src/staticData.ts]",
+     35.3
+    ],
+    [
+     "inst._zod.run [~zod/v4/core/schemas.js]",
+     33.1
+    ],
+    [
+     "wrapped [~zod/v4/core/memoizer.js]",
+     29.9
+    ],
+    [
+     "orderBreakdown [sim/src/economy/formulas.ts]",
+     23
+    ],
+    [
+     "(unnamed) [sim/src/economy/world.ts]",
+     20.4
+    ],
+    [
+     "stepsFrom [sim/src/economy/world.ts]",
+     20.2
+    ],
+    [
+     "distanceKm [sim/src/diplomacy/reach.ts]",
+     18.4
+    ],
+    [
+     "initialSettlement [sim/src/newGame.ts]",
+     18
+    ],
+    [
+     "initialCharacters [sim/src/characters/life.ts]",
+     16.5
+    ],
+    [
+     "view [app/src/worker.ts]",
+     14.7
+    ],
+    [
+     "sortedIds [sim/src/util/sortedIds.ts]",
+     10.2
+    ],
+    [
+     "expectedHeir [sim/src/characters/life.ts]",
+     8.5
+    ],
+    [
+     "basicInfantry [sim/src/newGame.ts]",
+     8.2
+    ],
+    [
+     "_ [~zod/v4/core/core.js]",
+     7.8
+    ],
+    [
+     "(unnamed) [sim/src/diplomacy/reach.ts]",
+     7.7
+    ],
+    [
+     "runChecks [~zod/v4/core/schemas.js]",
+     7.6
+    ],
+    [
+     "stableIds [sim/src/util/sortedIds.ts]",
+     7.6
+    ],
+    [
+     "init [~zod/v4/core/core.js]",
+     7.3
+    ],
+    [
+     "(unnamed) [app/src/worker.ts]",
+     7
+    ],
+    [
+     "generateFastpass [~zod/v4/core/schemas.js]",
+     6.9
+    ],
+    [
+     "(unnamed) [sim/src/economy/eligibility.ts]",
+     6.8
+    ],
+    [
+     "buildOptions [sim/src/economy/eligibility.ts]",
+     6.2
+    ],
+    [
+     "generateFamily [sim/src/characters/life.ts]",
+     5.5
+    ],
+    [
+     "advisor [app/src/worker.ts]",
+     5.3
+    ]
+   ]
+  }
+ }
+]
