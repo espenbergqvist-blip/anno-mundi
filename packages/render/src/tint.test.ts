@@ -252,6 +252,16 @@ describe('the political and faith colours of the 2D map (speed pass 5)', () => {
     expect(changedRegions(a, with4(['#ffffff', '#102030'], [null, 1]))).toEqual([3]);
   });
 
+  it('patterns that lie only where nothing is coloured still ask for the finer pieces', () => {
+    const plain = packTint(['#ffffff', null]);
+    const finer = packTint(['#ffffff', null], [null, 3]);
+    expect(changedRegions(plain, finer)).toEqual([]);
+    const { pieces } = book(ground());
+    pieces.tell(plain);
+    expect(pieces.tell(finer)).toBe(true);
+    expect(pieces.tell(finer)).toBe(false);
+  });
+
   it('much at once is spread over at most four pictures, the nearest first', () => {
     const map = ground(1440, 512, 1);
     const all = everyPiece(map);
