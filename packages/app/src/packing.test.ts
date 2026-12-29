@@ -74,8 +74,16 @@ function office(open?: () => PackerWorker) {
   return { workers, background, packing, ask };
 }
 
-beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
-afterEach(() => vi.useRealTimers());
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  // A clock by which every bite is one piece of work, however fast the computer is.
+  let ms = 0;
+  vi.spyOn(performance, 'now').mockImplementation(() => (ms += 10));
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe('packing with the browser’s own packer', () => {
   it('makes files that every version of the game can read', async () => {
@@ -155,14 +163,14 @@ describe('saves packed by a small worker', () => {
   });
 
   it('has the save ready when a turn is ended, however far it is', async () => {
-    // Before the first bite, in the middle of the text, and while the small worker has it.
-    for (const quietMs of [0, -1, 1000]) {
+    for (const when of ['before the first bite', 'in the middle', 'being packed'] as const) {
       const { workers, background, packing, ask } = office();
       const { saved, done } = ask(save(3));
-      if (quietMs < 0) vi.advanceTimersToNextTimer();
-      else vi.advanceTimersByTime(quietMs);
+      if (when === 'in the middle') for (let i = 0; i < 3; i++) vi.advanceTimersToNextTimer();
+      if (when === 'being packed') vi.advanceTimersByTime(1000);
+      expect(workers).toHaveLength(when === 'before the first bite' ? 0 : 1);
       const sent = workers[0]?.asked.length ?? 0;
-      expect(sent).toBe(quietMs === 1000 ? 1 : 0);
+      expect(sent).toBe(when === 'being packed' ? 1 : 0);
       packing.finishNow(background);
       // Ready at once: nothing but the promise's own steps lies between.
       for (let i = 0; i < 10; i++) await Promise.resolve();
