@@ -132,6 +132,7 @@ function* towns(): Generator<[Marker, TownSetting]> {
   const setting = (): TownSetting => ({
     year: 1000 + ((i * 37) % 500),
     low: i % 4 === 3,
+    far: i % 5 < 2,
     ...(i % 3 ? { roads: [i % 6, (i % 6) - 3.1] } : {}),
   });
   for (const c of regional as unknown as { id: string; group: string }[])

@@ -3,7 +3,7 @@
  * are registered in `SURFACE` (geometry.ts). Speed pass 5: apart from the photographs themselves
  * (townSurfaces.ts), because towns are built in a worker, which draws nothing.
  */
-import { SURFACE, type RGB } from './geometry.ts';
+import { lin, SURFACE, type RGB } from './geometry.ts';
 
 /** Surface numbers (layer + 1; 0 is none). */
 export const S = {
@@ -80,4 +80,21 @@ export function slot(kind: Parameters<typeof surfaceFor>[0], c: RGB): RGB {
   const copy = [c[0], c[1], c[2]] as const;
   SURFACE.set(copy, surfaceFor(kind, c));
   return copy;
+}
+
+const blends = new WeakMap<RGB, WeakMap<RGB, RGB>>();
+/**
+ * Speed pass 5: the colour that a surface of `a` shows from afar when the part `t` of it is covered by
+ * something small of the colour `b` (always with the same `t` for the same two).
+ */
+export function blend(a: RGB, b: RGB, t: number): RGB {
+  let of = blends.get(a);
+  if (!of) blends.set(a, (of = new WeakMap()));
+  let c = of.get(b);
+  if (!c) {
+    const [p, q] = [lin(a), lin(b)];
+    const mix = (i: 0 | 1 | 2) => 255 * (p[i] * (1 - t) + q[i] * t) ** (1 / 2.2);
+    of.set(b, (c = named([mix(0), mix(1), mix(2)], SURFACE.get(a) ?? 0)));
+  }
+  return c;
 }

@@ -3,6 +3,10 @@
  * Speed pass 5: they are worked out beside the page (townMaker.ts, townWorker.ts); here the finished
  * ones are put on the map, a few in each picture. A town that is to look different stays as it was
  * until its new model is there.
+ *
+ * Each town has two models: the whole one, and a plainer one of half the faces for far away, where
+ * the difference is smaller than a point of the screen (plainer.ts). Only the one for its distance is
+ * built, so that zooming out fills the view sooner; the other stands in for it until it is there.
  */
 import * as THREE from 'three';
 import { TownMaker, type TownMakerNeeds } from './townMaker.ts';
@@ -28,15 +32,21 @@ export interface Town {
   y: number;
   /** Names how the town is to look now. No two towns, and no two looks of one, share a number. */
   look: number;
-  model: Model | null;
+  /** Its models; each may be lacking, or of an earlier look. */
+  whole: Model | null;
+  plain: Model | null;
+  /** Which of them it is to show at its distance. */
+  far: boolean;
 }
 
-/** A town whose model is lacking, or out of date. */
+/** A town that lacks the model it is to show, or has only an old one. */
 export interface TownWish {
-  /** Its look, which its order goes by. */
+  /** Its look and which model of it, which its order goes by. */
   readonly key: number;
   readonly town: Town;
-  /** Whether an older model of it stands meanwhile, and its distance from the place looked at. */
+  readonly look: number;
+  readonly far: boolean;
+  /** Whether another model of it stands meanwhile, and its distance from the place looked at. */
   readonly old: boolean;
   readonly d: number;
 }
@@ -45,10 +55,15 @@ export interface TownWish {
 export interface TownView {
   /** Whether towns show as models at all (from far away they are signs). */
   models: boolean;
-  /** The place looked at, and how far the camera is from it. */
+  /** The place looked at, how far the camera is from it, and where the camera is. */
   tx: number;
   tz: number;
   dist: number;
+  eye: { readonly x: number; readonly y: number; readonly z: number };
+  /** Points of the screen that a tile covers when it is one tile away from the camera. */
+  points: number;
+  /** The town the player has selected: always shown whole. */
+  selected: Town | null | undefined;
   /** Near enough for the finest things (windows, battlements, fences). */
   fine: boolean;
   /** The nearest copy of a place, round the world. */
@@ -56,6 +71,15 @@ export interface TownView {
   /** Whether this picture has time left for building (it always has for the first thing). */
   timeToBuild(): boolean;
 }
+
+/**
+ * A town is shown in its plainer form where a tile covers fewer points of the screen than this. The
+ * two differ there by no more than a town with its finest things from one without them, which the
+ * map has always left undrawn from about the same distance on. It is whole again only when it is a
+ * little nearer: so nothing changes to and fro at the border.
+ */
+const FAR_POINTS = 32;
+const BACK = 1.12;
 
 /** Corners of towns kept at once (44 bytes each): beyond this, those far from the view are let go. */
 const CORNERS_KEPT = 6_500_000;
@@ -68,6 +92,8 @@ const CORNERS_AT_ONCE = 45_000;
 export class Towns {
   private readonly maker: TownMaker<TownWish>;
   private readonly ground: (x: number, z: number) => number;
+  /** Screenshots: all towns whole, or all plain (null: by their distance). */
+  only: 'whole' | 'plain' | null = null;
   private looks = 0;
   private corners = 0;
   private standing = 0;
@@ -84,7 +110,7 @@ export class Towns {
 
   /** A town at a place of the map, still without its model. */
   add(obj: THREE.Object3D, x: number, y: number, z: number): Town {
-    return { obj, x, y, z, look: ++this.looks, model: null };
+    return { obj, x, y, z, look: ++this.looks, whole: null, plain: null, far: false };
   }
 
   /** The town is to look different. Until its new model is built it stays as it is. */
@@ -92,16 +118,17 @@ export class Towns {
     t.look = ++this.looks;
   }
 
-  /** Lets a town's model go (it is built again when the camera is near). */
+  /** Lets a town's models go (they are built again when the camera is near). */
   drop(t: Town): void {
     t.look = ++this.looks;
-    this.remove(t);
+    this.remove(t, 'whole');
+    this.remove(t, 'plain');
   }
 
   /** The year is another: famous buildings may have been raised, or stand no longer. */
   yearIs(all: Iterable<Town>, now: number): void {
     for (const t of all) {
-      const m = t.model;
+      const m = t.whole?.look === t.look ? t.whole : t.plain;
       // (One that has no model of its present look may just be on order, as of the year before.)
       if (m?.look !== t.look || now < m.years[0] || now > m.years[1]) this.renew(t);
     }
@@ -123,12 +150,19 @@ export class Towns {
         t.obj.position.x = x;
         t.obj.updateMatrix();
       }
-      if (v.models && t.model?.look !== t.look) {
+      t.obj.visible = v.models && (t.whole ?? t.plain) !== null;
+      if (!v.models) continue;
+      const size = v.points / Math.hypot(x - v.eye.x, t.y - v.eye.y, t.z - v.eye.z);
+      t.far = this.only
+        ? this.only === 'plain'
+        : t !== v.selected && size < (t.far ? FAR_POINTS * BACK : FAR_POINTS);
+      if ((t.far ? t.plain : t.whole)?.look !== t.look) {
         const d = Math.hypot(x - v.tx, t.z - v.tz);
-        if (d < reach) wishes.push({ key: t.look, town: t, old: t.model !== null, d });
+        const { look, far } = t;
+        if (d < reach)
+          wishes.push({ key: look * 2 + Number(far), town: t, look, far, old: t.obj.visible, d });
       }
-      t.obj.visible = v.models && t.model !== null;
-      if (t.obj.visible) this.detail(t.model!, v.fine);
+      if (t.obj.visible) this.show(t, v.fine);
     }
     wishes.sort((a, b) => Number(a.old) - Number(b.old) || a.d - b.d);
     this.maker.want(wishes);
@@ -147,7 +181,7 @@ export class Towns {
       n++;
       corners += this.put(next.want, next.shape, v.fine);
     }
-    if (!wishes.length) this.trim(all, v, reach);
+    this.trim(all, v, reach);
     return n;
   }
 
@@ -165,15 +199,21 @@ export class Towns {
     this.maker.dispose();
   }
 
-  private detail(m: Model, fine: boolean): void {
+  /** Shows the model for the town's distance: if that is lacking or old, the other, unless that is old too. */
+  private show(t: Town, fine: boolean): void {
+    const [own, other] = t.far ? [t.plain, t.whole] : [t.whole, t.plain];
+    const m = own && (own.look === t.look || other?.look !== t.look) ? own : other!;
+    if (own) own.object.visible = own === m;
+    if (other) other.object.visible = other === m;
     if (m.fine === fine) return;
     m.fine = fine;
     townDetail(m.object, fine);
   }
 
   /** Puts a finished model on the map in the place of the old one. Returns its corners. */
-  private put({ town: t, key }: TownWish, s: TownShape, fine: boolean): number {
-    this.remove(t);
+  private put({ town: t, look, far }: TownWish, s: TownShape, fine: boolean): number {
+    const kind = far ? 'plain' : 'whole';
+    this.remove(t, kind);
     const object = townObject(s);
     object.traverse((k) => {
       // (Towns stand still: their places are worked out once.)
@@ -188,12 +228,11 @@ export class Towns {
     });
     const m: Model = {
       object,
-      look: key,
+      look,
       corners: s.wave.length,
       years: s.years,
       fine: !fine,
     };
-    this.detail(m, fine);
     // (A river that moved beside it raised or lowered the ground the model is measured from.)
     const y = this.ground(t.x, t.z);
     if (y !== t.y) {
@@ -201,36 +240,49 @@ export class Towns {
       t.obj.position.y = y;
       t.obj.updateMatrix();
     }
-    t.model = m;
+    if (!t.whole && !t.plain) this.standing++;
+    t[kind] = m;
     t.obj.add(object);
     t.obj.visible = true;
     this.corners += m.corners;
-    this.standing++;
+    // The other model, if it is of an earlier look, is never shown again.
+    const other = far ? 'whole' : 'plain';
+    if (t[other]?.look !== look) this.remove(t, other);
+    this.show(t, fine);
     return m.corners;
   }
 
-  private remove(t: Town): void {
-    const m = t.model;
+  private remove(t: Town, kind: 'whole' | 'plain'): void {
+    const m = t[kind];
     if (!m) return;
-    t.model = null;
+    t[kind] = null;
     t.obj.remove(m.object);
     m.object.traverse((k) => {
       if (k instanceof THREE.Mesh) (k.geometry as THREE.BufferGeometry).dispose();
     });
     this.corners -= m.corners;
-    this.standing--;
+    if (!t.whole && !t.plain) this.standing--;
   }
 
-  /** Lets go of the models farthest from the view when there are too many. */
+  /**
+   * Lets models go when there are too many: first those that are not shown at their town's distance,
+   * then those of the towns farthest from the view.
+   */
   private trim(all: Iterable<Town>, v: TownView, reach: number): void {
     if (this.corners <= CORNERS_KEPT) return;
-    const far = [...all]
-      .filter((t) => t.model)
+    const enough = CORNERS_KEPT * 0.8;
+    const away = [...all]
+      .filter((t) => t.whole ?? t.plain)
       .map((t) => ({ t, d: Math.hypot(v.wrapX(t.x) - v.tx, t.z - v.tz) }))
       .sort((a, b) => b.d - a.d);
-    for (const { t, d } of far) {
-      if (this.corners <= CORNERS_KEPT * 0.8 || d < reach * 1.15) break;
-      this.remove(t);
+    for (const { t } of away) {
+      if (this.corners <= enough) return;
+      if (t.whole && t.plain) this.remove(t, t.far ? 'whole' : 'plain');
+    }
+    for (const { t, d } of away) {
+      if (this.corners <= enough || d < reach * 1.15) return;
+      this.remove(t, 'whole');
+      this.remove(t, 'plain');
     }
   }
 }

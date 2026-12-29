@@ -66,7 +66,8 @@ export class TownMaker<W extends { readonly key: number }> {
       worker.onmessage = ({ data }: MessageEvent<TownAnswer>) => {
         if (this.worker === worker) this.answered(data);
       };
-      worker.onerror = (e) => this.giveUp(worker, e.message);
+      // (Of a script that did not come there is no message.)
+      worker.onerror = (e) => this.giveUp(worker, e.message || 'the worker did not load');
       worker.onmessageerror = () => this.giveUp(worker, 'unreadable answer');
       const base = needs.base();
       this.send({ base }, base.mount ? [base.mount.buffer] : []);
