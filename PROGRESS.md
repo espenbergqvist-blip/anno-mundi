@@ -14,7 +14,7 @@
   - *Start:* the title is there before the map, which is then built in steps; a loading picture goes as soon as the map has drawn the game; the game's data is checked when the game is built, not at every start; less to download; after an update the old version no longer begins first.
   - *3D map:* it rests when nobody touches it, stays sharp in a browser's energy saver, redraws its shadows only when needed and holds less graphics memory. Towns are built beside the page, and towns far away are drawn with half the faces.
   - *Online:* the new turn shows at once, a dropped player is back at once with only what they missed, and a line that has died without a word is noticed. The relay is unchanged.
-  - *Mended on the way, in the version before too:* "Reload now" did nothing in a second tab once the first had taken an update.
+  - *Mended on the way, in the version before too:* "Reload now" did nothing in a second tab once the first had taken an update, and Safari could offer a newer version on a first visit, when there is none.
   - *Rules:* the same games turn for turn, with fewer copies. Counted per turn in a long campaign (turn 150): copies of all towns 246 → about 32, of all agents 138 → about 4, of all realms 124 → about 50, of all armies 668 → about 475; form checks 1,161 → 139. (Counted, not yet timed. Armies and people are still copied by every order.) The one wanted change is number 26: with starting maps, new acquaintances from a trade of maps can be dealt with at once.
   - *Replaced on purpose:* `packages/render3d/assets/terrain/mountains.bin` by `mountains.bin.gz` (the same content, packed), and the `.ttf` fonts got `.woff2` copies beside them.
 
