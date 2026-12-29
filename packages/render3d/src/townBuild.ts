@@ -1128,7 +1128,7 @@ export function drawFields(
             const a = p(k * w, 0, z + s * 0.095);
             return [a[0], a[2]];
           });
-          pen.strip(line, 0.0046, gy, 0.0036, RAMMED);
+          pen.strip(line, 0.0032, gy, 0.0036, RAMMED);
         } else
           for (let k = 0; k < 4; k++) {
             const a = p((k / 4 - 0.375) * w, 0, z + s * 0.095);
