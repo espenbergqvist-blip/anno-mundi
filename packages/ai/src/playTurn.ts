@@ -93,7 +93,7 @@ export function* playTurnSteps(
       turn.apply(decideRulings(world, turn.state, f, diplomacy.rulings, budget));
     yield;
     if (court) {
-      const plan = planCourt(world, turn.state, f, court, budget);
+      const plan = planCourt(world, turn.state, f, court, budget, turn.batch);
       turn.take(plan.commands, plan.state, plan.events);
       yield;
     }
@@ -103,7 +103,8 @@ export function* playTurnSteps(
       // settlements (whose building choices used up the shared one) still lead their armies.
       const targets = new Budget(military.targetsCap, onWork);
       const resolves = new Budget(military.aiResolves * 8, onWork);
-      const plan = yield* planMilitarySteps(world, turn.state, f, military, { targets, resolves });
+      const budgets = { targets, resolves };
+      const plan = yield* planMilitarySteps(world, turn.state, f, military, budgets, turn.batch);
       turn.take(plan.commands, plan.state, plan.events);
       yield;
       turn.apply(decideFleets(world, turn.state, f, military, budget));

@@ -13,7 +13,7 @@ import type { World } from '../economy/world.ts';
 import { shareKnowledge } from '../knowledge.ts';
 import { endWar, isLosing, startWar, yearsAtWar } from '../military/war.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds, stableIds } from '../util/sortedIds.ts';
+import { replacedSome, sortedIds, stableIds } from '../util/sortedIds.ts';
 import { armiesOf, settlementsOf, withPeople } from '../indexes.ts';
 import { attitude } from './attitude.ts';
 import { inContact } from './reach.ts';
@@ -603,14 +603,19 @@ export function applyDeal(
 }
 
 function clearPosts(s: GameState, id: string): GameState {
+  const towns = stableIds(s.settlements).filter((sid) => s.settlements[sid]!.governor === id);
+  const led = sortedIds(s.armies).filter((aid) => s.armies[aid]!.general === id);
   const settlements = { ...s.settlements };
-  for (const sid of stableIds(settlements))
-    if (settlements[sid]!.governor === id)
-      settlements[sid] = { ...settlements[sid]!, governor: null, governorBonus: null };
+  for (const sid of towns)
+    settlements[sid] = { ...settlements[sid]!, governor: null, governorBonus: null };
   const armies = { ...s.armies };
-  for (const aid of sortedIds(armies))
-    if (armies[aid]!.general === id) armies[aid] = { ...armies[aid]!, general: null };
-  return { ...s, settlements, armies };
+  for (const aid of led) armies[aid] = { ...armies[aid]!, general: null };
+  // (Speed pass 5: the copies say what changed in them, usually nothing.)
+  return {
+    ...s,
+    settlements: replacedSome(settlements, s.settlements, towns),
+    armies: replacedSome(armies, s.armies, led),
+  };
 }
 
 export function isHuman(s: GameState, f: string): boolean {

@@ -91,6 +91,7 @@ import {
 import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
 import type { GameState } from './state.ts';
+import { withEntry } from './indexes.ts';
 import { forgetIndexes } from './util/verify.ts';
 import { compareIds, keysWith, sameKeysAs, sortedIds, stableIds } from './util/sortedIds.ts';
 import { runSteps, type Steps } from './util/steps.ts';
@@ -137,7 +138,8 @@ export function applyCommandsStep(
   commands: readonly Command[],
   /**
    * The caller's own batch, to carry on over several calls: only for a caller that alone holds
-   * the states in between (a turn in progress, a planner trying its orders one by one).
+   * the states in between (a turn in progress, a planner trying its orders one by one; see
+   * `CommandBatch`).
    */
   batch: CommandBatch = newCommandBatch(),
 ): { state: GameState; events: GameEvent[]; ended: Set<string> } {
@@ -155,6 +157,7 @@ export function applyCommandsStep(
       continue;
     }
     const cmd = parsed.data;
+    const was = s;
     const reason = validateCommand(world, s, cmd);
     if (reason !== null) {
       events.push({ type: 'CommandRejected', commandType: cmd.type, reason });
@@ -243,7 +246,7 @@ export function applyCommandsStep(
       events.push(...r.events);
     } else if (isCombatCommand(cmd)) {
       const before = s.armies;
-      const r = applyCombatCommand(world, world.siege, s, cmd);
+      const r = applyCombatCommand(world, world.siege, s, cmd, batch);
       s = r.state;
       // Fighting ends any standing march order of the armies involved.
       const involved = 'armyId' in cmd ? [cmd.armyId] : [];
@@ -252,7 +255,7 @@ export function applyCommandsStep(
         if (s.armies[id]?.plan) {
           const { plan: _drop, ...rest } = s.armies[id]!;
           void _drop;
-          s = { ...s, armies: { ...s.armies, [id]: rest } };
+          s = { ...s, armies: withEntry(s.armies, id, rest) };
         }
       const captured = r.events.find((e) => e.type === 'SettlementCaptured');
       const how =
@@ -300,7 +303,7 @@ export function applyCommandsStep(
         }
       }
       events.push(...r.events, ...extra);
-    } else if (isPostCommand(cmd)) s = applyPostCommand(world, s, cmd);
+    } else if (isPostCommand(cmd)) s = applyPostCommand(world, s, cmd, batch);
     else if (isAgentCommand(cmd)) {
       const r = applyAgentCommand(world, s, cmd, batch);
       s = r.state;
@@ -322,6 +325,13 @@ export function applyCommandsStep(
         }
       }
     } else s = applyCommand(world, s, cmd, batch);
+    // Speed pass 5: a register that is another one after this order was made by it (a captured
+    // town's, a town won for a faith, the realms after a payment). Nobody else has seen it, so the
+    // batch's later orders may write into it; the next realm's first order used to copy the towns
+    // and the realms again.
+    if (s.settlements !== was.settlements) batch.own.add(s.settlements);
+    if (s.factions !== was.factions) batch.own.add(s.factions);
+    if (s.agents !== was.agents) batch.own.add(s.agents);
   }
   return { state: s, events, ended };
 }

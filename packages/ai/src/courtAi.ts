@@ -86,12 +86,14 @@ export function planCourt(
   faction: string,
   settings: CourtSettings,
   budget: Budget,
+  /** The batch the orders are tried in (see `planAgentsSteps`). */
+  batch: CommandBatch = newCommandBatch(),
 ): Plan {
   const out: Command[] = [];
   const events: GameEvent[] = [];
   let s = state;
   const issue = (cmd: Command) => {
-    const r = applyCommandsStep(world, s, [cmd]);
+    const r = applyCommandsStep(world, s, [cmd], batch);
     if (r.events.some((e) => e.type === 'CommandRejected')) return false;
     s = r.state;
     out.push(cmd);

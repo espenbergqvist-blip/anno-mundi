@@ -380,7 +380,7 @@ export function applyCommand(
   cmd: Exclude<Command, { type: 'EndTurn' } | CombatCommand | ProposePeace>,
   batch?: CommandBatch,
 ): GameState {
-  if (isArmyCommand(cmd)) return applyArmyCommand(world, state, cmd);
+  if (isArmyCommand(cmd)) return applyArmyCommand(world, state, cmd, batch);
   return applyEconomyCommand(world, state, cmd as EconomyCommand, batch);
 }
 
@@ -390,12 +390,22 @@ export function applyCommand(
  * copies of 1,500 and 130 entries); those copies belong to the batch, nothing outside has seen
  * them, so the batch's later economy commands write into them directly (`withEntry`). The state
  * handed to the batch is never touched, and the result is the same state, value for value.
- * (Speed pass 5: the agents' orders do the same, with the record of the agents too. The armies are
- * never written into: a battle's armies are compared with those before it, and the route search
- * knows its dead ends by the armies record.)
+ * Speed pass 5: so do the orders to agents and governors, and those that begin a siege, hold one
+ * or call soldiers out of a garrison; and a register that any order of the batch had to make anew
+ * is the batch's own too (see the end of `applyCommandsStep`).
+ *
+ * What must stay so:
+ * - only a caller that alone holds the states in between, and throws none of them away for an
+ *   earlier one, may carry a batch on over several calls;
+ * - an order writes last, when it no longer looks at the register as it was;
+ * - an order that changes who owns something hands back a new state object all the same: the realms
+ *   one knows of and the dead ends of the route search are remembered by it;
+ * - the armies are never written into: a battle's armies are compared with those before it, and
+ *   the route search knows its dead ends by the armies record;
+ * - the people never are either: the court's planner sees by the record that somebody changed.
  */
 export interface CommandBatch {
-  /** Records created by this batch and still private to it. */
+  /** Registers (towns, realms, agents) made by this batch, which nobody else has seen. */
   own: WeakSet<object>;
 }
 

@@ -4,7 +4,9 @@ import { inContact } from '../diplomacy/reach.ts';
 import { fleetCapacity, harbourTile } from './fleets.ts';
 import { deepLaneOpen } from './oceans.ts';
 import type { GameState } from '../state.ts';
-import { replacedOne, sortedIds } from '../util/sortedIds.ts';
+import { keysWith, sortedIds } from '../util/sortedIds.ts';
+import type { CommandBatch } from '../commands.ts';
+import { withEntry } from '../indexes.ts';
 import { startWar } from './war.ts';
 import {
   IMPASSABLE,
@@ -341,13 +343,10 @@ export function moveArmy(
       state: {
         ...state,
         armies,
-        settlements: {
-          ...state.settlements,
-          [joinAt]: {
-            ...st,
-            garrison: [...st.garrison, ...army.units.map((u) => ({ unit: u.unit, men: u.men }))],
-          },
-        },
+        settlements: withEntry(state.settlements, joinAt, {
+          ...st,
+          garrison: [...st.garrison, ...army.units.map((u) => ({ unit: u.unit, men: u.men }))],
+        }),
       },
       stop: 'garrisoned',
       contact: null,
@@ -376,10 +375,7 @@ export function moveArmy(
   if (keep) moved.plan = rest;
   else delete moved.plan;
   return {
-    state: {
-      ...state,
-      armies: replacedOne({ ...state.armies, [armyId]: moved }, state.armies, armyId),
-    },
+    state: { ...state, armies: withEntry(state.armies, armyId, moved) },
     stop,
     contact,
   };
@@ -413,7 +409,16 @@ export function landingTile(
   return null;
 }
 
-export function applyArmyCommand(world: World, state: GameState, cmd: ArmyCommand): GameState {
+export function applyArmyCommand(
+  world: World,
+  state: GameState,
+  cmd: ArmyCommand,
+  /**
+   * The caller's batch (see CommandBatch): soldiers leaving or joining a garrison are written into
+   * its own copy of the towns. The armies are always copied.
+   */
+  batch?: CommandBatch,
+): GameState {
   switch (cmd.type) {
     case 'SailArmy': {
       const army = state.armies[cmd.armyId]!;
@@ -428,10 +433,13 @@ export function applyArmyCommand(world: World, state: GameState, cmd: ArmyComman
         !sortedIds(state.fleets).some((id) => id !== fleetId && state.fleets[id]!.tile === dest);
       return {
         ...state,
-        armies: {
-          ...state.armies,
-          [army.id]: { ...army, tile, movement: 0, landed: true, plan: undefined },
-        },
+        armies: withEntry(state.armies, army.id, {
+          ...army,
+          tile,
+          movement: 0,
+          landed: true,
+          plan: undefined,
+        }),
         fleets: {
           ...state.fleets,
           [fleetId]: { ...fleet, tile: fleetFree ? dest : fleet.tile, movement: 0 },
@@ -450,21 +458,19 @@ export function applyArmyCommand(world: World, state: GameState, cmd: ArmyComman
       const garrison = st.garrison.filter((_, i) => !picked.has(i));
       const { armyAt } = occupancyOf(world, state);
       const here = armyAt.get(tile);
-      const settlements = { ...state.settlements, [cmd.settlementId]: { ...st, garrison } };
+      const left = { ...st, garrison };
+      const settlements = withEntry(state.settlements, cmd.settlementId, left, batch);
       if (here) {
         const a = state.armies[here]!;
         return {
           ...state,
           settlements,
-          armies: {
-            ...state.armies,
+          armies: withEntry(state.armies, here, {
+            ...a,
+            units: [...a.units, ...moving],
             // The army now moves at the pace of its slowest unit.
-            [here]: {
-              ...a,
-              units: [...a.units, ...moving],
-              movement: Math.min(a.movement, movementOf(world, [...a.units, ...moving])),
-            },
-          },
+            movement: Math.min(a.movement, movementOf(world, [...a.units, ...moving])),
+          }),
         };
       }
       const id = `army_${state.meta.nextArmyId}`;
@@ -483,7 +489,7 @@ export function applyArmyCommand(world: World, state: GameState, cmd: ArmyComman
         ...state,
         meta: { ...state.meta, nextArmyId: state.meta.nextArmyId + 1 },
         settlements,
-        armies: { ...state.armies, [id]: army },
+        armies: keysWith({ ...state.armies, [id]: army }, state.armies, [id]),
       };
     }
     case 'MoveArmy': {
@@ -500,24 +506,23 @@ export function applyArmyCommand(world: World, state: GameState, cmd: ArmyComman
       const st = state.settlements[sid]!;
       const armies = { ...state.armies };
       delete armies[cmd.armyId];
+      const joined = {
+        ...st,
+        garrison: [...st.garrison, ...army.units.map((u) => ({ unit: u.unit, men: u.men }))],
+      };
       return {
         ...state,
         armies,
-        settlements: {
-          ...state.settlements,
-          [sid]: {
-            ...st,
-            garrison: [...st.garrison, ...army.units.map((u) => ({ unit: u.unit, men: u.men }))],
-          },
-        },
+        settlements: withEntry(state.settlements, sid, joined, batch),
       };
     }
     case 'DisbandUnit': {
       const army = state.armies[cmd.armyId]!;
       const units = army.units.filter((_, i) => i !== cmd.index);
+      if (units.length)
+        return { ...state, armies: withEntry(state.armies, cmd.armyId, { ...army, units }) };
       const armies = { ...state.armies };
-      if (units.length === 0) delete armies[cmd.armyId];
-      else armies[cmd.armyId] = { ...army, units };
+      delete armies[cmd.armyId];
       return { ...state, armies };
     }
   }

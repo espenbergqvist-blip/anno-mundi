@@ -12,7 +12,8 @@ import type { GameState, SettlementState } from '../state.ts';
 import { leadershipOf } from '../characters/posts.ts';
 import { activeSanctionedWarAgainst } from '../religion/holyWar.ts';
 import { replacedOne, sameKeysAs, sortedIds, stableIds } from '../util/sortedIds.ts';
-import { armiesByTile } from '../indexes.ts';
+import { armiesByTile, withEntry } from '../indexes.ts';
+import type { CommandBatch } from '../commands.ts';
 import { alliesOf } from '../diplomacy/relations.ts';
 import {
   resolveBattle,
@@ -965,6 +966,12 @@ export function applyCombatCommand(
   siege: SiegeRules,
   state: GameState,
   cmd: CombatCommand,
+  /**
+   * The caller's batch (see CommandBatch). Speed pass 5: the one town a siege, a sally or a failed
+   * storm leaves changed is written into the batch's own copy of the towns: the last thing done to
+   * it, when nothing here looks at the towns as they were any more. The armies are always copied.
+   */
+  batch?: CommandBatch,
 ): Applied {
   const rules = world.battle;
   if (cmd.type === 'AttackArmy') {
@@ -1000,15 +1007,12 @@ export function applyCombatCommand(
       const st = s.settlements[relieved]!;
       s = {
         ...s,
-        settlements: {
-          ...s.settlements,
-          [relieved]: {
-            ...st,
-            garrison: st.garrison
-              .map((g, i) => ({ ...g, men: Math.max(0, g.men - (gLosses[i] ?? 0)) }))
-              .filter((g) => g.men > 0),
-          },
-        },
+        settlements: withEntry(s.settlements, relieved, {
+          ...st,
+          garrison: st.garrison
+            .map((g, i) => ({ ...g, men: Math.max(0, g.men - (gLosses[i] ?? 0)) }))
+            .filter((g) => g.men > 0),
+        }),
       };
     }
     // The winners stay where they are (the attacking army has spent its move); the beaten armies
@@ -1058,7 +1062,7 @@ export function applyCombatCommand(
         if (s.settlements[sid]!.siege?.armyId === loser.id)
           s = {
             ...s,
-            settlements: { ...s.settlements, [sid]: { ...s.settlements[sid]!, siege: null } },
+            settlements: withEntry(s.settlements, sid, { ...s.settlements[sid]!, siege: null }),
           };
       }
     }
@@ -1120,13 +1124,8 @@ export function applyCombatCommand(
         outcome = 'retreat';
       }
     } else s.armies[besieger.id] = { ...besieger, units: newB };
-    s = {
-      ...s,
-      settlements: {
-        ...s.settlements,
-        [cmd.settlementId]: { ...st, garrison: newG, siege: gWon ? null : st.siege },
-      },
-    };
+    const after = { ...st, garrison: newG, siege: gWon ? null : st.siege };
+    s = { ...s, settlements: withEntry(s.settlements, cmd.settlementId, after, batch) };
     return {
       state: s,
       events: [
@@ -1162,21 +1161,15 @@ export function applyCombatCommand(
         st.siege.armyId === army.id || (st.siege.joined ?? []).includes(army.id)
           ? (st.siege.joined ?? [])
           : [...(st.siege.joined ?? []), army.id];
+      const besieged: SettlementState = {
+        ...st,
+        siege: { ...st.siege, joined, fresh: freshWith(st.siege, state.meta.turn, army.id) },
+      };
       return {
         state: {
           ...state,
-          settlements: {
-            ...state.settlements,
-            [cmd.settlementId]: {
-              ...st,
-              siege: {
-                ...st.siege,
-                joined,
-                fresh: freshWith(st.siege, state.meta.turn, army.id),
-              },
-            },
-          },
-          armies: { ...state.armies, [army.id]: { ...army, movement: 0 } },
+          settlements: withEntry(state.settlements, cmd.settlementId, besieged, batch),
+          armies: withEntry(state.armies, army.id, { ...army, movement: 0 }),
         },
         events:
           joined.length > (st.siege.joined ?? []).length
@@ -1205,8 +1198,8 @@ export function applyCombatCommand(
     return {
       state: {
         ...state,
-        settlements: { ...state.settlements, [cmd.settlementId]: settled },
-        armies: { ...state.armies, [army.id]: { ...army, movement: 0 } },
+        settlements: withEntry(state.settlements, cmd.settlementId, settled, batch),
+        armies: withEntry(state.armies, army.id, { ...army, movement: 0 }),
       },
       events: [
         { type: 'SiegeBegun', settlementId: cmd.settlementId, by: army.owner, owner: st.owner },
@@ -1275,13 +1268,8 @@ export function applyCombatCommand(
     else s.armies[insideArmy.id] = { ...insideArmy, units: newI };
   }
   if (aWon && newA.length) {
-    s = {
-      ...s,
-      settlements: {
-        ...s.settlements,
-        [cmd.settlementId]: { ...s.settlements[cmd.settlementId]!, garrison: [] },
-      },
-    };
+    // (Speed pass 5: the garrison is gone in the captured town's new record; it used to be taken
+    // out in a copy of all the towns of its own first.)
     const cap = capture(world, siege, s, cmd.settlementId, army.id, cmd.onCapture);
     return {
       state: cap.state,
@@ -1305,18 +1293,13 @@ export function applyCombatCommand(
   }
   // Phase 17b (N9): a beaten storming army may break; if it does, the siege ends with it.
   const beaten = newA.length ? afterDefeat(world, s, army, newA) : null;
-  s = {
-    ...s,
-    settlements: {
-      ...s.settlements,
-      [cmd.settlementId]: {
-        ...s.settlements[cmd.settlementId]!,
-        garrison: newG,
-        // A storm uses up the change of mind (Phase 17a, M6): no second storm this turn.
-        siege: beaten && st.siege ? withoutFresh(st.siege) : null,
-      },
-    },
+  const held: SettlementState = {
+    ...st,
+    garrison: newG,
+    // A storm uses up the change of mind (Phase 17a, M6): no second storm this turn.
+    siege: beaten && st.siege ? withoutFresh(st.siege) : null,
   };
+  s = { ...s, settlements: withEntry(s.settlements, cmd.settlementId, held, batch) };
   if (!beaten) delete s.armies[army.id];
   else {
     const spot = retreatTile(world, s, { ...army, units: beaten.units }, tile);

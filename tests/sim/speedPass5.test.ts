@@ -6,6 +6,13 @@
 import fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  aiSettingsFrom,
+  courtSettingsFrom,
+  diplomacySettingsFrom,
+  militarySettingsFrom,
+  playTurn,
+} from '@anno/ai';
+import {
   AGENT_ACTIONS,
   AGENT_KINDS,
   agentsOf,
@@ -1219,5 +1226,71 @@ describe('a march with one copy of the armies', () => {
     // Every way a march can end was tried.
     for (const stop of ['arrived', 'movement', 'zoc', 'contact', 'merged', 'garrisoned'])
       expect(ends[stop], stop).toBeGreaterThan(0);
+  });
+});
+
+describe('a whole turn’s orders in one batch', () => {
+  const settings = [
+    aiSettingsFrom(data.balance),
+    undefined,
+    militarySettingsFrom(data.balance),
+    courtSettingsFrom(data.balance),
+    diplomacySettingsFrom(data.balance),
+  ] as const;
+
+  /**
+   * The computer realms' own orders of six turns, from a state in which most realms are at war
+   * and besiege each other, given once in one batch (each writes into the registers those before it
+   * made) and once one at a time (each on copies of its own, as all orders used to be).
+   */
+  it('end where they end one at a time, and leave what they began from alone', () => {
+    let s = startOf(9);
+    const realms = stableIds(s.factions).filter((f) => f !== 'independent');
+    const near = new Set<string>();
+    for (const id of stableIds(s.settlements))
+      for (const n of world.neighbours[id] ?? []) {
+        const [a, b] = [s.settlements[id]!.owner, s.settlements[n]?.owner];
+        if (b && a !== b && realms.includes(a) && realms.includes(b)) near.add(warKey(a, b));
+      }
+    s = { ...s, wars: [...near].sort().filter((_, i) => i % 3 !== 1) };
+    expect(s.wars.length).toBeGreaterThan(10);
+    const given: Record<string, number> = {};
+    for (let turn = 0; turn < 6; turn++) {
+      freeze(s);
+      const before = hashState(s);
+      const { log, state } = playTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], ...settings);
+      const orders = log.filter((c) => c.type !== 'EndTurn');
+      const batch = newCommandBatch();
+      let one = s;
+      let each = s;
+      let copies = 0;
+      for (const cmd of orders) {
+        const was = one.settlements;
+        const a = applyCommandsStep(world, one, [cmd], batch);
+        const b = applyCommands(world, each, [cmd]);
+        expect(a.events).toEqual(b.events);
+        one = a.state;
+        each = b.state;
+        given[cmd.type] = (given[cmd.type] ?? 0) + 1;
+        if (one.settlements !== was) copies++;
+        // The one town or realm the order was about, and what is looked up by owner.
+        const at = cmd as { settlementId?: string; factionId: string };
+        if (at.settlementId)
+          expect(one.settlements[at.settlementId]).toEqual(each.settlements[at.settlementId]);
+        expect(one.factions[at.factionId]).toEqual(each.factions[at.factionId]);
+        expect(settlementsOf(one.settlements, at.factionId)).toEqual(
+          settlementsOf(each.settlements, at.factionId),
+        );
+      }
+      expect(hashState(one)).toBe(hashState(each));
+      expect(hashState(s)).toBe(before);
+      // Far fewer copies of the towns than orders (only what takes a town or a faith's rites).
+      expect(copies).toBeLessThan(10 + orders.length / 4);
+      s = state;
+    }
+    for (const type of ['AttackSettlement', 'AttackArmy', 'MoveArmy', 'FormArmy', 'AssignGovernor'])
+      expect(given[type], type).toBeGreaterThan(5);
+    for (const type of ['QueueBuilding', 'RecruitUnit', 'RecruitAgent', 'MoveAgent', 'Sally'])
+      expect(given[type], type).toBeGreaterThan(0);
   });
 });
