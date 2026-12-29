@@ -2462,6 +2462,8 @@
   "mp.n.reconnecting": "Connection lost. Reconnecting…",
   "mp.n.reconnected": "Reconnected.",
   "mp.n.timeUp": "Time is up: your turn ends with the orders you have given.",
+  "mp.n.notBegun": "The game could not begin on this computer. Everyone is back in the lobby: try again, or reload the page.",
+  "mp.n.cancelled": "The game could not begin on the host's computer. Everyone is back in the lobby; the host can try again.",
   "mp.joinLead": "Type the six-letter code your friend sent you, or open the link they sent.",
   "mp.hostLead": "You will get a code to send to your friends. Each of you then chooses a realm, and you begin the game.",
   "mp.noCode": "No code? Start a game yourself:",
