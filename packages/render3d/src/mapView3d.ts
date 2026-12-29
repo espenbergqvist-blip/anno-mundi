@@ -41,7 +41,7 @@ import { makePost } from './post.ts';
 import { makeSky } from './sky.ts';
 import { swayTime, wholeWorldBall } from './geometry.ts';
 import { buildSmoke, smokeScale, smokeShow, smokeTime } from './smoke.ts';
-import { borderLift, borderWidth, buildBorders } from './borders.ts';
+import { borderLift, borderSteps, borderWidth, buildBorders } from './borders.ts';
 import { RoadNetwork, roadLift, roadShow, roadWidth } from './roads.ts';
 import { TownSigns } from './townSigns.ts';
 import { Traffic } from './merchants.ts';
@@ -346,6 +346,21 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let tradeList: readonly TradeRouteView[] | null = null;
   let tradeWiden = 0;
   let borderMeshes: THREE.Mesh[] = [];
+  let borderWork: ReturnType<typeof borderSteps> | null = null;
+  function showBorders(mesh: THREE.Mesh | null): void {
+    for (const m of borderMeshes) fxRoot.remove(m);
+    borderMeshes[0]?.geometry.dispose();
+    (borderMeshes[0]?.material as THREE.Material | undefined)?.dispose();
+    borderMeshes = [];
+    if (!mesh) return;
+    // Two copies, one each side of the date line, placed by the camera.
+    const twin = new THREE.Mesh(mesh.geometry, mesh.material);
+    twin.renderOrder = mesh.renderOrder;
+    for (const m of [mesh, twin]) wholeWorldBall(m, cols, rows);
+    borderMeshes = [mesh, twin];
+    fxRoot.add(mesh, twin);
+    mesh.visible = twin.visible = !cinematic;
+  }
   // Roads and the travellers on the trade routes (owner request).
   const roads = new RoadNetwork(map, field);
   // Roads stop where never-known ground begins, like the rivers (owner request, 6 December 2026).
@@ -1022,7 +1037,15 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       });
     }
     o.obj.userData['built'] = false;
+    o.obj.userData['stale'] = false;
     modelsBuilt--;
+  }
+  /**
+   * A town that looks different now is built again. Speed pass 4: until that is done the town as it
+   * was stays (it used to vanish at once, and came back some pictures later).
+   */
+  function renewModel(o: { obj: THREE.Object3D }): void {
+    if (o.obj.userData['built'] === true) o.obj.userData['stale'] = true;
   }
   /** Takes something off the map and gives its shapes back (speed pass 4: they were kept for good). */
   function takeOff(o: THREE.Object3D): void {
@@ -1067,7 +1090,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   }
   function placeAll(): void {
     const showModels = cam.dist < MODEL_DIST;
-    const waiting: { o: { obj: THREE.Object3D; x: number; z: number }; d: number }[] = [];
+    const waiting: { o: { obj: THREE.Object3D; x: number; z: number }; d: number; old: number }[] =
+      [];
     const reach = cam.dist * 1.6 + 12;
     const fine = ppt() > 36;
     for (const [, o] of markerObjs) {
@@ -1076,9 +1100,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       // are shown (an empty one draws nothing, but three.js visited it every frame).
       const px = wrapX(o.x);
       moveTo(o.obj, px);
-      if (showModels && !o.obj.userData['built']) {
+      if (showModels && (!o.obj.userData['built'] || o.obj.userData['stale'])) {
         const d = Math.hypot(px - cam.tx, o.z - cam.tz);
-        if (d < reach) waiting.push({ o, d });
+        if (d < reach) waiting.push({ o, d, old: o.obj.userData['built'] ? 1 : 0 });
       }
       o.obj.visible = showModels && o.obj.userData['built'] === true;
       if (o.obj.visible && o.obj.userData['fine'] !== fine) {
@@ -1089,7 +1113,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     // Build town models near the view, nearest first, a few per frame (at least two, and more
     // while there is time), so the towns the player is looking at never wait for distant ones.
     if (waiting.length) {
-      waiting.sort((a, b) => a.d - b.d);
+      waiting.sort((a, b) => a.old - b.old || a.d - b.d);
       const began = performance.now();
       let n = 0;
       // (Counted in corners too: sending a big city to the graphics chip takes time of its own.)
@@ -1130,6 +1154,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
             } as unknown as () => void);
         });
         still(model);
+        dropModel(o);
         o.obj.add(model);
         o.obj.userData['built'] = true;
         o.obj.userData['fine'] = fine;
@@ -1605,6 +1630,16 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     setSquallScale(smokeScale.value);
     // Roads are routed a few at a time; travellers walk their routes close in.
     if (roads.work(3)) trafficStale = waysStale = true;
+    if (borderWork) {
+      const until = performance.now() + 3;
+      let step = borderWork.next();
+      while (!step.done && performance.now() < until) step = borderWork.next();
+      if (step.done) {
+        borderWork = null;
+        showBorders(step.value);
+        dirty = true;
+      }
+    }
     if (trafficStale && now - trafficBuilt > 700) {
       trafficBuilt = now;
       rebuildTraffic();
@@ -1875,6 +1910,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         const x = m.col + 0.5;
         const z = m.row + 0.5;
         const y = groundAt(field, x, z);
+        if (old && old.x === x && old.z === z && old.y === y) {
+          old.obj.userData['key'] = key;
+          old.obj.userData['marker'] = m;
+          renewModel(old);
+          continue;
+        }
         if (old) {
           dropModel(old);
           settlementRoot.remove(old.obj);
@@ -2122,7 +2163,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           for (let dc = -RIVERSIDE; dc <= RIVERSIDE; dc++) beside.add(t + dr * cols + dc);
       for (const [, o] of markerObjs) {
         const mk = o.obj.userData['marker'] as Marker;
-        if (beside.has(mk.row * cols + mk.col)) dropModel(o);
+        if (beside.has(mk.row * cols + mk.col)) renewModel(o);
       }
       dirty = true;
     },
@@ -2345,22 +2386,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       const key = regionColors.join(',');
       if (key !== borderKey) {
         borderKey = key;
-        for (const m of borderMeshes) {
-          fxRoot.remove(m);
-        }
-        borderMeshes[0]?.geometry.dispose();
-        (borderMeshes[0]?.material as THREE.Material | undefined)?.dispose();
-        borderMeshes = [];
-        const mesh = buildBorders(map, field, regionColors);
-        if (mesh) {
-          // Two copies, one each side of the date line, placed by the camera.
-          const twin = new THREE.Mesh(mesh.geometry, mesh.material);
-          twin.renderOrder = mesh.renderOrder;
-          for (const m of [mesh, twin]) wholeWorldBall(m, cols, rows);
-          borderMeshes = [mesh, twin];
-          fxRoot.add(mesh, twin);
-          mesh.visible = twin.visible = !cinematic;
-        }
+        borderWork = null;
+        // Speed pass 4: once there are borders, new ones are traced a little in each picture (see
+        // `frame`), and the old ones stay until they are ready.
+        if (borderMeshes.length) borderWork = borderSteps(map, field, [...regionColors]);
+        else showBorders(buildBorders(map, field, regionColors));
       }
       dirty = true;
     },

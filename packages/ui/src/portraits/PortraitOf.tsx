@@ -39,6 +39,8 @@ let factionSource: FactionSource | null = null;
 let rulerSource: RulerSource | null = null;
 let year = 1000;
 const cache = new Map<string, string | null>();
+/** Faces kept drawn (speed pass 4: people age, and in a long game every age of everyone stayed). */
+const FACES_KEPT = 1000;
 
 export function setPortraitSource(s: FactionSource): void {
   factionSource = s;
@@ -84,6 +86,7 @@ export function portraitUrl(p: PortraitPerson, crop: PortraitCrop = 'bust'): str
     });
     url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(portraitSvg(spec, 120, crop))}`;
   }
+  if (cache.size >= FACES_KEPT) cache.delete(cache.keys().next().value!);
   cache.set(key, url);
   return url;
 }

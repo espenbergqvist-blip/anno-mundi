@@ -34,6 +34,19 @@ export function buildBorders(
   f: HeightField,
   regionColors: readonly (string | null)[],
 ): THREE.Mesh | null {
+  const work = borderSteps(map, f, regionColors);
+  for (;;) {
+    const step = work.next();
+    if (step.done) return step.value;
+  }
+}
+
+/** The same work in small steps (speed pass 4: all at once it held a picture up for 30 ms). */
+export function* borderSteps(
+  map: MapInput,
+  f: HeightField,
+  regionColors: readonly (string | null)[],
+): Generator<void, THREE.Mesh | null, void> {
   const cols = map.cols;
   const rows = map.rows;
   // Colour index per tile (0 = no owner), one entry per distinct colour.
@@ -65,7 +78,8 @@ export function buildBorders(
     (at.get(a) ?? at.set(a, []).get(a)!).push(id);
     (at.get(b) ?? at.set(b, []).get(b)!).push(id);
   };
-  for (let r = 0; r < rows; r++)
+  for (let r = 0; r < rows; r++) {
+    if (r % 32 === 0) yield;
     for (let c = 0; c < cols; c++) {
       const o = owner[r * cols + c]!;
       // East edge (between this tile and the next column): walking north to south.
@@ -77,6 +91,7 @@ export function buildBorders(
         if (o && s && o !== s) add(corner(c, r + 1), corner(c + 1, r + 1), o, s);
       }
     }
+  }
   if (!edges.length) return null;
   const pos = (key: number): [number, number] => [key % W, Math.floor(key / W)];
 
@@ -86,6 +101,7 @@ export function buildBorders(
   const otherEnd = (e: Edge, k: number) => (e.a === k ? e.b : e.a);
   for (const start of edges) {
     if (start.used) continue;
+    if (lines.length % 64 === 0) yield;
     start.used = true;
     const pair = (e: Edge, from: number) => (e.a === from ? [e.left, e.right] : [e.right, e.left]);
     const [left, right] = [start.left, start.right];
@@ -166,7 +182,9 @@ export function buildBorders(
   const S: number[] = [];
   const C: number[] = [];
   const I: number[] = [];
+  let drawn = 0;
   for (const line of lines) {
+    if (drawn++ % 16 === 0) yield;
     const pts = flowing(line.pts, line.closed);
     if (pts.length < 2) continue;
     const cl = palette[line.left]!;

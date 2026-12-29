@@ -85,6 +85,7 @@ import {
   orderBreakdown,
   perTurn,
   readSave,
+  RECENT_LOG_TURNS,
   revoltChanceBp,
   soldiersInTown,
   migrationFlows,
@@ -1966,7 +1967,8 @@ function resolveTurn(away: ReadonlySet<string>) {
     turnStart = r.state;
     current = r.state;
     pending = [];
-    log.push(r.log);
+    // (Speed pass 4: a save holds the last turns' orders; the older ones were kept for nothing.)
+    log = [...log, r.log].slice(-RECENT_LOG_TURNS);
     const live = r.state.players.filter((p) => p.factionId !== null).length;
     // Online, each laptop keeps its own seat; on one computer the first live player goes next.
     active =

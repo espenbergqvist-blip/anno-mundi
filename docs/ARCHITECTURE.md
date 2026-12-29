@@ -317,7 +317,9 @@ interface SaveFile {
 | Long runs (balance, diffusion, 200–350 turns) | Node script `npm run longrun` | nightly workflow |
 
 GitHub Actions workflows:
-- **ci.yml** (every push and pull request, < 15 min): install, lint, typecheck, validate-data, unit tests with coverage, golden/twin/delay tests on the regional slice, build, bundle-size check, Playwright smoke test, deploy to GitHub Pages from `main`.
+- **ci.yml** (every push and pull request): four kinds of job side by side, and `deploy` to GitHub Pages from `main` when all have passed.
+  - `checks`: lint, typecheck, validate-data. `test`: all unit, property, golden, twin and delay tests with coverage. `build`: build, bundle-size check and the package for the website.
+  - `e2e`: the Playwright tests on ten machines. `tools/e2e-share.ts N/10` runs one share; the shares are packed by the lengths in `tests/e2e/lengths.json` (seconds on GitHub's machines). A test that is not in the list counts as an ordinary one and still runs; `tools/e2e-share.test.ts` checks that the shares together hold every test once. Measure the lengths again when tests have been added for a while.
 - **nightly.yml** (scheduled and manual): matrix of 20 seeds, one job each, running the long suite; uploads a report artifact.
 
 ---
@@ -623,7 +625,7 @@ The pass changed how results are worked out, never what they are: the same scena
   - Income per turn is added up for the human players' realms only.
   - What a realm sees (`workerVis.ts`) is worked out once per state.
   - The autosave follows a quarter of a second after a turn, so the screen's own requests reach the worker first. Saves are gzipped at level 4.
-- **Measuring:** `npm run bench -- --turns 120` (headless turn times and the hash). For a profile with the source's own line numbers, run it with plain Node: `node --cpu-prof tools/bench.ts`.
+- **Measuring:** `npm run bench -- --turns 120` (headless turn times and the hash). For a profile with the source's own line numbers, run `node --cpu-prof --import tsx tools/bench.ts --turns 130`.
 
 ## 29. Phase 10d implementation notes (1 December 2026): the 3D map's look
 - **Render path (`post.ts`):** the scene is drawn into a multisampled half-float target at the render scale, with tone mapping off. One full-screen pass then applies depth of field (12 taps, strength by camera distance), grading, vignette, tone mapping and sRGB onto the canvas. At **Low** the scene draws straight to the canvas.
@@ -1025,3 +1027,21 @@ Display only, in `packages/render3d`, `packages/render` types and the app's map 
 - **A place on the map:** `settlements.ts` gives the monument the first choice of ground: outside the walls the most level of up to 13 places, and if a small town or island has no room, a smaller size. `tools/monumentPlaces.test.ts` checks all 150 on the real map.
 - **Pictures for the other cards:** `packages/ui/src/simpleArt/` (owner, 28 December 2026: simple drawings, no two alike; it replaced the detailed pictures of W13). `buildings.ts` gathers one picture for each level of every building (`BuildingIcon` with `level`): `chains.ts` (ordinary buildings and 8 faiths), `faiths.ts` (the other faiths and the great foundations) and `regions.ts` (landmarks and regional buildings; `over()` sets a building's sign above a hall of its region). A building added later shows its glyph from `icons/glyphs.ts` until it is drawn, and the test asks for the drawing. `soldiers.ts` puts together each soldier's picture from `soldierParts.ts`, `heads.ts` and `mounts.ts` after the short descriptions in `looks/`, and gives everyone the simplest design nobody else has. `UnitIcon` shows them. Holes and edges use `--icon-ground` (the colour behind the drawing). Sheet and look-alike check: `npx tsx tools/simple-sheet.ts <folder>`. Event scenes: `illustrations/scenes*.ts`; traits: `icons/traitGlyphs.ts`.
 - **Download size:** the page's own copy of `regions.json` leaves out the neighbour lists, which only the worker needs (`pageWithoutLanes` in `packages/app/vite.config.ts`, about 170 KB).
+
+## 50. Speed pass 4 (29 December 2026): the coming turn is prepared, work comes in bites
+
+As in §28, results are the same as before after every turn; only when and how they are worked out has changed. `npx tsx tools/turn-check.ts --against <hashes.json>` plays a game (`--seed`, `--region`, `--maps`, or `--save` for a long campaign) and compares the fingerprint after every turn. The fingerprints of 29 December 2026 are in `docs/speed4/hashes/`; make new ones when a rule changes.
+
+- **Work in steps (`util/steps.ts`).** Long pieces of work are generators (`Steps<T>`): `yield` marks a place where they may pause. `runSteps` runs one to its end at once; that is what `resolveTurn`, `playTurn`, `yearlyLife`, `planMilitary` and the others still do for everybody who calls them. A pause must fall where no half-made record can be seen by others: **a turn never changes the state it began from** (tested with a deep-frozen state), so questions of the page can be answered from that state between two steps.
+- **The coming turn is prepared (`worker.ts`, `background.ts`).** Half a second after an order (0.4 s after a turn, 2.5 s after opening, at least 2.5 s online) the worker begins the computer realms' turn with the orders given so far, in bites of 8 ms between the page's questions. End turn takes the finished result, or finishes what is left. Every change of the game (`changed()`) throws the prepared turn away, so it can never be out of date. It is prepared only when the next End turn really ends the round (the last hot-seat player), and not for the world behind the title screen.
+  - *New code that changes the game in the worker must call `changed()`.*
+  - A piece longer than about 16 ms delays the answer to a click: add a `yield` (`npx tsx tools/turn-check.ts --pieces` lists the longest).
+- **Saves** are taken down at once (states are never edited, so this costs nothing) and fingerprinted and packed in the background, before the coming turn.
+- **Marches without hope (`military/pockets.ts`).** Four of five squares searched for routes belonged to searches that found none: towns in a pocket closed by others' borders. Such a pocket is now walked once from the goal's side and remembered for the state; later searches into it answer at once. Verify mode searches as well and must agree.
+- **Records with a few changes (`withPeople`, `keysWith`).** Changing some people makes one copy with the changes, and the sorted ids and lookups are carried over. Never copy the register of people in a loop: late in a game it holds 17,000 entries, most of them dead. The New Year goes through `yearBook(life)`: the living and their children, looked up once.
+- **The page and its map.** The worker's answers are compared, and the map is told only what is new (roads, trade, markers, fog, armies). After an order the open window is asked for first, the adviser last. Rivers are carved once at opening.
+- **The 3D map.** All building in one picture shares one time limit (`timeToBuild`). Things that stand still keep their matrices (`still`, `moveTo`), and the second copy of the world is skipped when it is out of view (`wholeWorldBall`). A changed town keeps its old model until the new one is made; borders are traced a little in each picture. What leaves the map goes through `takeOff`, which gives its shapes back (shared shapes must not go through it).
+- **The 2D map** draws only when something has changed, and once a second for its flames and flags.
+- **Opening.** `earlyFiles` in `vite.config.ts` puts a short script in the page that names the map's files at once, so they arrive beside the page's own script; the browser's `DecompressionStream` unpacks them (fflate where there is none). The names and the kind of request must stay those of the real requests, or files would be fetched twice.
+- **Sound.** Decoded recordings are kept up to 96 MB, the last heard first.
+- **Measuring in the browser:** `npx tsx tools/speed4-waits.ts --part endturn --save <file> [--dist <folder>]` times what a player waits for (see the head of the file); with `--trace` it splits the wait. Compare two builds in turns, never at the same time.
