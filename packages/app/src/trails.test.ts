@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adjacent, walkedRoute } from './trails.ts';
+import { adjacent, joinWalks, walkedRoute } from './trails.ts';
 
 const C = 10;
 const T = (c: number, r: number) => r * C + c;
@@ -33,5 +33,23 @@ describe('the route an army walked (Phase 14b)', () => {
     expect(walkedRoute(T(1, 1), T(8, 8), [[T(5, 5), T(8, 8)]], C)).toBeNull();
     expect(walkedRoute(T(1, 1), T(3, 1), [[T(2, 1)]], C)).toBeNull();
     expect(walkedRoute(T(1, 1), T(1, 1), [[T(2, 1)]], C)).toBeNull();
+  });
+});
+
+describe('walks added up between two looks at the map (speed pass 5)', () => {
+  it('joins what an army walked in several orders, and keeps what it walked before', () => {
+    const joined = joinWalks({ a: [1, 2, 3], b: [7, 8] }, { a: [3, 4], c: [5, 6] }, (id) =>
+      id === 'b' ? 8 : undefined,
+    );
+    expect(joined).toEqual({ a: [1, 2, 3, 4], b: [7, 8], c: [5, 6] });
+  });
+  it('lets an army walk there and back', () => {
+    expect(joinWalks({ a: [1, 2] }, { a: [2, 1] }, () => 1)).toEqual({ a: [1, 2, 1] });
+  });
+  it('drops a walk that does not lead to where the army stands now', () => {
+    // (Moved without a known route in between: the map puts it in its place.)
+    expect(joinWalks({ a: [1, 2] }, {}, () => 9)).toEqual({});
+    expect(joinWalks({ a: [1, 2] }, {}, () => undefined)).toEqual({});
+    expect(joinWalks({ a: [1, 2] }, { a: [5, 6] }, () => 6)).toEqual({ a: [5, 6] });
   });
 });
