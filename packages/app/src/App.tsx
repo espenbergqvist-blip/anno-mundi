@@ -336,7 +336,6 @@ function settlementView(id: string, owners: Record<string, string>): SettlementV
     col: tile.col,
     row: tile.row,
     landForced: tile.landForced,
-    fieldProvenance: { ...s.fieldProvenance },
   };
 }
 

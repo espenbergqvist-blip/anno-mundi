@@ -1,5 +1,6 @@
 import { DEFAULT_AUDIO, type AudioSettings } from '@anno/audio';
 import { UI_SIZES, type UiPct } from '@anno/ui';
+import { SETTINGS_KEY as KEY, THEMES } from './look.ts';
 /**
  * Player settings (Phase 8): kept in this browser only, never in saves. Every read and write is
  * guarded: private windows or blocked storage fall back to the defaults.
@@ -24,7 +25,7 @@ export interface Settings {
   /** Phase 19: a mark on the name of every town with a wonder. */
   wonderMarks: boolean;
   /** Phase 12a: the look of the interface (owner decision: lacquer by default). */
-  theme: 'lacquer' | 'vellum' | 'clean';
+  theme: (typeof THEMES)[number];
   /** Phase 15b: the advisor's hints (on by default; the tutorial game keeps its checklist). */
   advisor: boolean;
   /** Phase 18b: cards about religious life: all, important ones only, or only the player's realm. */
@@ -48,7 +49,6 @@ export const DEFAULT_SETTINGS: Settings = {
   faithCards: 'important',
   offerReports: false,
 };
-const KEY = 'anno-mundi.settings';
 
 export function loadSettings(): Settings {
   try {
@@ -67,7 +67,7 @@ export function loadSettings(): Settings {
         (['auto', 'high', 'medium', 'low'] as const).find((x) => x === v.graphics) ?? 'auto',
       cinematics: v.cinematics !== false,
       wonderMarks: v.wonderMarks !== false,
-      theme: (['lacquer', 'vellum', 'clean'] as const).find((x) => x === v.theme) ?? 'lacquer',
+      theme: THEMES.find((x) => x === v.theme) ?? DEFAULT_SETTINGS.theme,
       advisor: v.advisor !== false,
       faithCards:
         (['all', 'important', 'mine'] as const).find((x) => x === v.faithCards) ?? 'important',
