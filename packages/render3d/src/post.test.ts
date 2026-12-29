@@ -5,7 +5,7 @@ import { makePost } from './post.ts';
 type Target = THREE.WebGLRenderTarget | null;
 
 /** A make-believe renderer that writes down what is drawn, and into what. */
-function renderer(errors: () => number = () => 0, antialias = false) {
+function renderer(errors: () => number = () => 0, antialias = false, apart = true) {
   const kept = new WeakMap<object, Record<string, unknown>>();
   let target: Target = null;
   let asked = 0;
@@ -18,6 +18,7 @@ function renderer(errors: () => number = () => 0, antialias = false) {
     const own = get(t);
     if (own['__webglFramebuffer'] !== undefined) return;
     own['__webglFramebuffer'] = { made: true };
+    if (apart) own['__webglMultisampledFramebuffer'] = { made: true };
     t.addEventListener('dispose', function gone() {
       t.removeEventListener('dispose', gone);
       kept.delete(t);
@@ -103,6 +104,21 @@ describe('the finishing passes of the 3D map', () => {
       [true, false],
       [false, true],
     ]);
+  });
+
+  it('copies it also where three.js has no frame of its own for the samples', () => {
+    const f = renderer(() => 0, false, false);
+    const post = makePost(f.renderer, scene, camera, 'low');
+    post.setSize(1200, 760, 1);
+    for (let i = 0; i < 2; i++) {
+      f.drawn.length = 0;
+      post.render();
+      expect(f.drawn.map((d) => [d.scene === scene, d.target === null])).toEqual([
+        [true, false],
+        [false, true],
+      ]);
+      expect(f.drawn[0]!.frame).not.toBe(null);
+    }
   });
 
   it('gives back the images of the level left behind', () => {

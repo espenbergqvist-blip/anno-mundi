@@ -245,8 +245,15 @@ export function makePost(
       // canvas. Without a frame around that texture it merges them onto the canvas itself, as a
       // browser does for a canvas that smooths: one step fewer, on what may be a weak computer.
       renderer.initRenderTarget(plain);
-      const own = renderer.properties.get(plain) as { __webglFramebuffer: WebGLFramebuffer | null };
-      if (own.__webglFramebuffer) {
+      const own = renderer.properties.get(plain) as {
+        __webglFramebuffer?: WebGLFramebuffer | null;
+        __webglMultisampledFramebuffer?: WebGLFramebuffer;
+      };
+      // (Only if three.js keeps a frame for the samples and another for the texture, as r186 does
+      // in all common browsers. Otherwise the picture is copied.)
+      if (!own.__webglMultisampledFramebuffer || own.__webglFramebuffer === undefined)
+        merges = false;
+      else if (own.__webglFramebuffer) {
         gl.deleteFramebuffer(own.__webglFramebuffer);
         own.__webglFramebuffer = null;
       }
