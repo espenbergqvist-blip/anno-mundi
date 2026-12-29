@@ -17,7 +17,7 @@ export interface Settings {
   pacing: 1 | 2;
   /** Phase 10: the 3D map, or the 2D map as a fallback. */
   map: '3d' | '2d';
-  /** 3D map graphics (graphics pass): automatic, or a fixed level. */
+  /** Map graphics (graphics pass): automatic, or a fixed level; the 2D map knows only "low". */
   graphics: 'auto' | 'high' | 'medium' | 'low';
   /** Phase 14b: the camera flies to great moments (owner decision: on by default). */
   cinematics: boolean;

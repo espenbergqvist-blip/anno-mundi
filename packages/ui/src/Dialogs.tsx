@@ -620,22 +620,28 @@ export function SettingsDialog({
           <option value="3d">{t('settings.map3d')}</option>
           <option value="2d">{t('settings.map2d')}</option>
         </select>
+        {/* (Speed pass 5: on the 2D map too, where a slow computer needs Low the most.) */}
+        <label
+          htmlFor="set-graphics"
+          title={value.map === '2d' ? t('settings.graphics2dHint') : undefined}
+        >
+          {t('settings.graphics')}
+        </label>
+        <select
+          id="set-graphics"
+          value={value.graphics}
+          onChange={(e) =>
+            onChange({ ...value, graphics: e.target.value as SettingsView['graphics'] })
+          }
+          data-testid="set-graphics"
+        >
+          <option value="auto">{t('settings.graphicsAuto')}</option>
+          <option value="high">{t('settings.graphicsHigh')}</option>
+          <option value="medium">{t('settings.graphicsMedium')}</option>
+          <option value="low">{t('settings.graphicsLow')}</option>
+        </select>
         {value.map === '3d' && (
           <>
-            <label htmlFor="set-graphics">{t('settings.graphics')}</label>
-            <select
-              id="set-graphics"
-              value={value.graphics}
-              onChange={(e) =>
-                onChange({ ...value, graphics: e.target.value as SettingsView['graphics'] })
-              }
-              data-testid="set-graphics"
-            >
-              <option value="auto">{t('settings.graphicsAuto')}</option>
-              <option value="high">{t('settings.graphicsHigh')}</option>
-              <option value="medium">{t('settings.graphicsMedium')}</option>
-              <option value="low">{t('settings.graphicsLow')}</option>
-            </select>
             <label htmlFor="set-cinematics">{t('settings.cinematics')}</label>
             <input
               id="set-cinematics"

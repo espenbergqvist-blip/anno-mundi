@@ -1750,6 +1750,7 @@
   "settings.graphicsHigh": "High",
   "settings.graphicsMedium": "Medium",
   "settings.graphicsLow": "Low (for slower computers)",
+  "settings.graphics2dHint": "On the 2D map only Low makes a difference: the picture is less sharp, but slower computers draw it faster. Automatic chooses Low on a computer without a graphics chip. The smoothing of edges changes the next time the map is opened.",
   "settings.no3d": "This browser cannot show the 3D map (WebGL 2 is missing); showing the 2D map.",
   "top.trade": "Trade",
   "top.tradeHint": "Show trade routes on the map (R): amber along the roads, blue by sea, gold between realms. Merchants and trading ships travel them at all times.",

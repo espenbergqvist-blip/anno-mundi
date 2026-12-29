@@ -1081,7 +1081,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         }
         flash(t('settings.no3d'));
       }
-      return createMapView(host, viewOpts);
+      return createMapView(host, { ...viewOpts, graphics: settings.graphics });
     };
     setMapReady(false);
     void make().then((v) => {
