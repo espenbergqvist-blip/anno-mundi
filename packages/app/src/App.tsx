@@ -165,8 +165,10 @@ import {
   autosaves,
   defaultSaveName,
   deleteHall,
+  deleteListed,
   deleteSave,
   getHall,
+  getListed,
   getSave,
   listHall,
   listSaves,
@@ -176,6 +178,7 @@ import {
   recheckSaves,
   saveNames,
   type SaveRow,
+  type StoredSave,
 } from './saves.ts';
 import { browserUnpack } from './browserPack.ts';
 import { drawHallPicture, hallEntry, outcomeArrived } from './hall.ts';
@@ -403,11 +406,11 @@ const factionName = (id: string) =>
   id === 'independent' ? t('settlement.independent') : (factionById.get(id)?.name ?? id);
 
 /** Phase 19: the mark on the name of a town with a wonder. */
-function wonderMark(id: string, now: SettlementLook['monument']): Pick<Marker, 'wonder'> {
+function wonderMark(id: string, done: boolean): Pick<Marker, 'wonder'> {
   const m = monumentOfTown.get(id);
   if (!m) return {};
   const rank = m.rank === 'realm' ? 3 : m.rank === 'regional' ? 2 : 1;
-  return { wonder: { rank, done: now?.stage === 3 } };
+  return { wonder: { rank, done } };
 }
 function momentView(id: string) {
   const m = monumentById.get(id)!;
@@ -999,6 +1002,9 @@ export function App({
     setSettingsState(next);
   }, []);
   const [slots, setSlots] = useState<SaveRow[]>([]);
+  /** Whether the list of saves is open. */
+  const loadOpen = useRef(false);
+  loadOpen.current = dialog === 'load';
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [mapReady, setMapReady] = useState(false);
@@ -1074,6 +1080,15 @@ export function App({
   const stopCinematics = useCallback(() => {
     dropStops();
     wondersTold.current.clear();
+    // (Its cards and notices too: a war of the last game stood over the next one. And towns with
+    // other owners than in the last game are no news.)
+    setWarAlerts([]);
+    setAttacks([]);
+    setFallen([]);
+    setNotices([]);
+    setFlashes({});
+    prevOwners.current = null;
+    prevBesieged.current = [];
   }, [dropStops]);
   useEffect(() => {
     if (screen !== 'game') stopCinematics();
@@ -1461,7 +1476,7 @@ export function App({
     return () => {
       live = false;
     };
-  }, [agentSel, game, worker]);
+  }, [agentSel, game, worker, mapReady]);
 
   // Details of the selected army, refreshed after every change; deselect when it is gone.
   useEffect(() => {
@@ -1480,7 +1495,7 @@ export function App({
     return () => {
       live = false;
     };
-  }, [armySel, game, worker]);
+  }, [armySel, game, worker, mapReady]);
 
   /**
    * What the map was last told about towns, roads and trade (speed pass 4): it is told again only
@@ -1501,7 +1516,7 @@ export function App({
   };
   // Phase 10b: on the 3D map, towns show how they stand now (refreshed after every change).
   const is3d = settings.map === '3d';
-  const looksKey = is3d && game ? `${game.revision}` : '';
+  const looksKey = game ? `${game.revision}` : '';
   useEffect(() => {
     if (!game || !mapReady) return;
     let live = true;
@@ -1509,23 +1524,12 @@ export function App({
     // Phase 17c-3: towns never heard of are hidden like unsettled ones.
     const dormant = new Set([...game.dormant, ...game.unknown]);
     const capitals = new Set(game.capitals);
-    void (
-      is3d
-        ? worker.townLooks()
-        : Promise.resolve(
-            {} as Record<
-              string,
-              {
-                tier: number;
-                buildings: Record<string, number>;
-                constructing: boolean;
-                sackedYearsAgo?: number;
-                prosperity?: number;
-                monument?: SettlementLook['monument'];
-              }
-            >,
-          )
-    ).then((now) => {
+    // (The flat map shows no buildings, only whether a wonder is finished.)
+    const asked = Promise.all([
+      is3d ? worker.townLooks() : ({} as Awaited<ReturnType<WorkerApi['townLooks']>>),
+      is3d ? null : worker.finishedWonders(),
+    ]);
+    void asked.then(([now, finished]) => {
       if (!live) return;
       // Everything the signs below are made from.
       const key = JSON.stringify([
@@ -1543,6 +1547,7 @@ export function App({
         settings.wonderMarks,
         settings.colourBlind,
         now,
+        finished,
       ]);
       const last = toldNow();
       if (last.towns === key) return;
@@ -1573,7 +1578,9 @@ export function App({
               ...(flashes[id] ? { flash: flashes[id] } : {}),
               look: withCapital(liveLook(id, now[id]), capitals.has(id)),
               ...(capitals.has(id) ? { emblem: emblemUrl(owner) } : {}),
-              ...(settings.wonderMarks ? wonderMark(id, now[id]?.monument) : {}),
+              ...(settings.wonderMarks
+                ? wonderMark(id, finished ? finished.includes(id) : now[id]?.monument?.stage === 3)
+                : {}),
             },
           ];
         }),
@@ -1582,7 +1589,15 @@ export function App({
     return () => {
       live = false;
     };
-  }, [ownersKey, besiegedKey, flashes, mapReady, looksKey, settings.wonderMarks]);
+  }, [
+    ownersKey,
+    besiegedKey,
+    flashes,
+    mapReady,
+    looksKey,
+    settings.wonderMarks,
+    settings.colourBlind,
+  ]);
 
   // 3D map: roads, the travellers on every trade route the player can see, and (with the trade
   // view on, R) the routes themselves.
@@ -1679,9 +1694,11 @@ export function App({
       }));
   }, [faiths, game?.unknown]);
 
+  // (Another map, 3D or flat, must be told what is chosen too: hence `mapReady`, as for armies and
+  // agents above.)
   useEffect(() => {
     viewRef.current?.setSelected(selected);
-  }, [selected]);
+  }, [selected, mapReady]);
 
   // Snow follows the season: the hemisphere in winter shows this turn's severity.
   useEffect(() => {
@@ -1771,15 +1788,22 @@ export function App({
       // before the write; before, two quick turns could save the later turn twice and skip one.
       const { bytes, hash, turn, year, season } = await (packed ?? worker.save(__GAME_VERSION__));
       // Phase 16a: five rolling autosaves, each read back after writing.
-      const stored = await putAutosave({
-        turn,
-        year,
-        season,
-        hash,
-        savedAt: new Date().toISOString(),
-        bytes,
-      });
-      if (!stored) flash(t('status.autosaveFailed'));
+      let stored = false;
+      try {
+        stored = await putAutosave({
+          turn,
+          year,
+          season,
+          hash,
+          savedAt: new Date().toISOString(),
+          bytes,
+        });
+      } finally {
+        // (Also when the browser refuses, on a full disk for example. Before, nobody was told.)
+        if (!stored) flash(t('status.autosaveFailed'));
+      }
+      // An open list of saves shows where they lay before.
+      if (loadOpen.current) setSlots(await listSaves());
     },
     [worker, flash],
   );
@@ -2781,7 +2805,8 @@ export function App({
         if (armySel && tile) void orderArmy(armySel, tile.col, tile.row);
       },
     }),
-    [armySel, me, send, flash, moveTargets, orderArmy],
+    // (Without `embarkFleets` the panel offered the fleet of the army's last place after a march.)
+    [armySel, me, send, flash, embarkFleets, moveTargets, orderArmy, openFamily],
   );
 
   /** Phase 12b: the outliner down the left edge, open unless the player folded it away. */
@@ -3326,23 +3351,25 @@ export function App({
   const [recover, setRecover] = useState<{
     name: string;
     reason: string;
-    good: { slot: string; label: string; turn: number } | null;
+    good: { row: SaveRow; label: string; turn: number } | null;
   } | null>(null);
-  /** The name to show for the save that failed, and the newest good autosave. */
+  /** The name to show for the save that failed (`shownAs` in the list), and the newest good autosave. */
   const findGoodAutosave = useCallback(
-    async (except: string) => {
+    async (except: string, shownAs: string) => {
       const all = await autosaves();
       const label = (slot: string) =>
         slotLabel(
           slot,
           all.map((s) => s.slot),
         );
-      for (const { slot, bytes } of all) {
-        if (slot === except) continue;
+      // (An older autosave that cannot be read is not among them, and has no number here.)
+      const name = label(except) === except ? shownAs : label(except);
+      for (const { bytes, ...row } of all) {
+        if (row.slot === except) continue;
         const v = await worker.verifySave(bytes);
-        if (v.ok) return { name: label(except), good: { slot, label: label(slot), turn: v.turn } };
+        if (v.ok) return { name, good: { row, label: label(row.slot), turn: v.turn } };
       }
-      return { name: label(except), good: null };
+      return { name, good: null };
     },
     [worker],
   );
@@ -3353,11 +3380,22 @@ export function App({
   /** Speed pass 5: the date of the autosave that the worker has made ready, or is about to. */
   const preparedRef = useRef<string | null>(null);
 
+  /** `row`: the save as a list showed it (it may lie in another place by now). */
   const doLoad = useCallback(
-    async (slot: string, label = slot) => {
+    async (slot: string, label = slot, row?: SaveRow) => {
       setOpening(null);
       earnedThisGame.current = [];
-      const stored = await getSave(slot);
+      const explain = async (place: string, reason: string) => {
+        setDialog(null);
+        setRecover({ reason, ...(await findGoodAutosave(place, label)) });
+      };
+      let stored: StoredSave | undefined;
+      try {
+        stored = await (row ? getListed(row) : getSave(slot));
+      } catch (e) {
+        // The browser itself cannot read it. (Before, nothing happened at all.)
+        return explain(slot, e instanceof Error ? e.message : String(e));
+      }
       if (!stored) {
         setDialog(null);
         flash(t('status.loadFailed', { reason: 'missing' }));
@@ -3365,10 +3403,7 @@ export function App({
       }
       const ready = stored.savedAt === preparedRef.current;
       const failed = await loadBytes(stored.bytes, label, '', ready);
-      if (failed) {
-        setDialog(null);
-        setRecover({ reason: failed, ...(await findGoodAutosave(slot)) });
-      }
+      if (failed) await explain(stored.slot, failed);
     },
     [loadBytes, flash, findGoodAutosave],
   );
@@ -3396,8 +3431,8 @@ export function App({
     flash(t('status.exported', { file }));
   }, [game, worker, flash]);
 
-  const doDelete = useCallback(async (slot: string) => {
-    await deleteSave(slot);
+  const doDelete = useCallback(async (row: SaveRow) => {
+    await deleteListed(row);
     setSlots(await listSaves());
   }, []);
 
@@ -3913,7 +3948,14 @@ export function App({
   useEffect(() => {
     if (screen !== 'title') return;
     let shown = true;
-    void getSave(AUTOSAVE).then(async (a) => {
+    // If the browser cannot read the newest one, Continue explains it and offers the next best.
+    const newest = getSave(AUTOSAVE).catch(async () => {
+      const [good] = await autosaves();
+      if (good) setContinueInfo(`${dateText(good)} · ${t('top.turn', { turn: good.turn })}`);
+      return null;
+    });
+    void newest.then(async (a) => {
+      if (a === null) return;
       setContinueInfo(a ? `${dateText(a)} · ${t('top.turn', { turn: a.turn })}` : null);
       if (!a || a.savedAt === preparedRef.current) return;
       // Speed pass 5: Continue is the likely choice, so this save is unpacked here, bit by bit, and
@@ -5204,7 +5246,7 @@ export function App({
             const good = recover.good;
             setRecover(null);
             if (good)
-              void doLoad(good.slot, good.label).then(() =>
+              void doLoad(good.row.slot, good.label, good.row).then(() =>
                 flash(t('status.recovered', { name: good.label })),
               );
           }}
@@ -5340,8 +5382,10 @@ export function App({
       {dialog === 'load' && (
         <LoadDialog
           slots={slots}
-          onLoad={(s, label) => void doLoad(s, s === AUTOSAVE ? s : label)}
-          onDelete={(s) => void doDelete(s)}
+          onLoad={(row, label) =>
+            void doLoad(row.slot, row.slot === AUTOSAVE ? row.slot : label, row)
+          }
+          onDelete={(row) => void doDelete(row)}
           onImport={(f) => void doImport(f)}
           onCancel={() => setDialog(null)}
         />

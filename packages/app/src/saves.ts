@@ -140,12 +140,13 @@ function changeRows(out: readonly string[], put: readonly SaveRow[] = []): void 
 
 const rowOf = ({ bytes: _bytes, ...row }: StoredSave): SaveRow => row;
 
-/** (Compared as text: whatever a damaged save has there, it is equal to itself.) */
-const sameRow = (a: SaveRow, b: SaveRow | undefined): boolean =>
-  !!b &&
-  (['slot', 'turn', 'year', 'season', 'hash', 'savedAt'] as const).every(
+/** One and the same save, wherever it lies. (Compared as text: a damaged save equals itself too.) */
+const sameSave = (a: SaveRow, b: SaveRow): boolean =>
+  (['turn', 'year', 'season', 'hash', 'savedAt'] as const).every(
     (k) => JSON.stringify(a[k]) === JSON.stringify(b[k]),
   );
+const sameRow = (a: SaveRow, b: SaveRow | undefined): boolean =>
+  !!b && a.slot === b.slot && sameSave(a, b);
 
 const newestFirst = (a: SaveRow, b: SaveRow) =>
   a.savedAt === b.savedAt ? 0 : a.savedAt < b.savedAt ? 1 : -1;
@@ -154,10 +155,18 @@ const newestFirst = (a: SaveRow, b: SaveRow) =>
 async function readRows(): Promise<SaveRow[]> {
   const before = rowsText();
   const { store } = await begin('readonly');
-  const rows = ((await store.getAll()) as StoredSave[]).map(rowOf);
+  const all = (await store.getAll().catch(() => null)) as StoredSave[] | null;
+  // One that the browser cannot read must not hide all the others: they are read one by one.
+  const rows = (all ?? (await readable(await saveNames()))).map(rowOf);
   // (A save written meanwhile, perhaps in another tab, changed them: what was read may be older.)
-  if (rowsText() === before) keepRows(rows);
+  if (all && rowsText() === before) keepRows(rows);
   return rows.sort(newestFirst);
+}
+
+/** The saves in these places, without any that the browser cannot read. */
+async function readable(slots: readonly string[]): Promise<StoredSave[]> {
+  const saves = await Promise.all(slots.map((slot) => getSave(slot).catch(() => undefined)));
+  return saves.filter((s) => !!s);
 }
 
 /** Every save, newest first, without the games themselves. */
@@ -189,7 +198,8 @@ export async function recheckSaves(
 ): Promise<SaveRow[] | null> {
   for (const row of shown) {
     if (!wanted()) return null;
-    const save = await getSave(row.slot);
+    // (One that the browser cannot read stays in the list: loading it says so.)
+    const save = await getSave(row.slot).catch(() => row);
     if (!save || !sameRow(save, row)) return readRows();
   }
   return null;
@@ -202,6 +212,36 @@ export async function saveNames(): Promise<string[]> {
 
 export async function getSave(slot: string): Promise<StoredSave | undefined> {
   return (await (await begin('readonly')).store.get(slot)) as StoredSave | undefined;
+}
+
+/**
+ * Finds the save that a list showed as `row`, wherever it lies by now. (Storing an autosave moves
+ * the one before it to the place of the oldest; an older version of the game moves them all. So
+ * whoever clicked on a row a moment later got, or deleted, another save than the one shown.) Null
+ * if it is gone; without `save` if the browser cannot read it.
+ */
+async function find(
+  row: SaveRow,
+): Promise<{ slot: string; save?: StoredSave; why?: unknown } | null> {
+  const others = isAutosave(row.slot) ? AUTOSAVE_SLOTS.filter((slot) => slot !== row.slot) : [];
+  for (const slot of [row.slot, ...others]) {
+    try {
+      const save = await getSave(slot);
+      if (save && sameSave(save, row)) return { slot, save };
+    } catch (why) {
+      // Which save that is, only its row can tell.
+      const kept = keptRows().get(slot);
+      if (kept ? sameSave(kept, row) : slot === row.slot) return { slot, why };
+    }
+  }
+  return null;
+}
+
+/** The save that a list showed as `row`; undefined if it is gone, an error if it is unreadable. */
+export async function getListed(row: SaveRow): Promise<StoredSave | undefined> {
+  const found = await find(row);
+  if (found && !found.save) throw found.why;
+  return found?.save;
 }
 
 /**
@@ -233,6 +273,22 @@ export function deleteSave(slot: string): Promise<void> {
   });
 }
 
+/** Deletes the save that a list showed as `row`, and no other: nothing if it is gone. */
+export function deleteListed(row: SaveRow): Promise<void> {
+  return inTurn(async () => {
+    const found = await find(row);
+    if (!found) return;
+    const { store, done } = await begin('readwrite');
+    if (found.save) {
+      // (Looked at once more, now that no other tab can move it.)
+      const there = (await store.get(found.slot)) as StoredSave | undefined;
+      if (!there || !sameSave(there, row)) return;
+    }
+    changeRows([found.slot]);
+    await Promise.all([store.delete(found.slot), done]);
+  });
+}
+
 /**
  * Phase 16a: five rolling autosaves. 'autosave' is always the newest, so that whoever asks for it
  * by name (an older version of the game too) gets the right one. Speed pass 5: the names of the
@@ -250,10 +306,8 @@ const isAutosave = (slot: string) => (AUTOSAVE_SLOTS as readonly string[]).inclu
 
 /** The autosaves themselves, newest first (without any that the browser cannot read). */
 export async function autosaves(): Promise<StoredSave[]> {
-  const [newest, ...older] = await Promise.all(
-    AUTOSAVE_SLOTS.map((slot) => getSave(slot).catch(() => undefined)),
-  );
-  return [newest, ...older.filter((s) => !!s).sort(newestFirst)].filter((s) => !!s);
+  const rank = (s: StoredSave) => (s.slot === AUTOSAVE_SLOTS[0] ? 0 : 1);
+  return (await readable(AUTOSAVE_SLOTS)).sort((a, b) => rank(a) - rank(b) || newestFirst(a, b));
 }
 
 /**
@@ -263,14 +317,38 @@ export async function autosaves(): Promise<StoredSave[]> {
  * what was written.
  */
 export function putAutosave(save: Omit<StoredSave, 'slot'>): Promise<boolean> {
-  return inTurn(() => storeAutosave(save));
+  return inTurn(async () => {
+    try {
+      return await storeAutosave(save);
+    } catch (e) {
+      // If the browser cannot read one of those there are, it is lost: its place is free. (Before,
+      // the game stored no autosave any more from then on, and said nothing.)
+      const lost = await unreadable();
+      if (!lost.length) throw e;
+      return storeAutosave(save, lost);
+    }
+  });
 }
 
-async function storeAutosave(save: Omit<StoredSave, 'slot'>): Promise<boolean> {
+/** The places of the autosaves that are there and cannot be read. */
+async function unreadable(): Promise<string[]> {
+  const lost: string[] = [];
+  for (const slot of AUTOSAVE_SLOTS) await getSave(slot).catch(() => lost.push(slot));
+  return lost;
+}
+
+async function storeAutosave(
+  save: Omit<StoredSave, 'slot'>,
+  lost: readonly string[] = [],
+): Promise<boolean> {
   const [first, ...places] = AUTOSAVE_SLOTS;
   const { store, done } = await begin('readwrite');
   const read = (slot: string) => store.get(slot) as Promise<StoredSave | undefined>;
-  const [names, last] = await Promise.all([store.getAllKeys(), read(first)]);
+  const [all, last] = await Promise.all([
+    store.getAllKeys() as Promise<string[]>,
+    lost.includes(first) ? undefined : read(first),
+  ]);
+  const names = all.filter((slot) => !lost.includes(slot));
   const older = places.filter((slot) => names.includes(slot));
 
   // How old the others are, their rows tell, as long as the newest is the one the rows know:

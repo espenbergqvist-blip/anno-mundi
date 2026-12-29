@@ -127,7 +127,10 @@ function makeChart(cols: number, rows: number) {
 
 export function createChartLayer(cols: number, rows: number): ChartLayer {
   const container = new Container();
-  /** Speed pass 5: made at the first land that is not known (the sheet of drawings takes 8 MB). */
+  /**
+   * Speed pass 5: made at the first land that is not known. (The sheet of drawings takes 4 MB, and
+   * more on the graphics chip.)
+   */
   let chart: ReturnType<typeof makeChart> | null = null;
   const meshes: Mesh<Geometry, Shader>[] = [];
   let on = false;

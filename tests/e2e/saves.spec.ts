@@ -83,7 +83,7 @@ test('rolling autosaves, and recovery from a damaged save', async ({ page }) => 
   await expect(page.getByTestId('status')).toContainText('newest good save');
   await expect(page.getByTestId('turn')).toContainText('Turn 5', { timeout: 30_000 });
 
-  // Behind the title the worker already reads the newest autosave: Continue explains it just so.
+  // Behind the title the newest autosave is made ready: Continue says the same about a damaged one.
   await page.goto('/?scenario=regional_slice');
   await expect(page.getByTestId('title-continue')).toContainText('Turn 6', { timeout: 30_000 });
   await page.getByTestId('title-continue').click();
@@ -91,5 +91,58 @@ test('rolling autosaves, and recovery from a damaged save', async ({ page }) => 
   await expect(page.getByRole('dialog')).toContainText('“Earlier autosave 1” (turn 5)');
   await page.getByTestId('recover-load').click();
   await expect(page.getByTestId('turn')).toContainText('Turn 5', { timeout: 30_000 });
+
+  // Continue opens the newest autosave there is at the click, though an older one was made ready:
+  // meanwhile the game in another tab may have stored one.
+  const storeAgain = (slot: string) =>
+    page.evaluate(
+      (from) =>
+        new Promise<void>((done, failed) => {
+          const req = indexedDB.open('anno-mundi');
+          req.onsuccess = () => {
+            const tx = req.result.transaction('saves', 'readwrite');
+            const store = tx.objectStore('saves');
+            const get = store.get(from);
+            get.onsuccess = () =>
+              store.put({ ...get.result, slot: 'autosave', savedAt: new Date().toISOString() });
+            tx.oncomplete = () => done();
+            tx.onerror = () => failed(tx.error);
+          };
+        }),
+      slot,
+    );
+  await storeAgain('autosave-4');
+  await page.goto('/?scenario=regional_slice');
+  await expect(page.getByTestId('title-continue')).toContainText('Turn 3', { timeout: 30_000 });
+  await page.waitForTimeout(1000);
+  await storeAgain('autosave-5');
+  await page.getByTestId('title-continue').click();
+  await expect(page.getByTestId('turn')).toContainText('Turn 4', { timeout: 30_000 });
+
+  // A row in the list stands for the save it showed, also when another tab has stored one since:
+  // that one has its name now, and it lies elsewhere.
+  await page.getByRole('button', { name: 'Load' }).click();
+  await expect(page.getByRole('dialog').locator('li').first()).toContainText('turn 4 ');
+  await page.waitForTimeout(1000);
+  await page.evaluate(
+    () =>
+      new Promise<void>((done, failed) => {
+        const req = indexedDB.open('anno-mundi');
+        req.onsuccess = () => {
+          const tx = req.result.transaction('saves', 'readwrite');
+          const store = tx.objectStore('saves');
+          const newest = store.get('autosave');
+          newest.onsuccess = () => store.put({ ...newest.result, slot: 'autosave-3' });
+          const other = store.get('autosave-4');
+          other.onsuccess = () =>
+            store.put({ ...other.result, slot: 'autosave', savedAt: new Date().toISOString() });
+          tx.oncomplete = () => done();
+          tx.onerror = () => failed(tx.error);
+        };
+      }),
+  );
+  await page.getByTestId('load-autosave').click();
+  await expect(page.getByTestId('status')).toContainText('Loaded “autosave”', { timeout: 30_000 });
+  await expect(page.getByTestId('turn')).toContainText('Turn 4');
   expect(errors).toEqual([]);
 });

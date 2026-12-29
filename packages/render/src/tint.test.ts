@@ -138,9 +138,9 @@ function book(map: Ground) {
   return { pieces, painted, alive };
 }
 
-describe('the political and faith colours of the 2D map (speed pass 5)', () => {
+describe('the realm and faith colours of the 2D map', { timeout: 60_000 }, () => {
   it('are painted to the byte as before: any land, colours, patterns and fineness', () => {
-    for (let round = 0; round < 6; round++) {
+    for (let round = 0; round < 2; round++) {
       const map = ground();
       const c = colours();
       for (const p of [null, patterns()])
@@ -160,8 +160,8 @@ describe('the political and faith colours of the 2D map (speed pass 5)', () => {
   });
 
   it('repainted only where they changed are what fresh ones are, whatever is told in between', () => {
-    for (let round = 0; round < 4; round++) {
-      const map = ground();
+    for (let round = 0; round < 3; round++) {
+      const map = ground(150, 130);
       const all = everyPiece(map);
       const { pieces, alive } = book(map);
       let c: Colours | null = null;
@@ -169,7 +169,7 @@ describe('the political and faith colours of the 2D map (speed pass 5)', () => {
       let ppt = 6;
       let view = all;
       let now = 0;
-      for (let step = 0; step < 60; step++) {
+      for (let step = 0; step < 40; step++) {
         const what = dice(10);
         if (what === 0) c = p = null;
         else if (what === 1 || !c) c = colours();

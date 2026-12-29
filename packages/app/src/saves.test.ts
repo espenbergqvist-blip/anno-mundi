@@ -497,3 +497,117 @@ describe('the list of saves without reading them', () => {
     expect((await saves.autosaves()).map((s) => s.turn)).toEqual([5, 4, 3, 2]);
   });
 });
+
+/** Found by the review of speed pass 5: a list may be older than the store when it is clicked. */
+describe('a row stands for the save it showed', () => {
+  const lost = (before: number[]) => before.filter((turn) => !kept().includes(turn));
+
+  it('is deleted and loaded itself, at every moment round the storing of an autosave', async () => {
+    const seen = new Set<string>();
+    for (let wait = 0; wait <= 40; wait++) {
+      for (const row of [0, 2, 4]) {
+        newBrowser();
+        const saves = await tab();
+        for (let turn = 1; turn <= 7; turn++) await saves.putAutosave(auto(turn));
+        const shown = await saves.listSaves();
+        expect(shown.map((r) => r.turn)).toEqual([7, 6, 5, 4, 3]);
+        const mine = shown[row]!;
+        let over = false;
+        const writing = saves.putAutosave(auto(8)).then(() => (over = true));
+        await settled(wait);
+        seen.add(over ? 'after' : 'during');
+        // The oldest has gone by itself when the new one is there; all others are found.
+        const loaded = await saves.getListed(mine);
+        if (mine.turn > 3) expect(loaded?.turn).toBe(mine.turn);
+        else expect([3, undefined]).toContain(loaded?.turn);
+        await saves.deleteListed(mine);
+        await writing;
+        expect(kept()[0]).toBe(8);
+        expect(new Set([3, ...lost([7, 6, 5, 4])])).toEqual(new Set([3, mine.turn]));
+        expect(await saves.listSaves()).toEqual(asStored());
+      }
+    }
+    expect([...seen].sort()).toEqual(['after', 'during']);
+  });
+
+  it('is found where an older version of the game has moved it', async () => {
+    const saves = await tab();
+    for (let turn = 1; turn <= 6; turn++) await saves.putAutosave(auto(turn));
+    const shown = await saves.listSaves();
+    const old = await olderVersion();
+    await asBefore(old, auto(7));
+    // (It lets the one in the last place fall off, whichever that is.)
+    const there = kept();
+    expect(there).toEqual(expect.arrayContaining([7, 6, 5]));
+    for (const row of shown)
+      expect((await saves.getListed(row))?.turn).toBe(
+        there.includes(row.turn) ? row.turn : undefined,
+      );
+    await saves.deleteListed(shown[1]!);
+    expect(kept()).toEqual(there.filter((turn) => turn !== 5));
+  });
+
+  it('is left alone when another save has taken its name', async () => {
+    const [here, there] = [await tab(), await tab()];
+    await here.putSave(byHand('mine', 3));
+    await here.putSave(byHand('other', 4));
+    const row = (await here.listSaves()).find((r) => r.slot === 'mine')!;
+    await there.putSave(byHand('mine', 9));
+    expect(await here.getListed(row)).toBeUndefined();
+    await here.deleteListed(row);
+    expect(places()).toBe('mine:9 other:4');
+    const now = (await here.listSaves()).find((r) => r.slot === 'mine')!;
+    await here.deleteListed(now);
+    expect(places()).toBe('other:4');
+    expect(await here.listSaves()).toEqual(asStored());
+  });
+});
+
+/** Also from that review: "Failed to read large IndexedDB value", a save's file lost on the disk. */
+describe('a save that the browser can no longer read', () => {
+  /** The turns of the autosaves that can be read. */
+  const good = async (saves: Saves) => (await saves.autosaves()).map((s) => s.turn);
+
+  it('does not keep later autosaves from being stored, whichever it is', async () => {
+    for (const slot of ['autosave', 'autosave-2', 'autosave-3', 'autosave-4', 'autosave-5']) {
+      newBrowser();
+      const saves = await tab();
+      for (let turn = 1; turn <= 5; turn++) await saves.putAutosave(auto(turn));
+      const turn = (await saves.getSave(slot))!.turn;
+      disk.lose('saves', slot);
+      const left = [5, 4, 3, 2, 1].filter((x) => x !== turn);
+      expect(await good(saves)).toEqual(left);
+      // A new one takes its place if it was the newest; otherwise that of the oldest, as always.
+      expect(await saves.putAutosave(auto(6))).toBe(true);
+      expect(await good(saves)).toEqual([6, ...(turn === 5 ? left : left.filter((x) => x > 1))]);
+      // Five turns later all five are good again.
+      for (let next = 7; next <= 10; next++) expect(await saves.putAutosave(auto(next))).toBe(true);
+      expect(await good(saves)).toEqual([10, 9, 8, 7, 6]);
+      expect(await saves.listSaves()).toEqual(asStored());
+    }
+  });
+
+  it('is told as such when it is loaded, and can be deleted', async () => {
+    const saves = await tab();
+    for (let turn = 1; turn <= 5; turn++) await saves.putAutosave(auto(turn));
+    const shown = await saves.listSaves();
+    disk.lose('saves', 'autosave');
+    expect(await saves.recheckSaves(shown, () => true)).toBeNull();
+    await expect(saves.getListed(shown[0]!)).rejects.toThrow('Failed to read');
+    expect((await saves.getListed(shown[1]!))?.turn).toBe(4);
+    await saves.deleteListed(shown[0]!);
+    expect((await saves.listSaves()).map((r) => r.turn)).toEqual([4, 3, 2, 1]);
+    expect(await good(saves)).toEqual([4, 3, 2, 1]);
+  });
+
+  it('does not hide the others from a newer version of the game', async () => {
+    const saves = await tab();
+    await saves.putSave(byHand('by hand', 3));
+    for (let turn = 1; turn <= 5; turn++) await saves.putAutosave(auto(turn));
+    disk.lose('saves', 'autosave');
+    const newer = await tab('tomorrow');
+    expect((await newer.listSaves()).map((r) => r.turn)).toEqual([4, 3, 3, 2, 1]);
+    expect(await newer.putAutosave(auto(6))).toBe(true);
+    expect(await newer.listSaves()).toEqual(asStored());
+  });
+});

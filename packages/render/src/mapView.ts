@@ -28,6 +28,7 @@ import {
   minimapToTile,
   mixMinimap,
   paintUnknown,
+  UNCHARTED_RGB,
 } from './minimap.ts';
 import { createChartLayer } from './chartLayer.ts';
 import {
@@ -1673,7 +1674,9 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   const view: MapView = {
     setMarkers(list) {
       const now = performance.now();
-      for (const m of list) if (m.flash && !flashStart.has(m.id)) flashStart.set(m.id, now);
+      // (A town may fall twice with no other news between: then its flash has another colour.)
+      const last = new Map(markers.map((m) => [m.id, m.flash]));
+      for (const m of list) if (m.flash && m.flash !== last.get(m.id)) flashStart.set(m.id, now);
       for (const id of [...flashStart.keys()])
         if (!list.some((m) => m.id === id && m.flash)) flashStart.delete(id);
       markers = list;
@@ -1754,8 +1757,12 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         const ctx = c.getContext('2d')!;
         const img = ctx.createImageData(map.cols, map.rows);
         // Out of sight: darkened. Never known: the chart layer covers it (and its smooth edge may
-        // leave a sliver of a never-known tile showing, darkened like the rest).
-        for (let i = 0; i < vis.length; i++) if (vis[i] !== 1) img.data[i * 4 + 3] = 95;
+        // leave a sliver of a never-known tile showing, darkened like the rest). A browser without
+        // WebGL cannot draw that layer: there it is blank parchment, as on the small map.
+        const charted = !!(app.renderer as unknown as { gl?: WebGL2RenderingContext }).gl;
+        for (let i = 0; i < vis.length; i++)
+          if (vis[i] === 2 && !charted) img.data.set([...UNCHARTED_RGB, 255], i * 4);
+          else if (vis[i] !== 1) img.data[i * 4 + 3] = 95;
         ctx.putImageData(img, 0, 0);
         fogTexture = Texture.from(c);
         fogTexture.source.scaleMode = 'nearest';

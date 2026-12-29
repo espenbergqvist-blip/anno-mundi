@@ -11,7 +11,7 @@ Nothing about the rules has changed, and your saves open as before. If anything 
 ## A. Your saves (3 min)
 3. Click **Continue**. Your newest autosave opens, with everything where you left it.
 4. Press **End turn** twice, then open **Load game**. All your saves are listed. **Autosave (latest)** shows the turn you have just reached, and the earlier ones follow from new to old.
-5. Load the earliest autosave, then load the latest one again. Both open.
+5. Load the earliest autosave, then load the latest one again. Both open, and each is the turn that its row showed.
 6. Save under a name of your own, delete that save again, and check that the others are still there.
 
 ## B. The interface (2 min)
@@ -27,7 +27,7 @@ Nothing about the rules has changed, and your saves open as before. If anything 
 12. A sacked town still looks burnt at first and recovers over about eight years. It now changes in steps, not a little every turn.
 
 ## E. The 2D map (2 min, only if you use it)
-13. Open the settings and set **Map** to **2D**. Zoom, move about and switch to the map of realms. It looks as before.
+13. Choose one of your towns, open the settings and set **Map** to **2D**. The town is still marked. Zoom, move about and switch to the map of realms. It looks as before.
 14. Set **Graphics** to **Low (for slower computers)**. The 2D map becomes a little less sharp, and slow computers draw it faster. Set it back to **Automatic** and **Map** to **3D**.
 
 # The second group
