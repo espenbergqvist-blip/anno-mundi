@@ -7,11 +7,16 @@ import { describe, expect, it } from 'vitest';
 import {
   hashState,
   newGame,
+  orderBreakdown,
+  orderTotal,
   resolveSieges,
   stableIds,
+  townSqualorBp,
   warKey,
+  worshipOrderBp,
   type ArmyState,
   type GameState,
+  type SettlementState,
 } from '@anno/sim';
 import { loadWorld } from '../../tools/lib/world.ts';
 
@@ -154,5 +159,127 @@ describe('one working copy of the towns for all sieges', () => {
     expect(resolveSieges(world, world.siege, war).state.settlements[sid]!.siege).not.toBeNull();
     const peace = { ...s, settlements: { ...settlements }, wars: [] };
     expect(resolveSieges(world, world.siege, peace).state.settlements[sid]!.siege).toBeNull();
+  });
+});
+
+describe('a town’s order without its twenty lines', () => {
+  /** The order a town's places of worship give, as it was added up before: ids sorted, one by one. */
+  function worshipReference(st: SettlementState): { listed: number; order: number } {
+    const r = world.religion;
+    let listed = 0;
+    let order = 0;
+    for (const chain of Object.keys(st.buildings).sort()) {
+      const b = world.buildings[chain];
+      if (b?.category !== 'religion' || !b.requiresReligion) continue;
+      const lv = b.levels[st.buildings[chain]! - 1];
+      if (!lv) continue;
+      let value = 0;
+      for (const e of lv.effects) if (e.kind === 'orderBp') value += e.value;
+      const share = st.religion[b.requiresReligion] ?? 0;
+      listed += value;
+      order += Math.trunc(
+        (value * (r.worshipFollowerOrderPct * share - r.worshipOtherOrderPct * (10000 - share))) /
+          (100 * 10000),
+      );
+    }
+    return { listed, order };
+  }
+
+  /** The state with things that touch order: a conquest, a flood, a governor, a relic, a blessing. */
+  function troubled(): GameState {
+    const s = startOf(4);
+    const settlements = { ...s.settlements };
+    const chains = stableIds(world.buildings).filter((c) => world.buildings[c]!.requiresReligion);
+    stableIds(settlements).forEach((id, i) => {
+      const st = settlements[id]!;
+      const temple = chains[i % chains.length]!;
+      const second = chains[(i * 7 + 3) % chains.length]!;
+      settlements[id] = {
+        ...st,
+        population: st.population * (1 + (i % 9)),
+        taxRate: (i % 4) as 0 | 1 | 2 | 3,
+        buildings: {
+          ...st.buildings,
+          ...(i % 2 ? { [temple]: 1 + (i % world.buildings[temple]!.levels.length) } : {}),
+          ...(i % 3 ? { [second]: 1 } : {}),
+        },
+        ...(i % 5 === 0 ? { conquest: { turnsLeft: 3, totalTurns: 7, orderBp: 4001 } } : {}),
+        ...(i % 7 === 0
+          ? { flood: { turnsLeft: 2, totalTurns: 5, orderBp: 1003, growthBp: 501 } }
+          : {}),
+        ...(i % 6 === 0 ? { petrified: { turnsLeft: 4, orderBp: 5000 } } : {}),
+        ...(i % 4 === 0
+          ? { governorBonus: { orderBp: 700, incomeBp: 0, corruptionCutBp: 0 } }
+          : {}),
+        ...(i % 8 === 0 ? { holyOrderBp: -350 } : {}),
+        ...(i % 9 === 0 ? { techBonus: { orderBp: 250, healthBp: 1200, distanceCutBp: 900 } } : {}),
+        ...(i % 10 === 0 ? { wonderBonus: { orderBp: 600, healthBp: 300 } } : {}),
+      };
+    });
+    const factions = { ...s.factions };
+    stableIds(factions).forEach((f, i) => {
+      factions[f] = {
+        ...factions[f]!,
+        standing: (i % 5) * 17 - 30,
+        faithOrderBp: (i % 3) * 250 - 250,
+        bankrupt: i % 4 === 0,
+      };
+    });
+    return { ...s, settlements, factions };
+  }
+
+  it('is the total of the breakdown, and the sum of its lines', () => {
+    const totals = new Set<number>();
+    for (const s of [startOf(4), troubled()])
+      for (const id of stableIds(s.settlements)) {
+        const b = orderBreakdown(world, s.settlements, s.factions, id);
+        const sum =
+          b.base +
+          b.garrison +
+          b.buildings +
+          b.worship +
+          b.faith +
+          b.tax +
+          b.governor +
+          b.standing +
+          b.holy +
+          b.church +
+          b.wonders +
+          b.petrified -
+          (b.squalor + b.distance + b.culture + b.bankruptcy + b.conquest + b.flood);
+        expect(b.total).toBe(Math.max(0, Math.min(20000, sum)));
+        expect(orderTotal(world, s.settlements, s.factions, id)).toBe(b.total);
+        expect(worshipOrderBp(world, s.settlements[id]!)).toEqual(
+          worshipReference(s.settlements[id]!),
+        );
+        expect(b.worship).toBe(worshipReference(s.settlements[id]!).order);
+        expect(b.squalor).toBe(townSqualorBp(world, s.settlements[id]!));
+        totals.add(b.total);
+      }
+    expect(totals.size).toBeGreaterThan(50);
+  });
+
+  it('a breakdown belongs to whoever asked for it (the game window writes into it)', () => {
+    const s = startOf(4);
+    const id = stableIds(s.settlements)[0]!;
+    const first = orderBreakdown(world, s.settlements, s.factions, id);
+    first.holy = 123456;
+    expect(orderBreakdown(world, s.settlements, s.factions, id).holy).not.toBe(123456);
+  });
+
+  it('a new place of worship counts at once', () => {
+    const s = startOf(4);
+    const chain = stableIds(world.buildings).find(
+      (c) =>
+        world.buildings[c]!.category === 'religion' &&
+        world.buildings[c]!.levels[0]!.effects.some((e) => e.kind === 'orderBp'),
+    )!;
+    const id = stableIds(s.settlements).find((x) => !s.settlements[x]!.buildings[chain])!;
+    const st = s.settlements[id]!;
+    const before = worshipOrderBp(world, st);
+    const built = { ...st, buildings: { ...st.buildings, [chain]: 1 } };
+    expect(worshipOrderBp(world, built).listed).toBeGreaterThan(before.listed);
+    expect(worshipOrderBp(world, built)).toEqual(worshipReference(built));
+    expect(worshipOrderBp(world, st)).toEqual(before);
   });
 });

@@ -6,7 +6,7 @@
 import type { EffectSchema, MonumentEffectKind } from '../data/schemas.ts';
 import type { z } from 'zod';
 import { maxKey, sortedIds } from '../util/sortedIds.ts';
-import { buildingEffects } from '../indexes.ts';
+import { buildingEffects, worshipIn } from '../indexes.ts';
 import type { EconomyRules } from './rules.ts';
 import type { ArmyState } from '../military/state.ts';
 import type { FactionState, GarrisonUnit, SettlementState } from './state.ts';
@@ -20,10 +20,18 @@ type EffectKind = z.infer<typeof EffectSchema>['kind'] | MonumentEffectKind;
 /** Sum of an effect over a settlement's buildings (each chain counts its current level only). */
 export function effect(world: World, st: SettlementState, kind: EffectKind): number {
   // (Speed pass: a town's building totals are worked out once per building list, not per call.)
-  const total = buildingEffects(world, st.buildings).get(kind) ?? 0;
+  return effectOf(buildingEffects(world, st.buildings), st, kind);
+}
+
+/** `effect`, for one who asks for several and has the town's building totals in hand already. */
+function effectOf(
+  totals: ReadonlyMap<string, number>,
+  st: SettlementState,
+  kind: EffectKind,
+): number {
   // The owner's technologies (Phase 7), cached on the settlement at the end of each turn.
   // Phase 19: and what the monuments add here.
-  return total + (st.techBonus?.[kind] ?? 0) + (st.wonderBonus?.[kind] ?? 0);
+  return (totals.get(kind) ?? 0) + (st.techBonus?.[kind] ?? 0) + (st.wonderBonus?.[kind] ?? 0);
 }
 
 /**
@@ -378,14 +386,9 @@ export function worshipOrderBp(
   const r = world.religion;
   let listed = 0;
   let order = 0;
-  for (const chain of sortedIds(st.buildings)) {
-    const b = world.buildings[chain];
-    if (b?.category !== 'religion' || !b.requiresReligion) continue;
-    const lv = b.levels[st.buildings[chain]! - 1];
-    if (!lv) continue;
-    const value = lv.effects.reduce((n, e) => (e.kind === 'orderBp' ? n + e.value : n), 0);
-    if (value === 0) continue;
-    const share = st.religion[b.requiresReligion] ?? 0;
+  // (Speed pass 5: which places of worship a town has is worked out once per building list.)
+  for (const { faith, value } of worshipIn(world, st.buildings)) {
+    const share = st.religion[faith] ?? 0;
     listed += value;
     order += Math.trunc(
       (value * (r.worshipFollowerOrderPct * share - r.worshipOtherOrderPct * (10000 - share))) /
@@ -393,6 +396,15 @@ export function worshipOrderBp(
     );
   }
   return { listed, order };
+}
+
+/** The order a town loses to squalor (basis points), after its health buildings. */
+export function townSqualorBp(
+  world: World,
+  st: SettlementState,
+  totals = buildingEffects(world, st.buildings),
+): number {
+  return squalorOrderBp(world.rules, st.population, effectOf(totals, st, 'healthBp'));
 }
 
 export interface OrderBreakdown {
@@ -436,15 +448,42 @@ export function orderBreakdown(
   factions: Readonly<Record<string, FactionState>>,
   id: string,
 ): OrderBreakdown {
+  const lines = {} as OrderBreakdown;
+  sumOrder(world, settlements, factions, id, lines);
+  return lines;
+}
+
+/**
+ * `orderBreakdown(…).total` alone (speed pass 5): the end of a turn asks it twice for every town
+ * and has no use for the twenty lines. Both add up in `sumOrder`, so they cannot differ.
+ */
+export function orderTotal(
+  world: World,
+  settlements: Readonly<Record<string, SettlementState>>,
+  factions: Readonly<Record<string, FactionState>>,
+  id: string,
+): number {
+  return sumOrder(world, settlements, factions, id);
+}
+
+/** Adds up a town's order; the single terms are written into `lines` when it is given. */
+function sumOrder(
+  world: World,
+  settlements: Readonly<Record<string, SettlementState>>,
+  factions: Readonly<Record<string, FactionState>>,
+  id: string,
+  lines?: OrderBreakdown,
+): number {
   const r = world.rules;
   const st = settlements[id]!;
   const staticS = world.settlements[id];
   const owner = world.factions[st.owner];
+  const totals = buildingEffects(world, st.buildings);
   const men = st.garrison.reduce((sum, g: GarrisonUnit) => sum + g.men, 0);
   const garrison = Math.min(r.garrisonCapBp, men * r.garrisonPerManBp);
   const { listed: worshipListed, order: worship } = worshipOrderBp(world, st);
   const wonders = st.wonderBonus?.['orderBp'] ?? 0;
-  const buildings = effect(world, st, 'orderBp') - worshipListed - wonders;
+  const buildings = effectOf(totals, st, 'orderBp') - worshipListed - wonders;
   const rulerReligion = religionOf(world, { factions }, st.owner) ?? majorityReligion(st.religion);
   const share = st.religion[rulerReligion] ?? 0;
   let faith = Math.trunc((r.faithMaxBp * (2 * share - 10000)) / 10000);
@@ -453,7 +492,7 @@ export function orderBreakdown(
     faith = Math.trunc(faith / 2);
   // Standing with the faith's authority (brief §5.11): good standing gives order.
   const standing = owner ? (factions[owner.id]?.standing ?? 0) * world.religion.standingOrderBp : 0;
-  const squalor = squalorOrderBp(r, st.population, effect(world, st, 'healthBp'));
+  const squalor = townSqualorBp(world, st, totals);
   let distance = 0;
   let tax = 0;
   let culture = 0;
@@ -463,7 +502,9 @@ export function orderBreakdown(
     const steps =
       settlements[capital]?.owner === st.owner ? stepsFrom(world, capital)?.get(id) : undefined;
     distance = Math.trunc(
-      ((steps ?? 6) * r.distancePerStepBp * distanceLeftBp(r, effect(world, st, 'distanceCutBp'))) /
+      ((steps ?? 6) *
+        r.distancePerStepBp *
+        distanceLeftBp(r, effectOf(totals, st, 'distanceCutBp'))) /
         10000,
     );
     tax = r.orderTaxBp[st.taxRate] ?? 0;
@@ -504,27 +545,30 @@ export function orderBreakdown(
     bankruptcy -
     conquest -
     flood;
-  return {
-    base: r.orderBaseBp,
-    garrison,
-    buildings,
-    worship,
-    faith,
-    squalor,
-    distance,
-    tax,
-    culture,
-    bankruptcy,
-    conquest,
-    petrified,
-    flood,
-    governor,
-    standing,
-    holy,
-    church,
-    wonders,
-    total: Math.max(0, Math.min(20000, raw)),
-  };
+  const total = Math.max(0, Math.min(20000, raw));
+  if (lines)
+    Object.assign(lines, {
+      base: r.orderBaseBp,
+      garrison,
+      buildings,
+      worship,
+      faith,
+      squalor,
+      distance,
+      tax,
+      culture,
+      bankruptcy,
+      conquest,
+      petrified,
+      flood,
+      governor,
+      standing,
+      holy,
+      church,
+      wonders,
+      total,
+    } satisfies OrderBreakdown);
+  return total;
 }
 
 export function majorityReligion(shares: Readonly<Record<string, number>>): string {

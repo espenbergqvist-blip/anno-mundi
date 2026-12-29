@@ -490,3 +490,43 @@ export function buildingEffects(
     'building effects',
   );
 }
+
+/** A place of worship: the faith it serves, and the order it is listed with (basis points). */
+export interface Worship {
+  faith: string;
+  value: number;
+}
+const worshipLists = derivedCache<object, WeakMap<World, readonly Worship[]>>();
+
+/**
+ * The places of worship among a town's buildings that are listed with order, in id order (shared
+ * and frozen). Speed pass 5: remembered like `buildingEffects`; the order of every town is added up
+ * twice a turn, and sorted the town's buildings anew each time only to find these.
+ */
+export function worshipIn(
+  world: World,
+  buildings: SettlementState['buildings'],
+): readonly Worship[] {
+  let byWorld = worshipLists.get(buildings);
+  if (!byWorld) worshipLists.set(buildings, (byWorld = new WeakMap()));
+  return remembered(
+    byWorld,
+    world,
+    () => {
+      const out: Worship[] = [];
+      for (const chain of stableIds(buildings)) {
+        const b = world.buildings[chain];
+        if (b?.category !== 'religion' || !b.requiresReligion) continue;
+        const lv = b.levels[buildings[chain]! - 1];
+        if (!lv) continue;
+        const value = lv.effects.reduce((n, e) => (e.kind === 'orderBp' ? n + e.value : n), 0);
+        if (value !== 0) out.push(Object.freeze({ faith: b.requiresReligion, value }));
+      }
+      return Object.freeze(out);
+    },
+    (a, b) =>
+      a.length === b.length &&
+      a.every((x, i) => x.faith === b[i]!.faith && x.value === b[i]!.value),
+    'places of worship',
+  );
+}

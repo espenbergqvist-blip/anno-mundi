@@ -56,11 +56,12 @@ import {
   garrisonUpkeepYear,
   realmSizeUpkeep,
   grownPopulation,
-  orderBreakdown,
+  orderTotal,
   perTurn,
   revoltChanceBp,
   soldiersInTown,
   townRevoltChanceBp,
+  townSqualorBp,
   riotChanceBp,
   settlementIncomeYear,
   effect,
@@ -473,7 +474,7 @@ export function* resolveTurnSteps(
   // 1. Public order, riots and revolts.
   for (const id of ids) {
     const st = settlements[id]!;
-    st.order = orderBreakdown(world, settlements, factions, id).total;
+    st.order = orderTotal(world, settlements, factions, id);
     st.rioting = false;
     if (st.owner === 'independent') continue;
     const [riot, r1] = rollBp(rng, riotChanceBp(r, st.order));
@@ -969,8 +970,7 @@ export function* resolveTurnSteps(
 
   yield;
   // Order shown to players reflects the new state.
-  for (const id of ids)
-    settlements[id]!.order = orderBreakdown(world, settlements, factions, id).total;
+  for (const id of ids) settlements[id]!.order = orderTotal(world, settlements, factions, id);
 
   yield;
   // 7. Calendar; on a new calendar year, family life (ageing, deaths, marriages, births, succession).
@@ -1001,14 +1001,13 @@ export function* resolveTurnSteps(
       const st = life.settlements[id]!;
       const gov = st.governor ? life.characters[st.governor] : undefined;
       if (gov && gov.deathYear === null && gov.faction === st.owner) {
-        const ob = orderBreakdown(world, life.settlements, life.factions, id);
         const vars = {
           age: year - gov.birthYear,
           'governor.order': st.order,
           'governor.taxRate': st.taxRate,
           'governor.rioting': st.rioting ? 1 : 0,
           'governor.built': st.builtThisYear,
-          'governor.squalor': ob.squalor,
+          'governor.squalor': townSqualorBp(world, st),
           'governor.faithMatch':
             (st.religion[religionOf(world, life, st.owner) ?? ''] ?? 0) >= 5000 ? 1 : 0,
         };
