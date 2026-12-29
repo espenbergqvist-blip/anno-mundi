@@ -6,7 +6,7 @@
 import type { RGB } from './geometry.ts';
 import { place, type P3, type Pen } from './pen.ts';
 import { turnOf, type Family, type Plot, type Pt, type TownPlan } from './townPlan.ts';
-import { named, S } from './surfaces.ts';
+import { blend, named, S } from './surfaces.ts';
 import type { Pal, Style } from './settlements.ts';
 
 export type Ground = (x: number, z: number) => number;
@@ -93,8 +93,10 @@ export function drawHouse(
   }
   const local = place(at, rot);
   // Foundations reach down where the ground falls away.
-  const base = (h: number, wd = w, dp = d, c = wall, top: RGB = c) =>
+  const base = (h: number, wd = w, dp = d, c = wall, top: RGB | null = c) =>
     pen.box([at[0], y - 0.008, at[2]], wd, h + 0.008, dp, rot, c, top, kw);
+  /** Speed pass 5: what lies under a roof is not drawn in a town seen from far away. */
+  const under = pen.far ? null : wall;
   /** Openings on the long sides: a door and a window or two on each floor. */
   const openings = (h: number, floors: number, wd = w, dp = d) => {
     for (const s of pen.plain ? [1] : [1, -1]) {
@@ -134,7 +136,7 @@ export function drawHouse(
     case 'byzantine': {
       const floors = 1 + (u() < o.city * 0.9 ? 1 : 0) + (u() < o.city * 0.45 ? 1 : 0);
       const h = 0.0068 + floors * 0.0072 + u() * 0.002;
-      base(h);
+      base(h, w, d, wall, under);
       openings(h, floors);
       const steep =
         style === 'byzantine' || culture === 'italian' || culture === 'iberian' ? 0.32 : 0.62;
@@ -185,11 +187,11 @@ export function drawHouse(
     case 'norse': {
       const L = w * 1.35;
       const h = 0.0085;
-      base(h, L, d * 0.86);
+      base(h, L, d * 0.86, wall, under);
       pen.gable(roofAt(h), L, d * 0.86, d * 0.56, rot, roof, wall, 0.004, kr);
       if (u() < 0.4) {
         const c = local(L * 0.4, 0, d * 0.95);
-        pen.box(c, 0.012, 0.006, 0.01, rot, wall, wall, kw);
+        pen.box(c, 0.012, 0.006, 0.01, rot, wall, under, kw);
         pen.gable([c[0], c[1] + 0.006, c[2]], 0.012, 0.01, 0.005, rot, roof, wall, 0.0015, kr);
       }
       break;
@@ -202,13 +204,13 @@ export function drawHouse(
       const floors = 1 + (u() < 0.25 + o.city * 0.6 ? 1 : 0) + (u() < o.city * 0.3 ? 1 : 0);
       const h = 0.0066 + floors * 0.0066 + u() * 0.0024;
       if (culture === 'andalusi' && u() < 0.55) {
-        base(h);
+        base(h, w, d, wall, under);
         openings(h, floors);
         pen.gable(roofAt(h), w, d, d * 0.3, rot, roof, wall, 0.002, kr);
         break;
       }
       if (style === 'indian' && o.city < 0.2 && u() < 0.55) {
-        base(0.011);
+        base(0.011, w, d, wall, under);
         pen.gable(roofAt(0.011), w, d, d * 0.5, rot, ROOF_THATCH, wall, 0.004, kr);
         break;
       }
@@ -227,6 +229,11 @@ export function drawHouse(
           CHAR,
           2.2,
         );
+      } else if (pen.far) {
+        // The parapet as a rim round the roof, level with it (speed pass 5).
+        base(h, w, dp, wall, wall);
+        const [a, b, f] = [w / 2 - 0.0016, dp / 2 - 0.0016, h + 0.0006];
+        pen.quad(local(-a, f, b), local(a, f, b), local(a, f, -b), local(-a, f, -b), top, kw);
       } else {
         // A flat roof behind a low parapet.
         base(h, w, dp, wall, top);
@@ -250,7 +257,7 @@ export function drawHouse(
     }
     case 'tibetan': {
       const h = 0.012 + u() * 0.007;
-      base(h, w * 0.94, d * 1.05);
+      base(h, w * 0.94, d * 1.05, wall, under);
       pen.box(
         roofAt(h - 0.0028),
         w * 0.955,
@@ -275,7 +282,7 @@ export function drawHouse(
     }
     case 'dravidian': {
       const h = 0.0105;
-      base(h);
+      base(h, w, d, wall, under);
       openings(h, 1);
       pen.hip(
         roofAt(h),
@@ -291,7 +298,7 @@ export function drawHouse(
     case 'sahel': {
       if (culture === 'yoruba' || (culture === 'central_sudanic' && u() < 0.6)) {
         if (culture === 'yoruba') {
-          base(0.009);
+          base(0.009, w, d, wall, under);
           pen.gable(roofAt(0.009), w, d, d * 0.62, rot, ROOF_THATCH, wall, 0.004, kr);
         } else hut(pen, at, d * 0.52, 0.0095, 0.012, wall, ROOF_THATCH, kw, kr);
         break;
@@ -325,7 +332,7 @@ export function drawHouse(
     case 'amazonian': {
       // Great shared houses, their thatch reaching almost to the ground.
       const L = w * 1.3;
-      base(0.004, L * 0.94, d);
+      base(0.004, L * 0.94, d, wall, under);
       pen.gable(roofAt(0.004), L, d * 1.1, d * 0.85, rot, roof, roof, 0.004, kr);
       break;
     }
@@ -333,21 +340,22 @@ export function drawHouse(
       const r = w * 0.46;
       pen.drum(at, r, r, 0.0085, 10, wall, undefined, kw);
       pen.drum([at[0], y + 0.0085, at[2]], r * 1.03, r * 0.24, 0.0062, 10, roof, DARK, 0.94);
-      pen.quad(
-        local(-0.002, 0, r),
-        local(0.002, 0, r),
-        local(0.002, 0.007, r),
-        local(-0.002, 0.007, r),
-        pal.roof2,
-        0.9,
-      );
+      if (!pen.far)
+        pen.quad(
+          local(-0.002, 0, r),
+          local(0.002, 0, r),
+          local(0.002, 0.007, r),
+          local(-0.002, 0.007, r),
+          pal.roof2,
+          0.9,
+        );
       break;
     }
     case 'chinese':
     case 'japanese': {
       const floors = u() < o.city * 0.3 ? 2 : 1;
       const h = 0.0075 + (floors - 1) * 0.008;
-      base(h);
+      base(h, w, d, wall, under);
       openings(h, floors);
       pen.eaves(
         roofAt(h),
@@ -370,31 +378,31 @@ export function drawHouse(
         [1, 1],
       ] as const)
         pen.box(local(a * w * 0.4, -0.004, b * d * 0.36), 0.0018, post + 0.004, 0.0018, rot, DARK);
-      pen.box([at[0], y + post, at[2]], w, h, d * 0.9, rot, wall, wall, kw);
+      pen.box([at[0], y + post, at[2]], w, h, d * 0.9, rot, wall, under, kw);
       pen.gable(roofAt(post + h), w * 1.04, d, d * 0.92, rot, roof, wall, 0.0045, kr);
       break;
     }
     case 'meso': {
       pen.box([at[0], y - 0.006, at[2]], w * 1.12, 0.009, d * 1.16, rot, pal.stone);
-      pen.box([at[0], y + 0.003, at[2]], w * 0.86, 0.0072, d * 0.78, rot, wall, wall, kw);
+      pen.box([at[0], y + 0.003, at[2]], w * 0.86, 0.0072, d * 0.78, rot, wall, under, kw);
       if (culture === 'central_mexican' && u() < 0.5)
         pen.box([at[0], y + 0.0102, at[2]], w * 0.9, 0.002, d * 0.82, rot, wall, pal.ground, kw);
       else pen.hip(roofAt(0.0102), w * 0.86, d * 0.78, d * 0.66, rot, ROOF_THATCH, 0.003);
       break;
     }
     case 'andes': {
-      base(0.009, w, d * 0.9);
+      base(0.009, w, d * 0.9, wall, under);
       pen.gable(roofAt(0.009), w, d * 0.9, d * 0.74, rot, roof, wall, 0.002, kr);
       break;
     }
     case 'mound': {
-      base(0.0075, w * 0.92, d * 0.9);
+      base(0.0075, w * 0.92, d * 0.9, wall, under);
       pen.hip(roofAt(0.0075), w * 0.92, d * 0.9, d * 0.78, rot, roof, 0.003);
       break;
     }
     case 'polynesian': {
       pen.box([at[0], y - 0.004, at[2]], w * 1.12, 0.0062, d * 1.1, rot, pal.stone);
-      pen.box([at[0], y + 0.0022, at[2]], w * 0.9, 0.005, d * 0.7, rot, DARK, DARK, 0.9);
+      pen.box([at[0], y + 0.0022, at[2]], w * 0.9, 0.005, d * 0.7, rot, DARK, under && DARK, 0.9);
       pen.gable(roofAt(0.0072), w * 0.98, d * 0.8, d * 0.78, rot, roof, roof, 0.004, kr);
       break;
     }
@@ -466,6 +474,11 @@ export function drawGround(pen: Pen, plan: TownPlan, gy: Ground, c: RGB): void {
 export function drawStreets(pen: Pen, plan: TownPlan, gy: Ground, c: RGB, kerb: RGB | null): void {
   pen.foot = NaN;
   for (const s of plan.streets) {
+    if (kerb && pen.far) {
+      // (Speed pass 5: the kerbs are a sixth of its width.)
+      pen.strip(fine(s.pts), s.w * 1.22, gy, 0.0032, blend(c, kerb, 0.17));
+      continue;
+    }
     if (kerb) pen.strip(fine(s.pts), s.w * 1.22, gy, 0.0026, kerb, 0.92);
     pen.strip(fine(s.pts), s.w, gy, 0.0032, c);
   }
@@ -703,7 +716,12 @@ function line(
       c,
       k * 1.06,
     );
-    if (!pen.plain && (kind === 'stone' || kind === 'city' || (kind === 'mud' && level >= 2))) {
+    if (pen.far) {
+      // (No teeth: speed pass 5.)
+    } else if (
+      !pen.plain &&
+      (kind === 'stone' || kind === 'city' || (kind === 'mud' && level >= 2))
+    ) {
       // Battlements along the outer edge.
       const nM = Math.max(2, Math.round(len / 0.0125));
       for (let q = 0; q < nM; q++) {
@@ -855,9 +873,13 @@ function tower(
     return;
   }
   if (style === 'latin' || style === 'slavic' || style === 'norse') {
-    pen.drum(foot, 0.0088, 0.0082, H, 10, c, c);
-    pen.drum([top[0], top[1], top[2]], 0.0094, 0.0094, 0.0026, 10, c, c);
-    if (style === 'slavic' || level >= 4)
+    const roofed = style === 'slavic' || level >= 4;
+    if (pen.far) pen.drum(foot, 0.0088, 0.0086, H + 0.0026, 10, c, roofed ? undefined : c);
+    else {
+      pen.drum(foot, 0.0088, 0.0082, H, 10, c, c);
+      pen.drum([top[0], top[1], top[2]], 0.0094, 0.0094, 0.0026, 10, c, c);
+    }
+    if (roofed)
       pen.drum(
         [top[0], top[1] + 0.0026, top[2]],
         0.0102,
@@ -869,6 +891,7 @@ function tower(
     return;
   }
   pen.box(foot, 0.0155, H, 0.0145, rot, c);
+  if (pen.far) return;
   const p = place(top, rot);
   for (const [a, b] of [
     [-1, -1],
@@ -1009,23 +1032,30 @@ export function drawFields(
       const e = p(x + (a * w) / 2, 0, z + (b * d) / 2);
       if (!ok(e[0], e[2])) return false;
     }
-    pen.drape(
-      q[0],
-      q[2],
-      w,
-      d,
-      rot,
-      gy,
-      lift,
-      c,
-      k,
-      Math.max(2, Math.ceil(w / 0.035)),
-      Math.max(1, Math.ceil(d / 0.035)),
-    );
+    const nz = Math.max(1, Math.ceil(d / 0.035));
+    let nx = Math.max(2, Math.ceil(w / 0.035));
+    // (Speed pass 5: seen from far away it is folded in the middle only where the ground is.)
+    if (pen.far && nx === 2) {
+      const high = (a: number, j: number): number => {
+        const e = p(x + a * w, 0, z + (j / nz - 0.5) * d);
+        return gy(e[0], e[2]);
+      };
+      nx = 1;
+      for (let j = 0; j <= nz; j++)
+        if (Math.abs(high(0, j) - (high(-0.5, j) + high(0.5, j)) / 2) > 0.001) nx = 2;
+    }
+    pen.drape(q[0], q[2], w, d, rot, gy, lift, c, k, nx, nz);
     return true;
   };
+  /**
+   * How light a parcel looks from far away, where its rows are not drawn (speed pass 5): `k` its own,
+   * `row` that of the rows, `t` how much of it they cover.
+   */
+  const furrowed = (k: number, row: number, t: number): number =>
+    pen.far ? k * (1 - t) + row * t : k;
   /** Rows of a crop, as darker lines. */
   const rows = (x: number, z: number, w: number, d: number, c: RGB, n: number, k = 0.86) => {
+    if (pen.far) return;
     for (let i = 0; i < n; i++)
       parcel(x, z + ((i + 0.5) / n - 0.5) * d, w * 0.98, (d / n) * 0.36, c, k, LIFT + 0.0008);
   };
@@ -1044,10 +1074,9 @@ export function drawFields(
         const w = (0.1 + u() * 0.09) * s;
         const c = crops[Math.floor(u() * crops.length)]!;
         const L = (0.8 + u() * 0.22) * s;
-        if (
-          parcel(x + w / 2, 0, w * 0.94, L, c, 0.92 + u() * 0.16) &&
-          (c === F.plough || c === F.green)
-        )
+        const ridged = c === F.plough || c === F.green;
+        const k = furrowed(0.92 + u() * 0.16, 0.84, ridged ? 0.3 : 0);
+        if (parcel(x + w / 2, 0, w * 0.94, L, c, k) && ridged && !pen.far)
           for (let i = 0; i < 3; i++)
             parcel(x + (w * (i + 0.5)) / 3, 0, w * 0.1, L * 0.96, c, 0.84, LIFT + 0.0008);
         x += w;
@@ -1092,7 +1121,15 @@ export function drawFields(
       for (let i = 0; i < 5; i++) {
         const z = (i - 2) * s * 0.2;
         const w = s * (1.15 - Math.abs(i - 2) * 0.16);
-        if (parcel(0, z, w, s * 0.175, i % 2 ? F.green : F.young, 0.9 + u() * 0.2))
+        if (!parcel(0, z, w, s * 0.175, i % 2 ? F.green : F.young, 0.9 + u() * 0.2)) continue;
+        if (pen.far) {
+          // The bank below it, as a line (speed pass 5).
+          const line = [-0.5, -0.25, 0, 0.25, 0.5].map((k): Pt => {
+            const a = p(k * w, 0, z + s * 0.095);
+            return [a[0], a[2]];
+          });
+          pen.strip(line, 0.0046, gy, 0.0036, RAMMED);
+        } else
           for (let k = 0; k < 4; k++) {
             const a = p((k / 4 - 0.375) * w, 0, z + s * 0.095);
             pen.box([a[0], gy(a[0], a[2]) - 0.002, a[2]], w * 0.25, 0.0052, 0.0022, rot, RAMMED);
@@ -1124,8 +1161,9 @@ export function drawFields(
         const x = ((i % 2) - 0.5) * s * 0.62 + (u() - 0.5) * 0.02;
         const z = (Math.floor(i / 2) - 0.5) * s * 0.56 + (u() - 0.5) * 0.02;
         const c = crop[Math.floor(u() * 3)]!;
-        if (parcel(x, z, s * 0.5, s * 0.44, c, 0.9 + u() * 0.2))
-          rows(x, z, s * 0.5, s * 0.44, c, 5, c === F.earth ? 0.84 : 0.8);
+        const row = c === F.earth ? 0.84 : 0.8;
+        if (parcel(x, z, s * 0.5, s * 0.44, c, furrowed(0.9 + u() * 0.2, row, 0.35)))
+          rows(x, z, s * 0.5, s * 0.44, c, 5, row);
       }
       if (kind === 'millet') {
         const q = p(s * 0.42, 0, 0);
@@ -1180,13 +1218,21 @@ export function drawFields(
 
 export function drawBeast(pen: Pen, at: P3, rot: number, c: RGB, k: number): void {
   const p = place(at, rot);
+  if (pen.far) {
+    // (Its back alone, as large as body and head together: speed pass 5.)
+    const [y, z] = [0.0055 * k, 0.0023 * k];
+    const [a, b] = [-0.0042 * k, 0.0054 * k];
+    return pen.quad(p(a, y, z), p(b, y, z), p(b, y, -z), p(a, y, -z), c, 0.95);
+  }
   pen.box(p(0, 0.0022 * k, 0), 0.0075 * k, 0.0036 * k, 0.0034 * k, rot, c);
   pen.box(p(0.0046 * k, 0.0042 * k, 0), 0.0028 * k, 0.0028 * k, 0.0022 * k, rot, c);
 }
 
 export function drawPalm(pen: Pen, at: P3, h: number): void {
-  pen.drum(at, 0.0013, 0.0009, h, 4, TIMBER);
   const c: RGB = TREE;
+  // (From far away one leafy roof, as large as its leaves together: speed pass 5.)
+  if (pen.far) return pen.drum([at[0], at[1] + h * 0.88, at[2]], h * 0.27, 0, h * 0.14, 8, c);
+  pen.drum(at, 0.0013, 0.0009, h, 4, TIMBER);
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * TAU;
     const x = Math.cos(a) * h * 0.42;

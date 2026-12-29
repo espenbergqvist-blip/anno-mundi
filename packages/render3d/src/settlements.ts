@@ -31,6 +31,7 @@ import { riverAt } from './landform.ts';
 import { named, S, slot } from './surfaces.ts';
 import { RADIUS, TOWN_SCALE } from './townSize.ts';
 import { Pen } from './pen.ts';
+import { plainer } from './plainer.ts';
 import { TownPlan } from './townPlan.ts';
 import { landmarksOf, landmarkYears } from './landmarks.ts';
 import { MONUMENT_MODELS, monumentParts } from './monuments/index.ts';
@@ -2298,6 +2299,8 @@ export interface TownSetting {
   roads?: readonly number[] | undefined;
   /** Low graphics (the ground is drawn coarser there). */
   low?: boolean;
+  /** Speed pass 5: as it is seen from far away, the same town of far fewer faces (see plainer.ts). */
+  far?: boolean;
   /** How far from the town the land is at hand, in tiles (all of it, unless said; see landPiece.ts). */
   reach?: number;
 }
@@ -2382,8 +2385,11 @@ export function townShape(
   const thrive = look.prosperity ?? 1;
   const parts: Parts = [];
   const pen = new Pen();
+  const far = setting.far === true;
   pen.plain = setting.low === true;
+  pen.far = far;
   pen.apart = new Pen();
+  pen.apart.mute = far;
   // After a sack (Phase 14a): fresh ruins, fading as the town rebuilds over about eight years.
   const ruin = sackRuin(look.sackedYearsAgo);
   const wallLevel = look.castle ? Math.max(1, look.walls) : look.walls;
@@ -2632,7 +2638,7 @@ export function townShape(
       burnt: ruin > 0 && unit(m.id, i) < ruin * 0.62,
     });
   });
-  drawYards(pen, plan, style, gy);
+  if (!far) drawYards(pen, plan, style, gy);
   // The town's ground: worn earth or paving inside the walls, and its streets, better laid with
   // each level of roads.
   const ground: RGB = ruin > 0 ? scorch(pal.ground, ruin) : worn(pal.ground);
@@ -2678,7 +2684,7 @@ export function townShape(
   }
   // Trees in the gardens and lanes.
   const dryLand = ['islamic', 'persian', 'sahel', 'nubian', 'pueblo', 'steppe'].includes(style);
-  if (style !== 'steppe' && ruin < 0.6)
+  if (!far && style !== 'steppe' && ruin < 0.6)
     drawTrees(
       pen,
       plan,
@@ -2743,10 +2749,12 @@ export function townShape(
     cloth(box(0.0016, 0.024, 0.042), bannerRGB, [px, py + poleH - 0.026, -px * 0.5 + 0.021]),
   );
   const drawn = pen.geometry();
-  if (drawn) parts.push(drawn);
   // The finest things last, so that from far away they can be left undrawn (see `townDetail`).
-  const fine = [...parts.filter((g) => tiny.has(g)), pen.apart.geometry()].filter((g) => !!g);
-  const all = mergeParts([...parts.filter((g) => !tiny.has(g)), ...fine]);
+  const large = parts.filter((g) => !tiny.has(g));
+  const fine = far
+    ? []
+    : [...parts.filter((g) => tiny.has(g)), pen.apart.geometry()].filter((g) => !!g);
+  const all = mergeParts([...(far ? [plainer(large)] : large), drawn, ...fine].filter((g) => !!g));
   // (The merge copied what was drawn.)
   pen.apart.free();
   pen.free();

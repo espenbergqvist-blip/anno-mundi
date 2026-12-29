@@ -202,7 +202,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     load: () => builderOf(townWorkerUrl),
     base: () => landBase(field),
     ground: (x, z) => groundAt(field, x, z),
-    order: ({ town }) => {
+    order: ({ town, far }) => {
       const { id, col, row, color, major, look } = town.obj.userData['marker'] as Marker;
       return {
         mark: {
@@ -219,7 +219,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         },
         x: town.x,
         z: town.z,
-        setting: { year: debugYear ?? year, roads: roadsOf.get(id), low: isLow() },
+        setting: { year: debugYear ?? year, roads: roadsOf.get(id), low: isLow(), far },
         land: cutLand(field, col, row),
       };
     },
@@ -1082,6 +1082,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       tx: cam.tx,
       tz: cam.tz,
       dist: cam.dist,
+      eye: camera.position,
+      points: ppt() * cam.dist,
+      selected: selected === null ? null : markerObjs.get(selected),
       fine: ppt() > 36,
       wrapX,
       timeToBuild,
@@ -1742,6 +1745,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       trees?: boolean;
       shadows?: boolean;
       fog?: boolean;
+      /** Screenshots: all towns whole, or all in the plain form for far away (null: by distance). */
+      towns?: 'whole' | 'plain' | null;
       /** Screenshots: famous buildings as they stood in this year (null: the game's year). */
       year?: number | null;
       /** Screenshots: show every town as sacked this many years ago (null: as they are). */
@@ -1769,6 +1774,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       if (o.water !== undefined) water.mesh.visible = o.water;
       if (o.terrain !== undefined) chunkRoot.visible = o.terrain;
       if (o.trees !== undefined) treesOff = !o.trees;
+      if (o.towns !== undefined) towns.only = o.towns;
       if (o.shadows !== undefined) sun.castShadow = o.shadows;
       if (o.fog === false) {
         terrain.uniforms.uFogOn.value = 0;

@@ -291,7 +291,8 @@ describe('towns on the map', () => {
       start: () => worker as unknown as Worker,
       load: () => Promise.resolve(builder),
       base: () => base,
-      order: ({ town }: TownWish) => orderAt(town.x),
+      // (A plain model is ordered as one a hundredth farther on, to be told from the whole one.)
+      order: ({ town, far }: TownWish) => orderAt(far ? town.x + 0.01 : town.x),
       ready: () => ready++,
       ground: () => ground,
     });
@@ -300,6 +301,10 @@ describe('towns on the map', () => {
     tx: 0,
     tz: 0,
     dist: 30,
+    eye: { x: 0, y: 30, z: 0 },
+    // (Everything is near enough to be seen whole.)
+    points: 1e6,
+    selected: null,
     fine: false,
     wrapX: (a) => a,
     timeToBuild: () => true,
@@ -311,12 +316,14 @@ describe('towns on the map', () => {
     obj.matrixAutoUpdate = false;
     return towns.add(obj, x, 0, 0);
   };
-  /** For which order the model on show was built. */
+  /** For which order the model on show was built (rounded to hundredths). */
   const shown = (t: Town): number | null => {
+    const now = t.obj.children.filter((c) => c.visible);
+    expect(now).toHaveLength(t.obj.children.length ? 1 : 0);
     if (!t.obj.visible) return null;
-    expect(t.obj.children).toHaveLength(1);
-    const mesh = t.obj.children[0]!.children[0] as THREE.Mesh;
-    return (mesh.geometry as THREE.BufferGeometry).getAttribute('position').array[0]!;
+    const mesh = now[0]!.children[0] as THREE.Mesh;
+    const x = (mesh.geometry as THREE.BufferGeometry).getAttribute('position').array[0]!;
+    return Math.round(x * 100) / 100;
   };
   beforeEach(() => {
     ground = 0;
@@ -471,20 +478,135 @@ describe('towns on the map', () => {
     // (A line of great cities; the camera travels along it.)
     const all = upTo(60).map((i) => add(towns, i * 20));
     const big = 200_000;
+    // (The corners are counted by one of the arrays; the others may be short here.)
+    const wave = new Float32Array(big);
+    const city = (o: TownOrder) => ({ ...shape(o.x), wave });
     let most = 0;
     for (let tx = 0; tx <= 1200; tx += 20) {
       const v = view({ tx, dist: 20 });
       for (let i = 0; i < 20; i++) {
         towns.place(all, v);
-        worker.finish(8, (o) => shape(o.x, big));
+        worker.finish(8, city);
       }
       most = Math.max(most, towns.count.standing);
       // What is in view always stands.
       for (const t of all) if (Math.abs(t.x - tx) < 44) expect(shown(t)).toBe(t.x);
     }
+    // (And nothing heaps up while the camera flies on faster than towns are built.)
+    for (let i = 0; i < 400; i++) {
+      towns.place(all, view({ tx: (i * 37) % 1200, dist: 20 }));
+      worker.finish(2, city);
+      most = Math.max(most, towns.count.standing);
+    }
     expect(most * big).toBeGreaterThan(5_000_000);
     expect(most * big).toBeLessThan(6_500_000 + 3 * big);
-    expect(towns.count.standing).toBe(all.filter((t) => t.model).length);
+    expect(towns.count.standing).toBe(all.filter((t) => t.whole).length);
+  });
+
+  /** What a town at the middle of the map looks like where a tile covers so many points. */
+  const seen = (size: number, x: Partial<TownView> = {}) => view({ points: size * 30, ...x });
+  const orders = () => worker.sent.flatMap((s) => ('key' in s ? [s.order.x] : []));
+
+  it('are shown plainer from far away; each model stands in for the other until that is there', () => {
+    const towns = make();
+    const t = add(towns, 0);
+    towns.place([t], seen(10));
+    worker.finish(1);
+    towns.place([t], seen(10));
+    expect([orders(), shown(t)]).toEqual([[0.01], 0.01]);
+    towns.place([t], seen(60));
+    expect([orders(), shown(t), towns.count.waiting]).toEqual([[0.01, 0], 0.01, 1]);
+    worker.finish(1);
+    towns.place([t], seen(60));
+    expect([shown(t), t.obj.children.length]).toEqual([0, 2]);
+    // Back and forth again: both are there, and nothing is built twice.
+    towns.place([t], seen(10));
+    expect(shown(t)).toBe(0.01);
+    towns.place([t], seen(60));
+    expect([shown(t), orders().length, towns.count]).toEqual([0, 2, { waiting: 0, standing: 1 }]);
+  });
+
+  it('change from one model to the other with a margin, so that none flickers at the border', () => {
+    const towns = make();
+    const t = add(towns, 0);
+    for (const far of [10, 60]) {
+      towns.place([t], seen(far));
+      worker.finish(1);
+      towns.place([t], seen(far));
+    }
+    const plain = (size: number) => {
+      towns.place([t], seen(size));
+      return shown(t) === 0.01;
+    };
+    let away = 60;
+    while (!plain(away)) away -= 0.25;
+    let back = away;
+    while (plain(back)) back += 0.25;
+    expect(back).toBeGreaterThan(away * 1.1);
+    // Between the two it stays what it is, however the camera sways.
+    const between = Array.from({ length: 20 }, (_, k) => (k * 7) % 20).map(
+      (k) => away + 0.25 + ((back - away - 0.5) * k) / 19,
+    );
+    for (const start of [away, back]) {
+      const was = plain(start);
+      expect(was).toBe(start === away);
+      for (const size of between) expect(plain(size)).toBe(was);
+    }
+  });
+
+  it('are always whole when selected, and as they are told for screenshots', () => {
+    const towns = make();
+    const [a, b] = [0, 1].map((x) => add(towns, x)) as [Town, Town];
+    towns.place([a, b], seen(5, { selected: b }));
+    expect(orders()).toEqual([0.01, 1]);
+    towns.only = 'whole';
+    towns.place([a, b], seen(5));
+    towns.only = 'plain';
+    towns.place([a, b], seen(500));
+    // (The plain one of the first is still on order.)
+    expect(orders().slice(2)).toEqual([0, 1.01]);
+  });
+
+  it('never show a model of an earlier look when there is one of the present', () => {
+    const towns = make();
+    const t = add(towns, 0);
+    for (const far of [10, 60]) {
+      towns.place([t], seen(far));
+      worker.finish(1);
+      towns.place([t], seen(far));
+    }
+    towns.renew(t);
+    towns.place([t], seen(60));
+    expect(shown(t)).toBe(0);
+    worker.finish(1, () => shape(70));
+    towns.place([t], seen(60));
+    // (The plain one was of the earlier look: it is gone.)
+    expect([shown(t), t.obj.children.length, t.plain]).toEqual([70, 1, null]);
+    towns.place([t], seen(10));
+    expect([shown(t), towns.count.waiting]).toEqual([70, 1]);
+    worker.finish(1, () => shape(71));
+    towns.place([t], seen(10));
+    expect([shown(t), t.obj.children.length]).toEqual([71, 2]);
+    // In another year both are of use, or neither.
+    const { look } = t;
+    towns.yearIs([t], 1200);
+    expect(t.look).toBe(look);
+  });
+
+  it('let go first of the models that are not shown at their distance', () => {
+    const towns = make();
+    const all = upTo(20).map((x) => add(towns, x / 10));
+    for (const size of [60, 5])
+      for (let i = 0; i < 40; i++) {
+        towns.place(all, seen(size));
+        worker.finish(8, (o) => shape(o.x, 200_000));
+      }
+    expect(towns.count).toEqual({ waiting: 0, standing: 20 });
+    expect(all.every((t) => t.plain)).toBe(true);
+    const whole = all.map((t) => t.whole !== null);
+    expect(whole.filter(Boolean).length).toBeLessThan(10);
+    // (Those of the nearest are kept the longest.)
+    expect(whole).toEqual([...whole].sort((a, b) => Number(b) - Number(a)));
   });
 
   it('are ended with the map', () => {
