@@ -149,4 +149,20 @@ export default tseslint.config(
       ],
     },
   },
+  // Playwright takes the promise of an async condition itself for "true" and does not wait at all
+  // (found on 29 December 2026: a test ran on too early and failed now and then).
+  {
+    files: ['tests/**/*.ts', 'tools/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.property.name='waitForFunction'] > ArrowFunctionExpression[async=true]",
+          message:
+            'waitForFunction does not wait for a promise. Use expect.poll with page.evaluate.',
+        },
+      ],
+    },
+  },
 );

@@ -20,10 +20,7 @@ test('plays offline after one visit, and has what installing needs', async ({ pa
 
   // The service worker has stored the game and controls the page.
   await page.waitForFunction(
-    async () => {
-      const reg = await navigator.serviceWorker.ready;
-      return reg.active?.state === 'activated' && navigator.serviceWorker.controller !== null;
-    },
+    () => navigator.serviceWorker.controller?.state === 'activated',
     undefined,
     { timeout: 60_000 },
   );
