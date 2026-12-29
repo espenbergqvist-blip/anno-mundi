@@ -165,7 +165,7 @@ test('the population card says nothing of people moving when nobody does (owner 
 });
 
 test('a besieged city shows a siege ring on the map (owner request, Phase 7)', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {

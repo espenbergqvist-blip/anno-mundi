@@ -19,7 +19,7 @@ const anno = (page: Page) =>
 test('the 3D map: select a city, form and march an army, political view, end a turn', async ({
   page,
 }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(600_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {

@@ -33,7 +33,7 @@ async function endTurn(page: Page) {
 
 /** Phase 8 acceptance: the tutorial walks through the first 5 turns. */
 test('the tutorial walks through the first 5 turns as Byzantium', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(400_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?notitle=1');

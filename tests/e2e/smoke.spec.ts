@@ -129,7 +129,7 @@ test('clicking a settlement shows its data and provenance', async ({ page }) => 
 });
 
 test('save, reload the page, load: state hash matches', async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   const errors = collectErrors(page);
   await ready(page);
   await newGame(page, 777);

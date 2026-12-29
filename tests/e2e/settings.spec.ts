@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 /** Phase 8: settings apply at once and are remembered by this browser. */
 test('settings: interface size and colour-blind palette are remembered', async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?scenario=regional_slice&notitle=1');

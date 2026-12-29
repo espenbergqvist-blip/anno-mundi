@@ -16,9 +16,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  # Speed pass 4 (December 2026): the quick checks, the unit tests, the build and the browser tests
+  # run side by side; before, the first three waited for each other.
+  checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -32,11 +34,33 @@ jobs:
         run: npm run typecheck
       - name: Validate data and baked map
         run: npm run validate-data
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - name: Unit, property and determinism tests (with coverage)
         run: npm run coverage
         env:
           # Coverage instrumentation slows code several times; timing tests widen their limits.
           COVERAGE_RUN: '1'
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - name: Build and size budget
         run: npm run build
         env:
@@ -48,16 +72,16 @@ jobs:
         with:
           path: dist
 
-  # Browser tests run beside the unit tests, split over two machines, so a push stays within the
-  # time limit as the suite grows (Phase 12b: 43 tests took over 25 minutes on one machine).
+  # Browser tests, shared over ten machines by their measured lengths (tools/e2e-share.ts): the
+  # longest single test (20 hot-seat turns) sets the pace. Speed pass 4: two machines took 25
+  # minutes. Machines cost nothing for a public repository.
   e2e:
     runs-on: ubuntu-latest
-    # 40 minutes: the hot-seat test (20 turns of three realms) alone takes about 6 minutes there.
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        share: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -69,18 +93,18 @@ jobs:
         run: npm run build
       - name: Install browser for smoke test
         run: npx playwright install --with-deps chromium
-      - name: Browser smoke test (part ${{ matrix.shard }} of 2)
-        run: npm run e2e -- --shard=${{ matrix.shard }}/2
+      - name: Browser smoke test (part ${{ matrix.share }} of 10)
+        run: npx tsx tools/e2e-share.ts ${{ matrix.share }}/10
       - name: Keep the smoke-test report when it fails
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report-${{ matrix.shard }}
+          name: playwright-report-${{ matrix.share }}
           path: playwright-report
           retention-days: 14
 
   deploy:
-    needs: [test, e2e]
+    needs: [checks, test, build, e2e]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10

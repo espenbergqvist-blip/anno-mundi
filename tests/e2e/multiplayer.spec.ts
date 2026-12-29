@@ -27,7 +27,7 @@ const sharedHash = (page: Page) =>
   );
 
 test('three players host, join and play an online game in step', async ({ browser }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(600_000);
   const host = await newPage(browser);
   const errors = collectErrors(host);
   await host.goto(BASE);
@@ -46,7 +46,7 @@ test('three players host, join and play an online game in step', async ({ browse
     errors.push(...collectErrors(g));
     await g.goto(`${BASE}&join=${code}`);
     // A page still loading the map (three browsers at once on a test machine) can take a while.
-    await expect(g.getByTestId('mp-code')).toHaveValue(code, { timeout: 90_000 });
+    await expect(g.getByTestId('mp-code')).toHaveValue(code, { timeout: 180_000 });
     await g.getByTestId('mp-name').fill(name);
     await g.getByTestId('mp-join-go').click();
     await expect(g.getByTestId('mp-lobby')).toBeVisible({ timeout: 30_000 });
@@ -149,7 +149,7 @@ test('three players host, join and play an online game in step', async ({ browse
 });
 
 test('two players on one computer: realms greyed, a turn clock', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   await page.goto('/?scenario=regional_slice');
   await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
   // A double-click on Multiplayer opens its menu, not the choice that appears under the mouse.

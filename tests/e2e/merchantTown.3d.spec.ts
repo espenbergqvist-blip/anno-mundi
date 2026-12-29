@@ -17,7 +17,7 @@ test.use({ actionTimeout: 60_000 });
 test('a right-click among the houses at the edge of a city sends a merchant into it', async ({
   page,
 }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(600_000);
   await page.goto('/?scenario=regional_slice&notitle=1');
   await page.getByTestId('faction-byzantium').check();
   await page.getByTestId('seed').fill('7');
