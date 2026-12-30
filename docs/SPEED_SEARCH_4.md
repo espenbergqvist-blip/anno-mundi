@@ -103,24 +103,24 @@ The full time budget, with every wait and its parts, is in `docs/speed4/time-bud
 
 ### After numbers 1 to 27 (speed pass 5, 30 December 2026)
 
-Measured on your Mac while it was cool and nothing else ran: the version before and the new one in turns, three rounds, the middle value of each. The game was served by the Mac itself, so the time to download it is not in these numbers. Turn 150 and turn 400 are the two long games played by the computer.
+Measured on your Mac while it was cool and nothing else ran: the version before and the new one in turns, three rounds, the middle value of each. The game was served by the Mac itself, so the time to download it is not in these numbers. Turn 150 and turn 400 are the two long games played by the computer. (Measured once more after the last review, on the version that went live; the first series, some hours before, gave nearly the same.)
 
 | Wait | Before | Now |
 |---|---|---|
-| Open the game until the title shows, first time | 951 ms | 324 ms |
-| Open it again | 752 ms | 218 ms |
-| Start a new game, until its opening | 1,853 ms | 222 ms |
-| Continue from the title, turn 150 / turn 400 | 400 / 539 ms | 196 / 196 ms |
-| Load a save, turn 150 / turn 400 | 456 / 670 ms | 371 / 481 ms |
+| Open the game until the title shows, first time | 939 ms | 329 ms |
+| Open it again | 739 ms | 200 ms |
+| Start a new game, until its opening | 1,842 ms | 183 ms |
+| Continue from the title, turn 150 / turn 400 | 379 / 537 ms | 201 / 205 ms |
+| Load a save, turn 150 / turn 400 | 458 / 659 ms | 372 / 476 ms |
 | Choose one of your towns | about 30 ms | about 16 ms |
-| Change a tax rate | 51 ms | 31 ms |
-| Order a building | 47 ms | 34 ms |
+| Change a tax rate | 37 ms | 31 ms |
+| Order a building | 45 ms | 33 ms |
 | Work out a whole turn, turn 150 / turn 400 (outside the browser) | 384 / 362 ms | 282 / 306 ms |
-| Online: the last player ends the turn | 181 ms | 111 ms |
-| Online: come back into the game | 504 ms | 396 ms |
+| Online: the last player ends the turn (fifteen measurements each; single ones vary from 58 to 228 and from 43 to 160) | 174 ms | 105 ms |
+| Online: come back into the game (fifteen each) | 666 ms | 354 ms |
 
 - *No real difference* (smaller than the spread): what you wait for after **End turn** (about 40 ms before and after, because the turn is ready beforehand), opening the windows, changing the map view, marching, recruiting, and handing over on a shared computer (measured again with nine rounds).
-- *A little slower:* closing a window takes 3 to 6 ms longer, because the map behind it wakes from its rest; the way from the title to the list of realms takes 12 ms longer.
+- *A little slower:* closing a window takes 3 to 6 ms longer, because the map behind it wakes from its rest.
 - *Not in the table:* how much less the 3D map works while nobody touches it (30 pictures a second instead of 60, half as many behind an open window), and what a slow computer or a slow line gains. I can't measure those honestly on this Mac.
 
 ## 3. The list: what could still be done

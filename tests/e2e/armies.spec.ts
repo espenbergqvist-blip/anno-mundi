@@ -31,6 +31,32 @@ async function settlementPos(page: Page, id: string) {
     .then((h) => h.jsonValue());
 }
 
+/** Keeps marching on Sredets, turn after turn, until the attack window opens. */
+async function marchOnSredets(page: Page) {
+  const dialog = page.getByTestId('battle-dialog');
+  for (let turn = 0; turn < 8 && !(await dialog.isVisible()); turn++) {
+    const before = await page.getByTestId('turn').textContent();
+    // (On a slow machine the window may open only now, in front of the button.)
+    const opened = await page
+      .getByTestId('end-turn')
+      .click({ timeout: 10_000 })
+      .then(() => false)
+      .catch(() => dialog.isVisible());
+    if (opened) break;
+    await expect(page.getByTestId('turn')).not.toHaveText(before ?? '');
+    // A realm event may ask a question meanwhile, over the town; leave it for later.
+    await page.waitForTimeout(800);
+    const later = page.getByRole('button', { name: 'Decide later' });
+    if (await later.isVisible()) await later.click();
+    const sp = await settlementPos(page, 'sredets');
+    await page.mouse.click(sp!.x, sp!.y, { button: 'right' });
+    await page.waitForTimeout(1500);
+  }
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('Attack Sredets');
+  return dialog;
+}
+
 test('at war with Bulgaria: form an army, march, and storm a settlement', async ({ page }) => {
   test.setTimeout(180_000);
   const errors: string[] = [];
@@ -62,22 +88,7 @@ test('at war with Bulgaria: form an army, march, and storm a settlement', async 
   await page.mouse.click(west.x, west.y, { button: 'right' });
   await expect(panel).not.toContainText('100%');
 
-  // Keep marching on Sredets until the attack window opens.
-  const dialog = page.getByTestId('battle-dialog');
-  for (let turn = 0; turn < 8 && !(await dialog.isVisible()); turn++) {
-    const before = await page.getByTestId('turn').textContent();
-    await page.getByTestId('end-turn').click();
-    await expect(page.getByTestId('turn')).not.toHaveText(before ?? '');
-    // A realm event may ask a question meanwhile, over the town; leave it for later.
-    await page.waitForTimeout(800);
-    const later = page.getByRole('button', { name: 'Decide later' });
-    if (await later.isVisible()) await later.click();
-    const sp = await settlementPos(page, 'sredets');
-    await page.mouse.click(sp!.x, sp!.y, { button: 'right' });
-    await page.waitForTimeout(1500);
-  }
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('Attack Sredets');
+  const dialog = await marchOnSredets(page);
   // Phase 17b (N5): the walls need siege works first. Besiege, then storm once they are built.
   // Owner request (23 December 2026): an hourglass with the turns left; its card explains.
   const mark = page.getByTestId('battle-dialog').getByTestId('storm-mark');
@@ -195,22 +206,7 @@ test('a besieged city shows a siege ring on the map (owner request, Phase 7)', a
   await page.mouse.click(west.x, west.y, { button: 'right' });
   await expect(panel).not.toContainText('100%');
 
-  // Keep marching on Sredets until the attack window opens.
-  const dialog = page.getByTestId('battle-dialog');
-  for (let turn = 0; turn < 8 && !(await dialog.isVisible()); turn++) {
-    const before = await page.getByTestId('turn').textContent();
-    await page.getByTestId('end-turn').click();
-    await expect(page.getByTestId('turn')).not.toHaveText(before ?? '');
-    // A realm event may ask a question meanwhile, over the town; leave it for later.
-    await page.waitForTimeout(800);
-    const later = page.getByRole('button', { name: 'Decide later' });
-    if (await later.isVisible()) await later.click();
-    const sp = await settlementPos(page, 'sredets');
-    await page.mouse.click(sp!.x, sp!.y, { button: 'right' });
-    await page.waitForTimeout(1500);
-  }
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('Attack Sredets');
+  const dialog = await marchOnSredets(page);
   await page.getByText('Besiege (starve them out)').first().click();
   // Owner report (Phase 17b): with no fight to preview, both sides still list their troops.
   await expect(dialog.locator('section').first()).not.toContainText('No troops.');
