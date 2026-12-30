@@ -1640,10 +1640,11 @@ async function buildMapView3D(
     const lifeT = calm?.matches ? 40 : now / 1000;
     swayTime.value = lifeT;
     smokeTime.value = lifeT;
-    if (marches.active) {
+    if (marches.active || marches.dusty) {
+      // (What the last march has stirred up settles by itself: nothing else has to be placed for it.)
+      if (marches.active) dirty = true;
       marches.update(now / 1000, smokeScale.value);
       marches.group.position.x = Math.round((cam.tx - cols / 2) / cols) * cols;
-      dirty = true;
     }
     if (settling.covered) atmosphere.finish(now);
     atmosphere.update(
