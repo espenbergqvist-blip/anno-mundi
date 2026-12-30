@@ -37,6 +37,11 @@ export const FormArmySchema = z
     path: z.array(z.number().int().min(0)).min(1).max(PATH_MAX).optional(),
     /** With `path`: it ends in an own town, whose garrison they join (as for `MoveArmy`). */
     garrison: z.boolean().optional(),
+    /**
+     * What stood at those places when the order was given. If the garrison has changed since (a turn
+     * was worked out meanwhile), others are not sent off in their stead: the order is refused.
+     */
+    seen: z.array(z.object({ unit: Id, men: z.number().int().min(0) }).strict()).optional(),
   })
   .strict();
 export const MoveArmySchema = z
@@ -154,6 +159,15 @@ export function validateArmyCommand(
     if (!st) return 'unknown settlement';
     if (st.owner !== cmd.factionId) return `${cmd.factionId} does not hold ${cmd.settlementId}`;
     if (
+      cmd.seen &&
+      (cmd.seen.length !== cmd.units.length ||
+        cmd.seen.some((was, k) => {
+          const g = st.garrison[cmd.units[k]!];
+          return g?.unit !== was.unit || g.men !== was.men;
+        }))
+    )
+      return 'the garrison has changed meanwhile: highlight the troops again';
+    if (
       new Set(cmd.units).size !== cmd.units.length ||
       cmd.units.some((i) => i >= st.garrison.length)
     )
@@ -163,10 +177,10 @@ export function validateArmyCommand(
     if (cmd.path) {
       if (cmd.units.length > world.army.maxUnits)
         return `an army holds at most ${world.army.maxUnits} units`;
-      return (
-        wayProblem(world, state, { ...cmd, path: cmd.path }, tile) ??
-        (marchOut(world, state, cmd, cmd.path) ? null : 'the troops cannot leave the town that way')
-      );
+      const wrong = wayProblem(world, state, { ...cmd, path: cmd.path }, tile);
+      if (wrong) return wrong;
+      const out = marchOut(world, state, cmd, cmd.path);
+      return typeof out === 'string' ? out : null;
     }
     if (cmd.garrison) return 'the troops need a way to that garrison';
     const { armyAt } = occupancyOf(world, state);
@@ -440,10 +454,30 @@ function takeFromGarrison(
   };
 }
 
+/** Why troops could not take even the first step out of their town. */
+function whyTheyStay(
+  world: World,
+  state: GameState,
+  faction: string,
+  step: number,
+  stop: MoveOutcome['stop'],
+): string {
+  if (stop === 'contact') return 'an enemy is in the way';
+  // (Only a step that joins an army: any other may always be taken with a full turn's movement.)
+  if (stop === 'movement') return 'the way to that army is too hard for these troops';
+  const other = occupancyOf(world, state).armyAt.get(step);
+  if (other !== undefined)
+    return state.armies[other]!.owner === faction
+      ? `the army there has no room for them: an army holds at most ${world.army.maxUnits} units`
+      : 'an army of another faction stands there';
+  if (!landOpen(world, state, faction, step)) return 'the land there is closed to your troops';
+  return 'the troops cannot leave the town that way';
+}
+
 /**
  * Owner request (30 December 2026): troops of a garrison march out along `path` at once. They never
- * stand on the town's square, so an army that is there does not matter. Null if they cannot take
- * even the first step: then they stay in the garrison.
+ * stand on the town's square, so an army that is there does not matter. If they cannot take even
+ * the first step they stay in the garrison, and the reason is handed back.
  */
 function marchOut(
   world: World,
@@ -451,10 +485,10 @@ function marchOut(
   cmd: Extract<ArmyCommand, { type: 'FormArmy' }>,
   path: readonly number[],
   batch?: CommandBatch,
-): GameState | null {
+): GameState | string {
   const { army, left } = takeFromGarrison(world, state, cmd);
   const target = cmd.garrison ? settlementAtTile(world, path[path.length - 1]!) : null;
-  const out = moveArmy(
+  const { state: out, stop } = moveArmy(
     world,
     {
       ...state,
@@ -464,8 +498,10 @@ function marchOut(
     army.id,
     path,
     target ? { ...army, garrisonAt: target } : army,
-  ).state;
-  return out.armies[army.id]?.tile === army.tile ? null : out;
+  );
+  return out.armies[army.id]?.tile === army.tile
+    ? whyTheyStay(world, state, cmd.factionId, path[0]!, stop)
+    : out;
 }
 
 /** Where a sailing army comes ashore: inside an own port, or on a free land tile next to an enemy one. */
@@ -536,7 +572,11 @@ export function applyArmyCommand(
     case 'DeclareWar':
       return startWar(state, cmd.factionId, cmd.target);
     case 'FormArmy': {
-      if (cmd.path) return marchOut(world, state, cmd, cmd.path, batch)!;
+      if (cmd.path) {
+        const out = marchOut(world, state, cmd, cmd.path, batch);
+        // (Validated already: the troops can leave.)
+        return typeof out === 'string' ? state : out;
+      }
       const { army, left } = takeFromGarrison(world, state, cmd);
       const { armyAt } = occupancyOf(world, state);
       const here = armyAt.get(army.tile);

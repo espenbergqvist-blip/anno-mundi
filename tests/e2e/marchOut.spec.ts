@@ -213,3 +213,53 @@ test('an enemy at the gates is attacked from the garrison, or not after all', as
   await expect(garrison(page)).toHaveCount(5);
   expect(errors).toEqual([]);
 });
+
+test('troops stay highlighted over a turn, and no stray click sets a rally point', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const NEAR = 'thessaloniki';
+  const save = prepared((s) => {
+    const st = s.settlements[NEAR]!;
+    const { garrison } = s.settlements[TOWN]!;
+    const settlements = { ...s.settlements, [NEAR]: { ...st, garrison: garrison.slice(0, 4) } };
+    return { ...s, settlements };
+  });
+  const errors = await open(page, save);
+  const at = await town(page);
+  await page.mouse.click(at.x, at.y);
+  await expect(garrison(page)).toHaveCount(25);
+  // A unit finishes its training as the turn ends: the two that are highlighted are still meant.
+  await page.getByTestId('recruit-bc_thematic_levy').click();
+  await expect(page.getByTestId('training-row')).toBeVisible();
+  await page.getByTestId('garrison-0').click();
+  await page.getByTestId('garrison-2').click();
+  await page.getByTestId('end-turn').click();
+  await expect(page.getByTestId('turn')).toContainText('Turn 1');
+  await expect(garrison(page)).toHaveCount(26);
+  await expect(highlighted(page)).toHaveCount(2);
+  await expect(page.getByTestId('garrison-2')).toHaveAttribute('aria-pressed', 'true');
+
+  // Into a town near by they are gone at once, and nobody is seen going: another click there, however
+  // late, sets no rally point. (Elsewhere it does.)
+  const place = (id: string) =>
+    page.evaluate((x) => (window as unknown as { __anno: Anno }).__anno.screenPositionOf(x)!, id);
+  // (From the outliner: the map shows the town then.)
+  await page.getByRole('button', { name: /^Thessaloniki/ }).click();
+  await expect(page.getByTestId('settlement-panel')).toContainText('Thessaloniki');
+  await expect.poll(() => garrison(page).count()).toBeLessThan(10);
+  const there = await garrison(page).count(); // (one may have deserted in that turn)
+  await page.getByTestId('garrison-0').click();
+  await expect.poll(async () => Math.round((await place(NEAR)).x)).toBe(640);
+  const to = await place('berroia');
+  await page.mouse.click(to.x, to.y, { button: 'right' });
+  await expect(garrison(page)).toHaveCount(there - 1);
+  await page.waitForTimeout(1_000);
+  await page.mouse.click(to.x, to.y, { button: 'right' });
+  await page.waitForTimeout(700);
+  await expect(page.getByTestId('rally')).toContainText('stay in the garrison');
+  await page.mouse.move(to.x, to.y - 90, { steps: 3 });
+  await page.mouse.click(to.x, to.y - 90, { button: 'right' });
+  await expect(page.getByTestId('rally')).toContainText('New troops march to near');
+  expect(errors).toEqual([]);
+});

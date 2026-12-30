@@ -629,6 +629,7 @@
   "fleet.board.full": "That fleet already carries an army.",
   "fleet.board.small": "That fleet has too few ships for this army.",
   "fleet.board.noRoute": "The army cannot reach the shore beside that fleet.",
+  "fleet.boarded": "The troops are aboard the fleet.",
   "fleet.board.later": "The army is marching to the fleet. Right-click the fleet again when it arrives to board.",
   "handover.title": "Next player",
   "handover.pass": "Pass the computer to player {n}: {name}. The previous player's view is hidden.",

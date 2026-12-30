@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   AgentIcon,
   BuildingIcon,
@@ -10,7 +10,7 @@ import {
 import type { EconomyActions } from './EconomyTabs.tsx';
 import { agentKindLabel, faithSource, orderLabel, siegeFoodText, t } from './i18n.ts';
 import { MoveTo } from './Military.tsx';
-import { pickMany, togglePick, type PickedTroops } from './picks.ts';
+import { pickedAt, pickedStill, pickMany, togglePick, type PickedTroops } from './picks.ts';
 import { useWatched, type Watched } from './steady.ts';
 import { StormBadge } from './StormBadge.tsx';
 import { UnitIcon, unitKind } from './UnitIcon.tsx';
@@ -76,11 +76,23 @@ export function SettlementPanel({ s, econ: e, actions, picks, onClose }: Settlem
   const pick = useWatched(picks);
   const picked = pick?.town === s.id ? pick.units : NOBODY;
   const setPicked = (units: readonly number[]) =>
-    picks.set(units.length ? { town: s.id, units } : null);
-  // The highlighted are known by their places in the garrison: when it changes, and when the
-  // window closes, nobody is highlighted any more.
-  const garrisonKey = e?.garrison.map((g) => `${g.unit}:${g.men}`).join() ?? '';
-  useLayoutEffect(() => picks.set(null), [picks, garrisonKey]);
+    picks.set(pickedAt(s.id, units, e?.garrison ?? []));
+  // The highlighted are known by their places in the garrison. When it changes (a unit has finished
+  // its training, say) they stay highlighted, as long as they are still there; when the window
+  // closes or shows another town, nobody is.
+  const garrison = e?.id === s.id ? e.garrison : undefined;
+  const garrisonKey = garrison?.map((g) => `${g.unit}:${g.men}`).join() ?? '';
+  const before = useRef(garrison);
+  useLayoutEffect(() => {
+    const was = before.current;
+    before.current = garrison;
+    const p = picks.get();
+    if (!p) return;
+    const here = p.town === s.id && was && garrison;
+    const still = here ? pickedStill(p, was, garrison) : null;
+    picks.set(still);
+    if (here && !still) actions.onTroopsGone?.();
+  }, [picks, garrisonKey, s.id]);
   useEffect(() => () => picks.set(null), [picks]);
   const [demolishChain, setDemolish] = useState<string | null>(null);
   const mine = !!e?.isMine;
@@ -737,7 +749,8 @@ export function SettlementPanel({ s, econ: e, actions, picks, onClose }: Settlem
               </div>
               {marching && targets.length > 0 && (
                 // Only for the keyboard: it shows itself when it has the focus (key "March").
-                <div className={styles.keyOnly}>
+                // (Safari gives a clicked button no focus, but what holds it, if that can have it.)
+                <div className={styles.keyOnly} tabIndex={-1}>
                   <MoveTo targets={targets} onMove={(id) => actions.onMarchTo?.(id)} />
                 </div>
               )}

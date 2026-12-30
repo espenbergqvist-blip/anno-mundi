@@ -472,7 +472,9 @@ function noteTrails(
     note(id, home, end);
     if (trails[id]) {
       setOut[id] = home;
-      const troops = marcher({ town: sent.settlementId, units: sent.units }, before);
+      const { garrison } = before.settlements[sent.settlementId]!;
+      const seen = sent.units.map((i) => garrison[i]!);
+      const troops = marcher({ town: sent.settlementId, units: sent.units, seen }, before);
       if (!after.armies[id] && troops) ghosts[id] = { ...troops, id, tile: end };
     }
   }
@@ -1607,6 +1609,8 @@ function rallyView(id: string) {
 export interface Troops {
   town: string;
   units: readonly number[];
+  /** What the player saw at those places. */
+  seen: readonly { unit: string; men: number }[];
 }
 
 /**
@@ -1617,7 +1621,11 @@ function marcher(who: string | Troops, s: GameState = game()): ArmyState | null 
   if (typeof who === 'string') return s.armies[who] ?? null;
   const st = s.settlements[who.town];
   const tile = world.settlementTile[who.town];
-  const units = who.units.map((i) => st?.garrison[i]);
+  const units = who.units.map((i, k) => {
+    const g = st?.garrison[i];
+    // (The garrison may have changed since: they are nobody then, not others in their stead.)
+    return g?.unit === who.seen[k]?.unit && g?.men === who.seen[k]?.men ? g : undefined;
+  });
   if (!st || tile === undefined || !units.length || units.some((u) => !u)) return null;
   return {
     id: '',
@@ -1815,6 +1823,7 @@ function battlePreview(o: BattleOrder) {
         factionId: me,
         settlementId: o.from.town,
         units: [...o.from.units],
+        seen: [...o.from.seen],
       },
     ]);
     if (formed.events.some((e) => e.type === 'CommandRejected')) return null;

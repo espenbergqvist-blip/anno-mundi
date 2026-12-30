@@ -52,6 +52,7 @@
     "map.3d.spec.ts › the 3D map: select a city, march its troops out, end a turn, an agent walks": 48,
     "marchOut.spec.ts › an enemy at the gates is attacked from the garrison, or not after all": 20,
     "marchOut.spec.ts › highlighted troops march with a right-click, twenty at most, and board a fleet": 26,
+    "marchOut.spec.ts › troops stay highlighted over a turn, and no stray click sets a rally point": 24,
     "merchantTown.3d.spec.ts › a right-click among the houses at the edge of a city sends a merchant into it": 78,
     "multiplayer.spec.ts › a guest whose map is not there when the host begins waits behind the loading picture": 41,
     "multiplayer.spec.ts › three players answer one holy war, each for their own realm": 55,

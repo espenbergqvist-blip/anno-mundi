@@ -18,6 +18,8 @@ export interface EconomyActions {
    */
   onMarchTo?: ((settlementId: string) => void) | undefined;
   onMarchTargets?: (() => { id: string; name: string }[]) | undefined;
+  /** Highlighted troops have gone from the garrison, so that nobody is highlighted any more. */
+  onTroopsGone?: (() => void) | undefined;
   onSally?: (() => void) | undefined;
   /** Phase 4. */
   onGovernor?: ((characterId: string | null) => void) | undefined;

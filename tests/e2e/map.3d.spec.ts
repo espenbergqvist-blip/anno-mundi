@@ -48,26 +48,42 @@ test('the 3D map: select a city, march its troops out, end a turn, an agent walk
   const errors = await start(page);
 
   // Select Constantinople by clicking it on the map.
-  await expect(async () => {
-    await page.evaluate(() => {
-      const a = (window as unknown as { __anno: Hooks }).__anno;
-      a.view.centerOn(830, 123, 40);
-    });
-    await page.waitForTimeout(600);
-    const p = await page.evaluate(() =>
-      (window as unknown as { __anno: Hooks }).__anno.screenPositionOf('constantinople'),
-    );
-    await page.mouse.click(p!.x, p!.y);
-    await expect(page.getByTestId('settlement-panel')).toContainText('Constantinople', {
-      timeout: 3000,
-    });
-  }).toPass({ timeout: 60_000 });
-
-  // Troops of the garrison march west with a right-click: straight out, without a button.
+  const openTown = () =>
+    expect(async () => {
+      await page.evaluate(() => {
+        const a = (window as unknown as { __anno: Hooks }).__anno;
+        a.view.centerOn(830, 123, 40);
+      });
+      await page.waitForTimeout(600);
+      const p = await page.evaluate(() =>
+        (window as unknown as { __anno: Hooks }).__anno.screenPositionOf('constantinople'),
+      );
+      await page.mouse.click(p!.x, p!.y);
+      await expect(page.getByTestId('settlement-panel')).toContainText('Constantinople', {
+        timeout: 3000,
+      });
+    }).toPass({ timeout: 60_000 });
+  await openTown();
   const panel = page.getByTestId('settlement-panel');
   await panel.getByTestId('recruit-agent-merchant').click(); // (sent on its way next turn)
-  await panel.getByTestId('garrison-0').click();
+
+  // Troops of the garrison, sent to the houses at the edge of their own town: they join the army
+  // that stands there. (Those houses stand on the next square.)
   const army = page.getByTestId('army-panel');
+  await panel.getByTestId('garrison-0').click();
+  const [middle, next] = await page.evaluate(() => {
+    const a = (window as unknown as { __anno: Hooks }).__anno;
+    return [a.screenPositionOf('constantinople')!, a.screenPositionOfTile(834, 123)] as const;
+  });
+  await page.mouse.click(middle.x + 0.72 * (next.x - middle.x), next.y, { button: 'right' });
+  await expect(page.getByTestId('status')).toContainText('have joined the army in Constantinople');
+  await expect(army).toContainText('100%');
+  await page.keyboard.press('Escape');
+  await expect(army).toHaveCount(0);
+
+  // Sent west with a right-click they march straight out, without a button.
+  await openTown();
+  await panel.getByTestId('garrison-0').click();
   const west = await page.evaluate(() =>
     (window as unknown as { __anno: Hooks }).__anno.screenPositionOfTile(822, 120),
   );

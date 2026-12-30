@@ -384,19 +384,72 @@ describe('rivers, merging and garrisons', () => {
 
     it('stays in the garrison when it cannot take the first step, or the order is wrong', () => {
       const foe = town([{ id: 'foe', owner: 'beta', tile: T(101) }], [warKey('alpha', 'beta')]);
-      for (const [s, cmd, why] of [
-        [foe, out([0], [T(101), T(102)]), 'the troops cannot leave the town that way'],
+      const other = town([{ id: 'other', owner: 'beta', tile: T(101) }]);
+      const levy = { unit: 'lw_levy', men: 150, exp: 0 };
+      const full = town([
+        { id: 'full', tile: T(101), units: Array.from({ length: 20 }, () => levy) },
+      ]);
+      // The square beside the town belongs to another realm, with whom there is peace.
+      const region = world.map!.region.slice();
+      region[T(101)] = world.map!.regionSettlement.indexOf('dd');
+      const shut: World = { ...world, map: { ...world.map!, region } };
+      // Troops so slow that one step is more than a turn. They may take it, but not to join an army.
+      const points = world.army.movementPoints.map(() => 100);
+      const slow: World = { ...world, army: { ...world.army, movementPoints: points } };
+      const near = town([{ id: 'near', tile: T(101) }]);
+      expect(applyCommands(slow, town(), [out([0], [T(101)])]).events[0]!.type).toBe('MarchedOut');
+      for (const [s, cmd, why, w = world] of [
+        [foe, out([0], [T(101), T(102)]), 'an enemy is in the way'],
+        [other, out([0], [T(101), T(102)]), 'an army of another faction stands there'],
+        [
+          full,
+          out([0], [T(101)]),
+          'the army there has no room for them: an army holds at most 20 units',
+        ],
+        [town(), out([0], [T(101)]), 'the land there is closed to your troops', shut],
+        [near, out([0], [T(101)]), 'the way to that army is too hard for these troops', slow],
+        [town(), out([0], [T(100, SETTLEMENT_ROW + 1)]), null],
         [town(), out([0], [T(103)]), 'the path is not continuous'],
         [town(), out([0], [T(101)], true), 'only an own town can take the army into its garrison'],
         [town(), out([7], [T(101)]), 'no such garrison units'],
         [town(), out([1, 1], [T(101)]), 'no such garrison units'],
-      ] as const) {
-        const r = applyCommands(world, s, [cmd]);
+      ] as [GameState, Command, string | null, World?][]) {
+        const r = applyCommands(w, s, [cmd]);
+        if (!why) {
+          expect(r.events.map((e) => e.type)).toEqual(['MarchedOut']);
+          continue;
+        }
         expect(r.events).toEqual([
           { type: 'CommandRejected', commandType: 'FormArmy', reason: why },
         ]);
         expect(r.state.armies).toEqual(s.armies);
         expect(r.state.settlements['aa']!.garrison).toHaveLength(3);
+      }
+    });
+
+    it('sends off the troops that were meant, or nobody', () => {
+      const s = town();
+      const knights = { unit: 'lw_knights', men: 60 };
+      const order = (seen: { unit: string; men: number }[], path?: number[]): Command => ({
+        type: 'FormArmy',
+        factionId: 'alpha',
+        settlementId: 'aa',
+        units: [1],
+        seen,
+        ...(path ? { path } : {}),
+      });
+      for (const path of [undefined, [T(101)]]) {
+        const ok = applyCommands(world, s, [order([knights], path)]);
+        expect(ok.state.settlements['aa']!.garrison.map((g) => g.men)).toEqual([150, 90]);
+        // (The unit before them has deserted, or they have lost men, since the order was given.)
+        for (const seen of [[{ unit: 'lw_levy', men: 90 }], [{ ...knights, men: 80 }], []])
+          expect(applyCommands(world, s, [order(seen, path)]).events).toEqual([
+            {
+              type: 'CommandRejected',
+              commandType: 'FormArmy',
+              reason: 'the garrison has changed meanwhile: highlight the troops again',
+            },
+          ]);
       }
     });
 

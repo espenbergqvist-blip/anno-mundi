@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pickMany, togglePick } from './picks.ts';
+import { pickedAt, pickedStill, pickMany, togglePick } from './picks.ts';
 
 describe('the troops highlighted in a garrison', () => {
   it('are kept in the garrison’s order, and a second click lets go', () => {
@@ -26,5 +26,33 @@ describe('the troops highlighted in a garrison', () => {
     expect(pickMany([0, 1, 30], 35, 3)).toEqual([]);
     expect(pickMany([0, 1], 2, 20)).toEqual([]);
     expect(pickMany([], 0, 20)).toEqual([]);
+  });
+
+  it('stay highlighted while the garrison changes, as long as they are still there', () => {
+    const [levy, knights, guard] = [
+      { unit: 'levy', men: 150 },
+      { unit: 'knights', men: 60 },
+      { unit: 'levy', men: 90 },
+    ];
+    const before = [levy, knights, guard];
+    const picked = pickedAt('york', [1, 2], before)!;
+    expect(picked).toEqual({ town: 'york', units: [1, 2], seen: [knights, guard] });
+    // A unit has finished its training, and the weak one has new men: the same two.
+    const stronger = { unit: 'levy', men: 120 };
+    expect(pickedStill(picked, before, [levy, knights, stronger, levy])).toEqual({
+      town: 'york',
+      units: [1, 2],
+      seen: [knights, stronger],
+    });
+    // One before them has gone: others stand at their places now.
+    expect(pickedStill(picked, before, [knights, guard])).toBeNull();
+    expect(pickedStill(picked, before, [knights, guard, levy])).toBeNull();
+    // One behind them has gone: they are where they were.
+    const front = pickedAt('york', [0], before)!;
+    expect(pickedStill(front, before, [levy, knights])).toEqual(front);
+    // (Of the same kind, but not the same men.)
+    expect(pickedStill(front, before, [guard])).toBeNull();
+    expect(pickedAt('york', [], before)).toBeNull();
+    expect(pickedAt('york', [3], before)).toBeNull();
   });
 });

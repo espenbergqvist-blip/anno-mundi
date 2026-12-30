@@ -603,7 +603,13 @@ describe('a laptop in an online game (speed pass 5)', () => {
 /** Owner request (30 December 2026): highlighted troops of a garrison march with a right-click. */
 describe('troops still in a garrison', () => {
   const TOWN = 'constantinople';
-  const troops = { town: TOWN, units: [0, 2] };
+  const units = [0, 2];
+  /** Two units of the town, as the player sees them. */
+  const troopsOf = (s: GameState) => {
+    const { garrison } = s.settlements[TOWN]!;
+    const seen = units.map((i) => ({ unit: garrison[i]!.unit, men: garrison[i]!.men }));
+    return { town: TOWN, units, seen };
+  };
   const cols = () => world.map!.cols;
   const at = (tile: number) => ({ col: tile % cols(), row: Math.floor(tile / cols()) });
   const home = () => world.settlementTile[TOWN]!;
@@ -624,7 +630,7 @@ describe('troops still in a garrison', () => {
     type: 'FormArmy',
     factionId: ME,
     settlementId: TOWN,
-    units: [...troops.units],
+    units,
     ...(path ? { path } : {}),
   });
   /** A land square two west of the town, and an enemy army on the one beside it. */
@@ -641,6 +647,7 @@ describe('troops still in a garrison', () => {
     const foe = Object.values(s.armies).find((a) => a.owner === 'bulgaria')!;
     const goals = [home() - 9 - 3 * cols(), home() - 40, foe.tile, fleet.tile, home()].map(at);
     const attack = (armyId: string) => ({ kind: 'army', armyId, targetArmyId: foe.id }) as const;
+    const troops = troopsOf(s);
     const asked = async (who: string | typeof troops) => ({
       routes: await Promise.all(goals.map((g) => worker.planRoute(who, g.col, g.row))),
       board: await worker.boardPlan(who, at(fleet.tile).col, at(fleet.tile).row),
@@ -664,9 +671,11 @@ describe('troops still in a garrison', () => {
     expect(await worker.armyInTown(TOWN)).toBe(id);
     expect(await asked(id)).toEqual(planned);
     expect((await worker.settlementDetail(TOWN))!.armyHere).toBe(2);
-    // Places in the garrison that are not there (any more) are nobody.
-    expect(await worker.planRoute({ town: TOWN, units: [99] }, 822, 120)).toBeNull();
-    expect(await worker.boardPlan({ town: TOWN, units: [] }, 822, 120)).toBeNull();
+    // Places in the garrison that are not there (any more) are nobody, and others are not meant.
+    expect(await worker.planRoute({ ...troops, units: [99] }, 822, 120)).toBeNull();
+    const fewer = troops.seen.map((u) => ({ ...u, men: u.men - 1 }));
+    expect(await worker.planRoute({ ...troops, seen: fewer }, 822, 120)).toBeNull();
+    expect(await worker.boardPlan({ town: TOWN, units: [], seen: [] }, 822, 120)).toBeNull();
   }, 60_000);
 
   it('go aboard from the shore beside the fleet while an army stands in the town', async () => {
@@ -674,7 +683,7 @@ describe('troops still in a garrison', () => {
     const fleet = Object.values(s.fleets).find((f) => f.owner === ME)!;
     const { col, row } = at(fleet.tile);
     expect(await worker.armyInTown(TOWN)).not.toBeNull();
-    const plan = (await worker.boardPlan(troops, col, row))!;
+    const plan = (await worker.boardPlan(troopsOf(s), col, row))!;
     if (plan.kind !== 'board') throw new Error(plan.reason);
     expect(plan.movePath.length).toBeGreaterThan(0);
     expect(plan.shore).not.toEqual(at(home()));
@@ -689,7 +698,7 @@ describe('troops still in a garrison', () => {
   it('walk out of their town, once, also when they join another army', async () => {
     const s = await open();
     const goal = at(home() - 5);
-    const plan = (await worker.planRoute(troops, goal.col, goal.row))!;
+    const plan = (await worker.planRoute(troopsOf(s), goal.col, goal.row))!;
     if (plan.blocked !== null) throw new Error(plan.blocked);
     const first = await worker.command(form(plan.movePath));
     const id = `army_${s.meta.nextArmyId}`;
