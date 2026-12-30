@@ -105,7 +105,10 @@ function smoothstep(a: number, b: number, x: number): number {
 export function isWebGL2Available(): boolean {
   try {
     const c = document.createElement('canvas');
-    return !!c.getContext('webgl2');
+    const gl = c.getContext('webgl2');
+    // (Its place on the graphics chip is given back: a browser has few, and takes the oldest away.)
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return !!gl;
   } catch {
     return false;
   }
@@ -750,6 +753,8 @@ async function buildMapView3D(
     camera.updateProjectionMatrix();
     setSharpness();
     dirty = true;
+    // (The canvas is empty now: the next refresh is not one to be left out.)
+    rhythm.call();
   }
   /** Gives the image the size that goes with its sharpness. */
   function setSharpness(): void {
@@ -1135,11 +1140,12 @@ async function buildMapView3D(
     });
   }
   // If the browser takes the graphics chip away (a sleeping laptop), towns are made afresh after.
-  renderer.domElement.addEventListener('webglcontextlost', () => {
+  const onLost = () => {
     for (const [, o] of markerObjs) towns.drop(o);
     dirty = true;
-  });
-  renderer.domElement.addEventListener('webglcontextrestored', () => rhythm.call());
+  };
+  canvas.addEventListener('webglcontextlost', onLost);
+  canvas.addEventListener('webglcontextrestored', () => rhythm.call());
   /** Shows famous buildings as they stood in the year now shown. */
   function restage(before: number): void {
     const now = debugYear ?? year;
@@ -1428,6 +1434,13 @@ async function buildMapView3D(
   }
 
   // ---- minimap ----
+  const minimapDown = (e: PointerEvent) => {
+    if (!minimap) return;
+    const r = minimap.getBoundingClientRect();
+    cam.tx = ((e.clientX - r.left) / r.width) * cols;
+    cam.tz = ((e.clientY - r.top) / r.height) * rows;
+    updateCamera();
+  };
   function drawMinimap(): void {
     if (!minimap) return;
     const ctx = minimap.getContext('2d');
@@ -2422,14 +2435,9 @@ async function buildMapView3D(
       updateCamera();
     },
     attachMinimap(c) {
+      minimap?.removeEventListener('pointerdown', minimapDown);
       minimap = c;
-      if (!c) return;
-      c.addEventListener('pointerdown', (e) => {
-        const r = c.getBoundingClientRect();
-        cam.tx = ((e.clientX - r.left) / r.width) * cols;
-        cam.tz = ((e.clientY - r.top) / r.height) * rows;
-        updateCamera();
-      });
+      c?.addEventListener('pointerdown', minimapDown);
     },
     setSnow(levels: SnowLevels) {
       snowNow = { north: levels.north, south: levels.south };
@@ -2572,8 +2580,14 @@ async function buildMapView3D(
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
+      // Speed pass 5: the small map stays on the page and held on to this one, which kept its memory
+      // and its place on the graphics chip for good (as shapes that all maps share still would).
+      minimap?.removeEventListener('pointerdown', minimapDown);
+      minimap = null;
+      canvas.removeEventListener('webglcontextlost', onLost);
       post.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       canvas.remove();
       labelLayer.remove();
     },
