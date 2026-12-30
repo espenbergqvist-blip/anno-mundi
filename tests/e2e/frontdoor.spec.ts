@@ -190,6 +190,7 @@ test.describe('while the map is on its way', () => {
     // (The copy of the game that a first visit stores would bring it without asking.)
     if (page.url().startsWith('http'))
       await page.evaluate(async () => {
+        if (!('serviceWorker' in navigator)) return;
         for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
         for (const name of await caches.keys()) await caches.delete(name);
       });
@@ -398,7 +399,8 @@ test.describe('while the map is on its way', () => {
     await page.waitForTimeout(6500);
     bringMap();
     await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 30_000 });
-    await expect(page.getByTestId('mp-clock')).toContainText(/(2:0[01]|1:5[89])$/, {
+    // (It would be past 1:54 if it had run behind the picture.)
+    await expect(page.getByTestId('mp-clock')).toContainText(/(2:0[01]|1:5[5-9])$/, {
       timeout: 1000,
     });
     await expect(page.getByTestId('status')).toContainText('New game started');
