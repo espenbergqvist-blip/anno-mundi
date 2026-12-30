@@ -21,6 +21,7 @@ import {
   beastGrid,
   defaultCameraKey,
   drawMinimapBase,
+  HeldKeys,
   knownField,
   pacer,
   paintUnknown,
@@ -877,7 +878,7 @@ async function buildMapView3D(
     mode: 'pan' | 'orbit';
     ground: THREE.Vector3 | null;
   } | null = null;
-  const keys = new Set<string>();
+  const keys = new HeldKeys();
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointerdown', (e) => {
     canvas.focus();
@@ -968,6 +969,8 @@ async function buildMapView3D(
     const tgt = e.target as HTMLElement | null;
     if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'SELECT' || tgt.tagName === 'TEXTAREA'))
       return;
+    // (Shortcuts of the browser. But AltGr, which some keyboards need for "[", counts as Ctrl and Alt.)
+    if (e.metaKey || (e.ctrlKey && !e.altKey)) return;
     const k = cameraKey(e);
     if (k === 'zoomIn') {
       cam.dist = Math.max(MIN_DIST, cam.dist / 1.25);
@@ -978,14 +981,11 @@ async function buildMapView3D(
     } else if (k) {
       if (flight?.locked) return;
       cancelFlight();
-      keys.add(k);
+      keys.down(e, k);
       if (e.key.startsWith('Arrow') || e.key.startsWith('Page')) e.preventDefault();
     }
   };
-  const onKeyUp = (e: KeyboardEvent) => {
-    const k = cameraKey(e);
-    if (k) keys.delete(k);
-  };
+  const onKeyUp = (e: KeyboardEvent) => keys.up(e);
   // A key let go while another window is in front is never heard of: the map would run on for good.
   const onBlur = () => keys.clear();
   window.addEventListener('keydown', onKeyDown);
