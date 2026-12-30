@@ -384,7 +384,10 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         await breathe();
       }
   } catch (e) {
+    chart.destroy();
     app.destroy(true, { children: true });
+    // (Pixi keeps a list of all pictures made from a canvas: they would stay as long as the page.)
+    for (const t of textures.values()) t.destroy(true);
     throw e;
   }
   const settling = new Settling();
