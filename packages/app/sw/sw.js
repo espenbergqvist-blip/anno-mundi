@@ -15,20 +15,57 @@ const RUNTIME = 'anno-runtime';
 /** Files with a content hash in their name never change. */
 const hashed = (url) => /\/assets\//.test(url);
 
+/** The page itself, under both its addresses. */
+const isPage = (url) => url === './' || url === './index.html';
+
+/**
+ * Whether a page belongs to this version: every file it names is in the list. The site's delivery
+ * network keeps copies for some minutes, each file for itself, and may hand out the page of the
+ * version before beside this new sw.js. Speed pass 5: that page was stored all the same, and as the
+ * files it names were neither stored nor on the site any more, the game never opened again.
+ */
+function isOwnPage(html) {
+  const full = (url) => new URL(url, self.location).href;
+  const listed = new Set(SHELL.map(full));
+  const named = html.match(/[^"'\s]*assets\/[^"'\s?#]+/g) ?? [];
+  return named.length > 0 && named.every((url) => listed.has(full(url)));
+}
+
 /**
  * Stores every file of this version. What an earlier version already stored under the same name is
- * taken from there, so an update downloads only what changed.
+ * taken from there, so an update downloads only what changed. When it fails, the version before
+ * stays, and the browser tries again at the next visit, with what has been fetched so far.
  */
 async function store() {
   const cache = await caches.open(CACHE);
-  await Promise.all(
-    SHELL.map(async (u) => {
-      const had = hashed(u) && (await caches.match(u, { ignoreVary: true }));
-      const res = had || (await fetch(new Request(u, hashed(u) ? {} : { cache: 'reload' })));
-      if (!res.ok) throw new Error(`${u}: ${res.status}`);
-      await cache.put(u, res);
-    }),
-  );
+  // (The same commit built again uses the same store, and that may be the one that runs.)
+  const whole = await cache.match('./index.html', { ignoreVary: true });
+  const stop = new AbortController();
+  let noRoom = null;
+  const keep = async (u) => {
+    const had = hashed(u) && (await caches.match(u, { ignoreVary: true }));
+    const how = { cache: hashed(u) ? 'default' : 'reload', signal: stop.signal };
+    const res = had || (await fetch(new Request(u, how)));
+    if (!res.ok) throw new Error(`${u}: ${res.status}`);
+    if (isPage(u) && !isOwnPage(await res.clone().text()))
+      throw new Error(`${u}: the page of another version`);
+    await cache.put(u, res).catch((e) => {
+      if (e?.name === 'QuotaExceededError') {
+        noRoom = e;
+        stop.abort();
+      }
+      throw e;
+    });
+  };
+  // The page comes last: a store that has it is whole.
+  for (const files of [SHELL.filter((u) => !isPage(u)), SHELL.filter(isPage)]) {
+    const ends = await Promise.allSettled(files.map(keep));
+    const failed = ends.find((end) => end.status === 'rejected');
+    if (!failed) continue;
+    // Without room for the rest, what is stored so far would only take it from the saves.
+    if (noRoom && !whole) await caches.delete(CACHE);
+    throw noRoom ?? failed.reason;
+  }
 }
 
 self.addEventListener('install', (event) => {
