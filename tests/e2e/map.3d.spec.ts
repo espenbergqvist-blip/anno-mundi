@@ -227,3 +227,64 @@ test('the 3D map: political view, trade routes, cinematics, graphics levels, the
   await expect.poll(() => anno(page)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test.describe('in a tab that plays on while a new version takes the place of its own', () => {
+  test.use({ viewport: { width: 1280, height: 720 } });
+
+  /** Speed pass 5: the next 3D map had no towns, and the last one kept its memory for good. */
+  test('the 3D map comes back with its towns, and nothing is left of the one before', async ({
+    page,
+  }) => {
+    test.setTimeout(600_000);
+    // Every place on the graphics chip that the page is given, as long as it is held.
+    type Places = { places: WeakRef<WebGL2RenderingContext>[] };
+    await page.addInitScript(() => {
+      // (There the worker that stores the game has let go of this version's files; here there is none.)
+      delete (Navigator.prototype as { serviceWorker?: unknown }).serviceWorker;
+      const w = window as unknown as Places;
+      w.places = [];
+      const get = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'getContext')!
+        .value as (this: HTMLCanvasElement, ...a: unknown[]) => unknown;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...a: unknown[]) {
+        const had = w.places.length && w.places.some((p) => p.deref()?.canvas === this);
+        const c = get.apply(this, a);
+        if (c && a[0] === 'webgl2' && !had) w.places.push(new WeakRef(c as WebGL2RenderingContext));
+        return c;
+      } as typeof HTMLCanvasElement.prototype.getContext;
+    });
+    const errors = await start(page);
+    /** The towns round Constantinople on the 3D map (the 2D map cannot be asked). */
+    const towns = () =>
+      page.evaluate(() => {
+        const { view } = (window as unknown as { __anno: Hooks }).__anno;
+        view.centerOn(830, 123, 40);
+        const n = 'debugTowns' in view ? (view.debugTowns as () => Record<string, number>)() : {};
+        return { waiting: n['waiting'] ?? -1, some: (n['standing'] ?? 0) > 0 };
+      });
+    const all = { waiting: 0, some: true };
+    await expect.poll(towns, { timeout: 120_000 }).toEqual(all);
+    await page.route('**/assets/townWorker-*', (r) => r.fulfill({ status: 404 }));
+    for (let i = 0; i < 2; i++)
+      for (const [kind, wanted] of [
+        ['2d', { waiting: -1, some: false }],
+        ['3d', all],
+      ] as const) {
+        await page.getByTestId('settings-button').click();
+        await page.getByTestId('set-map').selectOption(kind);
+        await page.getByTestId('settings-done').click();
+        await expect.poll(towns, { timeout: 120_000 }).toEqual(wanted);
+      }
+    const cdp = await page.context().newCDPSession(page);
+    const places = async () => {
+      await cdp.send('HeapProfiler.collectGarbage');
+      return await page.evaluate(() =>
+        (window as unknown as Places).places
+          .map((p) => p.deref())
+          .filter((c) => c && !c.isContextLost())
+          .map((c) => (c!.canvas as HTMLCanvasElement).isConnected),
+      );
+    };
+    await expect.poll(places, { timeout: 30_000 }).toEqual([true]);
+    expect(errors).toEqual([]);
+  });
+});
