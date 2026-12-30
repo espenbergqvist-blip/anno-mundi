@@ -303,6 +303,28 @@ test.describe('while the map is on its way', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the tutorial by its address keeps the kind of map that the address asks for', async ({
+    page,
+  }) => {
+    // (The address is tidied when the tutorial starts, and the map is set up in the same moment.)
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'anno-mundi.settings',
+        JSON.stringify({ scrollPct: 100, uiPct: 100, colourBlind: false, pacing: 2, map: '3d' }),
+      ),
+    );
+    await page.goto('/?scenario=regional_slice&tutorial=1&map=2d');
+    await expect(page.getByTestId('tutorial')).toContainText('turn 1 of 5', { timeout: 30_000 });
+    await expect(page.locator('.mapHost[data-map]')).toBeVisible({ timeout: 90_000 });
+    // (Only the 3D map can say whether it is on a flight.)
+    const flat = () =>
+      page.evaluate(
+        () => !('flying' in (window as unknown as { __anno: { view: object } }).__anno.view),
+      );
+    expect(await flat()).toBe(true);
+    await expect(page).toHaveURL(/\?scenario=regional_slice$/);
+  });
+
   test('the quickest click on the tutorial gets the tutorial’s own game', async ({ page }) => {
     // Pressed in the very moment in which it comes into the page.
     await page.addInitScript(() => {

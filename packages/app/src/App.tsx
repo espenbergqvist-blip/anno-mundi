@@ -1779,9 +1779,10 @@ export function App({
   useLayoutEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('tutorial') !== null) {
-      history.replaceState(null, '', `?scenario=${scenario.id}`);
       void behindPicture(async () => {
         await startGame(TUTORIAL_SEED, 2, TUTORIAL_FACTION);
+        // (Not before: the map is set up after this effect, and reads the address too.)
+        history.replaceState(null, '', `?scenario=${scenario.id}`);
         setDialog(null);
         setTutorial(TUTORIAL_START);
       });
