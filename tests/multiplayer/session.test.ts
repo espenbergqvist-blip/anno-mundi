@@ -44,8 +44,12 @@ const players = [
 ];
 /** A game that has a turn and nothing else. */
 function game(turn = 7) {
-  const g = { turn, slow: Promise.resolve() as Promise<unknown> };
-  const table = () => ({ turn: g.turn, orders: 0, players });
+  const g = { turn, slow: Promise.resolve() as Promise<unknown>, fallen: [] as number[] };
+  const table = () => ({
+    turn: g.turn,
+    orders: 0,
+    players: players.map((p, i) => (g.fallen.includes(i) ? { ...p, factionId: null } : p)),
+  });
   const engine: Engine<{ ok: true }, null> = {
     newGame: async () => {},
     command: async () => ({ ok: true }),
@@ -235,6 +239,33 @@ describe('a host', () => {
       l.from(from, { k: 'at', turn, start: `h${turn}`, orders: 0, given: '' });
     return { ...l, g, clock, notices, session, hello, at };
   }
+
+  it('gives a player who comes back to watchers only the time of a whole turn', async () => {
+    const h = host();
+    h.g.fallen = [0, 2];
+    await h.session.resume();
+    // The time runs out, but nobody is here who still plays.
+    const limit = options.turnLimitSec * 1000;
+    await h.clock.advance(1.5 * limit);
+    h.hello('g2', 2);
+    h.at('g2', 7);
+    await tick();
+    expect(h.g.turn).toBe(7);
+    h.hello('g1', 1);
+    h.at('g1', 7);
+    await tick();
+    expect(h.g.turn).toBe(7);
+    expect(h.session.status().msLeft).toBe(limit);
+    // Then it ends in good time, as ever.
+    for (let ms = 0; ms < limit; ms += LIFE.ask) {
+      expect(h.g.turn).toBe(7);
+      for (const g of ['g1', 'g2']) h.from(g, { k: 'pong' });
+      await h.clock.advance(LIFE.ask);
+    }
+    await tick();
+    expect(h.g.turn).toBe(8);
+    h.session.close();
+  });
 
   it('says that a continued game has begun before it sends it', async () => {
     const h = host(false);

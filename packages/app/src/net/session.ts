@@ -628,6 +628,8 @@ export class HostSession<C extends { ok: boolean }, R> {
   private asked: { conn: string; parts: Parts; rounds: number } | null = null;
   /** The lines whose games do not go on from this one, or never came: they are sent this one. */
   private readonly inVain = new Set<string>();
+  /** The time of this turn ran out while nobody was here who still plays (see `live`). */
+  private late = false;
 
   constructor(o: HostOptions<C, R>) {
     this.o = { ...o };
@@ -1004,6 +1006,7 @@ export class HostSession<C extends { ok: boolean }, R> {
 
   private beginTurn(): void {
     if (this.closed) return;
+    this.late = false;
     if (this.timer !== null) this.o.clock.cancel(this.timer);
     this.timer = null;
     const limit = this.options.turnLimitSec;
@@ -1015,12 +1018,19 @@ export class HostSession<C extends { ok: boolean }, R> {
   /** Time is up: every player still giving orders ends their turn with the orders given so far. */
   timeUp(): void {
     if (this.phase !== 'playing') return;
+    // (The turn does not end now, and not at once either when one who still plays is back: their
+    // time begins anew.)
+    if (!this.live) {
+      this.late = true;
+      return;
+    }
     for (const s of this.seats) s.endedTurn = Math.max(s.endedTurn, this.turnNo);
     this.afterChange();
   }
 
   private afterChange(): void {
     if (!this.ready || this.closed) return;
+    if (this.late && this.live) return this.beginTurn();
     const st = this.status();
     this.o.hooks.status?.(st);
     this.broadcast({ k: 'status', status: st });
@@ -1032,11 +1042,17 @@ export class HostSession<C extends { ok: boolean }, R> {
   private maybeResolve(): void {
     if (!this.ready || this.closed || this.phase !== 'playing' || this.resolving) return;
     const done = this.seats.every((s) => this.hasEnded(s) || s.conn === null);
-    // A game in which every player's realm has fallen stays where it is. So does one that only
-    // players watch whose realms have fallen (speed pass 5): the turns would run on by themselves,
-    // one after another, and those who still play would come back to a game played without them.
-    const live = this.seats.some((s) => s.realm !== null && s.conn !== null);
-    if (done && live && !this.present().some((s) => s.behind > 0)) void this.resolve();
+    if (done && this.live && !this.present().some((s) => s.behind > 0)) void this.resolve();
+  }
+
+  /**
+   * Somebody is here whose realm still stands. A game in which every player's realm has fallen
+   * stays where it is. So does one that only players watch whose realms have fallen (speed pass 5):
+   * the turns would run on by themselves, one after another, and those who still play would come
+   * back to a game played without them.
+   */
+  private get live(): boolean {
+    return this.seats.some((s) => s.realm !== null && s.conn !== null);
   }
 
   private async resolve(): Promise<void> {
