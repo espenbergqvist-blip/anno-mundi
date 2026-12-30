@@ -94,6 +94,7 @@
     "tooltips.spec.ts › a building card closes when the pointer leaves, also after clicking to build": 26,
     "tooltips.spec.ts › town order explains its parts, a part opens its glossary card, and cards nest": 24,
     "tutorial.spec.ts › the tutorial walks through the first 5 turns as Byzantium": 44,
+    "tutorial.spec.ts › the tutorial’s card stays in a save of the tutorial, and goes with another game": 14,
     "uisize.spec.ts › the interface is usable at 200%": 50,
     "uisize.spec.ts › the interface is usable at 75%": 48,
     "update.spec.ts › \"Reload now\" in one tab leaves the game in another one alone": 114,

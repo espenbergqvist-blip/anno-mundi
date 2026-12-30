@@ -616,11 +616,14 @@ function switchScenario(id: string, opts: { resume?: string } = {}): void {
   if (opts.resume !== undefined) q.set('resume', opts.resume);
   // Phase 11: a scenario chosen in the New game window reopens that window, not the title.
   else q.set('notitle', '1');
-  leaving = true;
-  window.location.search = q.toString();
+  leaveFor(q.toString());
 }
 /** The page is on its way to the other scenario. */
 let leaving = false;
+function leaveFor(address: string): void {
+  leaving = true;
+  window.location.search = address;
+}
 
 /** 3D map (Phase 10): what a settlement looks like, from its people's culture and its data. */
 const lookCache = new Map<string, SettlementLook>();
@@ -3417,6 +3420,8 @@ export function App({
       setGame(r.view);
       lastTurn.current = null;
       forgetGame();
+      // (The tutorial's card goes on in a save of the tutorial, not in another game.)
+      if (r.view.seed !== TUTORIAL_SEED) setTutorial(null);
       setHandover(null);
       setEndSeen(false);
       setSelected(null);
@@ -4153,7 +4158,7 @@ export function App({
 
   const startTutorial = useCallback(() => {
     if (scenario.id !== TUTORIAL_SCENARIO) {
-      window.location.search = `scenario=${TUTORIAL_SCENARIO}&tutorial=1`;
+      leaveFor(`scenario=${TUTORIAL_SCENARIO}&tutorial=1`);
       return;
     }
     setDialog(null);

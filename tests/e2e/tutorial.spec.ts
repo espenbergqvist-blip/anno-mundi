@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { startGame } from './startGame.ts';
 
 type Hooks = {
   centerOn(id: string): void;
@@ -111,4 +112,33 @@ test('the tutorial walks through the first 5 turns as Byzantium', async ({ page 
   await page.getByTestId('tut-finish').click();
   await expect(card).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test('the tutorial’s card stays in a save of the tutorial, and goes with another game', async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  await page.goto('/?scenario=regional_slice&notitle=1');
+  await startGame(page);
+  const save = async (name: string) => {
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.getByTestId('save-name').fill(name);
+    await page.getByTestId('save-confirm').click();
+    await expect(page.getByTestId('save-name')).toHaveCount(0);
+  };
+  const load = async (name: string) => {
+    await page.getByRole('button', { name: 'Load' }).click();
+    await page.getByTestId(`load-${name}`).click();
+    await expect(page.getByTestId('status')).toContainText(`Loaded “${name}”`, { timeout: 30_000 });
+  };
+  await save('another');
+  await page.getByRole('button', { name: 'New game' }).click();
+  await page.getByTestId('start-tutorial').click();
+  const card = page.getByTestId('tutorial');
+  await expect(card).toContainText('turn 1 of 5', { timeout: 30_000 });
+  await save('lesson');
+  await load('lesson');
+  await expect(card).toContainText('turn 1 of 5');
+  await load('another');
+  await expect(card).toHaveCount(0);
 });
