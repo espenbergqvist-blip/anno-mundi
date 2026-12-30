@@ -149,7 +149,8 @@ export function Tile({
   /** 0–1: how far along a build or recruitment is (drawn as green fill from the bottom). */
   progress?: number;
   dim?: boolean;
-  selected?: boolean;
+  /** Highlighted or not, for a tile that can be (else left out). */
+  selected?: boolean | undefined;
   title: string;
   onClick?: (() => void) | undefined;
   testId?: string;
@@ -270,6 +271,7 @@ export function Tile({
         className={cls}
         title={info ? undefined : title}
         aria-label={title}
+        aria-pressed={selected}
         onClick={onClick}
         data-testid={testId}
       >

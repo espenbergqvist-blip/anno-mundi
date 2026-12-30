@@ -1080,6 +1080,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   }
   // Phase 17a (M3): where each army was last drawn, and the glides under way.
   const armyAt = new Map<string, { col: number; row: number }>();
+  /** Troops whose walk out of their town has been shown, as long as the game still tells of it. */
+  const walkedOut = new Set<string>();
   const glides = new Map<
     string,
     { pts: { col: number; row: number }[]; t0: number; ms: number; key: string }
@@ -1693,10 +1695,18 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     },
     setArmies(list) {
       if (armiesTold && sameData(armiesTold, list)) return;
+      const first = armiesTold === null;
       armiesTold = list;
       // Phase 17a (M3): armies glide along the route they walked (and merged armies walk to the
       // army they joined, then vanish), instead of jumping to their new tile.
-      for (const a of list) startGlide(a.id, armyAt.get(a.id), a.trail);
+      // (Owner request, 30 December 2026: troops new from a garrison walk from their town, once.)
+      const leaving = new Set(list.filter((a) => a.setOut).map((a) => a.id));
+      for (const id of [...walkedOut]) if (!leaving.has(id)) walkedOut.delete(id);
+      for (const a of list) {
+        const leaves = a.setOut && !first && !walkedOut.has(a.id);
+        if (a.setOut) walkedOut.add(a.id);
+        startGlide(a.id, leaves ? a.trail?.[0] : armyAt.get(a.id), a.trail);
+      }
       for (const a of list) if (!a.ghost) armyAt.set(a.id, { col: a.col, row: a.row });
       // A ghost is shown only while it walks.
       armies = list.filter((a) => !a.ghost || glides.has(a.id));

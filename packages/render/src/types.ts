@@ -160,6 +160,11 @@ export interface ArmyMarker {
   ghost?: boolean;
   /** Phase 14b: the route walked since the map last showed it, from the old tile to `col`/`row`. */
   trail?: readonly { col: number; row: number }[];
+  /**
+   * Owner request (30 December 2026): it has just marched out of a garrison, so the map has not
+   * shown it before: its walk begins at its town, on the first tile of `trail`.
+   */
+  setOut?: boolean;
   /** Phase 18e: struck by the weather this turn: a storm at sea, a sandstorm, a blizzard (3D map). */
   struck?: 'storm' | 'sand' | 'cold';
   /** Phase 18e: the faith whose holy war the army's realm has joined (a pennant on its standard). */

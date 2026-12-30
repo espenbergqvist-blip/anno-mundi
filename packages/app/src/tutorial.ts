@@ -9,7 +9,11 @@ export const TUTORIAL_SEED = 1000;
 export const TUTORIAL_TURNS = 5;
 
 export type TutorialSignal =
-  { kind: 'select' } | { kind: 'command'; type: string } | { kind: 'dialog'; id: string };
+  | { kind: 'select' }
+  /** Troops of a garrison were highlighted. */
+  | { kind: 'pick' }
+  | { kind: 'command'; type: string }
+  | { kind: 'dialog'; id: string };
 
 interface Step {
   id: string;
@@ -27,7 +31,7 @@ export const STEPS: Step[] = [
   { id: 'build', turn: 0, done: cmd('QueueBuilding') },
   { id: 'recruit', turn: 1, done: cmd('RecruitUnit') },
   { id: 'diplomacy', turn: 1, done: dialog('diplomacy') },
-  { id: 'form', turn: 2, done: cmd('FormArmy') },
+  { id: 'form', turn: 2, done: (s) => s.kind === 'pick' },
   { id: 'march', turn: 2, done: cmd('MoveArmy') },
   { id: 'tech', turn: 3, done: dialog('tech') },
   { id: 'encyclopedia', turn: 3, done: dialog('encyclopedia') },

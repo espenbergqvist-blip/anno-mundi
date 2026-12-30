@@ -43,6 +43,7 @@ import {
   DrawnFrom,
   useWatched,
   watched,
+  type PickedTroops,
   type Watched,
   StoryDialog,
   type StoryView,
@@ -284,7 +285,9 @@ import type {
   BattleOrder,
   BattlePreviewView,
   EventLabels,
+  RouteTarget,
   SettlementDetail,
+  Troops,
   WorkerApi,
   WorkerGameView,
 } from './worker.ts';
@@ -332,6 +335,9 @@ type Dialog =
   | 'achievements'
   | 'hall'
   | null;
+
+/** Two presses of the button within this time are one click pressed twice. */
+const DOUBLE_CLICK_MS = 600;
 
 interface PendingBattle {
   order: BattleOrder;
@@ -954,7 +960,12 @@ export function App({
   setPortraitYear(game?.year ?? 1000);
   liveRulers = game?.rulers ?? null;
   const [selected, setSelected] = useState<string | null>(null);
+  /** The same, for answers of the game that come later. */
+  const openTown = useRef(selected);
+  openTown.current = selected;
   const [econ, setEcon] = useState<SettlementDetail | null>(null);
+  /** Owner request (30 December 2026): the troops highlighted in the open town's garrison. */
+  const picks = useMemo(() => watched<PickedTroops | null>(null), []);
   const [screen, setScreen] = useState<Screen>(initialScreen);
   /** A game is on the screen, not only behind the title or the choice of a realm. */
   const gameShown = screen === 'game' || screen === 'tour';
@@ -2340,7 +2351,11 @@ export function App({
           (sound === 'build' || sound === 'recruit' || sound === 'treaty' || sound === 'war')
         )
           setStamp((s) => ({ n: (s?.n ?? 0) + 1, ...lastPointer.current, realm }));
-        tutorialHit({ kind: 'command', type: cmd.type });
+        // (Troops that leave a garrison were highlighted, perhaps turns ago, and march, like an army
+        // that is told to.)
+        const leave = cmd.type === 'FormArmy' && cmd.path;
+        if (leave) tutorialHit({ kind: 'pick' });
+        tutorialHit({ kind: 'command', type: leave ? 'MoveArmy' : cmd.type });
         return r.events;
       }
       flash(r.reason);
@@ -2459,6 +2474,58 @@ export function App({
     [],
   );
 
+  /** What is said or offered once an army has set out on the way that was planned for it. */
+  const afterMarch = useCallback(
+    async (
+      armyId: string,
+      plan: { target: RouteTarget | null; ownTown: string | null },
+      col: number,
+      row: number,
+    ) => {
+      if (plan.ownTown) flash(t('army.joinsGarrison', { town: plan.ownTown }));
+      // Owner request: stopped by an enemy army's zone on the way? Say so: it can still attack.
+      if (!plan.target) {
+        const near = await worker.adjacentEnemies(armyId);
+        const detail = await worker.armyDetail(armyId);
+        if (near.length && detail && detail.movement > 0)
+          flash(t('army.intercepted', { owner: near[0]!.ownerName }));
+        return;
+      }
+      // Arrived next to the target with movement left: offer the attack straight away.
+      const again = await worker.planRoute(armyId, col, row);
+      if (again && again.blocked === null && again.adjacentNow && again.target) {
+        const detail = await worker.armyDetail(armyId);
+        if (detail && detail.movement > 0) {
+          const o = orderFor(armyId, again.target);
+          await openBattle(o.order, o.title);
+        }
+      }
+    },
+    [worker, flash, orderFor, openBattle],
+  );
+
+  /** Takes an army beside a fleet of its own aboard. */
+  const embark = useCallback(
+    async (armyId: string, fleetId: string) => {
+      if (await send({ type: 'EmbarkArmy', factionId: me ?? '', armyId, fleetId }))
+        flash(t('fleet.boarded'));
+    },
+    [send, me, flash],
+  );
+  /** An army has marched to the shore beside a fleet of its own: aboard, if it got there. */
+  const thenBoard = useCallback(
+    async (armyId: string, col: number, row: number) => {
+      const board = await worker.boardPlan(armyId, col, row);
+      const detail = await worker.armyDetail(armyId);
+      if (board?.kind !== 'board' || board.movePath.length > 0 || !detail || detail.movement <= 0) {
+        flash(t('fleet.board.later'));
+        return;
+      }
+      await embark(armyId, board.fleetId);
+    },
+    [worker, flash, embark],
+  );
+
   /** Right-click with an army selected: march, merge, or attack. */
   const orderArmy = useCallback(
     async (armyId: string, col: number, row: number) => {
@@ -2477,20 +2544,10 @@ export function App({
             path: board.movePath,
           });
           viewRef.current?.setPathPreview(null);
-          if (!moved) return;
-          const again = await worker.boardPlan(armyId, col, row);
-          const detail = await worker.armyDetail(armyId);
-          if (
-            again?.kind !== 'board' ||
-            again.movePath.length > 0 ||
-            !detail ||
-            detail.movement <= 0
-          ) {
-            flash(t('fleet.board.later'));
-            return;
-          }
+          if (moved) await thenBoard(armyId, col, row);
+          return;
         }
-        await send({ type: 'EmbarkArmy', factionId: me ?? '', armyId, fleetId: board.fleetId });
+        await embark(armyId, board.fleetId);
         return;
       }
       const plan = await worker.planRoute(armyId, col, row);
@@ -2518,28 +2575,161 @@ export function App({
         ...(plan.ownTown ? { garrison: true } : {}),
       });
       viewRef.current?.setPathPreview(null);
-      if (ok && plan.ownTown) flash(t('army.joinsGarrison', { town: plan.ownTown }));
-      // Owner request: stopped by an enemy army's zone on the way? Say so: it can still attack.
-      if (ok && !plan.target) {
-        const near = await worker.adjacentEnemies(armyId);
-        const detail = await worker.armyDetail(armyId);
-        if (near.length && detail && detail.movement > 0)
-          flash(t('army.intercepted', { owner: near[0]!.ownerName }));
+      if (ok) await afterMarch(armyId, plan, col, row);
+    },
+    [worker, flash, orderFor, openBattle, afterMarch, thenBoard, embark, send, me],
+  );
+
+  // ---- Owner request (30 December 2026): troops highlighted in a garrison march with a right-click
+  // on the map, as an army does. (There used to be a button to form an army of them first.)
+  /** Orders the troops of a garrison; if that is refused, they stay highlighted. */
+  const orderTroops = useCallback(
+    async (p: Troops, way?: { path: number[]; garrison: boolean }) => {
+      // (They are known by their places in the garrison. If it has changed since they were
+      // highlighted, these would be others: the order says who was meant, and is refused then.)
+      if (picks.get() !== p) {
+        flash(t('garrison.changed'));
+        return null;
       }
-      if (ok && plan.target) {
-        // Arrived next to the target with movement left: offer the attack straight away.
-        const again = await worker.planRoute(armyId, col, row);
-        if (again && again.blocked === null && again.adjacentNow && again.target) {
-          const detail = await worker.armyDetail(armyId);
-          if (detail && detail.movement > 0) {
-            const o = orderFor(armyId, again.target);
-            await openBattle(o.order, o.title);
-          }
+      picks.set(null);
+      const events = await send({
+        type: 'FormArmy',
+        factionId: me ?? '',
+        settlementId: p.town,
+        units: [...p.units],
+        seen: p.seen.map(({ unit, men }) => ({ unit, men })),
+        ...(way ? { path: way.path, ...(way.garrison ? { garrison: true } : {}) } : {}),
+      });
+      // (Unless the player has gone on to another town meanwhile, or highlighted others.)
+      if (!events && !picks.get() && openTown.current === p.town) picks.set(p);
+      return events;
+    },
+    [picks, send, me, flash],
+  );
+  /** They form up in their town, or join the army that stands there: it is chosen, and its id. */
+  const formUp = useCallback(
+    async (p: Troops): Promise<string | null> => {
+      if (!(await orderTroops(p))) return null;
+      const id = await worker.armyInTown(p.town);
+      if (id) {
+        setSelected(null);
+        setArmySel(id);
+      }
+      return id;
+    },
+    [orderTroops, worker],
+  );
+  /** They march off at once; the army they are now is chosen. Its id, whatever became of it. */
+  const marchOut = useCallback(
+    async (p: Troops, path: number[], garrison: boolean): Promise<string | null> => {
+      const events = await orderTroops(p, { path, garrison });
+      const out = events?.find((e) => e.type === 'MarchedOut');
+      if (!out || out.type !== 'MarchedOut') return null;
+      viewRef.current?.setPathPreview(null);
+      const list = await worker.armies();
+      const mine = list.filter((a) => a.owner === me && !('ghost' in a) && !('fleet' in a));
+      const end = path[path.length - 1]!;
+      const now =
+        mine.find((a) => a.id === out.armyId) ??
+        // Joined the army at the end of their way. (Gone into a town, they are nobody's to choose:
+        // the window of the town they left stays open.)
+        (garrison ? undefined : mine.find((a) => a.row * map.cols + a.col === end));
+      if (now) {
+        setSelected(null);
+        setArmySel(now.id);
+      }
+      flash(t('army.formed', { settlement: nameOf(p.town) }));
+      return out.armyId;
+    },
+    [orderTroops, worker, me, map.cols, flash],
+  );
+  /**
+   * Towns whose troops are just being sent off, when that was last done, and where to, until the
+   * pointer leaves that square (see the right-click).
+   */
+  const sending = useRef(new Set<string>());
+  const sentAt = useRef(-Infinity);
+  const sentTo = useRef<{ col: number; row: number } | null>(null);
+  /** The town whose highlighted troops have gone, until others are highlighted there. */
+  const goneFrom = useRef<string | null>(null);
+  useEffect(() => {
+    sentTo.current = null;
+    goneFrom.current = null;
+  }, [selected]);
+  /** Right-click with troops of a garrison highlighted. */
+  const sendTroops = useCallback(
+    async (p: PickedTroops, col: number, row: number) => {
+      const home = mapMeta.settlements[p.town];
+      if (!home || sending.current.has(p.town)) return;
+      sending.current.add(p.town);
+      const settlement = nameOf(p.town);
+      /** For what begins on the town's own square, which has room for one army only. */
+      const roomInTown = async () => {
+        if (!(await worker.armyInTown(p.town))) return true;
+        flash(t('garrison.armyHere', { settlement }));
+        return false;
+      };
+      try {
+        // The town itself: they stand ready there, or join the army that does.
+        if (col === home.col && row === home.row) {
+          const joins = (await worker.armyInTown(p.town)) !== null;
+          if (await formUp(p))
+            flash(t(joins ? 'army.joinedInTown' : 'army.formedInTown', { settlement }));
+          return;
         }
+        // One's own fleet: aboard, marching to the shore beside it first if needed (as they do from
+        // a town whose square is taken by an army).
+        const board = await worker.boardPlan(p, col, row);
+        if (board) {
+          if (board.kind === 'blocked') {
+            flash(t(`fleet.board.${board.reason}`));
+            return;
+          }
+          const id = board.movePath.length
+            ? await marchOut(p, board.movePath, false)
+            : await formUp(p);
+          if (id) await thenBoard(id, col, row);
+          return;
+        }
+        const plan = await worker.planRoute(p, col, row);
+        if (!plan) {
+          flash(t('garrison.changed'));
+          return;
+        }
+        if (plan.blocked !== null) {
+          flash(
+            plan.blocked === 'notAtWar'
+              ? t('battle.notAtWar', { owner: plan.target.ownerName })
+              : // (Troops of a garrison have no window of their own to sail from yet.)
+                settlementById.get(p.town)?.isPort
+                ? t('garrison.noRoute', { settlement })
+                : t('battle.noRoute'),
+          );
+          return;
+        }
+        // An enemy at the gates: they form up only if the attack is ordered.
+        if (plan.target && plan.adjacentNow) {
+          if (!(await roomInTown())) return;
+          const o = orderFor('', plan.target);
+          if (o.order.kind === 'army' || o.order.kind === 'settlement')
+            await openBattle({ ...o.order, from: p }, o.title);
+          return;
+        }
+        if (plan.movePath.length === 0) return;
+        const id = await marchOut(p, plan.movePath, plan.ownTown !== null);
+        if (id) await afterMarch(id, plan, col, row);
+      } finally {
+        sending.current.delete(p.town);
+        sentAt.current = performance.now();
       }
     },
-    [worker, flash, orderFor, openBattle, send, me],
+    [worker, flash, formUp, marchOut, thenBoard, orderFor, openBattle, afterMarch],
   );
+  /** The highlighted troops, if their town is the one that is open. */
+  const troopsNow = (): PickedTroops | null => {
+    const p = picks.get();
+    return p && p.town === selected && econ?.id === selected && econ.isMine ? p : null;
+  };
 
   /** Phase 17c-2 (J4): the dangerous voyage the player was warned about (fleet:col:row). */
   const dangerArmed = useRef<string | null>(null);
@@ -2643,6 +2833,27 @@ export function App({
       else if (fleet?.isMine && fleetSel)
         void orderFleet(fleetSel, c.under?.col ?? c.col, c.under?.row ?? c.row);
       else if (selected && econ?.id === selected && econ.isMine && game?.playerFactionId) {
+        const troops = troopsNow();
+        if (troops) {
+          // (Anywhere among a town's houses means the town, as for agents: most of all their own,
+          // where they form up. Beside it they would have marched out.)
+          const { col, row } = c.town ?? c;
+          sentTo.current = { col, row };
+          void sendTroops(troops, col, row);
+          return;
+        }
+        // (The second half of a double click that has just sent troops off sets no rally point,
+        // nor does another click where they went: into a town near by nobody is seen going.)
+        if (sending.current.has(selected) || performance.now() - sentAt.current < DOUBLE_CLICK_MS)
+          return;
+        const { col, row } = c.town ?? c;
+        if (sentTo.current?.col === col && sentTo.current.row === row) return;
+        // (Nor one that was meant for highlighted troops who have gone.)
+        if (goneFrom.current === selected) {
+          goneFrom.current = null;
+          flash(t('garrison.changed'));
+          return;
+        }
         // Owner request (Phase 17c-3): right-click with an own town selected sets where its newly
         // trained troops march; right-clicking the town itself clears it.
         const own = c.kind === 'settlement' && c.id === selected;
@@ -2684,7 +2895,10 @@ export function App({
         : army?.isMine
           ? army.plan
           : null;
-    const rally = !armySel && !fleetSel && !agentSel && econ?.id === selected ? econ?.rally : null;
+    const rally =
+      !armySel && !fleetSel && !agentSel && econ?.id === selected && !picks.get()
+        ? econ?.rally
+        : null;
     viewRef.current?.setPathPreview(
       p
         ? { tiles: p.tiles, reachable: 0, attack: false, turns: p.stepTurns }
@@ -2692,7 +2906,7 @@ export function App({
           ? { tiles: rally.tiles, reachable: 0, attack: false, turns: rally.stepTurns }
           : null,
     );
-  }, [army, armySel, fleet, fleetSel, agent, agentSel, econ, selected]);
+  }, [army, armySel, fleet, fleetSel, agent, agentSel, econ, selected, picks]);
   /** The square under the pointer, and whether a sea route to an earlier one is being worked out. */
   const hoverTile = useRef<HoverTile | null>(null);
   const routeBusy = useRef(false);
@@ -2713,6 +2927,8 @@ export function App({
   const hoverRegion = useMemo(() => watched(0), []);
   hoverRef.current = (tile) => {
     const seq = ++hoverSeq.current;
+    const was = hoverTile.current;
+    if (tile?.col !== was?.col || tile?.row !== was?.row) sentTo.current = null;
     hoverTile.current = tile;
     const at = tile ? tile.row * map.cols + tile.col : -1;
     // Phase 17c-3: land the realm has never heard of has no name.
@@ -2770,21 +2986,25 @@ export function App({
         .finally(routed);
       return;
     }
-    if (!tile || !armySel || !army?.isMine) {
+    // An army; or, owner request (30 December 2026), the highlighted troops of a garrison.
+    const troops = armySel ? null : troopsNow();
+    const who = armySel ? (army?.isMine ? armySel : null) : troops;
+    if (!tile || !who) {
       showPlan();
       return;
     }
     if (routeBusy.current) return;
     routeBusy.current = true;
+    const to = troops ? (tile.town ?? tile) : tile;
     void worker
-      .planRoute(armySel, tile.col, tile.row)
+      .planRoute(who, to.col, to.row)
       .then(async (first) => {
         let plan = first;
         // Hovering one's own fleet: preview the march to the shore beside it.
         if (!plan || plan.blocked !== null) {
-          const board = await worker.boardPlan(armySel, tile.col, tile.row);
+          const board = await worker.boardPlan(who, to.col, to.row);
           if (board?.kind === 'board' && board.shore)
-            plan = await worker.planRoute(armySel, board.shore.col, board.shore.row);
+            plan = await worker.planRoute(who, board.shore.col, board.shore.row);
         }
         if (seq !== hoverSeq.current) return;
         viewRef.current?.setPathPreview(
@@ -2801,11 +3021,30 @@ export function App({
       .finally(routed);
   };
 
+  // The arrow follows the highlighting too, without waiting for the pointer to move.
+  useEffect(
+    () =>
+      picks.watch(() => {
+        if (picks.get()) {
+          tutorialHit({ kind: 'pick' });
+          goneFrom.current = null;
+        }
+        hoverRef.current(hoverTile.current);
+      }),
+    [picks, tutorialHit],
+  );
+
   const fight = useCallback(
     async (b: PendingBattle, c: BattleChoice) => {
       setBattle(null);
       const f = me ?? '';
-      const o = b.order;
+      let o = b.order;
+      // Troops still in their garrison form up now that the attack is ordered.
+      if ((o.kind === 'army' || o.kind === 'settlement') && o.from) {
+        const id = await formUp(o.from);
+        if (!id) return;
+        o = { ...o, armyId: id };
+      }
       const cmd: Command =
         o.kind === 'army'
           ? {
@@ -2845,25 +3084,32 @@ export function App({
           flash(militaryLines([e], me, [])[0]?.text ?? '');
       }
     },
-    [me, send, flash, game?.turn],
+    [me, send, flash, formUp, game?.turn],
   );
 
-  // Phase 12b: where the selected army can be sent from the keyboard (nearest settlements first).
-  const moveTargets = useMemo(() => {
-    if (!army?.isMine || !game) return [];
-    return Object.keys(game.owners)
-      .filter((id) => !game.dormant.includes(id) && mapMeta.settlements[id])
-      .map((id) => {
-        const tile = mapMeta.settlements[id]!;
-        const dx = Math.abs(tile.col - army.col);
-        const d = Math.max(Math.min(dx, map.cols - dx), Math.abs(tile.row - army.row));
-        return { id, name: nameOf(id), d };
-      })
-      .filter((x) => x.d > 0)
-      .sort((a, b) => a.d - b.d || a.name.localeCompare(b.name))
-      .slice(0, 30)
-      .map(({ id, name }) => ({ id, name }));
-  }, [army, game]);
+  // Phase 12b: where troops can be sent from the keyboard (nearest settlements first).
+  const targetsFrom = useCallback(
+    (from: { col: number; row: number }) => {
+      if (!game) return [];
+      return Object.keys(game.owners)
+        .filter((id) => !game.dormant.includes(id) && mapMeta.settlements[id])
+        .map((id) => {
+          const tile = mapMeta.settlements[id]!;
+          const dx = Math.abs(tile.col - from.col);
+          const d = Math.max(Math.min(dx, map.cols - dx), Math.abs(tile.row - from.row));
+          return { id, name: nameOf(id), d };
+        })
+        .filter((x) => x.d > 0)
+        .sort((a, b) => a.d - b.d || a.name.localeCompare(b.name))
+        .slice(0, 30)
+        .map(({ id, name }) => ({ id, name }));
+    },
+    [game, map.cols],
+  );
+  const moveTargets = useMemo(() => (army?.isMine ? targetsFrom(army) : []), [army, targetsFrom]);
+  // (The town window asks for them when troops are highlighted; it is not drawn again for them.)
+  const targetsRef = useRef(targetsFrom);
+  targetsRef.current = targetsFrom;
 
   const armyActions: ArmyActions = useMemo(
     () => ({
@@ -3290,21 +3536,20 @@ export function App({
         void send({ type: 'RecruitUnit', factionId: me, settlementId: sid, unit }),
       onCancelRecruit: (index) =>
         void send({ type: 'CancelRecruit', factionId: me, settlementId: sid, index }),
-      onFormArmy: (units) =>
-        void send({ type: 'FormArmy', factionId: me, settlementId: sid, units }).then((ev) => {
-          if (!ev) return;
-          flash(t('army.formed', { settlement: nameOf(sid) }));
-          void worker.armies().then((list) => {
-            const tile = mapMeta.settlements[sid];
-            const formed = list.find(
-              (a) => a.owner === me && tile && a.col === tile.col && a.row === tile.row,
-            );
-            if (formed) {
-              setSelected(null);
-              setArmySel(formed.id);
-            }
-          });
-        }),
+      // Owner request (30 December 2026): the highlighted troops, from the keyboard.
+      onMarchTo: (to) => {
+        const p = picks.get();
+        const tile = mapMeta.settlements[to];
+        if (p && p.town === sid && tile) void sendTroops(p, tile.col, tile.row);
+      },
+      onMarchTargets: () => {
+        const tile = mapMeta.settlements[sid];
+        return tile ? targetsRef.current(tile) : [];
+      },
+      onTroopsGone: () => {
+        goneFrom.current = sid;
+        flash(t('garrison.changed'));
+      },
       onGovernor: (characterId) =>
         void send({ type: 'AssignGovernor', factionId: me, settlementId: sid, characterId }),
       onRecruitAgent: (kind) =>
@@ -3331,6 +3576,8 @@ export function App({
     openBattle,
     refreshDiplomacy,
     diplomacyActions,
+    picks,
+    sendTroops,
   ]);
 
   const openLoad = useCallback(async () => {
@@ -3704,7 +3951,7 @@ export function App({
       }
       case 'moveArmy': {
         const field = document.getElementById('army-move-target');
-        if (army?.isMine && field) field.focus();
+        if ((army?.isMine || troopsNow()) && field) field.focus();
         else flash(t('army.pickFirst', { key: keyLabel(keyMapRef.current.nextArmy) }));
         break;
       }
@@ -5029,6 +5276,7 @@ export function App({
           s={selectedView}
           econ={econ}
           actions={actions}
+          picks={picks}
           onClose={() => setSelected(null)}
         />
       )}

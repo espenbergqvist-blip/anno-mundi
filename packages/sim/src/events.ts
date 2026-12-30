@@ -32,6 +32,11 @@ export type GameEvent =
       /** Owner request (Phase 17c-3): sent towards the town's rally point, or kept (no way there). */
       rally?: 'marching' | 'stayed';
     }
+  /**
+   * Owner request (30 December 2026): a player's troops marched out of a garrison as this army
+   * (which may have joined another army or garrison by now).
+   */
+  | { type: 'MarchedOut'; settlementId: string; armyId: string; owner: string }
   | { type: 'ArmyEmbarked'; armyId: string; fleetId: string; owner: string }
   /** Owner request: a fleet sailed onto another of the realm's fleets and joined it. */
   | { type: 'FleetsMerged'; fleetId: string; mergedId: string; owner: string }

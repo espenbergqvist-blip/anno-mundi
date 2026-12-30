@@ -374,6 +374,10 @@ async function buildMapView3D(
   const markerObjs = new Map<string, Town>();
   let armies: ArmyMarker[] = [];
   const armyObjs = new Map<string, { obj: THREE.Object3D; x: number; z: number; y: number }>();
+  /** The map has been told of armies before (a map just opened shows them all in place). */
+  let armiesTold = false;
+  /** Troops whose walk out of their town has been shown, as long as the game still tells of it. */
+  const walkedOut = new Set<string>();
   let agents: AgentMarker[] = [];
   const agentObjs = new Map<string, { obj: THREE.Object3D; x: number; z: number; y: number }>();
   /** Each agent's place on its tile, so that several at a town do not stand in one another. */
@@ -2115,6 +2119,38 @@ async function buildMapView3D(
         }
       // Armies in a town are drawn on dry ground beside its walls, fleets afloat beside them.
       const towns = new Map(markers.map((m) => [`${m.col},${m.row}`, m]));
+      // Speed pass 4: figures that would look the same are moved, not made again.
+      const looksOf = (a: ArmyMarker) =>
+        `${isLow()}|${JSON.stringify({
+          ...a,
+          col: 0,
+          row: 0,
+          trail: undefined,
+          setOut: undefined,
+          emblem: undefined,
+        })}`;
+      // Owner request (30 December 2026): troops new from a garrison first stand beside their town,
+      // so that they walk from there like any army. Once only: a band that has already gone into
+      // the next town is not seen again, and a map just opened shows everyone in their place.
+      const leaving = new Set(list.filter((a) => a.setOut).map((a) => a.id));
+      for (const id of [...walkedOut]) if (!leaving.has(id)) walkedOut.delete(id);
+      for (const a of list) {
+        const t = a.setOut ? a.trail?.[0] : undefined;
+        if (!t || walkedOut.has(a.id)) continue;
+        walkedOut.add(a.id);
+        if (!armiesTold || armyObjs.has(a.id)) continue;
+        const tier = towns.get(`${t.col},${t.row}`)?.look?.tier ?? 2;
+        const at = besideTown(field, t.col + 0.5, t.row + 0.5, townRadius(tier), false);
+        const obj = lazyArmy(a);
+        const y = groundAt(field, at.x, at.z);
+        obj.userData['looks'] = looksOf(a);
+        obj.userData['emblem'] = a.emblem;
+        obj.userData['tile'] = `${t.col},${t.row}`;
+        obj.position.set(at.x, y, at.z);
+        armyRoot.add(obj);
+        armyObjs.set(a.id, { obj, x: at.x, z: at.z, y });
+      }
+      armiesTold = true;
       for (const a of list) {
         // Phase 17a (M3): an army that merged into another walks there, then leaves the map.
         if (a.ghost) {
@@ -2172,9 +2208,7 @@ async function buildMapView3D(
         const old = armyObjs.get(a.id);
         if (old && old.obj.userData['key'] === key) continue;
         const y = groundAt(field, x, z);
-        // Speed pass 4: figures that would look the same are moved, not made again.
-        const still = { ...a, col: 0, row: 0, trail: undefined, emblem: undefined };
-        const looks = `${isLow()}|${JSON.stringify(still)}`;
+        const looks = looksOf(a);
         const keep =
           !!old &&
           !old.obj.userData['ghost'] &&

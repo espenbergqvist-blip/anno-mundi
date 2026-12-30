@@ -41,35 +41,49 @@ async function start(page: Page): Promise<string[]> {
  * Phase 10: the 3D map does everything the 2D map does (select, order, political view, turns).
  * (Speed pass 5: two tests instead of one, which run side by side.)
  */
-test('the 3D map: select a city, form and march an army, end a turn, an agent walks', async ({
+test('the 3D map: select a city, march its troops out, end a turn, an agent walks', async ({
   page,
 }) => {
   test.setTimeout(600_000);
   const errors = await start(page);
 
   // Select Constantinople by clicking it on the map.
-  await expect(async () => {
-    await page.evaluate(() => {
-      const a = (window as unknown as { __anno: Hooks }).__anno;
-      a.view.centerOn(830, 123, 40);
-    });
-    await page.waitForTimeout(600);
-    const p = await page.evaluate(() =>
-      (window as unknown as { __anno: Hooks }).__anno.screenPositionOf('constantinople'),
-    );
-    await page.mouse.click(p!.x, p!.y);
-    await expect(page.getByTestId('settlement-panel')).toContainText('Constantinople', {
-      timeout: 3000,
-    });
-  }).toPass({ timeout: 60_000 });
-
-  // Form an army and march it west with a right-click.
+  const openTown = () =>
+    expect(async () => {
+      await page.evaluate(() => {
+        const a = (window as unknown as { __anno: Hooks }).__anno;
+        a.view.centerOn(830, 123, 40);
+      });
+      await page.waitForTimeout(600);
+      const p = await page.evaluate(() =>
+        (window as unknown as { __anno: Hooks }).__anno.screenPositionOf('constantinople'),
+      );
+      await page.mouse.click(p!.x, p!.y);
+      await expect(page.getByTestId('settlement-panel')).toContainText('Constantinople', {
+        timeout: 3000,
+      });
+    }).toPass({ timeout: 60_000 });
+  await openTown();
   const panel = page.getByTestId('settlement-panel');
   await panel.getByTestId('recruit-agent-merchant').click(); // (sent on its way next turn)
-  await panel.getByTestId('garrison-0').click();
-  await panel.getByTestId('form-army').click();
+
+  // Troops of the garrison, sent to the houses at the edge of their own town: they join the army
+  // that stands there. (Those houses stand on the next square.)
   const army = page.getByTestId('army-panel');
+  await panel.getByTestId('garrison-0').click();
+  const [middle, next] = await page.evaluate(() => {
+    const a = (window as unknown as { __anno: Hooks }).__anno;
+    return [a.screenPositionOf('constantinople')!, a.screenPositionOfTile(834, 123)] as const;
+  });
+  await page.mouse.click(middle.x + 0.72 * (next.x - middle.x), next.y, { button: 'right' });
+  await expect(page.getByTestId('status')).toContainText('have joined the army in Constantinople');
   await expect(army).toContainText('100%');
+  await page.keyboard.press('Escape');
+  await expect(army).toHaveCount(0);
+
+  // Sent west with a right-click they march straight out, without a button.
+  await openTown();
+  await panel.getByTestId('garrison-0').click();
   const west = await page.evaluate(() =>
     (window as unknown as { __anno: Hooks }).__anno.screenPositionOfTile(822, 120),
   );
@@ -82,7 +96,8 @@ test('the 3D map: select a city, form and march an army, end a turn, an agent wa
       { intervals: [50], timeout: 5_000 },
     )
     .toBeGreaterThan(0);
-  await expect(army).not.toContainText('100%', { timeout: 15_000 });
+  await expect(army).toBeVisible({ timeout: 15_000 });
+  await expect(army).not.toContainText('100%');
 
   // End a turn on the 3D map (the army is let go first: its panel would hide the turn's report).
   await page.keyboard.press('Escape');

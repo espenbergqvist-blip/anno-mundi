@@ -174,7 +174,7 @@ test('the game windows, one by one', async ({ page }) => {
   await expect(page.getByTestId('settlement-panel')).toBeVisible();
   await panel(page, 'town');
   await page.getByTestId('pick-all').click();
-  await page.getByTestId('form-army').click();
+  await page.mouse.click(town!.x, town!.y, { button: 'right' });
   await expect(page.getByTestId('army-panel')).toBeVisible();
   await panel(page, 'army');
   await closeAll(page);

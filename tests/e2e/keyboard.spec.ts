@@ -158,7 +158,7 @@ test('an army can be picked and marched with the keyboard', async ({ page }) => 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await startByKeyboard(page);
-  // Form an army from the capital's garrison with the keyboard: pick a unit, then "Form army".
+  // Troops of the capital's garrison with the keyboard: pick a unit, M, and choose where to.
   await page.keyboard.press('m');
   await expect(page.getByTestId('status')).toContainText('one of your armies');
   await page.keyboard.press('.');
@@ -172,10 +172,27 @@ test('an army can be picked and marched with the keyboard', async ({ page }) => 
   }
   await tabTo(page, '[data-testid="settlement-panel"] [data-testid="garrison-0"]');
   await page.keyboard.press('Enter');
-  await tabTo(page, '[data-testid="form-army"]');
+  await expect(page.getByTestId('pick-hint')).toContainText('1 highlighted');
+  // The list shows itself only while the keyboard is on it.
+  const field = page.getByTestId('army-move-target');
+  const height = async () => (await field.locator('..').locator('..').boundingBox())!.height;
+  expect(await height()).toBeLessThan(5);
+  // (It moves nothing below it: a click there would miss when the list goes.)
+  const raise = async () =>
+    (await panel.getByText('Troops to raise').boundingBox())!.y -
+    (await panel.getByTestId('garrison-grid').boundingBox())!.y;
+  const before = await raise();
+  await page.keyboard.press('m');
+  await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe('army-move-target');
+  expect(await height()).toBeGreaterThan(15);
+  expect(await raise()).toBeCloseTo(before, 0);
+  // The first place in the list is the town itself: they form up there, or join the army there.
+  await expect(field.locator('option').first()).toContainText(/\((form up|join the army) there\)/);
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   const army = page.getByTestId('army-panel');
   await expect(army).toBeVisible();
+  await expect(army).toContainText('100%');
   await page.keyboard.press('Escape');
   await expect(army).toHaveCount(0);
   // N picks an army; M goes to the march list; Tab, Enter marches there.
@@ -187,14 +204,34 @@ test('an army can be picked and marched with the keyboard', async ({ page }) => 
   // Typing a name picks it in the list (Thessaloniki: in the small map, and reachable by land).
   // (On a slow test machine the list's type-to-find can time out between keys and land on
   // Thebes; then the arrow keys finish the job, still from the keyboard.)
-  await page.keyboard.type('Thessaloniki');
-  const target = page.getByTestId('army-move-target');
-  for (let i = 0; i < 40 && (await target.inputValue()) !== 'thessaloniki'; i++)
-    await page.keyboard.press('ArrowDown');
-  await expect(target).toHaveValue('thessaloniki');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Enter');
+  const goTo = async (name: string, id: string) => {
+    await page.keyboard.type(name);
+    for (let i = 0; i < 40 && (await field.inputValue()) !== id; i++)
+      await page.keyboard.press('ArrowDown');
+    await expect(field).toHaveValue(id);
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+  };
+  await goTo('Thessaloniki', 'thessaloniki');
   await expect(army).not.toContainText('100%', { timeout: 15_000 });
+
+  // Troops straight out of a garrison, the same way: to the nearest town.
+  await page.keyboard.press('Escape');
+  await expect(army).toHaveCount(0);
+  await page.keyboard.press('.');
+  for (let i = 0; i < 12; i++) {
+    await expect(panel.getByTestId('income-headline')).toBeVisible();
+    if (await panel.getByTestId('garrison-0').count()) break;
+    await page.keyboard.press('.');
+  }
+  await tabTo(page, '[data-testid="settlement-panel"] [data-testid="garrison-0"]');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('m');
+  await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe('army-move-target');
+  const near = field.locator('option').nth(1);
+  await goTo((await near.textContent())!, (await near.getAttribute('value'))!);
+  // (Near enough, and one's own, they are in its garrison already.)
+  await expect(page.getByTestId('status')).toContainText(/march out of|garrison of/);
   expect(errors).toEqual([]);
 });
 

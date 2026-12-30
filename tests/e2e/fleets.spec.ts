@@ -105,7 +105,7 @@ test('right-clicking a fleet with an army selected boards it', async ({ page }) 
     .then((h) => h.jsonValue() as Promise<{ x: number; y: number }>);
   await page.mouse.click(city.x, city.y);
   await page.getByTestId('garrison-0').click();
-  await page.getByTestId('form-army').click();
+  await page.mouse.click(city.x, city.y, { button: 'right' });
   await expect(page.getByTestId('army-panel')).toBeVisible();
   const fleet = await page
     .waitForFunction(() =>

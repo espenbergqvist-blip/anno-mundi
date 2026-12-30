@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Command } from '../commands.ts';
 import { FLAG, MAP_COLS } from '../data/mapFormat.ts';
+import type { World } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
 import {
   EQUATOR_ROW,
@@ -271,6 +272,218 @@ describe('rivers, merging and garrisons', () => {
     ]).state;
     expect(back.armies).toEqual({});
     expect(back.settlements['aa']!.garrison.length).toBe(garrisonBefore);
+  });
+
+  // Owner request (30 December 2026): highlighted troops of a garrison march with a right-click.
+  describe('troops that march straight out of a garrison', () => {
+    /** Three units in the town at column 100, its army (if any) and one of the enemy's. */
+    const town = (armies: Partial<ArmyState>[] = [], wars: string[] = []): GameState => {
+      const s = testGame(world);
+      const aa = s.settlements['aa']!;
+      return withArmies(
+        {
+          ...s,
+          settlements: {
+            ...s.settlements,
+            aa: {
+              ...aa,
+              garrison: [
+                { unit: 'lw_levy', men: 150 },
+                { unit: 'lw_knights', men: 60 },
+                { unit: 'lw_levy', men: 90 },
+              ],
+            },
+          },
+        },
+        armies,
+        wars,
+      );
+    };
+    const out = (units: number[], path: number[], garrison?: boolean): Command => ({
+      type: 'FormArmy',
+      factionId: 'alpha',
+      settlementId: 'aa',
+      units,
+      path,
+      ...(garrison ? { garrison } : {}),
+    });
+
+    it('is the same as forming an army in the town and then ordering it off', () => {
+      const s = town();
+      const way = [1, 2, 3, 4, 5, 6, 7, 8].map((d) => T(100 + d));
+      const at = applyCommands(world, s, [out([0, 1], way)]);
+      const id = `army_${s.meta.nextArmyId}`;
+      const twice = applyCommands(world, s, [
+        { type: 'FormArmy', factionId: 'alpha', settlementId: 'aa', units: [0, 1] },
+        { type: 'MoveArmy', factionId: 'alpha', armyId: id, path: way },
+      ]);
+      expect(at.state).toEqual(twice.state);
+      expect(at.events).toEqual([
+        { type: 'MarchedOut', settlementId: 'aa', armyId: id, owner: 'alpha' },
+      ]);
+      // What it cannot walk this turn it keeps as its order.
+      expect(at.state.armies[id]!.plan?.at(-1)).toBe(T(108));
+      expect(at.state.settlements['aa']!.garrison).toEqual([{ unit: 'lw_levy', men: 90 }]);
+    });
+
+    it('goes past an army that stands in the town, which stays as it is', () => {
+      const s = town([{ id: 'home', tile: T(100) }]);
+      const r = applyCommands(world, s, [out([1], [T(101), T(102)])]);
+      expect(r.state.armies['home']).toEqual(s.armies['home']);
+      const id = `army_${s.meta.nextArmyId}`;
+      expect(r.state.armies[id]).toMatchObject({
+        tile: T(102),
+        units: [{ unit: 'lw_knights', men: 60, exp: 0 }],
+      });
+      // Without a way they join the army there, as before.
+      const joined = applyCommands(world, s, [
+        { type: 'FormArmy', factionId: 'alpha', settlementId: 'aa', units: [1] },
+      ]);
+      expect(Object.keys(joined.state.armies)).toEqual(['home']);
+      expect(joined.state.armies['home']!.units).toHaveLength(2);
+      expect(joined.events).toEqual([]);
+    });
+
+    it('joins the army at the end of its way', () => {
+      const s = town([{ id: 'field', tile: T(102) }]);
+      const r = applyCommands(world, s, [out([0], [T(101), T(102)])]);
+      expect(Object.keys(r.state.armies)).toEqual(['field']);
+      expect(r.state.armies['field']!.units).toHaveLength(2);
+      // The number of the army that set out is used up all the same.
+      expect(r.state.meta.nextArmyId).toBe(s.meta.nextArmyId + 1);
+    });
+
+    it('joins the garrison of another town of its realm, past an army that stands there', () => {
+      // (Here the second town is alpha's too, and only a few squares away.)
+      const near: World = { ...world, settlementTile: { ...world.settlementTile, bb: T(103) } };
+      const both = (armies: Partial<ArmyState>[]) => {
+        const s = town(armies);
+        const bb = { ...s.settlements['bb']!, owner: 'alpha' };
+        bb.garrison = [{ unit: 'lw_levy', men: 40 }];
+        return { ...s, settlements: { ...s.settlements, bb } };
+      };
+      const way = [T(101), T(102), T(103)];
+      for (const armies of [[], [{ id: 'guard', tile: T(103) }]]) {
+        const s = both(armies);
+        const r = applyCommands(near, s, [out([0, 2], way, true)]);
+        expect(r.events.map((e) => e.type)).toEqual(['MarchedOut']);
+        expect(r.state.armies).toEqual(s.armies);
+        expect(r.state.settlements['bb']!.garrison.map((g) => g.men)).toEqual([40, 150, 90]);
+        expect(r.state.settlements['aa']!.garrison).toEqual([{ unit: 'lw_knights', men: 60 }]);
+      }
+      // Too far for one turn: they are on their way as an army that will join the garrison there.
+      const s = both([]);
+      const far: World = { ...world, settlementTile: { ...world.settlementTile, bb: T(109) } };
+      const long = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => T(100 + d));
+      const off = applyCommands(far, s, [out([0], long, true)]);
+      const army = off.state.armies[`army_${s.meta.nextArmyId}`]!;
+      expect(army.garrisonAt).toBe('bb');
+      expect(army.plan?.at(-1)).toBe(T(109));
+      expect(off.state.settlements['bb']!.garrison).toHaveLength(1);
+    });
+
+    it('stays in the garrison when it cannot take the first step, or the order is wrong', () => {
+      const foe = town([{ id: 'foe', owner: 'beta', tile: T(101) }], [warKey('alpha', 'beta')]);
+      const other = town([{ id: 'other', owner: 'beta', tile: T(101) }]);
+      const levy = { unit: 'lw_levy', men: 150, exp: 0 };
+      const full = town([
+        { id: 'full', tile: T(101), units: Array.from({ length: 20 }, () => levy) },
+      ]);
+      // The square beside the town belongs to another realm, with whom there is peace.
+      const region = world.map!.region.slice();
+      region[T(101)] = world.map!.regionSettlement.indexOf('dd');
+      const shut: World = { ...world, map: { ...world.map!, region } };
+      // Troops so slow that one step is more than a turn. They may take it, but not to join an army.
+      const points = world.army.movementPoints.map(() => 100);
+      const slow: World = { ...world, army: { ...world.army, movementPoints: points } };
+      const near = town([{ id: 'near', tile: T(101) }]);
+      expect(applyCommands(slow, town(), [out([0], [T(101)])]).events[0]!.type).toBe('MarchedOut');
+      for (const [s, cmd, why, w = world] of [
+        [foe, out([0], [T(101), T(102)]), 'an enemy is in the way'],
+        [other, out([0], [T(101), T(102)]), 'an army of another faction stands there'],
+        [
+          full,
+          out([0], [T(101)]),
+          'the army there has no room for them: an army holds at most 20 units',
+        ],
+        [town(), out([0], [T(101)]), 'the land there is closed to your troops', shut],
+        [near, out([0], [T(101)]), 'the way to that army is too hard for these troops', slow],
+        [town(), out([0], [T(100, SETTLEMENT_ROW + 1)]), null],
+        [town(), out([0], [T(103)]), 'the path is not continuous'],
+        [town(), out([0], [T(101)], true), 'only an own town can take the army into its garrison'],
+        [town(), out([7], [T(101)]), 'no such garrison units'],
+        [town(), out([1, 1], [T(101)]), 'no such garrison units'],
+      ] as [GameState, Command, string | null, World?][]) {
+        const r = applyCommands(w, s, [cmd]);
+        if (!why) {
+          expect(r.events.map((e) => e.type)).toEqual(['MarchedOut']);
+          continue;
+        }
+        expect(r.events).toEqual([
+          { type: 'CommandRejected', commandType: 'FormArmy', reason: why },
+        ]);
+        expect(r.state.armies).toEqual(s.armies);
+        expect(r.state.settlements['aa']!.garrison).toHaveLength(3);
+      }
+    });
+
+    it('sends off the troops that were meant, or nobody', () => {
+      const s = town();
+      const knights = { unit: 'lw_knights', men: 60 };
+      const order = (seen: { unit: string; men: number }[], path?: number[]): Command => ({
+        type: 'FormArmy',
+        factionId: 'alpha',
+        settlementId: 'aa',
+        units: [1],
+        seen,
+        ...(path ? { path } : {}),
+      });
+      for (const path of [undefined, [T(101)]]) {
+        const ok = applyCommands(world, s, [order([knights], path)]);
+        expect(ok.state.settlements['aa']!.garrison.map((g) => g.men)).toEqual([150, 90]);
+        // (The unit before them has deserted, or they have lost men, since the order was given.)
+        for (const seen of [[{ unit: 'lw_levy', men: 90 }], [{ ...knights, men: 80 }], []])
+          expect(applyCommands(world, s, [order(seen, path)]).events).toEqual([
+            {
+              type: 'CommandRejected',
+              commandType: 'FormArmy',
+              reason: 'the garrison has changed meanwhile: highlight the troops again',
+            },
+          ]);
+      }
+    });
+
+    it('holds as many units as an army may, whatever stands in the town', () => {
+      const s = town([
+        {
+          id: 'home',
+          tile: T(100),
+          units: Array.from({ length: 20 }, () => ({ unit: 'lw_levy', men: 150, exp: 0 })),
+        },
+      ]);
+      const many = {
+        ...s,
+        settlements: {
+          ...s.settlements,
+          aa: {
+            ...s.settlements['aa']!,
+            garrison: Array.from({ length: 25 }, () => ({ unit: 'lw_levy', men: 150 })),
+          },
+        },
+      };
+      const first = (n: number) => Array.from({ length: n }, (_, i) => i);
+      const ok = applyCommands(world, many, [out(first(20), [T(101)])]);
+      expect(ok.state.armies[`army_${many.meta.nextArmyId}`]!.units).toHaveLength(20);
+      expect(ok.state.settlements['aa']!.garrison).toHaveLength(5);
+      const no = applyCommands(world, many, [out(first(21), [T(101)])]);
+      expect(no.events).toEqual([
+        {
+          type: 'CommandRejected',
+          commandType: 'FormArmy',
+          reason: 'an army holds at most 20 units',
+        },
+      ]);
+    });
   });
 
   it('rejects discontinuous paths and foreign armies; without movement the route becomes next turn’s order', () => {

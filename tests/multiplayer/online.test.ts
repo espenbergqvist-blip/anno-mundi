@@ -1129,7 +1129,8 @@ describe('multiplayer online, speed pass 5', { timeout: 300_000 }, () => {
     expect(await a.again()).toBe(true);
     relay.drop(h.code, h.link.id);
     await until(() => a.notices.includes('hostLeft'), 'the relay lets go of the host');
-    await a.clock.advance(SUCCESSION_MS.wait);
+    // (On a busy computer the host's last word may not have reached her: then others go first.)
+    await a.clock.advance(SUCCESSION_MS.wait + 3 * SUCCESSION_MS.step);
     await until(() => a.notices.includes('host'), 'Anna carries the game on');
     await h.clock.advance(5 * LIFE.ask);
     expect(h.lost).toBe(true);

@@ -28,6 +28,8 @@ import {
   contactsOf,
   findPath,
   hashState,
+  isSea,
+  makeSave,
   readSave,
   snowTiers,
   type Command,
@@ -596,4 +598,133 @@ describe('a laptop in an online game (speed pass 5)', () => {
     expect(await play({ after: 1, away })).toEqual(plain);
     expect(await play({ after: 2, away: [] })).toEqual(plain);
   }, 120_000);
+});
+
+/** Owner request (30 December 2026): highlighted troops of a garrison march with a right-click. */
+describe('troops still in a garrison', () => {
+  const TOWN = 'constantinople';
+  const units = [0, 2];
+  /** Two units of the town, as the player sees them. */
+  const troopsOf = (s: GameState) => {
+    const { garrison } = s.settlements[TOWN]!;
+    const seen = units.map((i) => ({ unit: garrison[i]!.unit, men: garrison[i]!.men }));
+    return { town: TOWN, units, seen };
+  };
+  const cols = () => world.map!.cols;
+  const at = (tile: number) => ({ col: tile % cols(), row: Math.floor(tile / cols()) });
+  const home = () => world.settlementTile[TOWN]!;
+  /** A new game, changed by `change`, open in the worker. */
+  const open = async (change: (s: GameState) => GameState = (s) => s): Promise<GameState> => {
+    await worker.newGame(11, 2, ME, 'normal');
+    const s = change(unpack((await worker.save('test')).bytes));
+    const r = await worker.load(gzipSync(strToU8(JSON.stringify(makeSave(s, 'test')))));
+    if (!r.ok) throw new Error(r.reason);
+    return s;
+  };
+  /** No army stands in the town (at the start of a game one does). */
+  const empty = (s: GameState): GameState => ({
+    ...s,
+    armies: Object.fromEntries(Object.entries(s.armies).filter(([, a]) => a.tile !== home())),
+  });
+  const form = (path?: number[]): Command => ({
+    type: 'FormArmy',
+    factionId: ME,
+    settlementId: TOWN,
+    units,
+    ...(path ? { path } : {}),
+  });
+  /** A land square two west of the town, and an enemy army on the one beside it. */
+  const besieged = (s: GameState): GameState => {
+    const tile = home() - 1;
+    expect(isSea(world, tile)).toBe(false);
+    const foe = Object.values(s.armies).find((a) => a.owner === 'bulgaria')!;
+    return { ...s, armies: { ...s.armies, [foe.id]: { ...foe, tile } } };
+  };
+
+  it('have the way, the fleet and the odds of the army they would be', async () => {
+    const s = await open((x) => empty(besieged(x)));
+    const fleet = Object.values(s.fleets).find((f) => f.owner === ME)!;
+    const foe = Object.values(s.armies).find((a) => a.owner === 'bulgaria')!;
+    const goals = [home() - 9 - 3 * cols(), home() - 40, foe.tile, fleet.tile, home()].map(at);
+    const attack = (armyId: string) => ({ kind: 'army', armyId, targetArmyId: foe.id }) as const;
+    const troops = troopsOf(s);
+    const asked = async (who: string | typeof troops) => ({
+      routes: await Promise.all(goals.map((g) => worker.planRoute(who, g.col, g.row))),
+      board: await worker.boardPlan(who, at(fleet.tile).col, at(fleet.tile).row),
+      odds: await worker.battlePreview(
+        typeof who === 'string' ? attack(who) : { ...attack(''), from: who },
+      ),
+    });
+    const before = await worker.stateHash();
+    const planned = await asked(troops);
+    expect(planned.routes[0]).toMatchObject({ blocked: null, target: null });
+    expect(planned.routes[2]).toMatchObject({ blocked: null, adjacentNow: true });
+    expect(planned.board).toMatchObject({ kind: 'board', fleetId: fleet.id, movePath: [] });
+    expect(planned.odds).not.toBeNull();
+    // Nothing has happened yet: only asked about.
+    expect(await worker.stateHash()).toBe(before);
+    expect(await worker.armyInTown(TOWN)).toBeNull();
+    expect(await worker.settlementDetail(TOWN)).toMatchObject({ armyMax: 20, armyHere: null });
+
+    expect((await worker.command(form())).ok).toBe(true);
+    const id = `army_${s.meta.nextArmyId}`;
+    expect(await worker.armyInTown(TOWN)).toBe(id);
+    expect(await asked(id)).toEqual(planned);
+    expect((await worker.settlementDetail(TOWN))!.armyHere).toBe(2);
+    // Places in the garrison that are not there (any more) are nobody, and others are not meant.
+    expect(await worker.planRoute({ ...troops, units: [99] }, 822, 120)).toBeNull();
+    const fewer = troops.seen.map((u) => ({ ...u, men: u.men - 1 }));
+    expect(await worker.planRoute({ ...troops, seen: fewer }, 822, 120)).toBeNull();
+    expect(await worker.boardPlan({ town: TOWN, units: [], seen: [] }, 822, 120)).toBeNull();
+  }, 60_000);
+
+  it('go aboard from the shore beside the fleet while an army stands in the town', async () => {
+    const s = await open();
+    const fleet = Object.values(s.fleets).find((f) => f.owner === ME)!;
+    const { col, row } = at(fleet.tile);
+    expect(await worker.armyInTown(TOWN)).not.toBeNull();
+    const plan = (await worker.boardPlan(troopsOf(s), col, row))!;
+    if (plan.kind !== 'board') throw new Error(plan.reason);
+    expect(plan.movePath.length).toBeGreaterThan(0);
+    expect(plan.shore).not.toEqual(at(home()));
+    expect((await worker.command(form(plan.movePath))).ok).toBe(true);
+    const id = `army_${s.meta.nextArmyId}`;
+    // The army is there with movement left, and the fleet beside it.
+    expect(await worker.boardPlan(id, col, row)).toMatchObject({ kind: 'board', movePath: [] });
+    const aboard = { type: 'EmbarkArmy', factionId: ME, armyId: id, fleetId: fleet.id } as const;
+    expect((await worker.command(aboard)).ok).toBe(true);
+  }, 60_000);
+
+  it('walk out of their town, once, also when they join another army', async () => {
+    const s = await open();
+    const goal = at(home() - 5);
+    const plan = (await worker.planRoute(troopsOf(s), goal.col, goal.row))!;
+    if (plan.blocked !== null) throw new Error(plan.blocked);
+    const first = await worker.command(form(plan.movePath));
+    const id = `army_${s.meta.nextArmyId}`;
+    expect(first).toMatchObject({
+      ok: true,
+      events: [{ type: 'MarchedOut', settlementId: TOWN, armyId: id, owner: ME }],
+    });
+    const shown = async (who: string) => (await worker.armies()).find((a) => a.id === who);
+    const out = (await shown(id))!;
+    expect(out).toMatchObject({ setOut: true });
+    expect(out.trail![0]).toEqual(at(home()));
+    expect(out.trail!.at(-1)).toEqual({ col: out.col, row: out.row });
+    // The next ones follow them and join: on the map they walk there as an army of their own.
+    const there = out.row * cols() + out.col;
+    const path = [...plan.movePath.slice(0, plan.movePath.indexOf(there) + 1)];
+    await worker.mapShown();
+    const next = { ...form(path), units: [0] } as Command;
+    expect((await worker.command(next)).ok).toBe(true);
+    const ghost = (await shown(`army_${s.meta.nextArmyId + 1}`))!;
+    expect(ghost).toMatchObject({ ghost: true, setOut: true, col: out.col, row: out.row });
+    expect(ghost.trail![0]).toEqual(at(home()));
+    expect(await shown(id)).not.toHaveProperty('setOut');
+    // After any other order nobody is on the way out any more.
+    await worker.mapShown();
+    const tax = { type: 'SetTaxRate', factionId: ME, settlementId: TOWN, rate: 0 } as const;
+    expect((await worker.command(tax)).ok).toBe(true);
+    expect((await worker.armies()).some((a) => 'setOut' in a || 'ghost' in a)).toBe(false);
+  }, 60_000);
 });
