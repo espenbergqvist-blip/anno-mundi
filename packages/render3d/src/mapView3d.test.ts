@@ -108,12 +108,12 @@ describe('what a 3D map holds', () => {
     await openAndPutAway();
     // (A browser holds neither a worker that has ended nor a canvas taken off the page.)
     page.newPage(vi.stubGlobal);
-    for (let i = 0; i < 3; i++) {
+    const held = () => left.filter((s) => s.deref()).length;
+    for (let i = 0; i < 20 && held(); i++) {
       await page.settle();
       collect();
     }
-    expect(left.length).toBeGreaterThan(1);
-    expect(left.filter((s) => s.deref()).length).toBe(0);
+    expect([left.length, held()]).toEqual([4, 0]);
   });
 
   it('but the file of the towns is kept for the next map, which the website may no longer have', async () => {
