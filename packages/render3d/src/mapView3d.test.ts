@@ -254,8 +254,12 @@ describe('the towns of the 3D map', () => {
     expect(asSigns()).toBe(false);
     // (The file of their builder does not come, neither for the worker nor for the page.)
     page.workers[0]!.onerror!({ message: '' });
-    await page.goOn(0.5);
-    expect(asSigns()).toBe(true);
+    // (That it does not come is heard after a while of real time, longer on a busy computer.)
+    const later = async () => {
+      await page.goOn(0.1);
+      return asSigns();
+    };
+    await expect.poll(later, { timeout: 30_000 }).toBe(true);
     map.destroy();
   });
 });
