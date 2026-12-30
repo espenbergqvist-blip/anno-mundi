@@ -27,8 +27,11 @@ const isPage = (url) => url === './' || url === './index.html';
 function isOwnPage(html) {
   const full = (url) => new URL(url, self.location).href;
   const listed = new Set(SHELL.map(full));
-  const named = html.match(/[^"'\s]*assets\/[^"'\s?#]+/g) ?? [];
-  return named.length > 0 && named.every((url) => listed.has(full(url)));
+  const named = (html.match(/[^"'\s]*assets\/[^"'\s?#]+/g) ?? [])
+    .map(full)
+    // (The game's own files only: some virus scanners write a script of theirs into every page.)
+    .filter((url) => url.startsWith(full('./assets/')));
+  return named.length > 0 && named.every((url) => listed.has(url));
 }
 
 /**

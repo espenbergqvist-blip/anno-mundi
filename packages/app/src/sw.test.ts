@@ -206,6 +206,18 @@ describe('a page is this version’s own when everything it names is stored with
     }
   });
 
+  it('whatever a virus scanner writes into it', async () => {
+    // (Refused for that, no version would ever reach this player again.)
+    const b = await updating();
+    const more = '<script src="https://guard.test/assets/watch.js"></script></head>';
+    for (const u of ['./', './index.html']) b.site[u] = two.files[u]!.replace('</head>', more);
+    await b.install(two);
+    // The page of the version before is refused all the same.
+    const late = await updating();
+    late.site['./'] = one.files['./']!.replace('</head>', more);
+    await expect(late.install(two)).rejects.toThrow('another version');
+  });
+
   it('not when it is no page of the game at all', async () => {
     const b = await updating();
     b.site['./index.html'] = '<html><body>Back in a moment</body></html>';
