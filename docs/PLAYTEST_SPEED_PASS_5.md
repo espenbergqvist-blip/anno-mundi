@@ -1,6 +1,6 @@
 # Playtest checklist: Speed pass 5
 
-You chose numbers 1 to 27 of the list in `docs/SPEED_SEARCH_4.md`. They go live in groups. This checklist covers the first group: numbers 2, 3, 7, 8, 11, 12, 14, 16, 22, 23, 25 and a part of 10. It takes about 10 minutes.
+You chose numbers 1 to 27 of the list in `docs/SPEED_SEARCH_4.md`. All of them are live, in two groups. Parts A to E are the first group (numbers 2, 3, 7, 8, 11, 12, 14, 16, 22, 23, 25 and a part of 10), parts F to K the second (10 and 15 minutes).
 
 Nothing about the rules has changed, and your saves open as before. If anything plays differently, or looks different where this list doesn't say so, that is a bug: tell me.
 
@@ -32,7 +32,7 @@ Nothing about the rules has changed, and your saves open as before. If anything 
 
 # The second group
 
-Numbers 1, 4, 5, 6, 9, 13, 15, 17, 18, 19, 20, 21, 24, 26, 27 and the rest of 10. This part takes about 10 minutes, and part J needs a second computer or a friend.
+Numbers 1, 4, 5, 6, 9, 13, 15, 17, 18, 19, 20, 21, 24, 26, 27 and the rest of 10. This part takes about 15 minutes. Part J and step 29 need a second computer or a friend.
 
 ## F. Opening the game (2 min)
 15. Close the tab, open the page again and watch. The title comes first, on a dark ground, and the map fades in behind it a moment later.
@@ -55,3 +55,9 @@ Numbers 1, 4, 5, 6, 9, 13, 15, 17, 18, 19, 20, 21, 24, 26, 27 and the rest of 10
 24. Begin an online game together. It starts on both computers at nearly the same time.
 25. Switch the Wi-Fi of one computer off for ten seconds and on again. The other one says that the player has left and then that they are back, and the game goes on where it was, without loading everything again.
 26. Give an order on one computer: the other shows it within a second, and its map does not stumble.
+27. Switch the Wi-Fi of one computer off again. The bar with the players' names says **Connection lost. Reconnecting…** there. Switch it on: the words go.
+28. **Save your own campaign under a name before an online evening.** An online game uses the same five automatic saves.
+
+## K. Older faults that are gone (3 min)
+29. In an online game open **Load** and choose a campaign of your own. The line at the bottom says **You have left the online game**, the bar with the players is gone, and the others see you as away. The invitation link brings you back to your realm.
+30. Begin a game for two players on this computer and press **T** twice, quickly. The card still names the second player, and **Enter** opens their realm.

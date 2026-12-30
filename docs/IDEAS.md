@@ -50,6 +50,7 @@ Ideas that are out of scope for the current phase. Each needs owner approval bef
   - *Labels that never hide (review 8b):* an enemy capital, or the target of the selected army, always shows its name on the map, even when other names crowd it out.
   - *More regional decisions (batch 4 follow-up):* today one `region_*` decision per culture group, so a quiet realm sees the same one again after a few quiet stretches; add 4–6 per region, split by era.
 - **From multiplayer (19 December 2026):**
+  - *Automatic saves of its own for an online game* (found 30 December 2026; so since the first online version). An online game is stored in the same five places as the player's own campaign, so five online turns replace all of the campaign's automatic saves, and "Continue" then opens the online game. Until then: save the campaign under a name before an online evening. Better: five places of their own, and a list in which the two are told apart.
   - *Chat between players* inside the game (today, players talk by their own voice or chat app).
   - *Turns in order for realms at war with each other* (everyone else at once), if racing to a town ever feels unfair.
   - *Hidden information online:* every laptop holds the whole game (so all compute the same result); a player with the browser's developer tools could read what fog hides. Sending each player only their own view from the host would close this, at the cost of rebuilding how every screen gets its data.
