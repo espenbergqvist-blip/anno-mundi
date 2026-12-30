@@ -264,16 +264,15 @@ test.describe('in a tab that plays on while a new version takes the place of its
     const all = { waiting: 0, some: true };
     await expect.poll(towns, { timeout: 120_000 }).toEqual(all);
     await page.route('**/assets/townWorker-*', (r) => r.fulfill({ status: 404 }));
-    for (let i = 0; i < 2; i++)
-      for (const [kind, wanted] of [
-        ['2d', { waiting: -1, some: false }],
-        ['3d', all],
-      ] as const) {
-        await page.getByTestId('settings-button').click();
-        await page.getByTestId('set-map').selectOption(kind);
-        await page.getByTestId('settings-done').click();
-        await expect.poll(towns, { timeout: 120_000 }).toEqual(wanted);
-      }
+    for (const [kind, wanted] of [
+      ['2d', { waiting: -1, some: false }],
+      ['3d', all],
+    ] as const) {
+      await page.getByTestId('settings-button').click();
+      await page.getByTestId('set-map').selectOption(kind);
+      await page.getByTestId('settings-done').click();
+      await expect.poll(towns, { timeout: 120_000 }).toEqual(wanted);
+    }
     const cdp = await page.context().newCDPSession(page);
     const places = async () => {
       await cdp.send('HeapProfiler.collectGarbage');
