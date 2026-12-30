@@ -101,6 +101,28 @@ The full time budget, with every wait and its parts, is in `docs/speed4/time-bud
 
 **Faults found and mended on the way** (they were in the older version too): on a slow computer, picking an army by key could pull you out of its list of marches; and a town beside a river that had moved could stand a little too high or too low.
 
+### After numbers 1 to 27 (speed pass 5, 30 December 2026)
+
+Measured on your Mac while it was cool and nothing else ran: the version before and the new one in turns, three rounds, the middle value of each. The game was served by the Mac itself, so the time to download it is not in these numbers. Turn 150 and turn 400 are the two long games played by the computer.
+
+| Wait | Before | Now |
+|---|---|---|
+| Open the game until the title shows, first time | 951 ms | 324 ms |
+| Open it again | 752 ms | 218 ms |
+| Start a new game, until its opening | 1,853 ms | 222 ms |
+| Continue from the title, turn 150 / turn 400 | 400 / 539 ms | 196 / 196 ms |
+| Load a save, turn 150 / turn 400 | 456 / 670 ms | 371 / 481 ms |
+| Choose one of your towns | about 30 ms | about 16 ms |
+| Change a tax rate | 51 ms | 31 ms |
+| Order a building | 47 ms | 34 ms |
+| Work out a whole turn, turn 150 / turn 400 (outside the browser) | 384 / 362 ms | 282 / 306 ms |
+| Online: the last player ends the turn | 181 ms | 111 ms |
+| Online: come back into the game | 504 ms | 396 ms |
+
+- *No real difference* (smaller than the spread): what you wait for after **End turn** (about 40 ms before and after, because the turn is ready beforehand), opening the windows, changing the map view, marching, recruiting, and handing over on a shared computer (measured again with nine rounds).
+- *A little slower:* closing a window takes 3 to 6 ms longer, because the map behind it wakes from its rest; the way from the title to the list of realms takes 12 ms longer.
+- *Not in the table:* how much less the 3D map works while nobody touches it (30 pictures a second instead of 60, half as many behind an open window), and what a slow computer or a slow line gains. I can't measure those honestly on this Mac.
+
 ## 3. The list: what could still be done
 
 > **The owner's choice, 29 December 2026: build 1 to 27, leave 28 to 31.** What has been built, and how, is in `docs/ARCHITECTURE.md` §51; what is live is in `PROGRESS.md`. The texts below are those of the search, written before anything was built. One of them turned out otherwise: number 22 needed no new save format.
