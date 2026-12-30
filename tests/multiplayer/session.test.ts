@@ -53,7 +53,10 @@ function game(turn = 7) {
   const engine: Engine<{ ok: true }, null> = {
     newGame: async () => {},
     command: async () => ({ ok: true }),
-    follow: async () => ({ ok: true, now: false }),
+    async follow() {
+      await g.slow;
+      return { ok: true, now: false };
+    },
     resolve: async () => ({ ...table(), turn: ++g.turn, result: null }),
     prepare: async () => {},
     snapshot: async () => new Uint8Array(150_000),
@@ -262,6 +265,31 @@ describe('a host', () => {
       for (const g of ['g1', 'g2']) h.from(g, { k: 'pong' });
       await h.clock.advance(LIFE.ask);
     }
+    await tick();
+    expect(h.g.turn).toBe(8);
+    h.session.close();
+  });
+
+  it('does not end a turn on somebody who is back before it is worked out', async () => {
+    const h = host();
+    await h.session.resume();
+    h.hello('g1', 1);
+    h.at('g1', 7);
+    await tick();
+    // An order is still being carried out when the last of those who are here is done.
+    let letGo = () => {};
+    h.g.slow = new Promise<void>((done) => (letGo = done));
+    const cmd = { type: 'SetTaxRate', factionId: 'fatimids', settlementId: 'x', rate: 1 };
+    h.from('g1', { k: 'cmd', n: 1, turn: 7, cmd });
+    h.session.endTurn();
+    h.from('g1', { k: 'end', turn: 7 });
+    h.hello('g2', 2);
+    h.at('g2', 7);
+    letGo();
+    await tick();
+    expect(h.g.turn).toBe(7);
+    expect(h.kinds()).not.toContain('resolve');
+    h.from('g2', { k: 'end', turn: 7 });
     await tick();
     expect(h.g.turn).toBe(8);
     h.session.close();

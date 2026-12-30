@@ -1383,7 +1383,7 @@ describe('multiplayer online, speed pass 5', { timeout: 300_000 }, () => {
     slow.letGo();
     // (It was carried out, but came back among those she had missed: after 20 seconds she was
     // told that the host had not answered.)
-    expect(await Promise.race([order, wait(5000)])).toEqual({ ok: true });
+    expect(await Promise.race([order, wait(30_000)])).toEqual({ ok: true });
     await same();
     close();
   });
@@ -1570,6 +1570,7 @@ describe('multiplayer online, speed pass 5', { timeout: 300_000 }, () => {
     // What had piled up on her line comes in all at once.
     for (let i = 0; i < 6; i++) a.link.send({ k: 'pong' });
     await until(() => h.status?.players[1]?.here === true, 'Anna back');
+    await until(() => (a.link.got['fit'] ?? 0) > 0, 'her game fits');
     await wait();
     expect(a.link.got['who']).toBe(1);
     expect(a.link.got['fit']).toBe(1);

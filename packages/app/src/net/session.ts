@@ -1041,8 +1041,12 @@ export class HostSession<C extends { ok: boolean }, R> {
   /** Ends the turn if everyone is done. */
   private maybeResolve(): void {
     if (!this.ready || this.closed || this.phase !== 'playing' || this.resolving) return;
-    const done = this.seats.every((s) => this.hasEnded(s) || s.conn === null);
-    if (done && this.live && !this.present().some((s) => s.behind > 0)) void this.resolve();
+    if (this.done && this.live && !this.present().some((s) => s.behind > 0)) void this.resolve();
+  }
+
+  /** Everyone who is here has ended the turn. */
+  private get done(): boolean {
+    return this.seats.every((s) => this.hasEnded(s) || s.conn === null);
   }
 
   /**
@@ -1062,7 +1066,8 @@ export class HostSession<C extends { ok: boolean }, R> {
     this.deadline = null;
     try {
       await this.queue.run(async () => {
-        if (this.closed || !this.ready) return;
+        // (Somebody may have come back while this waited behind an order: the turn is theirs too.)
+        if (this.closed || !this.ready || !this.done) return;
         // Sent from the queue, so every order applied here before the turn ends reaches the
         // guests before the word to resolve it.
         const away = this.seats.filter((s) => s.conn === null && s.realm).map((s) => s.realm!);
