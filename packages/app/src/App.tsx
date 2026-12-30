@@ -616,8 +616,11 @@ function switchScenario(id: string, opts: { resume?: string } = {}): void {
   if (opts.resume !== undefined) q.set('resume', opts.resume);
   // Phase 11: a scenario chosen in the New game window reopens that window, not the title.
   else q.set('notitle', '1');
+  leaving = true;
   window.location.search = q.toString();
 }
+/** The page is on its way to the other scenario. */
+let leaving = false;
 
 /** 3D map (Phase 10): what a settlement looks like, from its people's culture and its data. */
 const lookCache = new Map<string, SettlementLook>();
@@ -1338,7 +1341,8 @@ export function App({
     };
     setMapReady(false);
     const made = make().catch((err: unknown) => {
-      if (cancelled) return null;
+      // (Firefox breaks off what a page still loads as soon as it is left: nothing has failed then.)
+      if (cancelled || leaving) return null;
       if (!hadMap.current) failed(err);
       else {
         // The other kind of map has been chosen in the settings, in the middle of a game perhaps:

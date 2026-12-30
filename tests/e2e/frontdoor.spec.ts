@@ -170,6 +170,12 @@ test('the credits roll scrolls over the map, opens the licences and closes', asy
 test.describe('while the map is on its way', () => {
   // (Still and small: what is asked here has nothing to do with how fast the title is drawn.)
   test.use({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+  // The copy of the game that a first visit stores would bring the map without asking.
+  test.beforeEach(({ page }) =>
+    page.addInitScript(() => {
+      delete (Navigator.prototype as { serviceWorker?: unknown }).serviceWorker;
+    }),
+  );
   const MAP_SCRIPT = /\/assets\/mapView-[^/]+\.js$/;
   interface Anno {
     screenPositionOf(id: string): { x: number; y: number } | null;
@@ -187,13 +193,6 @@ test.describe('while the map is on its way', () => {
 
   /** Holds the map back: its script comes only when this is called. */
   async function holdMap(page: Page): Promise<() => void> {
-    // (The copy of the game that a first visit stores would bring it without asking.)
-    if (page.url().startsWith('http'))
-      await page.evaluate(async () => {
-        if (!('serviceWorker' in navigator)) return;
-        for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
-        for (const name of await caches.keys()) await caches.delete(name);
-      });
     let bringMap = () => {};
     const gate = new Promise<void>((go) => (bringMap = go));
     await page.route(MAP_SCRIPT, async (route) => {
