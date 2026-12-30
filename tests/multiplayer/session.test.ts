@@ -47,6 +47,8 @@ function game(turn = 7) {
   const g = {
     turn,
     slow: Promise.resolve() as Promise<unknown>,
+    /** Working a turn out takes until then. */
+    busy: Promise.resolve() as Promise<unknown>,
     fallen: [] as number[],
     /** Whether other players' orders can be carried out here. */
     fits: true,
@@ -63,7 +65,10 @@ function game(turn = 7) {
       await g.slow;
       return g.fits ? { ok: true, now: false } : { ok: false, reason: 'does not fit' };
     },
-    resolve: async () => ({ ...table(), turn: ++g.turn, result: null }),
+    async resolve() {
+      await g.busy;
+      return { ...table(), turn: ++g.turn, result: null };
+    },
     prepare: async () => {},
     snapshot: async () => new Uint8Array(150_000),
     async restore() {
@@ -102,7 +107,8 @@ const lobby = (started: boolean, you: number | null = 1): LobbyState => ({
   started,
 });
 
-function guest() {
+/** `wasHost`: this laptop was the host until another player took over, and has the game already. */
+function guest(wasHost = false) {
   const l = line();
   const g = game();
   const clock = handClock();
@@ -116,6 +122,7 @@ function guest() {
     name: 'Anna',
     token: 'a'.repeat(24),
     clock,
+    ...(wasHost ? { playing: { seat: 1, after: Promise.resolve() } } : {}),
   });
   return { ...l, g, clock, notices, status, session };
 }
@@ -223,6 +230,36 @@ describe('a guest', () => {
     letGo();
     await tick();
     expect(a.kinds()).not.toContain('end');
+    a.session.close();
+  });
+
+  it('says that it has ended the turn only once the host knows its game', async () => {
+    // A host who comes back as a player brings a game along, perhaps not the one the others play.
+    const a = guest(true);
+    await tick();
+    expect(a.session.playing).toBe(true);
+    a.session.endTurn();
+    await tick();
+    expect(a.kinds()).toEqual(['hello', 'at']);
+    a.data({ k: 'fit' });
+    await tick();
+    expect(a.said.at(-1)).toEqual({ k: 'end', turn: 7 });
+    // The line is opened anew while the next turn is still being worked out here.
+    let letGo = () => {};
+    a.g.busy = new Promise<void>((done) => (letGo = done));
+    a.data({ k: 'resolve', turn: 7, orders: 0, away: [] });
+    await tick();
+    const next = line();
+    a.session.relink(next.link);
+    letGo();
+    await tick();
+    a.session.endTurn();
+    await tick();
+    expect(next.kinds()).toContain('at');
+    expect(next.kinds()).not.toContain('end');
+    next.data({ k: 'fit' });
+    await tick();
+    expect(next.said.at(-1)).toEqual({ k: 'end', turn: 8 });
     a.session.close();
   });
 

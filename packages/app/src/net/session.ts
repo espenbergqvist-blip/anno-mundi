@@ -1537,7 +1537,11 @@ export class GuestSession<C extends { ok: boolean }, R> {
     // In the queue: whatever has come in before is applied first.
     this.askedAt = this.o.clock.now();
     this.unsure = true;
-    this.step(() => this.sayWhere());
+    this.step(() => {
+      // (A turn that has begun here meanwhile, or a game just brought along, is no word of theirs.)
+      this.unsure = true;
+      return this.sayWhere();
+    });
   }
 
   private send(m: G2H): void {
