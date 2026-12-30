@@ -814,7 +814,9 @@ export interface VignetteView {
 
 export function LoadingVignette({ v, message }: { v: VignetteView | null; message: string }) {
   return (
-    <div className={fd.loading} data-testid="loading">
+    // (To the keyboard it is a window, App's focus.ts: it takes the focus, so that it is read out,
+    // and gives it back to where it was when it goes.)
+    <div className={fd.loading} role="status" data-modal="" data-testid="loading">
       {v && (
         <img
           className={fd.loadingImage}

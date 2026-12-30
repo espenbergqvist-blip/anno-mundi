@@ -283,6 +283,54 @@ test('two players on one computer: realms greyed, a turn clock', async ({ page }
   await expect.poll(coin).toBe(venice + 300);
 });
 
+/** Speed pass 5: the lobby can be used before the map is built. */
+test('a guest whose map is not there when the host begins waits behind the loading picture', async ({
+  browser,
+}) => {
+  test.setTimeout(240_000);
+  const host = await newPage(browser);
+  const guest = await newPage(browser);
+  const errors = [...collectErrors(host), ...collectErrors(guest)];
+  await host.goto(BASE);
+  await host.getByTestId('title-multiplayer').click({ timeout: 60_000 });
+  await host.getByTestId('mp-host').click();
+  await host.getByTestId('mp-host-name').fill('Ada');
+  await host.getByTestId('mp-host-go').click();
+  const code = (await host.getByTestId('mp-invite-code').textContent({ timeout: 30_000 }))!.trim();
+  let bringMap = () => {};
+  const gate = new Promise<void>((go) => (bringMap = go));
+  await guest.route(/\/assets\/mapView-[^/]+\.js$/, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await guest.goto(`${BASE}&join=${code}`);
+  await guest.getByTestId('mp-name').fill('Bea', { timeout: 60_000 });
+  await guest.getByTestId('mp-join-go').click();
+  await expect(guest.getByTestId('mp-lobby')).toBeVisible({ timeout: 30_000 });
+  await host.getByTestId('realm-byzantium').click();
+  await expect(guest.getByTestId('realm-byzantium')).toBeDisabled();
+  await guest.getByTestId('realm-fatimids').click();
+  await expect(host.getByTestId('chooser-start')).toBeEnabled();
+  await host.getByTestId('chooser-start').click();
+  const loading = guest.getByTestId('loading');
+  await expect(guest.getByTestId('faction')).toContainText('Fatimid', { timeout: 60_000 });
+  await expect(guest.locator('.mapHost canvas')).toHaveCount(0);
+  await guest.waitForTimeout(700);
+  await expect(loading).toBeVisible();
+  bringMap();
+  await expect(loading).toHaveCount(0, { timeout: 60_000 });
+  await expect(guest.locator('.mapHost')).toHaveAttribute('data-map', 'now');
+  // Both are in the same game.
+  await mapThere(host);
+  await expect.poll(async () => (await sharedHash(guest)) === (await sharedHash(host))).toBe(true);
+  await expect(host.getByTestId('loading')).toHaveCount(0);
+  await guest.getByTestId('end-turn').click();
+  await host.getByTestId('end-turn').click();
+  for (const p of [host, guest])
+    await expect(p.getByTestId('turn')).toContainText('Turn 1', { timeout: 60_000 });
+  expect(errors).toEqual([]);
+});
+
 /** Phase 18d: a holy war online. One player calls it, one marches, one declines; all games agree. */
 test('three players answer one holy war, each for their own realm', async ({ browser }) => {
   test.setTimeout(420_000);

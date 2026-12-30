@@ -31,11 +31,17 @@ loadGameData(false)
       name: new URLSearchParams(window.location.search).get('scenario') ?? '',
     });
     catchWorkerErrors(worker);
-    const workerFailed = new Promise<Error>((tell) =>
+    const workerFailed = new Promise<Error>((tell) => {
       worker.addEventListener('message', (ev: MessageEvent<Partial<WorkerTrouble> | null>) => {
         if (ev.data?.loadFailed !== undefined) tell(new Error(ev.data.loadFailed));
-      }),
-    );
+      });
+      // If not even its first script comes, only the browser says so, with an event that is no
+      // ErrorEvent (which a fault in the running worker is). Nobody would answer the page then, and a
+      // loading picture would stay for ever.
+      worker.addEventListener('error', (ev) => {
+        if (!(ev instanceof ErrorEvent)) tell(new Error('Failed to fetch workerEntry.js'));
+      });
+    });
     const { start } = await import('./main.tsx');
     start(worker, workerFailed, update.start);
   })

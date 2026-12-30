@@ -530,6 +530,7 @@
   color: var(--ink-light);
   font-family: var(--book);
   overflow: hidden;
+  outline: none;
 }
 .loadingImage {
   position: absolute;

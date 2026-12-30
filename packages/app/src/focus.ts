@@ -1,7 +1,8 @@
 /**
  * Phase 12b: keyboard focus round the windows. When a window marked aria-modal opens, the focus
  * moves into it (unless something inside already took it); Tab and Shift+Tab stay inside the top
- * window; when the window closes, the focus goes back to where it was before it opened.
+ * window; when the window closes, the focus goes back to where it was before it opened. (Speed pass
+ * 5: a loading picture, which is no dialog but covers the page like one, is marked data-modal.)
  */
 const FOCUSABLE = [
   'a[href]',
@@ -14,7 +15,7 @@ const FOCUSABLE = [
 ].join(',');
 
 function topModal(): HTMLElement | null {
-  const all = document.querySelectorAll<HTMLElement>('[aria-modal="true"]');
+  const all = document.querySelectorAll<HTMLElement>('[aria-modal="true"], [data-modal]');
   return all.length ? all[all.length - 1]! : null;
 }
 
