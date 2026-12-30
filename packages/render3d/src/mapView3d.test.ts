@@ -221,6 +221,31 @@ describe('the keys of the 3D map', () => {
   });
 });
 
+describe('the towns of the 3D map', () => {
+  /** Whether the signs are drawn that stand for towns far away (their rims have a colour of their own). */
+  function asSigns(): boolean {
+    let found = false;
+    (scenes[0] as T.Scene).traverseVisible((o) => {
+      const { count, material } = o as T.InstancedMesh<T.BufferGeometry, T.MeshBasicMaterial>;
+      if (count && material.color?.getHex() === 0x1c140c) found = true;
+    });
+    return found;
+  }
+
+  it('are signs near by too while nobody can build them', async () => {
+    const map = await open();
+    const look = { tier: 3, castle: false, capital: false } as NonNullable<Marker['look']>;
+    map.setMarkers([{ id: 'a', col: 30, row: 24, label: 'A', color: '#a33', major: true, look }]);
+    await page.goOn(0.5);
+    expect(asSigns()).toBe(false);
+    // (The file of their builder does not come, neither for the worker nor for the page.)
+    page.workers[0]!.onerror!({ message: '' });
+    await page.goOn(0.5);
+    expect(asSigns()).toBe(true);
+    map.destroy();
+  });
+});
+
 describe('a 3D map that nothing touches', () => {
   /** How much dust and how many marks in snow are painted now: a fresh one counts as one. */
   function painted(): number {

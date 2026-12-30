@@ -1178,8 +1178,10 @@ async function buildMapView3D(
     });
     if (towns.more) dirty = true;
     if (dots) {
-      dots.visible = !showModels && !cinematic;
-      if (!showModels) {
+      // (Near by too while nobody can build the towns: rather their signs than nothing.)
+      const asSigns = !showModels || towns.lacking;
+      dots.visible = asSigns && !cinematic;
+      if (asSigns) {
         // Signs keep about the same size on screen at any zoom.
         const s = Math.max(1.1, cam.dist * 0.0175);
         dots.place((i) => {

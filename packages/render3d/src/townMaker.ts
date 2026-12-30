@@ -68,7 +68,7 @@ export interface TownMakerNeeds<W> {
   base(): LandBase;
   /** Everything a wanted town is built from, as it is now. */
   order(w: W): TownOrder;
-  /** Called when a town can be fetched. */
+  /** Called when a town can be fetched, or when for now none can be built (`lacking`). */
   ready(): void;
 }
 
@@ -89,7 +89,7 @@ export class TownMaker<W extends { readonly key: number }> {
   /** The worker has been heard of (or its file is at hand: nothing to be patient with). */
   private there = kept !== null;
   /** Neither the worker nor the page has the builder, for now. */
-  private lacking = false;
+  lacking = false;
   private again: ReturnType<typeof setTimeout> | undefined;
   private over = false;
 
@@ -234,9 +234,11 @@ export class TownMaker<W extends { readonly key: number }> {
       })
       .catch((e: unknown) => {
         if (this.over) return;
-        this.lacking = true;
         console.warn('the builder of towns was not loaded', e);
         this.again = setTimeout(() => this.loadOwn(), AGAIN_MS);
+        if (this.lacking) return;
+        this.lacking = true;
+        this.needs.ready();
       });
   }
 }

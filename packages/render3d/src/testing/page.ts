@@ -163,6 +163,7 @@ export interface TownsWorker {
   from: string;
   ended: boolean;
   onmessage?: (e: { data: unknown }) => void;
+  onerror?: (e: { message: string }) => void;
 }
 /** The towns' workers and the places on the graphics chip that were asked for on this page. */
 export let workers: TownsWorker[] = [];
