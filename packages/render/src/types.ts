@@ -206,6 +206,17 @@ export interface MapClick {
   town?: { col: number; row: number };
 }
 
+/**
+ * The square under the pointer, and what a click there would be: the figures of an army that stands
+ * in a town are drawn beside it, and a town's houses and its name plate reach over other squares.
+ * The arrow that shows where somebody would go is worked out from the click, as the order is.
+ */
+export interface MapHover {
+  col: number;
+  row: number;
+  click: MapClick;
+}
+
 /** A planned route: tiles in order; the first `reachable` are reachable this turn. */
 export interface PathPreview {
   tiles: readonly { col: number; row: number }[];

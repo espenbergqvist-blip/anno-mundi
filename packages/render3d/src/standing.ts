@@ -53,6 +53,24 @@ export function besideTown(
 }
 
 /**
+ * Where troops come out of a town they have stood in (owner request, 30 December 2026): at the
+ * walls, on the side their way leads to. `way`: the places they walk over, the town's middle first.
+ * `next`: the first of these to walk to from there (those before it lie inside the walls).
+ */
+export function wayOut(
+  way: readonly { x: number; z: number }[],
+  walls: number,
+): { x: number; z: number; next: number } {
+  const town = way[0]!;
+  const far = (p: { x: number; z: number }) => Math.hypot(p.x - town.x, p.z - town.z);
+  let next = 1;
+  while (next < way.length - 1 && far(way[next]!) <= walls) next++;
+  const to = way[next]!;
+  const k = Math.min(1, walls / Math.max(1e-6, far(to)));
+  return { x: town.x + (to.x - town.x) * k, z: town.z + (to.z - town.z) * k, next };
+}
+
+/**
  * A place on open ground or sea, moved straight out from any town whose walls reach over it (a
  * great city is wider than its own tile), as long as it stays afloat or ashore as it was.
  */

@@ -255,6 +255,18 @@ export class Marches {
     if (!this.active) this.wakes.set([]);
   }
 
+  /** Other figures go on with a march under way (what the army is has changed meanwhile). */
+  dress(id: string, obj: THREE.Object3D, now: number): void {
+    const m = this.marches.get(id);
+    if (!m) return;
+    walk(m.obj, false);
+    if (m.boat) m.obj.remove(m.boat);
+    m.boat = null;
+    m.obj = obj;
+    walk(obj, true);
+    this.step(m, now);
+  }
+
   /** The places someone still walking has yet to reach (empty when standing). */
   ahead(id: string, now: number): MarchPoint[] {
     const m = this.marches.get(id);

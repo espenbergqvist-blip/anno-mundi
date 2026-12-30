@@ -69,7 +69,7 @@ import { Wayfarers, type Way } from './wayfarers.ts';
 import { setClearings } from './treeImpostors.ts';
 import { agentLook, COMPANY_DIST, dressAgent } from './agentFigures.ts';
 import { lazyArmy } from './armies.ts';
-import { agentPlace, besideTown, clearOfWalls, takeSlots } from './standing.ts';
+import { agentPlace, besideTown, clearOfWalls, takeSlots, wayOut } from './standing.ts';
 import { forestFor } from './forests.ts';
 import { linkTreeFog, linkTreeSeasons } from './treeImpostors.ts';
 import { Atmosphere } from './atmosphere.ts';
@@ -815,7 +815,12 @@ async function buildMapView3D(
       on: tmp.z < 1 && tmp.x > -1.2 && tmp.x < 1.2 && tmp.y > -1.2 && tmp.y < 1.2,
     };
   }
-  function pick(px: number, py: number, button: number): MapClick | null {
+  function pick(
+    px: number,
+    py: number,
+    button: number,
+    ground = () => groundPoint(px, py),
+  ): MapClick | null {
     // The nearest thing under the pointer wins (armies and agents slightly preferred, since they
     // stand on top of towns); a plain tile otherwise.
     // Review 8a (14 December 2026): a town's name plate counts as the town (it wins over an army
@@ -823,7 +828,7 @@ async function buildMapView3D(
     for (const b of labelBoxes) {
       if (px >= b.x0 && px <= b.x1 && py >= b.y0 && py <= b.y1) {
         const m = markers.find((x) => x.id === b.id);
-        const g = groundPoint(px, py);
+        const g = ground();
         const under = g ? tileOfPoint(g) : null;
         if (m)
           return {
@@ -866,7 +871,7 @@ async function buildMapView3D(
             : markers.find((x) => x.id === hit.id);
       if (src) return { kind: hit.kind, id: hit.id, col: src.col, row: src.row, button };
     }
-    const p = groundPoint(px, py);
+    const p = ground();
     if (!p) return null;
     const tile = tileOfPoint(p);
     const town = townCovering(markers, p.x, p.z, cols);
@@ -1657,11 +1662,12 @@ async function buildMapView3D(
     if (pendingHover && opts.onHover) {
       const p = groundPoint(pendingHover.x, pendingHover.y);
       const t = p ? tileOfPoint(p) : null;
-      const town = p ? townCovering(markers, p.x, p.z, cols) : null;
-      const key = t ? `${t.col},${t.row},${town ? `${town.col},${town.row}` : ''}` : '';
+      const click = t && pick(pendingHover.x, pendingHover.y, 2, () => p);
+      const hover = click ? { ...t, click } : null;
+      const key = hover ? JSON.stringify(hover) : '';
       if (key !== lastHoverKey) {
         lastHoverKey = key;
-        opts.onHover(t && town ? { ...t, town } : t);
+        opts.onHover(hover);
       }
       pendingHover = null;
     }
@@ -2110,15 +2116,65 @@ async function buildMapView3D(
     },
     setArmies(list) {
       armies = [...list];
+      const now = performance.now() / 1000;
       const keep = new Set(list.map((a) => a.id));
-      for (const [id, o] of armyObjs)
-        if (!keep.has(id)) {
-          marches.stop(id);
-          dropArmy(o.obj);
-          armyObjs.delete(id);
-        }
+      for (const [id, o] of armyObjs) {
+        // (Who walks into a town or to another army does so to the end, whatever is ordered meanwhile.)
+        if (keep.has(id) || (o.obj.userData['ghost'] && marches.ahead(id, now).length)) continue;
+        marches.stop(id);
+        dropArmy(o.obj);
+        armyObjs.delete(id);
+      }
       // Armies in a town are drawn on dry ground beside its walls, fleets afloat beside them.
       const towns = new Map(markers.map((m) => [`${m.col},${m.row}`, m]));
+      const wallsAt = (col: number, row: number) =>
+        townRadius(towns.get(`${col},${row}`)?.look?.tier ?? 2);
+      const placeOf = (a: ArmyMarker) =>
+        towns.has(`${a.col},${a.row}`)
+          ? besideTown(field, a.col + 0.5, a.row + 0.5, wallsAt(a.col, a.row), a.fleet ?? false)
+          : clearOfWalls(
+              field,
+              a.col + 0.5,
+              a.row + 0.5,
+              a.fleet ?? false,
+              [-1, 0, 1].flatMap((dr) =>
+                [-1, 0, 1].flatMap((dc) => {
+                  const m = towns.get(`${a.col + dc},${a.row + dr}`);
+                  return m
+                    ? [{ x: m.col + 0.5, z: m.row + 0.5, walls: wallsAt(m.col, m.row) }]
+                    : [];
+                }),
+              ),
+            );
+      /** Where a walk ends: who joins a garrison goes into the town. */
+      const endOf = (a: ArmyMarker) =>
+        a.ghost && towns.has(`${a.col},${a.row}`) ? { x: a.col + 0.5, z: a.row + 0.5 } : placeOf(a);
+      /** Adds the next place of a walk, unwrapped across the east–west seam (the short way). */
+      const goOn = (pts: MarchPoint[], x: number, z: number, t: { col: number; row: number }) =>
+        pts.push({
+          x: x + Math.round((pts.at(-1)!.x - x) / cols) * cols,
+          z,
+          tile: t.row * cols + t.col,
+        });
+      /** The way of an army along its trail, from where its figures are now to `end`. */
+      const wayFrom = (
+        id: string,
+        old: { obj: THREE.Object3D; x: number; z: number },
+        trail: readonly { col: number; row: number }[],
+        end: { x: number; z: number },
+      ) => {
+        // Still on the way of the last order: on from there, by way of what is left of it.
+        const left = marches.ahead(id, now);
+        const from = left.length ? tileOfPoint(new THREE.Vector3(old.x, 0, old.z)) : trail[0]!;
+        const pts: MarchPoint[] = [{ x: old.x, z: old.z, tile: from.row * cols + from.col }];
+        pts.push(...left);
+        // (Troops new from a garrison begin at the walls: squares inside them are behind them.)
+        const next = (old.obj.userData['next'] as number | undefined) ?? 1;
+        delete old.obj.userData['next'];
+        for (const t of trail.slice(next, -1)) goOn(pts, t.col + 0.5, t.row + 0.5, t);
+        goOn(pts, end.x, end.z, trail.at(-1)!);
+        return pts;
+      };
       // Speed pass 4: figures that would look the same are moved, not made again.
       const looksOf = (a: ArmyMarker) =>
         `${isLow()}|${JSON.stringify({
@@ -2129,137 +2185,117 @@ async function buildMapView3D(
           setOut: undefined,
           emblem: undefined,
         })}`;
-      // Owner request (30 December 2026): troops new from a garrison first stand beside their town,
-      // so that they walk from there like any army. Once only: a band that has already gone into
-      // the next town is not seen again, and a map just opened shows everyone in their place.
+      // Owner request (30 December 2026): troops new from a garrison come out of their town, at the
+      // walls on the side of their way. Once only: a band that has already gone into the next town
+      // is not seen again, and a map just opened shows everyone in their place.
       const leaving = new Set(list.filter((a) => a.setOut).map((a) => a.id));
       for (const id of [...walkedOut]) if (!leaving.has(id)) walkedOut.delete(id);
       for (const a of list) {
-        const t = a.setOut ? a.trail?.[0] : undefined;
-        if (!t || walkedOut.has(a.id)) continue;
+        const trail = a.setOut ? a.trail : undefined;
+        if (!trail || trail.length < 2 || walkedOut.has(a.id)) continue;
         walkedOut.add(a.id);
         if (!armiesTold || armyObjs.has(a.id)) continue;
-        const tier = towns.get(`${t.col},${t.row}`)?.look?.tier ?? 2;
-        const at = besideTown(field, t.col + 0.5, t.row + 0.5, townRadius(tier), false);
+        const t = trail[0]!;
+        const way: MarchPoint[] = [{ x: t.col + 0.5, z: t.row + 0.5, tile: -1 }];
+        for (const p of trail.slice(1, -1)) goOn(way, p.col + 0.5, p.row + 0.5, p);
+        const end = endOf(a);
+        goOn(way, end.x, end.z, a);
+        const at = wayOut(way, wallsAt(t.col, t.row));
         const obj = lazyArmy(a);
         const y = groundAt(field, at.x, at.z);
         obj.userData['looks'] = looksOf(a);
         obj.userData['emblem'] = a.emblem;
         obj.userData['tile'] = `${t.col},${t.row}`;
+        obj.userData['next'] = at.next;
         obj.position.set(at.x, y, at.z);
         armyRoot.add(obj);
         armyObjs.set(a.id, { obj, x: at.x, z: at.z, y });
       }
       armiesTold = true;
       for (const a of list) {
+        const old = armyObjs.get(a.id);
+        const trail = a.trail;
+        const from = old?.obj.userData['tile'] as string | undefined;
+        const follows =
+          !!trail && trail.length >= 2 && from === `${trail[0]!.col},${trail[0]!.row}`;
         // Phase 17a (M3): an army that merged into another walks there, then leaves the map.
         if (a.ghost) {
-          const old = armyObjs.get(a.id);
           if (!old || old.obj.userData['ghost']) continue;
-          const trail = a.trail;
-          const from = old.obj.userData['tile'] as string | undefined;
           const gone = () => {
             dropArmy(old.obj);
             if (armyObjs.get(a.id) === old) armyObjs.delete(a.id);
             dirty = true;
           };
           old.obj.userData['ghost'] = true;
-          if (!trail || trail.length < 2 || from !== `${trail[0]!.col},${trail[0]!.row}`) {
+          if (!follows) {
             marches.stop(a.id);
             gone();
             continue;
           }
-          const pts: MarchPoint[] = [
-            { x: old.x, z: old.z, tile: trail[0]!.row * cols + trail[0]!.col },
-          ];
-          for (let i = 1; i < trail.length; i++) {
-            const t = trail[i]!;
-            let tx = t.col + 0.5;
-            tx += Math.round((pts[pts.length - 1]!.x - tx) / cols) * cols;
-            pts.push({ x: tx, z: t.row + 0.5, tile: t.row * cols + t.col });
-          }
-          marches.start(a.id, old.obj, old, pts, false, performance.now() / 1000, gone);
+          const here = { x: old.x, z: old.z, y: old.y };
+          const pts = wayFrom(a.id, old, trail, endOf(a));
+          marches.stop(a.id);
+          Object.assign(old, here);
+          marches.start(a.id, old.obj, old, pts, false, now, gone);
           continue;
         }
-        const town = towns.get(`${a.col},${a.row}`);
-        const { x, z } = town
-          ? besideTown(
-              field,
-              a.col + 0.5,
-              a.row + 0.5,
-              townRadius(town.look?.tier ?? 2),
-              a.fleet ?? false,
-            )
-          : clearOfWalls(
-              field,
-              a.col + 0.5,
-              a.row + 0.5,
-              a.fleet ?? false,
-              [-1, 0, 1].flatMap((dr) =>
-                [-1, 0, 1].flatMap((dc) => {
-                  const m = towns.get(`${a.col + dc},${a.row + dr}`);
-                  return m
-                    ? [{ x: m.col + 0.5, z: m.row + 0.5, walls: townRadius(m.look?.tier ?? 2) }]
-                    : [];
-                }),
-              ),
-            );
         const key = JSON.stringify(a);
-        const old = armyObjs.get(a.id);
         if (old && old.obj.userData['key'] === key) continue;
-        const y = groundAt(field, x, z);
+        const tile = `${a.col},${a.row}`;
         const looks = looksOf(a);
-        const keep =
+        const same =
           !!old &&
           !old.obj.userData['ghost'] &&
           old.obj.userData['looks'] === looks &&
           old.obj.userData['emblem'] === a.emblem;
+        const note = (obj: THREE.Object3D) =>
+          Object.assign(obj.userData, { key, looks, tile, emblem: a.emblem });
+        // An order to somebody else, or the next turn, does not end a walk under way: it goes on.
+        if (old && !old.obj.userData['ghost'] && from === tile && marches.ahead(a.id, now).length) {
+          if (!same) {
+            const obj = lazyArmy(a);
+            obj.position.copy(old.obj.position);
+            armyRoot.add(obj);
+            marches.dress(a.id, obj, now);
+            dropArmy(old.obj);
+            old.obj = obj;
+          }
+          note(old.obj);
+          continue;
+        }
+        const { x, z } = placeOf(a);
+        const y = groundAt(field, x, z);
         // Phase 14b: a route that starts where the army was drawn is walked, not jumped.
-        const trail = a.trail;
-        const from = old?.obj.userData['tile'] as string | undefined;
-        const walk =
-          old &&
-          trail &&
-          trail.length >= 2 &&
-          from === `${trail[0]!.col},${trail[0]!.row}` &&
-          trail[trail.length - 1]!.col === a.col &&
-          trail[trail.length - 1]!.row === a.row;
+        const end = trail?.at(-1);
+        const pts =
+          old && follows && end!.col === a.col && end!.row === a.row
+            ? wayFrom(a.id, old, trail, { x, z })
+            : null;
         const start = old ? { x: old.x, z: old.z, y: old.y } : null;
         if (old) {
           marches.stop(a.id);
-          if (!keep) dropArmy(old.obj);
+          if (!same) dropArmy(old.obj);
         }
-        const obj = keep ? old.obj : lazyArmy(a);
-        obj.userData['key'] = key;
-        obj.userData['looks'] = looks;
-        obj.userData['emblem'] = a.emblem;
-        obj.userData['tile'] = `${a.col},${a.row}`;
+        const obj = same ? old.obj : lazyArmy(a);
+        note(obj);
         obj.position.set(x, y, z);
         armyRoot.add(obj);
         const entry = { obj, x, z, y };
         armyObjs.set(a.id, entry);
-        if (walk && start) {
-          const pts: MarchPoint[] = [
-            { x: start.x, z: start.z, tile: trail[0]!.row * cols + trail[0]!.col },
-          ];
-          for (let i = 1; i < trail.length - 1; i++) {
-            const t = trail[i]!;
-            // Unwrapped across the east–west seam, so the march takes the short way.
-            let tx = t.col + 0.5;
-            const prev = pts[pts.length - 1]!.x;
-            tx += Math.round((prev - tx) / cols) * cols;
-            pts.push({ x: tx, z: t.row + 0.5, tile: t.row * cols + t.col });
-          }
-          let ex = x;
-          ex += Math.round((pts[pts.length - 1]!.x - ex) / cols) * cols;
-          pts.push({ x: ex, z, tile: a.row * cols + a.col });
-          entry.x = start.x;
-          entry.z = start.z;
-          entry.y = start.y;
+        if (pts && start) {
+          Object.assign(entry, start);
           obj.position.set(start.x, start.y, start.z);
-          marches.start(a.id, obj, entry, pts, !!a.fleet, performance.now() / 1000);
+          marches.start(a.id, obj, entry, pts, !!a.fleet, now);
         }
       }
+      dirty = true;
+    },
+    forgetWalks() {
+      // (Who is only there while they walk is taken off the map at the end of the walk.)
+      for (const id of [...armyObjs.keys(), ...agentObjs.keys()]) marches.stop(id);
+      walkedOut.clear();
+      // (The next list is the first of its game: whoever is in it is already there.)
+      armiesTold = false;
       dirty = true;
     },
     setSelectedArmy(id) {

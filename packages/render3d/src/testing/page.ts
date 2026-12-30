@@ -312,7 +312,10 @@ export function smallWorld(): MapInput {
 }
 
 /** What the tests ask of a map beyond what every map can do. */
-export type TestedMap = MapView & Record<'debugMarches' | 'debugPuffs', () => number>;
+export type TestedMap = MapView &
+  Record<'debugMarches' | 'debugPuffs', () => number> & {
+    debugArmies(): { id: string; x: number; z: number }[];
+  };
 
 /** The place of the map on the page. */
 export const newHost = (): Element => new Element('div');

@@ -8,6 +8,7 @@ export type {
   FrameStats,
   MapClick,
   MapCover,
+  MapHover,
   MapInput,
   Marker,
   PathPreview,

@@ -22,6 +22,7 @@ import {
   type VisibleChunk,
 } from './camera.ts';
 import { paintChunk } from './chunkPainter.ts';
+import { Glides } from './glides.ts';
 import {
   drawMinimapBase,
   drawMinimapView,
@@ -58,6 +59,7 @@ import type {
   FrameStats,
   MapClick,
   MapCover,
+  MapHover,
   MapInput,
   Marker,
   PathPreview,
@@ -71,10 +73,11 @@ export interface MapViewOptions {
   onSelect?: ((id: string | null) => void) | undefined;
   /** Any click (left or right) with what it hit: army, settlement or plain tile. */
   onClick?: ((click: MapClick) => void) | undefined;
-  /** The tile under the pointer changed (null when the pointer leaves the map). */
-  onHover?:
-    | ((tile: { col: number; row: number; town?: { col: number; row: number } } | null) => void)
-    | undefined;
+  /**
+   * The tile under the pointer changed, or what a click there would be (null when the pointer leaves
+   * the map).
+   */
+  onHover?: ((tile: MapHover | null) => void) | undefined;
   /** Initial camera centre in tiles. */
   start?: { col: number; row: number; ppt: number } | undefined;
   /** Frame-rate cap; used by measurements to emulate a 60 Hz display. 0 = the display's own rate. */
@@ -102,6 +105,8 @@ export interface MapView {
   setSelected(id: string | null): void;
   /** Army banners; call again whenever armies move or change. */
   setArmies(armies: readonly ArmyMarker[]): void;
+  /** Another game is shown: nobody is still on the way of an order in the last one. */
+  forgetWalks?(): void;
   setSelectedArmy(id: string | null): void;
   /** Draws a planned route, or clears it with null. */
   setPathPreview(path: PathPreview | null): void;
@@ -1078,50 +1083,12 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     armyLayer.addChild(as.flag, as.count);
     return as;
   }
-  // Phase 17a (M3): where each army was last drawn, and the glides under way.
+  /** Where each army was last told to be. */
   const armyAt = new Map<string, { col: number; row: number }>();
   /** Troops whose walk out of their town has been shown, as long as the game still tells of it. */
   const walkedOut = new Set<string>();
-  const glides = new Map<
-    string,
-    { pts: { col: number; row: number }[]; t0: number; ms: number; key: string }
-  >();
-  /** Where a gliding army is now (fractional tile), or null when it is not gliding. */
-  function glideAt(id: string, now: number): { col: number; row: number } | null {
-    const g = glides.get(id);
-    if (!g) return null;
-    const k = Math.min(1, (now - g.t0) / g.ms);
-    if (k >= 1) {
-      glides.delete(id);
-      return null;
-    }
-    const f = k * (g.pts.length - 1);
-    const i = Math.min(g.pts.length - 2, Math.floor(f));
-    const a = g.pts[i]!;
-    const b = g.pts[i + 1]!;
-    let dc = b.col - a.col;
-    if (dc > map.cols / 2) dc -= map.cols;
-    if (dc < -map.cols / 2) dc += map.cols;
-    const u = f - i;
-    return { col: a.col + dc * u, row: a.row + (b.row - a.row) * u };
-  }
-  /** Sets an army or agent gliding along `trail`, if that starts where it was last drawn. */
-  function startGlide(
-    id: string,
-    was: { col: number; row: number } | undefined,
-    trail: readonly { col: number; row: number }[] | undefined,
-  ): void {
-    if (!trail || trail.length < 2 || !was) return;
-    if (was.col !== trail[0]!.col || was.row !== trail[0]!.row) return;
-    const key = JSON.stringify(trail);
-    if (glides.get(id)?.key === key) return;
-    glides.set(id, {
-      pts: trail.map((p) => ({ col: p.col, row: p.row })),
-      t0: performance.now(),
-      ms: Math.min(2500, Math.max(600, (trail.length - 1) * 250)),
-      key,
-    });
-  }
+  /** Armies and agents on the way. */
+  const glides = new Glides(map.cols);
   /** The tiles with a town on them. */
   const townTiles = new Set<number>();
   function layoutArmies(range: LayoutRange): void {
@@ -1131,7 +1098,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     const now = performance.now();
     let gliding = false;
     for (const a of armies) {
-      const g = glideAt(a.id, now);
+      const g = glides.at(a.id, now);
       if (g) gliding = true;
       else if (a.ghost) continue;
       // Armies standing in a settlement are drawn up-left of its dot so both stay clickable.
@@ -1204,7 +1171,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     let n = 0;
     const now = performance.now();
     for (const a of agents) {
-      const g = glideAt(a.id, now);
+      const g = glides.at(a.id, now);
       if (g) redo('agents');
       const at = g ?? a;
       const x = at.col + 0.5;
@@ -1489,55 +1456,60 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       last = p;
       cameraMoved = true;
     } else {
-      canvas.style.cursor =
-        agentHit(p.x, p.y) || armyHit(p.x, p.y) || hitTest(p.x, p.y) ? 'pointer' : 'grab';
+      const t = tileAt(p.x, p.y);
+      const click = clickAt(p.x, p.y, 2);
+      canvas.style.cursor = click && click.kind !== 'tile' ? 'pointer' : 'grab';
       if (opts.onHover) {
-        const t = tileAt(p.x, p.y);
-        const k = t ? t.row * map.cols + t.col : -1;
+        const k = t && click ? `${t.col},${t.row},${click.kind},${click.id}` : '';
         if (k !== hoverKey) {
           hoverKey = k;
-          opts.onHover(t);
+          opts.onHover(t && click ? { ...t, click } : null);
         }
       }
     }
   };
-  let hoverKey = -1;
+  let hoverKey = '';
   const onLeave = () => {
-    if (hoverKey !== -1 && opts.onHover) opts.onHover(null);
-    hoverKey = -1;
+    if (hoverKey !== '' && opts.onHover) opts.onHover(null);
+    hoverKey = '';
   };
   const onContext = (e: MouseEvent) => e.preventDefault();
+  /** What a click at this place of the picture is: an agent, an army, a town or a plain square. */
+  function clickAt(x: number, y: number, button: number): MapClick | null {
+    const t = tileAt(x, y);
+    // A click right on a city dot always means the city, even with an army standing in it.
+    const dot = hitTest(x, y, 7);
+    const plate = dot ? null : labelHit(x, y);
+    const onDot = dot ?? plate;
+    const agent = onDot ? null : agentHit(x, y);
+    const army = onDot || agent ? null : armyHit(x, y);
+    const town = onDot ?? (agent || army ? null : hitTest(x, y));
+    const target = agent
+      ? agents.find((a) => a.id === agent)
+      : army
+        ? armies.find((a) => a.id === army)
+        : town
+          ? markers.find((m) => m.id === town)
+          : null;
+    const at = target ? { col: target.col, row: target.row } : t;
+    if (!at) return null;
+    return {
+      kind: agent ? 'agent' : army ? 'army' : town ? 'settlement' : 'tile',
+      id: agent ?? army ?? town,
+      col: at.col,
+      row: at.row,
+      button,
+      ...(plate && t ? { under: { col: t.col, row: t.row } } : {}),
+    };
+  }
   const onUp = (e: PointerEvent) => {
     if (!dragging) return;
     dragging = false;
     if (dragMoved < 5) {
       const p = local(e);
       if (opts.onClick) {
-        const t = tileAt(p.x, p.y);
-        // A click right on a city dot always means the city, even with an army standing in it.
-        const dot = hitTest(p.x, p.y, 7);
-        const plate = dot ? null : labelHit(p.x, p.y);
-        const onDot = dot ?? plate;
-        const agent = onDot ? null : agentHit(p.x, p.y);
-        const army = onDot || agent ? null : armyHit(p.x, p.y);
-        const town = onDot ?? (agent || army ? null : hitTest(p.x, p.y));
-        const target = agent
-          ? agents.find((a) => a.id === agent)
-          : army
-            ? armies.find((a) => a.id === army)
-            : town
-              ? markers.find((m) => m.id === town)
-              : null;
-        const at = target ? { col: target.col, row: target.row } : t;
-        if (at)
-          opts.onClick({
-            kind: agent ? 'agent' : army ? 'army' : town ? 'settlement' : 'tile',
-            id: agent ?? army ?? town,
-            col: at.col,
-            row: at.row,
-            button: e.button,
-            ...(plate && t ? { under: { col: t.col, row: t.row } } : {}),
-          });
+        const click = clickAt(p.x, p.y, e.button);
+        if (click) opts.onClick(click);
       } else if (e.button === 0) opts.onSelect?.(hitTest(p.x, p.y) ?? labelHit(p.x, p.y));
     }
   };
@@ -1700,20 +1672,30 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       // Phase 17a (M3): armies glide along the route they walked (and merged armies walk to the
       // army they joined, then vanish), instead of jumping to their new tile.
       // (Owner request, 30 December 2026: troops new from a garrison walk from their town, once.)
+      const now = performance.now();
       const leaving = new Set(list.filter((a) => a.setOut).map((a) => a.id));
       for (const id of [...walkedOut]) if (!leaving.has(id)) walkedOut.delete(id);
+      const told = new Set<string>();
       for (const a of list) {
         const leaves = a.setOut && !first && !walkedOut.has(a.id);
         if (a.setOut) walkedOut.add(a.id);
-        startGlide(a.id, leaves ? a.trail?.[0] : armyAt.get(a.id), a.trail);
+        glides.start(a.id, leaves ? a.trail?.[0] : armyAt.get(a.id), a.trail, now);
+        told.add(a.id);
       }
       for (const a of list) if (!a.ghost) armyAt.set(a.id, { col: a.col, row: a.row });
-      // A ghost is shown only while it walks.
-      armies = list.filter((a) => !a.ghost || glides.has(a.id));
-      // (Speed pass 4: a walk that is over, of an army that is gone, kept the map busy for good.)
-      const now = performance.now();
-      for (const [id, g] of glides) if (now - g.t0 > g.ms) glides.delete(id);
+      // A ghost is shown only while it walks; but to the end of its way, whatever is ordered meanwhile.
+      const before = armies.filter((a) => a.ghost && !told.has(a.id));
+      armies = [...list, ...before].filter((a) => !a.ghost || glides.on(a.id, now));
       redo('armies');
+    },
+    forgetWalks() {
+      glides.clear();
+      walkedOut.clear();
+      armies = armies.filter((a) => !a.ghost);
+      // (The next list is the first of its game: whoever is in it is already there.)
+      armiesTold = agentsTold = null;
+      redo('armies');
+      redo('agents');
     },
     setSelectedArmy(id) {
       if (id === selectedArmy) return;
@@ -1734,10 +1716,11 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       for (const id of [...agentAt.keys()])
         if (!keep.has(id)) {
           agentAt.delete(id);
-          glides.delete(id);
+          glides.drop(id);
         }
+      const now = performance.now();
       for (const a of list) {
-        startGlide(a.id, agentAt.get(a.id), a.trail);
+        glides.start(a.id, agentAt.get(a.id), a.trail, now);
         agentAt.set(a.id, { col: a.col, row: a.row });
       }
       agents = list;
