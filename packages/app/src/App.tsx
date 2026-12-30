@@ -1140,6 +1140,8 @@ export function App({
     seenOffers.current.clear();
     struckRef.current = {};
     lastLosses.current = {};
+    // (The end screen lists the achievements earned in the game that has ended.)
+    earnedThisGame.current = [];
     setFleetSel(null);
     setAgentSel(null);
     setStoryLater([]);
@@ -3488,7 +3490,6 @@ export function App({
   const doLoad = useCallback(
     async (slot: string, label = slot, row?: SaveRow) => {
       setOpening(null);
-      earnedThisGame.current = [];
       const explain = async (place: string, reason: string) => {
         setDialog(null);
         setRecover({ reason, ...(await findGoodAutosave(place, label)) });
@@ -4253,7 +4254,6 @@ export function App({
           c.turnLimitSec,
         );
         setPolitical(false);
-        earnedThisGame.current = [];
         // Review 4a: a single-player campaign opens with "Your chronicle begins".
         if (c.factions.length === 1) {
           const a = await worker.ambitions().catch(() => null);
@@ -4311,7 +4311,6 @@ export function App({
     setSummary(null);
     setOpening(null);
     setTutorial(null);
-    earnedThisGame.current = [];
     setPolitical(false);
     setNetProblem(null);
     viewRef.current?.stopFlight?.();
