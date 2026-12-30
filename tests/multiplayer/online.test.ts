@@ -193,6 +193,12 @@ function laptop() {
     state: game,
     /** The fingerprint of the game as it is now, all orders given included. */
     now: () => hashState(game()),
+    /** The realm of the player in `index` has fallen: they only watch. */
+    fall(index: number) {
+      const players = start!.players.map((p, i) => (i === index ? { ...p, factionId: null } : p));
+      start = { ...start!, players };
+      current = applyCommands(world, start, pending).state;
+    },
     /** Makes this laptop's game another one (a fault that must not go unnoticed). */
     spoil() {
       const f = start!.factions['venice']!;
@@ -684,7 +690,7 @@ class Laptop {
     if (found === 'fine') return true;
     this.link = wire(found.link);
     if (room.role === 'host' && found.role === 'guest') {
-      const playing = { seat: room.session.mySeat!, after: room.session.idle() };
+      const playing = room.session.asGuest();
       room.session.close();
       const session = new GuestSession<CmdResult, Resolved>({
         ...this.common(this.link),
@@ -1277,6 +1283,298 @@ describe('multiplayer online, speed pass 5', { timeout: 300_000 }, () => {
     await same();
     expect(wrong.mock.calls).toEqual([]);
     wrong.mockRestore();
+    close();
+  });
+
+  it('plays no turns by itself when only watchers are left', async () => {
+    const { h, a, b, all, idle, same, close, turn } = await threeAtPlay('SPEEDW');
+    // The realms of the host and of Anna have fallen; only Bo still plays, and his line dies.
+    for (const l of all) for (const seat of [0, 1]) l.engine.fall(seat);
+    await turn();
+    b.link.dead = true;
+    await h.clock.advance(5 * LIFE.ask);
+    expect(h.status?.players.map((p) => p.here)).toEqual([true, true, false]);
+    await wait(500);
+    await idle();
+    expect([h.resolved, a.resolved]).toEqual([1, 1]);
+    // The host leaves as well: nor does Anna's laptop, which takes over, play on alone.
+    h.room.session.close();
+    await until(() => a.notices.includes('hostLeft'), 'the host gone');
+    await a.clock.advance(SUCCESSION_MS.wait);
+    await until(() => a.notices.includes('host'), 'Anna carries the game on');
+    await wait(500);
+    expect(a.resolved).toBe(1);
+    // Bo is back in the very turn he left, and it ends when he ends it.
+    relay.drop(b.code, b.link.id);
+    b.link.dead = false;
+    expect(await b.again()).toBe(true);
+    await until(() => a.asHost.status().players[2]!.here, 'Bo back');
+    await until(() => b.link.got['fit'] === 1, 'Bo’s game fits');
+    b.asGuest.endTurn();
+    await until(() => a.resolved === 2 && b.resolved === 2, 'the next turn');
+    await wait(300);
+    expect(a.resolved).toBe(2);
+    all.shift();
+    await same();
+    close();
+  });
+
+  it('counts an End turn only in the game it was given in', async () => {
+    const { h, a, b, all, idle, same, close } = await threeAtPlay('SPEEDX');
+    // Anna's line is lost; Bo gives an order she does not hear of, and ends his turn.
+    relay.drop(a.code, a.link.id);
+    await until(() => h.status?.players[1]?.here === false, 'Anna away');
+    expect((await b.tax(3)).ok).toBe(true);
+    b.asGuest.endTurn();
+    await until(() => h.status?.players[2]?.ended === true, 'Bo done');
+    // The host goes for good. Bo's laptop cannot take over: Anna's does, without his order.
+    b.shy = true;
+    h.link.dead = true;
+    expect(await a.again()).toBe(true);
+    await wait();
+    relay.drop(h.code, h.link.id);
+    await until(() => a.notices.includes('hostLeft'), 'the host gone');
+    await a.clock.advance(SUCCESSION_MS.wait + 3 * SUCCESSION_MS.step);
+    await until(() => a.notices.includes('host'), 'Anna carries the game on');
+    await until(() => b.notices.includes('resynced'), 'Bo has Anna’s game');
+    all.shift()!.room.session.close();
+    await same();
+    // He has not ended this one: it waits for him.
+    a.asHost.endTurn();
+    await wait(300);
+    await idle();
+    expect(a.asHost.status().players[2]).toMatchObject({ here: true, ended: false });
+    expect(a.resolved).toBe(0);
+    expect((await b.tax(1)).ok).toBe(true);
+    b.asGuest.endTurn();
+    await until(() => a.resolved === 1 && b.resolved === 1, 'the next turn');
+    await same();
+
+    // When it is the same game, the word that he had ended the turn is said again.
+    b.asGuest.endTurn();
+    await until(() => a.asHost.status().players[2]!.ended, 'Bo done');
+    const stuck = held();
+    b.engine.gate.standing = stuck.on;
+    relay.drop(b.code, b.link.id);
+    await until(() => b.notices.includes('lost'), 'Bo’s line lost');
+    (a.asHost.seats[2] as { endedTurn: number }).endedTurn = -1; // (it never got through)
+    expect(await b.again()).toBe(true);
+    await wait();
+    // (Not before it is known that it is the same.)
+    expect(a.asHost.status().players[2]!.ended).toBe(false);
+    stuck.letGo();
+    await until(() => a.asHost.status().players[2]!.ended, 'Bo done again');
+    a.asHost.endTurn();
+    await until(() => a.resolved === 2 && b.resolved === 2, 'the turn after that');
+    await same();
+    close();
+  });
+
+  it('answers an order given while a laptop still works out where it stands', async () => {
+    const { h, a, b, same, close } = await threeAtPlay('SPEEDY');
+    relay.drop(a.code, a.link.id);
+    await until(() => h.status?.players[1]?.here === false, 'Anna away');
+    expect((await b.tax(0)).ok).toBe(true);
+    const slow = held();
+    a.engine.gate.standing = slow.on;
+    expect(await a.again()).toBe(true);
+    const order = a.tax(3);
+    await wait();
+    slow.letGo();
+    // (It was carried out, but came back among those she had missed: after 20 seconds she was
+    // told that the host had not answered.)
+    expect(await Promise.race([order, wait(30_000)])).toEqual({ ok: true });
+    await same();
+    close();
+  });
+
+  it('a host with an older game goes on with the one the others have played', async () => {
+    const { h, a, b, all, idle, same, close, turn } = await threeAtPlay('SPEEDZ');
+    await turn();
+    // The host is away; Anna takes over, and two turns are played.
+    h.link.dead = true;
+    relay.drop(h.code, h.link.id);
+    await until(() => a.notices.includes('hostLeft'), 'the host gone');
+    await a.clock.advance(SUCCESSION_MS.wait);
+    await until(() => a.notices.includes('host'), 'Anna carries the game on');
+    await until(() => a.asHost.status().players[2]!.here, 'Bo with her');
+    await turn([a, b]);
+    await turn([a, b]);
+    expect((await b.tax(3)).ok).toBe(true);
+    b.asGuest.endTurn();
+    await until(() => a.asHost.status().players[2]!.ended, 'Bo done');
+    await idle();
+    const newest = b.engine.now();
+    // Her line dies, the relay lets go of it, and the first host is back at that very moment.
+    a.link.dead = true;
+    relay.drop(a.code, a.link.id);
+    await h.clock.advance(4 * LIFE.ask);
+    expect(await h.again()).toBe(true);
+    expect(h.room.role).toBe('host');
+    await until(() => h.notices.includes('caughtUp'), 'the first host has Bo’s game');
+    await until(() => h.status?.players[2]?.ended === true, 'and knows that he had ended the turn');
+    await idle();
+    expect([h.engine.now(), b.engine.now()]).toEqual([newest, newest]);
+    expect(b.engine.count.restored).toBe(0); // (he was not set back)
+    // Anna comes back as a player: nothing is missing.
+    await a.clock.advance(4 * LIFE.ask);
+    expect(await a.again()).toBe(true);
+    expect(a.room.role).toBe('guest');
+    await until(() => h.asHost.status().players.every((p) => p.here), 'everyone here');
+    await same();
+    expect(a.engine.now()).toBe(newest);
+    expect(a.engine.count.restored).toBe(0);
+    const at = (l: Laptop) => l.engine.state().meta.turn;
+    const five = at(b) + 1;
+    for (const l of [h, a]) l.room.session.endTurn();
+    await until(() => all.every((l) => at(l) === five), 'the next turn');
+    await same();
+
+    // The other way round: only the one who comes back as a player has the last turn.
+    // (The relay forgets a game that nobody is connected to: somebody else is.)
+    lines.push(await connect(url, h.code, 'guest'));
+    relay.drop(a.code, a.link.id);
+    relay.drop(b.code, b.link.id);
+    await until(() => h.status?.players.filter((p) => p.here).length === 1, 'the host alone');
+    h.asHost.endTurn();
+    await until(() => at(h) === five + 1, 'a turn without the others');
+    await idle();
+    const last = h.engine.now();
+    h.link.dead = true;
+    expect(await a.again()).toBe(true);
+    await wait();
+    relay.drop(h.code, h.link.id);
+    await until(() => a.asGuest.hostAway, 'the host gone');
+    await a.clock.advance(SUCCESSION_MS.wait + 3 * SUCCESSION_MS.step);
+    await until(() => a.room.role === 'host', 'Anna carries the game on');
+    expect(at(a)).toBe(five);
+    expect(await h.again()).toBe(true);
+    expect(h.room.role).toBe('guest');
+    await until(() => a.notices.includes('caughtUp'), 'Anna has the last turn as well');
+    expect(await b.again()).toBe(true);
+    await until(() => a.asHost.status().players.every((p) => p.here), 'everyone here');
+    await same();
+    expect(all.map((l) => l.engine.now())).toEqual([last, last, last]);
+    close();
+  });
+
+  it('does not mix up games that have gone different ways', async () => {
+    const { h, a, b, all, idle, same, close, turn } = await threeAtPlay('SPEED2');
+    // The host is alone for two turns; its line is lost, and Anna and Bo go on from the first.
+    // (The relay forgets a game that nobody is connected to: somebody else is.)
+    lines.push(await connect(url, h.code, 'guest'));
+    for (const l of [a, b]) relay.drop(l.code, l.link.id);
+    await until(() => h.status?.players.filter((p) => p.here).length === 1, 'the host alone');
+    for (const n of [1, 2]) {
+      h.asHost.endTurn();
+      await until(() => h.resolved === n, 'a turn without the others');
+    }
+    h.link.dead = true;
+    for (const l of [a, b]) expect(await l.again()).toBe(true);
+    await wait();
+    relay.drop(h.code, h.link.id);
+    await until(() => a.asGuest.hostAway, 'the host gone');
+    await a.clock.advance(SUCCESSION_MS.wait + 3 * SUCCESSION_MS.step);
+    await until(() => a.notices.includes('host'), 'Anna carries the game on');
+    await until(() => a.asHost.status().players[2]!.here, 'Bo with her');
+    expect((await b.tax(3)).ok).toBe(true);
+    await turn([a, b]);
+    await idle();
+    const theirs = a.engine.now();
+    // The first host comes back with a later turn, but of another game: theirs goes on.
+    expect(h.engine.state().meta.turn).toBeGreaterThan(a.engine.state().meta.turn);
+    expect(await h.again()).toBe(true);
+    await until(() => h.notices.includes('resynced'), 'the first host has their game');
+    await same();
+    expect(all.map((l) => l.engine.now())).toEqual([theirs, theirs, theirs]);
+    expect(a.notices).not.toContain('caughtUp');
+    await turn();
+    await same();
+    close();
+  });
+
+  it('lets who may have missed something take over last', async () => {
+    const { h, a, b, same, close } = await threeAtPlay('SPEED3');
+    // Anna's line is opened anew and Bo gives an order, while the host's own line dies.
+    relay.drop(a.code, a.link.id);
+    await until(() => h.status?.players[1]?.here === false, 'Anna away');
+    expect((await b.tax(3)).ok).toBe(true);
+    h.link.dead = true;
+    expect(await a.again()).toBe(true);
+    await wait();
+    relay.drop(h.code, h.link.id);
+    await until(() => [a, b].every((l) => l.notices.includes('hostLeft')), 'the host gone');
+    await a.clock.advance(SUCCESSION_MS.wait + SUCCESSION_MS.step);
+    expect(a.room.role).toBe('guest');
+    await b.clock.advance(SUCCESSION_MS.wait + SUCCESSION_MS.step);
+    await until(() => b.notices.includes('host'), 'Bo carries the game on');
+    await until(() => b.asHost.status().players[1]!.here, 'Anna with him');
+    await until(() => a.link.got['seq'] === 1, 'Anna has the order she had missed');
+    h.room.session.close();
+    await Promise.all([a.asGuest.idle(), b.asHost.idle()]);
+    expect(a.engine.now()).toBe(b.engine.now());
+    void same;
+    close();
+  });
+
+  it('keeps the seat and the realm of a player who is silent in the lobby', async () => {
+    const { h, a, b, all, same, close, turn } = await threeAtPlay('SPEED4', false);
+    a.link.dead = true;
+    await h.clock.advance(5 * LIFE.ask);
+    expect(h.asHost.seats.map((s) => [s.realm, s.conn !== null])).toEqual([
+      [REALMS[0], true],
+      [REALMS[1], false],
+      [REALMS[2], true],
+    ]);
+    b.asGuest.pick(REALMS[1]!);
+    await until(() => b.notices.includes('refused'), 'the realm is still Anna’s');
+    // She was only looking at something else, and has it again; no second seat.
+    a.link.dead = false;
+    await h.clock.advance(LIFE.ask);
+    await until(() => h.asHost.seats[1]?.conn !== null, 'Anna back');
+    expect(h.asHost.seats.map((s) => s.name)).toEqual(['Host', 'Anna', 'Bo']);
+    // Silent once more: the host begins without waiting, and she finds the game when she is back.
+    a.link.dead = true;
+    await h.clock.advance(5 * LIFE.ask);
+    await h.asHost.start();
+    await until(() => b.notices.includes('started'), 'the game at Bo’s');
+    expect(h.status?.players.map((p) => p.here)).toEqual([true, false, true]);
+    a.link.dead = false;
+    await h.clock.advance(LIFE.ask);
+    await until(() => a.notices.includes('started'), 'the game at Anna’s');
+    await same();
+    expect(all.map((l) => l.realm)).toEqual(REALMS);
+    await turn();
+    await same();
+    close();
+  });
+
+  it('gives a silent player’s seat away once the relay says that the line has closed', async () => {
+    const { h, a, b, close } = await threeAtPlay('SPEED5', false);
+    a.link.dead = true;
+    await h.clock.advance(5 * LIFE.ask);
+    expect(h.asHost.seats).toHaveLength(3);
+    relay.drop(a.code, a.link.id);
+    await until(() => h.asHost.seats.length === 2, 'the seat is free');
+    expect(h.asHost.seats.map((s) => s.name)).toEqual(['Host', 'Bo']);
+    await until(() => b.asGuest.seat === 1, 'Bo knows his new place');
+    close();
+  });
+
+  it('asks a player taken for gone only once who they are', async () => {
+    const { h, a, same, close } = await threeAtPlay('SPEED6');
+    a.link.dead = true;
+    await h.clock.advance(5 * LIFE.ask);
+    expect(h.status?.players[1]?.here).toBe(false);
+    a.link.dead = false;
+    // What had piled up on her line comes in all at once.
+    for (let i = 0; i < 6; i++) a.link.send({ k: 'pong' });
+    await until(() => h.status?.players[1]?.here === true, 'Anna back');
+    await until(() => (a.link.got['fit'] ?? 0) > 0, 'her game fits');
+    await wait();
+    expect(a.link.got['who']).toBe(1);
+    expect(a.link.got['fit']).toBe(1);
+    await same();
     close();
   });
 

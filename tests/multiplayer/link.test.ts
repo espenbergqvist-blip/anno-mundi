@@ -3,7 +3,7 @@
  * stand-in relay. (What the game does with the line is in `online.test.ts`.)
  */
 import { createServer, type Server } from 'node:net';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { connect, newSecret, type Link } from '../../packages/app/src/net/link.ts';
 import { openAgain, type Room } from '../../packages/app/src/net/reopen.ts';
 import { LIFE } from '../../packages/app/src/net/session.ts';
@@ -142,10 +142,49 @@ describe('opening a lost line again', () => {
     await line(url, 'SPEEDS', 'host', newSecret());
     const guests: Link[] = [];
     for (let i = 0; i < 7; i++) guests.push(await line(url, 'SPEEDS', 'guest'));
-    const own = { letGo: () => guests[0]!.close() };
+    let works = true;
+    let gone = 0;
+    const own = {
+      answered: async () => works,
+      letGo: () => {
+        gone++;
+        guests[0]!.close();
+      },
+    };
     const room = { role: 'guest', code: 'SPEEDS', session: own } as unknown as AnyRoom;
+    // (It is looked at once more first: it may work, and only the host have been slow to answer.)
+    expect(await openAgain(url, room, handClock())).toBe('fine');
+    expect(gone).toBe(0);
+    works = false;
     expect(await openAgain(url, room, handClock())).toBeNull();
+    expect(gone).toBe(1);
     await wait(50);
     expect(await reopened(room)).toBe('guest');
+  });
+
+  it('gives a try more time the more have failed', async () => {
+    // A network on which no line ever opens.
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      'WebSocket',
+      class {
+        addEventListener(): void {}
+        close(): void {}
+      },
+    );
+    try {
+      const room = { role: 'guest', code: 'SPEEDW', session } as unknown as AnyRoom;
+      for (const [failed, limit] of [5000, 5000, 10_000, 20_000, 20_000].entries()) {
+        let ended = false;
+        void openAgain(url, room, handClock(), failed).then(() => (ended = true));
+        await vi.advanceTimersByTimeAsync(limit - 1);
+        expect(ended).toBe(false);
+        await vi.advanceTimersByTimeAsync(1);
+        expect(ended).toBe(true);
+      }
+    } finally {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
   });
 });
