@@ -251,6 +251,8 @@ export class Marches {
     if (!m) return;
     this.finish(m);
     this.marches.delete(id);
+    // (Speed pass 5: with the last of them `update` ends, and the foam behind a ship stayed on the sea.)
+    if (!this.active) this.wakes.set([]);
   }
 
   /** The places someone still walking has yet to reach (empty when standing). */

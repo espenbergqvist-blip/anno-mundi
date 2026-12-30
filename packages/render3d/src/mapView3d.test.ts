@@ -307,6 +307,30 @@ describe('a 3D map that nothing touches', () => {
     }
   });
 
+  it('keeps no foam on the sea when a fleet under way is told to stand', async () => {
+    const map = await open();
+    const foam = () => {
+      let ships = 0;
+      (scenes[0] as T.Scene).traverse((o) => {
+        const { geometry, count } = o as Partial<T.InstancedMesh>;
+        if (geometry?.getAttribute('aStrength')) ships += count!;
+      });
+      return ships;
+    };
+    const fleet = { id: 'f', col: 22, row: 24, color: '#a33', units: 5, spent: true, fleet: true };
+    map.setArmies([fleet]);
+    await page.goOn(0.5);
+    const trail = [22, 23, 24, 25, 26].map((col) => ({ col, row: 24 }));
+    map.setArmies([{ ...fleet, col: 26, trail }]);
+    await page.goOn(0.5);
+    expect([map.debugMarches(), foam()]).toEqual([1, 1]);
+    // (The player ends the turn while it sails: in the next one it lies at the end of its way.)
+    map.setArmies([{ ...fleet, col: 26, spent: false }]);
+    await page.goOn(0.5);
+    expect([map.debugMarches(), foam()]).toEqual([0, 0]);
+    map.destroy();
+  });
+
   it('is never seen empty longer than a refresh when its window gets another size', async () => {
     // (On a screen of 30 a second the map leaves out pictures now and then, to hear its pace.)
     vi.unstubAllGlobals();
