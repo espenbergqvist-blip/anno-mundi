@@ -499,6 +499,24 @@ test.describe('while the map is on its way', () => {
     expect(await offCentre(page, 'venice')).toBeLessThan(0.1);
   });
 
+  test('a game that nobody can answer for is told too, and no picture stays for ever', async ({
+    page,
+  }) => {
+    // (The line breaks before the game worker's first script has come.)
+    let breakLine = () => {};
+    const broken = new Promise<void>((go) => (breakLine = go));
+    await page.route(/\/assets\/workerEntry-[^/]+\.js$/, async (route) => {
+      await broken;
+      await route.abort();
+    });
+    await page.goto('/?scenario=regional_slice');
+    await page.getByTestId('title-tutorial').click({ timeout: 30_000 });
+    await page.waitForTimeout(1000);
+    breakLine();
+    await expect(page.getByText('The map could not be loaded')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('loading')).toHaveCount(0);
+  });
+
   test('a map that cannot be loaded is told', async ({ page }) => {
     await page.route(MAP_SCRIPT, (route) => route.abort());
     await page.goto('/?scenario=regional_slice');
