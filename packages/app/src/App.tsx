@@ -1074,6 +1074,8 @@ export function App({
     playerNo: number;
     summary: { title: string; lines: SummaryLineView[]; reports: BattleReportView[] } | null;
   } | null>(null);
+  const handoverRef = useRef(false);
+  handoverRef.current = handover !== null;
   /** Phase 14b: the camera's stops still to come at the start of a turn, and those shown so far. */
   const cineQueue = useRef<CineStop[]>([]);
   const cineShown = useRef(0);
@@ -1097,19 +1099,37 @@ export function App({
   const stopCinematics = useCallback(() => {
     dropStops();
     wondersTold.current.clear();
-    // (Its cards and notices too: a war of the last game stood over the next one. And towns with
-    // other owners than in the last game are no news.)
+    // (Its cards and notices too: a war of the last game stood over the next one.)
     setWarAlerts([]);
     setAttacks([]);
     setFallen([]);
     setNotices([]);
     setFlashes({});
-    prevOwners.current = null;
-    prevBesieged.current = [];
+    setOfferAlerts([]);
+    setMoments([]);
   }, [dropStops]);
   useEffect(() => {
     if (screen !== 'game') stopCinematics();
   }, [screen, stopCinematics]);
+  /**
+   * Another game comes in (a new one, a save, an online one): what the page has noted about the
+   * last one says nothing about this one. Every way in calls this, and nothing else does: when the
+   * owners of the towns were forgotten with each change of the screen, the first turn after the
+   * tour of the realm had no news.
+   */
+  const forgetGame = useCallback(() => {
+    stopCinematics();
+    // (Towns with other owners than in the last game are no news.)
+    prevOwners.current = null;
+    prevBesieged.current = [];
+    // (The numbers of offers, armies, fleets and agents start again in every game.)
+    seenOffers.current.clear();
+    struckRef.current = {};
+    lastLosses.current = {};
+    setFleetSel(null);
+    setAgentSel(null);
+    setStoryLater([]);
+  }, [stopCinematics]);
   const lastTurn = useRef<{
     events: GameEvent[];
     labels: EventLabels;
@@ -1184,7 +1204,7 @@ export function App({
         ),
       );
       lastTurn.current = null;
-      stopCinematics();
+      forgetGame();
       setHandover(null);
       setEndSeen(false);
       setSelected(null);
@@ -1223,6 +1243,8 @@ export function App({
       stopped: () => cancelled,
       maxFps: Number(new URLSearchParams(window.location.search).get('maxfps')) || 0,
       cameraKey: (e: KeyboardEvent): CameraKey | null => {
+        // (Behind the hand-over card a key does nothing. But one let go there is let go.)
+        if (handoverRef.current && e.type === 'keydown') return null;
         const a = actionForKey(keyMapRef.current, keyFromEvent(e));
         return a && (CAMERA_ACTIONS as readonly string[]).includes(a) ? (a as CameraKey) : null;
       },
@@ -3330,7 +3352,9 @@ export function App({
       }
       setGame(r.view);
       lastTurn.current = null;
-      stopCinematics();
+      forgetGame();
+      setHandover(null);
+      setEndSeen(false);
       setSelected(null);
       setArmySel(null);
       setSummary(null);
@@ -3358,7 +3382,7 @@ export function App({
       );
       return null;
     },
-    [worker, flash, stopCinematics],
+    [worker, flash, forgetGame],
   );
 
   // Phase 16a: the install offer and a waiting new version.
@@ -3623,7 +3647,8 @@ export function App({
   keyHandler.current = (e: KeyboardEvent) => {
     // (Speed pass 5: a loading picture stays until the map has drawn the game. The game behind it
     // is there already, and must not take an impatient key for an order.)
-    if (screenRef.current !== 'game' || loading) return;
+    // (Nor behind the hand-over card: it would be the next player's, who has seen nothing yet.)
+    if (screenRef.current !== 'game' || loading || handover) return;
     // Phase 12b: Escape closes an open tooltip card before anything else.
     if (e.key === 'Escape' && closeTopTip()) return;
     // Review Q18: Escape closes the Idle list too, once nothing is selected.
@@ -4199,7 +4224,7 @@ export function App({
     if (!net || (net.role === 'guest' && !net.session.playing)) return;
     setGame(v);
     lastTurn.current = null;
-    stopCinematics();
+    forgetGame();
     setHandover(null);
     setEndSeen(false);
     setSelected(null);
@@ -4958,7 +4983,7 @@ export function App({
           }}
         />
       )}
-      {game?.outcome && !endSeen && inGame && (
+      {game?.outcome && !endSeen && inGame && !handover && (
         <EndScreen
           outcome={game.outcome}
           me={game.playerFactionId}
