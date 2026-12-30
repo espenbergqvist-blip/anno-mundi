@@ -814,7 +814,15 @@ export interface VignetteView {
 
 export function LoadingVignette({ v, message }: { v: VignetteView | null; message: string }) {
   return (
-    <div className={fd.loading} data-testid="loading">
+    // (A window to the keyboard and to screen readers: it is read out, takes the focus, and gives it
+    // back to where it was when it goes.)
+    <div
+      className={fd.loading}
+      role="dialog"
+      aria-modal="true"
+      aria-label={message}
+      data-testid="loading"
+    >
       {v && (
         <img
           className={fd.loadingImage}

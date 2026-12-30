@@ -812,8 +812,11 @@ function emblemUrl(owner: string): string | undefined {
 }
 
 export function pickVignette(): VignetteView | null {
-  return vignettes.length ? vignettes[Math.floor(Math.random() * vignettes.length)]! : null;
+  lastVignette = vignettes.length ? vignettes[Math.floor(Math.random() * vignettes.length)]! : null;
+  return lastVignette;
 }
+/** The picture chosen last (the one shown while the page came, until there is another). */
+let lastVignette: VignetteView | null = null;
 
 /** Phase 11: the title screen's slow flight over the world (great cities, east to west). */
 const TITLE_STOPS = [
@@ -848,6 +851,8 @@ const LOADING_LEAST_MS = 400;
 const LOADING_MOST_MS = 20_000;
 /** A new map waits this long for the first game before it is shown without one. */
 const FIRST_GAME_MS = 1500;
+/** How near the map shows the realm that is chosen, and the game begun from there. */
+const REALM_PPT = 8;
 type Screen = 'title' | 'choose' | 'tour' | 'game' | 'mp' | 'mpHost' | 'mpJoin';
 
 /** Multiplayer online (19 December 2026): this laptop's session. */
@@ -857,6 +862,11 @@ function initialScreen(): Screen {
   const q = new URLSearchParams(window.location.search);
   if (q.has('join')) return 'mpJoin';
   return q.has('notitle') || q.has('tutorial') || q.has('resume') ? 'game' : 'title';
+}
+/** … and there it waits behind the picture that was shown while the page came (speed pass 5). */
+function initialPicture(): VignetteView | null {
+  const q = new URLSearchParams(window.location.search);
+  return q.has('tutorial') || q.has('resume') ? lastVignette : null;
 }
 
 /**
@@ -988,7 +998,7 @@ export function App({
   /** Phase 14b: the event cinematic now playing (the camera flies; panels wait). */
   const [cine, setCine] = useState<CineStop | null>(null);
   const [continueInfo, setContinueInfo] = useState<string | null>(null);
-  const [loading, setLoading] = useState<VignetteView | null>(null);
+  const [loading, setLoading] = useState<VignetteView | null>(initialPicture);
   const [audioSettings, setAudioSettingsState] = useState<AudioSettings>(loadAudioSettings);
   const [soundOn, setSoundOn] = useState(audio.unlocked);
   /** Settings → Sound: plays one region's music while the window is open. */
@@ -1151,11 +1161,20 @@ export function App({
 
   const clickRef = useRef<(c: MapClick) => void>(() => {});
   const hoverRef = useRef<(tile: HoverTile | null) => void>(() => {});
+  const pictureUp = useRef(false);
+  pictureUp.current = loading !== null;
   const flash = useCallback((msg: string) => {
     setStatus(msg);
     window.clearTimeout(statusTimer.current);
-    statusTimer.current = window.setTimeout(() => setStatus(null), 6000);
+    if (!pictureUp.current) statusTimer.current = window.setTimeout(() => setStatus(null), 6000);
   }, []);
+  // (Speed pass 5: what is said behind a loading picture, which game it is, can be read only when
+  // the picture has gone: its time begins then.)
+  useEffect(() => {
+    if (loading) return;
+    window.clearTimeout(statusTimer.current);
+    statusTimer.current = window.setTimeout(() => setStatus(null), 6000);
+  }, [loading]);
 
   const startGame = useCallback(
     async (
@@ -1171,6 +1190,9 @@ export function App({
       /** The world shown behind the title screen. */
       title = false,
     ) => {
+      // (From the title or the choice of a realm the map may still be on its flight, which rises
+      // high above the land. A game begun in the middle of another keeps the player's own zoom.)
+      const ppt = gameShownRef.current ? undefined : REALM_PPT;
       setGame(
         await worker.newGame(
           seed,
@@ -1195,7 +1217,7 @@ export function App({
         ? mapMeta.settlements[factionById.get(factionId)?.capital ?? '']
         : undefined;
       // (Behind the title the map is on its way round the world.)
-      if (cap && !title) viewRef.current?.centerOn(cap.col, cap.row);
+      if (cap && !title) viewRef.current?.centerOn(cap.col, cap.row, ppt);
     },
     [worker, flash],
   );
@@ -1754,7 +1776,8 @@ export function App({
     const params = new URLSearchParams(window.location.search);
     if (params.get('tutorial') !== null) {
       history.replaceState(null, '', `?scenario=${scenario.id}`);
-      void startGame(TUTORIAL_SEED, 2, TUTORIAL_FACTION).then(() => {
+      void behindPicture(async () => {
+        await startGame(TUTORIAL_SEED, 2, TUTORIAL_FACTION);
         setDialog(null);
         setTutorial(TUTORIAL_START);
       });
@@ -1762,13 +1785,13 @@ export function App({
     }
     const resume = params.get('resume');
     if (resume !== null) {
-      void (async () => {
+      void behindPicture(async () => {
         const stored = await getSave(RESUME_SLOT);
         await deleteSave(RESUME_SLOT);
         history.replaceState(null, '', `?scenario=${scenario.id}`);
         if (stored) await loadBytesRef.current(stored.bytes, resume, 'status.loadFailed');
-        else void startGame(randomSeed(), 2, scenario.defaultFaction);
-      })();
+        else await startGame(randomSeed(), 2, scenario.defaultFaction);
+      });
       return;
     }
     void startGame(randomSeed(), 2, scenario.defaultFaction, 'normal', 'long', [], false, 0, true);
@@ -3322,6 +3345,8 @@ export function App({
           bytes,
         });
         switchScenario(r.scenarioId, { resume: label });
+        // (Speed pass 5: the page is on its way there. A loading picture stays in front until then.)
+        await new Promise((go) => setTimeout(go, LOADING_MOST_MS));
         return null;
       }
       if (!r.ok) {
@@ -3961,12 +3986,16 @@ export function App({
   tourRef.current = tour;
 
   // The title screen: a slow flight over the world; the realm choice shows the political map.
-  useEffect(() => {
+  // (Speed pass 5: a layout effect. The title is there before the map now, and a save asked for
+  // meanwhile could come between the drawing that knows of the map and the flight that it begins:
+  // the game then opened on a flight round the world that never ended. A game ends it in any case,
+  // unless it is the flight of its own cinematic.)
+  useLayoutEffect(() => {
     if (!mapReady) return;
     const v = viewRef.current;
     v?.setCinematic?.(screen === 'title' ? 'title' : screen === 'tour' ? 'tour' : null);
     if (screen === 'title') v?.flyTo?.(TITLE_STOPS, { sec: 16, loop: true, locked: true });
-    else if (screen === 'choose') v?.stopFlight?.();
+    else if (screen === 'choose' || (screen === 'game' && !cineRef.current)) v?.stopFlight?.();
   }, [screen, mapReady]);
   useEffect(() => {
     if (screen !== 'title') return;
@@ -4000,7 +4029,8 @@ export function App({
   useEffect(() => {
     if (screen !== 'choose' || !choice) return;
     const cap = mapMeta.settlements[factionById.get(choice)?.capital ?? ''];
-    if (cap) viewRef.current?.flyTo?.([{ col: cap.col, row: cap.row, ppt: 8 }], { sec: 2.4 });
+    if (cap)
+      viewRef.current?.flyTo?.([{ col: cap.col, row: cap.row, ppt: REALM_PPT }], { sec: 2.4 });
   }, [choice, screen, mapReady]);
 
   // A window lies over the captions: they wait behind it.
@@ -4065,7 +4095,10 @@ export function App({
     setDialog(null);
     setScreen('game');
     setPolitical(false);
-    void startGame(TUTORIAL_SEED, 2, TUTORIAL_FACTION).then(() => setTutorial(TUTORIAL_START));
+    void behindPicture(async () => {
+      await startGame(TUTORIAL_SEED, 2, TUTORIAL_FACTION);
+      setTutorial(TUTORIAL_START);
+    });
   }, [startGame]);
 
   /** Counts the loading pictures (Enter pressed twice on Continue: the later one counts). */
@@ -4076,7 +4109,7 @@ export function App({
    */
   const withLoading = useCallback(async (work: () => Promise<void>) => {
     const mine = ++loadings.current;
-    setLoading(pickVignette());
+    setLoading((v) => v ?? pickVignette());
     const after = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
     const least = after(LOADING_LEAST_MS);
     try {
@@ -4092,11 +4125,23 @@ export function App({
       }
     }
   }, []);
+  /**
+   * The ways into a game that show no picture once the map is there: the tutorial, a save from the
+   * list, a game that its host begins. Speed pass 5: as long as nothing is to be seen of the first
+   * map they wait behind one too, or the game's bars and cards would stand round a black hole. (Not
+   * a save that is to be hosted: it opens its lobby.)
+   */
+  const behindPicture = useCallback(
+    (work: () => Promise<void>) =>
+      hostRef.current?.dataset.map || hostingSavedRef.current ? work() : withLoading(work),
+    [withLoading],
+  );
   // (Below all that tells the map something: by the time this runs, it has been asked for.)
   useEffect(() => {
     if (!settling) return;
-    // Nothing has come of it: a save that cannot be read leaves the title as it was.
-    if (screen === 'title') return settling.done();
+    // Nothing has come of it: a save that cannot be read leaves the title as it was, and a host who
+    // cannot begin the game leaves the lobby.
+    if (!gameShown) return settling.done();
     if (!mapReady) return;
     let live = true;
     // (The map may build in bigger pieces from here on: nobody sees it.)
@@ -4115,7 +4160,7 @@ export function App({
     return () => {
       live = false;
     };
-  }, [settling, screen, mapReady, worker]);
+  }, [settling, gameShown, mapReady, worker]);
   // A new map comes in softly (global.css) once it has drawn a whole picture, with the borders of
   // the first game on it. That game is not waited for long: the map is worth seeing without it.
   const gameThere = game !== null;
@@ -4236,7 +4281,9 @@ export function App({
   netHooksRef.current = {
     lobby: (l) => setLobby(l),
     started: () => {
-      entering.current = enterOnlineGame();
+      // (The host waits behind a picture already: `netBegin`.)
+      const guest = netRef.current?.role === 'guest';
+      entering.current = guest ? behindPicture(enterOnlineGame) : enterOnlineGame();
     },
     // Speed pass 5: once for all the orders that others gave in the last moment (net/session.ts).
     refresh: async () => {
@@ -4640,9 +4687,10 @@ export function App({
   const [localStart, setLocalStart] = useState<number | null>(null);
   const waitingHandover = handover !== null;
   useEffect(() => {
-    // Each player's clock starts when they take the computer (after the hand-over screen).
-    setLocalStart(localLimit && inGame && !waitingHandover ? Date.now() : null);
-  }, [localKey, localLimit, inGame, waitingHandover]);
+    // Each player's clock starts when they take the computer (after the hand-over screen), and the
+    // first one's when the game can be seen (speed pass 5: it is there behind the loading picture).
+    setLocalStart(localLimit && inGame && !waitingHandover && !loading ? Date.now() : null);
+  }, [localKey, localLimit, inGame, waitingHandover, loading]);
   const timeUpFor = useRef('');
   const localTimeUp = () => {
     if (localStart === null || timeUpFor.current === localKey) return;
@@ -4678,8 +4726,10 @@ export function App({
   /** The year, the rulers and the player's keys, which parts read behind their props' back. */
   const drawnFrom = useMemo(() => ({ game, keyMap }), [game, keyMap]);
 
+  // (Speed pass 5: the game is there behind a loading picture before it can be seen. None of its
+  // buttons can be reached with the keyboard until then.)
   const page = (
-    <div className="app">
+    <div className="app" inert={loading !== null}>
       <div className="mapHost" ref={hostRef} />
       {rallyFlag && (
         <div className="rallyFlag" ref={rallyFlagRef} key={rallyFlag.key} data-testid="rally-flag">
@@ -4849,7 +4899,6 @@ export function App({
           onSkip={skipCinematic}
         />
       )}
-      {loading && <LoadingVignette v={loading} message={t('front.loading')} />}
       {game && inGame && (
         <TopBar
           game={game}
@@ -4938,6 +4987,9 @@ export function App({
       )}
       {inGame && !handover && game && !netRole && localLimit > 0 && (
         <ClockBar
+          // (Another one for each start: this one has waited behind the loading picture, and would
+          // reckon from when it first looked at the time.)
+          key={localStart ?? 0}
           players={[]}
           msLeft={localStart === null ? null : localLimit * 1000}
           at={localStart ?? 0}
@@ -5271,7 +5323,7 @@ export function App({
             const good = recover.good;
             setRecover(null);
             if (good)
-              void doLoad(good.row.slot, good.label, good.row).then(() =>
+              void behindPicture(() => doLoad(good.row.slot, good.label, good.row)).then(() =>
                 flash(t('status.recovered', { name: good.label })),
               );
           }}
@@ -5408,10 +5460,12 @@ export function App({
         <LoadDialog
           slots={slots}
           onLoad={(row, label) =>
-            void doLoad(row.slot, row.slot === AUTOSAVE ? row.slot : label, row)
+            void behindPicture(() =>
+              doLoad(row.slot, row.slot === AUTOSAVE ? row.slot : label, row),
+            )
           }
           onDelete={(row) => void doDelete(row)}
-          onImport={(f) => void doImport(f)}
+          onImport={(f) => void behindPicture(() => doImport(f))}
           onCancel={() => setDialog(null)}
         />
       )}
@@ -5429,12 +5483,20 @@ export function App({
             setTutorial(null);
             setScreen('game');
             setPolitical(false);
-            void startGame(seed, pacing, factionId, difficulty, campaign, others, historicalMaps);
+            const begin = () =>
+              startGame(seed, pacing, factionId, difficulty, campaign, others, historicalMaps);
+            // (Where this window lies over a game, that game has been seen already.)
+            void (gameShown ? begin() : behindPicture(begin));
           }}
           onCancel={() => setDialog(null)}
         />
       )}
     </div>
   );
-  return <DrawnFrom value={drawnFrom}>{page}</DrawnFrom>;
+  return (
+    <DrawnFrom value={drawnFrom}>
+      {page}
+      {loading && <LoadingVignette v={loading} message={t('front.loading')} />}
+    </DrawnFrom>
+  );
 }

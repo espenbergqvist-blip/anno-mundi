@@ -185,17 +185,29 @@ test.describe('while the map is on its way', () => {
       );
     }, town);
 
-  test('the title can be used at once, and the game waits behind its picture for the map', async ({
-    page,
-  }) => {
-    test.setTimeout(150_000);
-    const errors = collectErrors(page);
+  /** Holds the map back: its script comes only when this is called. */
+  async function holdMap(page: Page): Promise<() => void> {
+    // (The copy of the game that a first visit stores would bring it without asking.)
+    if (page.url().startsWith('http'))
+      await page.evaluate(async () => {
+        for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+        for (const name of await caches.keys()) await caches.delete(name);
+      });
     let bringMap = () => {};
     const gate = new Promise<void>((go) => (bringMap = go));
     await page.route(MAP_SCRIPT, async (route) => {
       await gate;
       await route.continue();
     });
+    return () => bringMap();
+  }
+
+  test('the title can be used at once, and the game waits behind its picture for the map', async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    const errors = collectErrors(page);
+    const bringMap = await holdMap(page);
     await page.goto('/?scenario=regional_slice');
     await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
     const host = page.locator('.mapHost');
@@ -221,6 +233,195 @@ test.describe('while the map is on its way', () => {
     // What was asked of the map before it was there has been done: it looks at the capital.
     expect(await offCentre(page, 'cairo')).toBeLessThan(0.1);
     expect(errors).toEqual([]);
+  });
+
+  /** Counts the pictures of the page with a game but neither a map nor a loading picture. */
+  const watchForHoles = (page: Page) =>
+    page.addInitScript(() => {
+      const seen = { holes: 0, pictures: 0 };
+      (window as unknown as { __seen: typeof seen }).__seen = seen;
+      const has = (id: string) => !!document.querySelector(`[data-testid="${id}"]`);
+      const look = () => {
+        requestAnimationFrame(look);
+        if (!has('end-turn')) return;
+        seen.pictures++;
+        const map = document.querySelector('.mapHost canvas');
+        if (!has('loading') && (!map || Number(getComputedStyle(map).opacity) < 0.05)) seen.holes++;
+      };
+      requestAnimationFrame(look);
+    });
+  /** The game is there, and stays behind the picture until the map is; then it is on the map. */
+  async function waitsForTheMap(page: Page, bringMap: () => void): Promise<void> {
+    const loading = page.getByTestId('loading');
+    await expect(page.getByTestId('faction')).toContainText('Byzantine', { timeout: 30_000 });
+    await expect(page.locator('.mapHost canvas')).toHaveCount(0);
+    await page.waitForTimeout(700);
+    await expect(loading).toBeVisible();
+    bringMap();
+    await expect(loading).toHaveCount(0, { timeout: 30_000 });
+    await expect(page.locator('.mapHost')).toHaveAttribute('data-map', 'now');
+    expect(await offCentre(page, 'constantinople')).toBeLessThan(0.1);
+    const { holes, pictures } = await page.evaluate(
+      () => (window as unknown as { __seen: { holes: number; pictures: number } }).__seen,
+    );
+    expect(pictures).toBeGreaterThan(0);
+    expect(holes).toBe(0);
+  }
+
+  test('the tutorial waits behind the picture too, from the title and by its address', async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    const errors = collectErrors(page);
+    await watchForHoles(page);
+    for (const way of ['title', 'address']) {
+      const bringMap = await holdMap(page);
+      await page.goto(`/?scenario=regional_slice${way === 'address' ? '&tutorial=1' : ''}`);
+      if (way === 'title') await page.getByTestId('title-tutorial').click({ timeout: 30_000 });
+      await waitsForTheMap(page, bringMap);
+      await expect(page.getByTestId('tutorial')).toContainText('turn 1 of 5');
+      await page.unroute(MAP_SCRIPT);
+    }
+    // Once the map is there the tutorial shows no picture, as before.
+    await page.goto('/?scenario=regional_slice');
+    await expect(page.locator('.mapHost[data-map]')).toBeVisible({ timeout: 30_000 });
+    await page.evaluate(() => {
+      const seen = { loading: false };
+      (window as unknown as { __loading: typeof seen }).__loading = seen;
+      new MutationObserver(() => {
+        seen.loading ||= !!document.querySelector('[data-testid="loading"]');
+      }).observe(document.body, { childList: true, subtree: true });
+    });
+    await page.getByTestId('title-tutorial').click();
+    await expect(page.getByTestId('tutorial')).toContainText('turn 1 of 5', { timeout: 30_000 });
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { __loading: { loading: boolean } }).__loading.loading,
+      ),
+    ).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  test('a save from the list waits behind the picture too, also one of the other world', async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    const errors = collectErrors(page);
+    await watchForHoles(page);
+    // A save of this scenario.
+    await page.goto('/?scenario=regional_slice&notitle=1');
+    await page.getByTestId('faction-byzantium').check();
+    const seed = await page.getByTestId('seed').inputValue();
+    await page.getByTestId('start-game').click();
+    await expect(page.getByTestId('status')).toContainText(`seed ${seed})`, { timeout: 30_000 });
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.locator('#slot-name').fill('Kept');
+    await page.getByTestId('save-confirm').click();
+    await expect(page.getByTestId('status')).toContainText('Saved');
+    // From the title of the other scenario the page is loaded anew, with the save.
+    for (const from of ['regional_slice', 'world_1000']) {
+      const bringMap = await holdMap(page);
+      await page.goto(`/?scenario=${from}`);
+      await page.getByTestId('title-load').click({ timeout: 60_000 });
+      await page.getByTestId('load-Kept').click();
+      if (from !== 'regional_slice') await page.waitForURL(/scenario=regional_slice/);
+      await waitsForTheMap(page, bringMap);
+      // The line about it is still there to be read.
+      await expect(page.getByTestId('status')).toContainText('Loaded “Kept”');
+      await page.unroute(MAP_SCRIPT);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('no button behind the picture can be reached with the keyboard', async ({ page }) => {
+    test.setTimeout(120_000);
+    const bringMap = await holdMap(page);
+    await page.goto('/?scenario=regional_slice');
+    await page.getByTestId('title-new').click({ timeout: 30_000 });
+    await page.getByTestId('realm-byzantium').click();
+    await page.getByTestId('chooser-tour').uncheck();
+    await page.getByTestId('chooser-start').click();
+    const end = page.getByTestId('end-turn');
+    await expect(end).toHaveCount(1, { timeout: 30_000 });
+    // Neither by way of the Tab key nor otherwise: the picture keeps the focus.
+    const inThePage = () => page.evaluate(() => !!document.activeElement?.closest('.app'));
+    for (let i = 0; i < 25; i++) {
+      await page.keyboard.press('Tab');
+      expect(await inThePage()).toBe(false);
+    }
+    await end.evaluate((b) => b.focus());
+    expect(await inThePage()).toBe(false);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(1500);
+    await expect(page.getByTestId('loading')).toBeVisible();
+    await expect(page.getByTestId('turn')).toContainText('Turn 0');
+    // Afterwards they are buttons again.
+    bringMap();
+    await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 30_000 });
+    await expect(page.getByTestId('turn')).toContainText('Turn 0');
+    await end.focus();
+    await expect(end).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('turn')).toContainText('Turn 1', { timeout: 30_000 });
+  });
+
+  test('the clock of a shared computer, and what is said of the game, begin when it is seen', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const bringMap = await holdMap(page);
+    await page.goto('/?scenario=regional_slice');
+    await page.getByTestId('title-multiplayer').click({ timeout: 30_000 });
+    await page.getByTestId('mp-local').click();
+    await page.getByTestId('realm-venice').click();
+    await page.getByTestId('realm-cordoba').click();
+    await page.getByTestId('chooser-turn-limit').selectOption('120');
+    await page.getByTestId('chooser-start').click();
+    await expect(page.getByTestId('faction')).toContainText('Venice', { timeout: 30_000 });
+    await page.waitForTimeout(6500);
+    bringMap();
+    await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 30_000 });
+    await expect(page.getByTestId('mp-clock')).toContainText(/(2:0[01]|1:5[89])$/, {
+      timeout: 1000,
+    });
+    await expect(page.getByTestId('status')).toContainText('New game started');
+    // … and the line goes by itself after a while, as always.
+    await expect(page.getByTestId('status')).toHaveCount(0);
+  });
+
+  test('the map is whole as soon as the picture has gone', async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const bringMap = await holdMap(page);
+    await page.goto('/?scenario=regional_slice');
+    await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
+    // Its soft coming-in behind the title takes so long here that the game always cuts it short.
+    await page.addStyleTag({
+      content: `.mapHost[data-map='softly'] > * { transition-duration: 60s !important; }`,
+    });
+    bringMap();
+    const host = page.locator('.mapHost');
+    await expect(host).toHaveAttribute('data-map', 'softly', { timeout: 30_000 });
+    await page.getByTestId('title-new').click();
+    await page.getByTestId('realm-byzantium').click();
+    await page.getByTestId('chooser-tour').uncheck();
+    // How much of the map is to be seen in the very picture in which nothing hides it any more.
+    const seen = page.evaluate(
+      () =>
+        new Promise<number>((done) => {
+          let was = false;
+          const look = () => {
+            const there = !!document.querySelector('[data-testid="loading"]');
+            if (was && !there)
+              return done(Number(getComputedStyle(document.querySelector('canvas')!).opacity));
+            was = there;
+            requestAnimationFrame(look);
+          };
+          look();
+        }),
+    );
+    await page.getByTestId('chooser-start').click();
+    expect(await seen).toBe(1);
   });
 
   test('a tab that nobody looks at opens the game too', async ({ page }) => {
