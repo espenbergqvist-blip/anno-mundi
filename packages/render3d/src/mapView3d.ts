@@ -21,6 +21,7 @@ import {
   beastGrid,
   defaultCameraKey,
   drawMinimapBase,
+  HeldKeys,
   knownField,
   pacer,
   paintUnknown,
@@ -60,7 +61,7 @@ import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds
 import { siegeRing } from './townModel.ts';
 import { townCovering, townRadius } from './townSize.ts';
 import { Towns, type Town } from './towns.ts';
-import { builderOf } from './townMaker.ts';
+import { builderFile, builderOf, keepBuilder } from './townMaker.ts';
 import { cutLand, landBase } from './landPiece.ts';
 import townWorkerUrl from './townWorker.ts?worker&url';
 import { PILGRIM_TOWNS } from './pilgrimTowns.ts';
@@ -104,7 +105,10 @@ function smoothstep(a: number, b: number, x: number): number {
 export function isWebGL2Available(): boolean {
   try {
     const c = document.createElement('canvas');
-    return !!c.getContext('webgl2');
+    const gl = c.getContext('webgl2');
+    // (Its place on the graphics chip is given back: a browser has few, and takes the oldest away.)
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return !!gl;
   } catch {
     return false;
   }
@@ -234,8 +238,10 @@ async function buildMapView3D(
   /** Something near the camera has yet to be put on the map. (The towns' worker may say so early.) */
   let dirty = true;
   const towns = new Towns({
-    start: () => new Worker(townWorkerUrl, { type: 'module' }),
+    start: () => new Worker(builderFile(townWorkerUrl), { type: 'module' }),
     load: () => builderOf(townWorkerUrl),
+    // (Without it a later map asks for the file again, as ever.)
+    started: () => void keepBuilder(townWorkerUrl).catch(() => {}),
     base: () => landBase(field),
     ground: (x, z) => groundAt(field, x, z),
     order: ({ town, far }) => {
@@ -747,6 +753,8 @@ async function buildMapView3D(
     camera.updateProjectionMatrix();
     setSharpness();
     dirty = true;
+    // (The canvas is empty now: the next refresh is not one to be left out.)
+    rhythm.call();
   }
   /** Gives the image the size that goes with its sharpness. */
   function setSharpness(): void {
@@ -877,9 +885,16 @@ async function buildMapView3D(
     mode: 'pan' | 'orbit';
     ground: THREE.Vector3 | null;
   } | null = null;
-  const keys = new Set<string>();
-  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-  canvas.addEventListener('pointerdown', (e) => {
+  const keys = new HeldKeys();
+  /** Listens to the canvas for as long as there is this map (see `destroy`). */
+  const gone = new AbortController();
+  const listen = <K extends keyof HTMLElementEventMap>(
+    kind: K,
+    f: (e: HTMLElementEventMap[K]) => void,
+    how: AddEventListenerOptions = {},
+  ) => canvas.addEventListener(kind, f, { ...how, signal: gone.signal });
+  listen('contextmenu', (e) => e.preventDefault());
+  listen('pointerdown', (e) => {
     canvas.focus();
     cancelFlight();
     const r = canvas.getBoundingClientRect();
@@ -896,7 +911,7 @@ async function buildMapView3D(
     };
     canvas.setPointerCapture(e.pointerId);
   });
-  canvas.addEventListener('pointermove', (e) => {
+  listen('pointermove', (e) => {
     const r = canvas.getBoundingClientRect();
     const x = e.clientX - r.left;
     const y = e.clientY - r.top;
@@ -922,7 +937,7 @@ async function buildMapView3D(
     }
     pendingHover = { x, y };
   });
-  canvas.addEventListener('pointerup', (e) => {
+  listen('pointerup', (e) => {
     const r = canvas.getBoundingClientRect();
     const x = e.clientX - r.left;
     const y = e.clientY - r.top;
@@ -934,13 +949,13 @@ async function buildMapView3D(
     if (opts.onClick) opts.onClick(hit);
     else if (e.button === 0) opts.onSelect?.(hit.kind === 'settlement' ? hit.id : null);
   });
-  canvas.addEventListener('pointerleave', () => {
+  listen('pointerleave', () => {
     pendingHover = null;
     // (Coming back to the same square counts as a new one.)
     lastHoverKey = '';
     opts.onHover?.(null);
   });
-  canvas.addEventListener(
+  listen(
     'wheel',
     (e) => {
       e.preventDefault();
@@ -969,6 +984,13 @@ async function buildMapView3D(
     if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'SELECT' || tgt.tagName === 'TEXTAREA'))
       return;
     const k = cameraKey(e);
+    const scrolls = k !== null && (e.key.startsWith('Arrow') || e.key.startsWith('Page'));
+    // (Shortcuts of the browser. But AltGr, which some keyboards need for "[", counts as Ctrl and Alt.)
+    if (e.metaKey || (e.ctrlKey && !e.altKey)) {
+      // (With an arrow, Command leads back to the page before, and out of the game: not from the map.)
+      if (scrolls) e.preventDefault();
+      return;
+    }
     if (k === 'zoomIn') {
       cam.dist = Math.max(MIN_DIST, cam.dist / 1.25);
       updateCamera();
@@ -978,21 +1000,18 @@ async function buildMapView3D(
     } else if (k) {
       if (flight?.locked) return;
       cancelFlight();
-      keys.add(k);
-      if (e.key.startsWith('Arrow') || e.key.startsWith('Page')) e.preventDefault();
+      keys.down(e, k);
+      if (scrolls) e.preventDefault();
     }
   };
-  const onKeyUp = (e: KeyboardEvent) => {
-    const k = cameraKey(e);
-    if (k) keys.delete(k);
-  };
+  const onKeyUp = (e: KeyboardEvent) => keys.up(e);
   // A key let go while another window is in front is never heard of: the map would run on for good.
   const onBlur = () => keys.clear();
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('blur', onBlur);
   for (const hand of ['pointerdown', 'pointermove', 'pointerup', 'wheel'] as const)
-    canvas.addEventListener(hand, () => rhythm.touch(), { passive: true });
+    listen(hand, () => rhythm.touch(), { passive: true });
   let pendingHover: { x: number; y: number } | null = null;
   let lastHoverKey = '';
 
@@ -1133,11 +1152,12 @@ async function buildMapView3D(
     });
   }
   // If the browser takes the graphics chip away (a sleeping laptop), towns are made afresh after.
-  renderer.domElement.addEventListener('webglcontextlost', () => {
+  const onLost = () => {
     for (const [, o] of markerObjs) towns.drop(o);
     dirty = true;
-  });
-  renderer.domElement.addEventListener('webglcontextrestored', () => rhythm.call());
+  };
+  canvas.addEventListener('webglcontextlost', onLost, { signal: gone.signal });
+  canvas.addEventListener('webglcontextrestored', () => rhythm.call(), { signal: gone.signal });
   /** Shows famous buildings as they stood in the year now shown. */
   function restage(before: number): void {
     const now = debugYear ?? year;
@@ -1163,8 +1183,10 @@ async function buildMapView3D(
     });
     if (towns.more) dirty = true;
     if (dots) {
-      dots.visible = !showModels && !cinematic;
-      if (!showModels) {
+      // (Near by too while nobody can build the towns: rather their signs than nothing.)
+      const asSigns = !showModels || towns.lacking;
+      dots.visible = asSigns && !cinematic;
+      if (asSigns) {
         // Signs keep about the same size on screen at any zoom.
         const s = Math.max(1.1, cam.dist * 0.0175);
         dots.place((i) => {
@@ -1426,6 +1448,13 @@ async function buildMapView3D(
   }
 
   // ---- minimap ----
+  const minimapDown = (e: PointerEvent) => {
+    if (!minimap) return;
+    const r = minimap.getBoundingClientRect();
+    cam.tx = ((e.clientX - r.left) / r.width) * cols;
+    cam.tz = ((e.clientY - r.top) / r.height) * rows;
+    updateCamera();
+  };
   function drawMinimap(): void {
     if (!minimap) return;
     const ctx = minimap.getContext('2d');
@@ -1638,10 +1667,11 @@ async function buildMapView3D(
     const lifeT = calm?.matches ? 40 : now / 1000;
     swayTime.value = lifeT;
     smokeTime.value = lifeT;
-    if (marches.active) {
+    if (marches.active || marches.dusty) {
+      // (What the last march has stirred up settles by itself: nothing else has to be placed for it.)
+      if (marches.active) dirty = true;
       marches.update(now / 1000, smokeScale.value);
       marches.group.position.x = Math.round((cam.tx - cols / 2) / cols) * cols;
-      dirty = true;
     }
     if (settling.covered) atmosphere.finish(now);
     atmosphere.update(
@@ -2419,14 +2449,9 @@ async function buildMapView3D(
       updateCamera();
     },
     attachMinimap(c) {
+      minimap?.removeEventListener('pointerdown', minimapDown);
       minimap = c;
-      if (!c) return;
-      c.addEventListener('pointerdown', (e) => {
-        const r = c.getBoundingClientRect();
-        cam.tx = ((e.clientX - r.left) / r.width) * cols;
-        cam.tz = ((e.clientY - r.top) / r.height) * rows;
-        updateCamera();
-      });
+      c?.addEventListener('pointerdown', minimapDown);
     },
     setSnow(levels: SnowLevels) {
       snowNow = { north: levels.north, south: levels.south };
@@ -2569,8 +2594,15 @@ async function buildMapView3D(
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
+      // Speed pass 5: the small map stays on the page and held on to this one. So did the shapes that all
+      // maps share: they know every chip they were drawn on, and that its canvas. This map kept its
+      // memory for good, and its place on the graphics chip.
+      minimap?.removeEventListener('pointerdown', minimapDown);
+      minimap = null;
+      gone.abort();
       post.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       canvas.remove();
       labelLayer.remove();
     },

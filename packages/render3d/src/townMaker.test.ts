@@ -213,6 +213,46 @@ describe('towns without a worker', () => {
     expect([worker.ended, maker.onPage, maker.more]).toEqual([false, false, true]);
   });
 
+  it('has more patience with one whose file has yet to come', async () => {
+    const started = vi.fn();
+    for (const comes of [true, false]) {
+      worker = new FakeWorker();
+      const maker = new TownMaker(needs({ started }));
+      maker.want(wishes(1));
+      vi.advanceTimersByTime(110_000);
+      expect([worker.ended, started.mock.calls.length]).toEqual([false, comes ? 0 : 1]);
+      if (comes) {
+        worker.onmessage!({ data: { ready: true } });
+        expect(started).toHaveBeenCalledTimes(1);
+        // (Once it is there it has as long as any other.)
+        vi.advanceTimersByTime(29_000);
+        expect(worker.ended).toBe(false);
+        vi.advanceTimersByTime(1_000);
+      } else vi.advanceTimersByTime(10_000);
+      expect(worker.ended).toBe(true);
+      await onPage(maker);
+      maker.dispose();
+      builder.land = [];
+    }
+  });
+
+  it('are not waited for while nobody can build them', async () => {
+    let there = false;
+    const load = () => (there ? Promise.resolve(builder) : Promise.reject(new Error('gone')));
+    const maker = new TownMaker(needs({ load }));
+    maker.want(wishes(1, 2));
+    expect(maker.waiting).toBe(2);
+    worker.onerror!({ message: '' });
+    await vi.advanceTimersByTimeAsync(0);
+    maker.want(wishes(1, 2));
+    expect([maker.waiting, maker.more, maker.take()]).toEqual([0, false, null]);
+    // The builder has come after all.
+    there = true;
+    await vi.advanceTimersByTimeAsync(10_000);
+    await onPage(maker);
+    expect([maker.waiting, maker.take()!.want.key, maker.waiting]).toEqual([2, 1, 1]);
+  });
+
   it('ask for the builder again when it could not be loaded', async () => {
     let n = 0;
     const load = () =>
@@ -617,5 +657,77 @@ describe('towns on the map', () => {
     towns.dispose();
     expect(worker.ended).toBe(true);
     expect(towns.place([t], view())).toBe(0);
+  });
+});
+
+describe("the builder's file", () => {
+  const URL_OF = './assets/townWorker-1.js';
+  /** The file as it is built, but shorter. (Loaded on a page, it leaves its builder there.) */
+  const FILE = 'globalThis.annoTownBuilder={prepare(){},build(){}};';
+  /** The addresses in the memory of the browser. */
+  let made: string[];
+  const site = vi.fn<(url: string) => { ok: boolean; text?: string }>();
+  /** The page as it has just been opened. */
+  async function opened() {
+    vi.resetModules();
+    return await import('./townMaker.ts');
+  }
+  beforeEach(() => {
+    vi.useRealTimers();
+    made = [];
+    site.mockReset().mockReturnValue({ ok: true, text: FILE });
+    vi.stubGlobal('fetch', async (url: string) => {
+      const { ok, text } = site(url);
+      return { ok, text: async () => text };
+    });
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => {
+      made.push((b as Blob).type);
+      return `data:text/javascript,${FILE}//${made.length}`;
+    });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete (globalThis as { annoTownBuilder?: unknown }).annoTownBuilder;
+  });
+
+  it('is kept, so that a later map does without the website', async () => {
+    const page = await opened();
+    expect(page.builderFile(URL_OF)).toBe(URL_OF);
+    await page.keepBuilder(URL_OF);
+    expect(made).toEqual(['text/javascript']);
+    expect(page.builderFile(URL_OF)).toMatch(/^data:/);
+    await page.keepBuilder(URL_OF);
+    expect([site.mock.calls.length, made.length]).toEqual([1, 1]);
+    // Nor does a page that has to build for itself need it.
+    const builder = await page.builderOf(URL_OF);
+    expect(builder).toBe(globalThis.annoTownBuilder);
+  });
+
+  it('is not kept when it is not what was asked for, and asked for again next time', async () => {
+    const page = await opened();
+    for (const answer of [
+      { ok: false },
+      { ok: true, text: '<!doctype html><title>Sign in to this network</title>' },
+      // (While the game is being developed it is in parts, which are found from its own place only.)
+      { ok: true, text: `import { h } from '/src/heights.ts';\n${FILE}` },
+    ]) {
+      site.mockReturnValue(answer);
+      await page.keepBuilder(URL_OF);
+      expect([page.builderFile(URL_OF), made]).toEqual([URL_OF, []]);
+    }
+    site.mockReturnValue({ ok: true, text: FILE });
+    await page.keepBuilder(URL_OF);
+    expect(made.length).toBe(1);
+  });
+
+  it('is not waited for longer than usual once it is at hand', async () => {
+    const page = await opened();
+    await page.keepBuilder(URL_OF);
+    vi.useFakeTimers();
+    const maker = new page.TownMaker(needs());
+    maker.want(wishes(1));
+    vi.advanceTimersByTime(30_000);
+    expect(worker.ended).toBe(true);
+    maker.dispose();
   });
 });

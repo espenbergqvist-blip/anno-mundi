@@ -83,6 +83,10 @@ const BOAT = (() => {
 })();
 const BOAT_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
 
+/** Dust lives for so many seconds, and rises; marks in snow stay on the ground. */
+const DUST_SEC = 1.8;
+const MARK_SEC = 7;
+
 /** Soft puffs of dust and dark marks in snow, from a ring of a few hundred points. */
 class Puffs {
   readonly points: THREE.Points;
@@ -93,6 +97,8 @@ class Puffs {
   private next = 0;
   /** Puffs made so far (tests). */
   made = 0;
+  /** When the last of them is gone. */
+  private until = -Infinity;
   readonly time = { value: 0 };
   readonly scale = { value: 100 };
   static readonly N = 2400;
@@ -119,8 +125,7 @@ uniform float uTime, uScale;
 varying float vLife;
 varying float vKind;
 void main() {
-  // Dust lives 1.8 s and rises; marks in snow stay 7 s on the ground.
-  float span = kind > 0.5 ? 7.0 : 1.8;
+  float span = kind > 0.5 ? ${MARK_SEC.toFixed(1)} : ${DUST_SEC.toFixed(1)};
   float life = (uTime - born) / span;
   vLife = life;
   vKind = kind;
@@ -159,6 +164,10 @@ void main() {
     this.points.frustumCulled = false;
     this.points.renderOrder = 5;
   }
+  /** Some are painted still, as of the time last given. */
+  get left(): boolean {
+    return this.time.value <= this.until;
+  }
   add(x: number, y: number, z: number, kind: 1 | 2, now: number, size: number): void {
     const i = this.next;
     this.next = (this.next + 1) % Puffs.N;
@@ -169,6 +178,7 @@ void main() {
     this.born[i] = now;
     this.kind[i] = kind === 2 ? 1 : 0;
     this.size[i] = size;
+    this.until = Math.max(this.until, now + (kind === 2 ? MARK_SEC : DUST_SEC));
     const g = this.points.geometry;
     for (const name of ['position', 'born', 'kind', 'aSize']) {
       const at = g.getAttribute(name) as THREE.BufferAttribute;
@@ -241,6 +251,8 @@ export class Marches {
     if (!m) return;
     this.finish(m);
     this.marches.delete(id);
+    // (Speed pass 5: with the last of them `update` ends, and the foam behind a ship stayed on the sea.)
+    if (!this.active) this.wakes.set([]);
   }
 
   /** The places someone still walking has yet to reach (empty when standing). */
@@ -259,12 +271,20 @@ export class Marches {
     return this.marches.size;
   }
 
+  /**
+   * Dust hangs in the air, or marks lie in the snow: `update` goes on until they are gone. (Speed pass
+   * 5: it ended with the last march, and they stayed on the map until another one began.)
+   */
+  get dusty(): boolean {
+    return this.puffs.left;
+  }
+
   /** Dust puffs and snow marks made so far (tests). */
   get puffsMade(): number {
     return this.puffs.made;
   }
 
-  /** Moves every marching army for the time `now` (seconds); `pxPerUnit` sizes the puffs. */
+  /** Moves every marching army, and the dust, to the time `now` (seconds); `pxPerUnit` sizes the puffs. */
   update(now: number, pxPerUnit: number): void {
     this.puffs.time.value = now;
     this.puffs.scale.value = pxPerUnit;

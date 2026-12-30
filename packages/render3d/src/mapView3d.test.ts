@@ -1,0 +1,354 @@
+/**
+ * Speed pass 5: the 3D map itself on a stand-in page (testing/page.ts): what it holds and gives back,
+ * the keys that move it, and what goes on when nothing touches it.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import v8 from 'node:v8';
+import vm from 'node:vm';
+import type * as T from 'three';
+import type { ArmyMarker, MapViewOptions, Marker } from '@anno/render';
+import * as page from './testing/page.ts';
+
+const scenes = vi.hoisted(() => [] as unknown[]);
+vi.mock('./townWorker.ts?worker&url', () => ({ default: 'townWorker.js' }));
+vi.mock('three', async (original) => {
+  const three = await original<typeof T>();
+  class Scene extends three.Scene {
+    constructor() {
+      super();
+      scenes.push(this);
+    }
+  }
+  return { ...three, Scene };
+});
+const { createMapView3D, isWebGL2Available } = await import('./mapView3d.ts');
+
+vi.setConfig({ testTimeout: 60_000 });
+beforeEach(() => {
+  scenes.length = 0;
+  page.newPage(vi.stubGlobal);
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+const options = (x: Partial<MapViewOptions> = {}): MapViewOptions => ({
+  map: page.smallWorld(),
+  start: { col: 30, row: 24, ppt: 30 },
+  ...x,
+});
+let host: page.Element;
+async function open(x: Partial<MapViewOptions> = {}): Promise<page.TestedMap> {
+  host = page.newHost();
+  const view = await createMapView3D(host as unknown as HTMLElement, options(x));
+  await page.settle();
+  return view as page.TestedMap;
+}
+
+describe('what a 3D map holds', () => {
+  const held = () => ({
+    workers: page.workers.filter((w) => !w.ended).length,
+    chips: page.chips.filter((c) => !c.lost).length,
+  });
+
+  it('is given back when the map is given up while it is being built', async () => {
+    // (Every step seems to last long, so every pause is taken, and asks whether to go on.)
+    let clock = 0;
+    vi.stubGlobal('performance', { now: () => (clock += 20) });
+    const stopped = () => page.workers.length > 0;
+    await expect(open({ stopped })).rejects.toThrow('no longer wanted');
+    expect(page.workers.length).toBe(1);
+    expect(held()).toEqual({ workers: 0, chips: 0 });
+  });
+
+  it('is given back when the building fails', async () => {
+    const { createElement } = document;
+    vi.spyOn(document, 'createElement').mockImplementation(((tag: string) => {
+      if (tag === 'div') throw new Error('no room for the names');
+      return createElement(tag);
+    }) as typeof createElement);
+    await expect(open()).rejects.toThrow('no room for the names');
+    expect(page.workers.length).toBe(1);
+    expect(held()).toEqual({ workers: 0, chips: 0 });
+  });
+
+  it('is given back when the finished map is put away', async () => {
+    const small = new page.Canvas('canvas');
+    const map = await open();
+    map.attachMinimap(small as unknown as HTMLCanvasElement);
+    await page.goOn(1);
+    expect(held()).toEqual({ workers: 1, chips: 1 });
+    expect(small.listeners('pointerdown')).toBe(1);
+    map.destroy();
+    expect(held()).toEqual({ workers: 0, chips: 0 });
+    // (The small map stays on the page, and would hold on to all of the large one.)
+    expect(small.listeners('pointerdown')).toBe(0);
+    for (const kind of ['keydown', 'keyup', 'blur']) expect(page.win.listeners(kind)).toBe(0);
+    expect(host.children).toEqual([]);
+  });
+
+  it('is forgotten then, although the shapes that all maps share know its place on the chip', async () => {
+    v8.setFlagsFromString('--expose_gc');
+    const collect = vm.runInNewContext('gc') as () => void;
+    // (What it puts off by some seconds would hold it as long.)
+    const later = setTimeout;
+    vi.stubGlobal('setTimeout', (f: () => void, ms = 0) => (ms > 1000 ? 0 : later(f, ms)));
+    const left: WeakRef<object>[] = [];
+    const openAndPutAway = async () => {
+      const map = await open();
+      const tiles = [28, 29, 30].map((col) => ({ col, row: 22 }));
+      map.setPathPreview({ tiles, reachable: 2, attack: false });
+      await page.goOn(1);
+      for (const s of scenes.splice(0)) left.push(new WeakRef(s as object));
+      map.destroy();
+    };
+    await openAndPutAway();
+    await openAndPutAway();
+    // (A browser holds neither a worker that has ended nor a canvas taken off the page.)
+    page.newPage(vi.stubGlobal);
+    const held = () => left.filter((s) => s.deref()).length;
+    for (let i = 0; i < 20 && held(); i++) {
+      await page.settle();
+      collect();
+    }
+    expect([left.length, held()]).toEqual([4, 0]);
+  });
+
+  it('but the file of the towns is kept for the next map, which the website may no longer have', async () => {
+    const site = vi.fn(async () => ({ ok: true, text: async () => 'annoTownBuilder={}' }));
+    const first = await open();
+    vi.stubGlobal('fetch', site);
+    page.workers[0]!.onmessage!({ data: { ready: true } });
+    await page.settle();
+    expect(site.mock.calls.length).toBe(1);
+    first.destroy();
+    (await open()).destroy();
+    expect(page.workers.map((w) => w.from.split(':')[0])).toEqual(['townWorker.js', 'blob']);
+  });
+
+  it('is nothing after the question whether there can be one', () => {
+    expect(isWebGL2Available()).toBe(true);
+    expect(held()).toEqual({ workers: 0, chips: 0 });
+  });
+
+  it('goes to the small map it was given last, whose clicks move it', async () => {
+    const [first, second] = [new page.Canvas('canvas'), new page.Canvas('canvas')];
+    const map = await open();
+    for (const c of [first, first, second])
+      map.attachMinimap(c as unknown as HTMLCanvasElement | null);
+    expect([first, second].map((c) => c.listeners('pointerdown'))).toEqual([0, 1]);
+    second.fire('pointerdown', { clientX: 640, clientY: 400 });
+    expect(map.getCamera()).toMatchObject({ cx: 48, cy: 32 });
+    map.attachMinimap(null);
+    expect(second.listeners('pointerdown')).toBe(0);
+    map.destroy();
+  });
+});
+
+describe('the keys of the 3D map', () => {
+  type Key = Partial<Record<'code' | 'metaKey' | 'ctrlKey' | 'altKey' | 'preventDefault', unknown>>;
+  const press = (key: string, code: string, x: Key = {}) =>
+    page.win.fire('keydown', { key, code, ...x });
+  const letGo = (key: string, code: string, x: Key = {}) =>
+    page.win.fire('keyup', { key, code, ...x });
+  /** Which way the names on the map are turned tells of its turning; the camera's place of the rest. */
+  const place = (map: page.TestedMap) => {
+    const { cx, cy } = map.getCamera();
+    const { x, y } = map.screenPositionOfTile(34, 20);
+    return [cx, cy, x, y].map((v) => v.toFixed(3)).join();
+  };
+  /** Whether the map goes on moving by itself. */
+  async function runs(map: page.TestedMap): Promise<boolean> {
+    page.refresh();
+    const before = place(map);
+    await page.goOn(0.2);
+    return place(map) !== before;
+  }
+
+  it('stop it when they are let go, in whatever order', async () => {
+    const map = await open();
+    await page.goOn(0.5);
+    // Option (or AltGr) and 8 are "[" on many keyboards; without it the key says 8.
+    press('[', 'Digit8', { altKey: true });
+    expect(await runs(map)).toBe(true);
+    letGo('Alt', 'AltLeft');
+    letGo('8', 'Digit8');
+    expect(await runs(map)).toBe(false);
+    // On Windows AltGr counts as Ctrl and Alt.
+    press(']', 'Digit9', { altKey: true, ctrlKey: true });
+    expect(await runs(map)).toBe(true);
+    letGo('9', 'Digit9');
+    expect(await runs(map)).toBe(false);
+    // Another modifier pressed on the way changes the sign as well.
+    press('w', 'KeyW');
+    letGo('∑', 'KeyW', { altKey: true });
+    expect(await runs(map)).toBe(false);
+    map.destroy();
+  });
+
+  it('are none of its own with Command or Ctrl', async () => {
+    const map = await open();
+    await page.goOn(0.5);
+    const before = place(map);
+    // (On a Mac the browser says nothing of a letter let go while Command is down.)
+    press('a', 'KeyA', { metaKey: true });
+    press('s', 'KeyS', { ctrlKey: true });
+    press('+', 'Equal', { metaKey: true });
+    page.refresh();
+    expect(place(map)).toBe(before);
+    expect(await runs(map)).toBe(false);
+    // One that was down before is let go with Command.
+    press('d', 'KeyD');
+    expect(await runs(map)).toBe(true);
+    press('Meta', 'MetaLeft', { metaKey: true });
+    letGo('Meta', 'MetaLeft');
+    expect(await runs(map)).toBe(false);
+    map.destroy();
+  });
+
+  it('do not lead out of the game with Command, as an arrow does on other pages', async () => {
+    const map = await open();
+    const preventDefault = vi.fn();
+    press('ArrowLeft', 'ArrowLeft', { metaKey: true, preventDefault });
+    expect(preventDefault).toHaveBeenCalledTimes(1);
+    expect(await runs(map)).toBe(false);
+    // (All other shortcuts are the browser's.)
+    press('r', 'KeyR', { metaKey: true, preventDefault });
+    press('+', 'Equal', { metaKey: true, preventDefault });
+    press('a', 'KeyA', { ctrlKey: true, preventDefault });
+    expect(preventDefault).toHaveBeenCalledTimes(1);
+    map.destroy();
+  });
+
+  it('go on while another key for the same is down, and end with the focus', async () => {
+    const map = await open();
+    await page.goOn(0.5);
+    press('d', 'KeyD');
+    press('ArrowRight', 'ArrowRight');
+    letGo('d', 'KeyD');
+    expect(await runs(map)).toBe(true);
+    page.win.fire('blur');
+    expect(await runs(map)).toBe(false);
+    map.destroy();
+  });
+});
+
+describe('the towns of the 3D map', () => {
+  /** Whether the signs are drawn that stand for towns far away (their rims have a colour of their own). */
+  function asSigns(): boolean {
+    let found = false;
+    (scenes[0] as T.Scene).traverseVisible((o) => {
+      const { count, material } = o as T.InstancedMesh<T.BufferGeometry, T.MeshBasicMaterial>;
+      if (count && material.color?.getHex() === 0x1c140c) found = true;
+    });
+    return found;
+  }
+
+  it('are signs near by too while nobody can build them', async () => {
+    const map = await open();
+    const look = { tier: 3, castle: false, capital: false } as NonNullable<Marker['look']>;
+    map.setMarkers([{ id: 'a', col: 30, row: 24, label: 'A', color: '#a33', major: true, look }]);
+    await page.goOn(0.5);
+    expect(asSigns()).toBe(false);
+    // (The file of their builder does not come, neither for the worker nor for the page.)
+    page.workers[0]!.onerror!({ message: '' });
+    await page.goOn(0.5);
+    expect(asSigns()).toBe(true);
+    map.destroy();
+  });
+});
+
+describe('a 3D map that nothing touches', () => {
+  /** How much dust and how many marks in snow are painted now: a fresh one counts as one. */
+  function painted(): number {
+    let sum = 0;
+    (scenes[0] as T.Scene).traverse((o) => {
+      const g = (o as T.Points).geometry as T.BufferGeometry | undefined;
+      const born = g?.getAttribute('born');
+      if (!g || !born) return;
+      const at = ((o as T.Points).material as T.ShaderMaterial).uniforms['uTime']!.value as number;
+      for (let i = 0; i < born.count; i++) {
+        const life = (at - born.getX(i)) / (g.getAttribute('kind').getX(i) > 0.5 ? 7 : 1.8);
+        if (life >= 0 && life <= 1) sum += 1 - life;
+      }
+    });
+    return sum;
+  }
+
+  it('lets the dust settle and the marks in the snow fade after the last march', async () => {
+    for (const snow of [false, true]) {
+      scenes.length = 0;
+      const map = await open();
+      map.setSnow({ north: snow ? 6 : -1, south: 0 });
+      map.centerOn(31, 23, 60);
+      await page.goOn(6);
+      const army: ArmyMarker = { id: 'a', col: 28, row: 22, color: '#a33', units: 5, spent: false };
+      map.setArmies([army]);
+      await page.goOn(0.5);
+      const trail = [28, 29, 30, 31, 32].map((col) => ({ col, row: 22 }));
+      map.setArmies([{ ...army, col: 32, trail }]);
+      while (map.debugMarches()) await page.goOn(0.25);
+      const whenOver = painted();
+      expect(whenOver).toBeGreaterThan(5);
+      await page.goOn(1.2);
+      if (snow) {
+        // It thins out little by little, and not at the full pace of a map that is being moved.
+        expect(painted()).toBeGreaterThan(0);
+        map.resetStats();
+        await page.goOn(3);
+        expect(map.getStats().frames).toBeLessThan(3 * 31);
+        expect(painted()).toBeLessThan(whenOver);
+        await page.goOn(3);
+      } else await page.goOn(1);
+      expect(painted()).toBe(0);
+      map.destroy();
+    }
+  });
+
+  it('keeps no foam on the sea when a fleet under way is told to stand', async () => {
+    const map = await open();
+    const foam = () => {
+      let ships = 0;
+      (scenes[0] as T.Scene).traverse((o) => {
+        const { geometry, count } = o as Partial<T.InstancedMesh>;
+        if (geometry?.getAttribute('aStrength')) ships += count!;
+      });
+      return ships;
+    };
+    const fleet = { id: 'f', col: 22, row: 24, color: '#a33', units: 5, spent: true, fleet: true };
+    map.setArmies([fleet]);
+    await page.goOn(0.5);
+    const trail = [22, 23, 24, 25, 26].map((col) => ({ col, row: 24 }));
+    map.setArmies([{ ...fleet, col: 26, trail }]);
+    await page.goOn(0.5);
+    expect([map.debugMarches(), foam()]).toEqual([1, 1]);
+    // (The player ends the turn while it sails: in the next one it lies at the end of its way.)
+    map.setArmies([{ ...fleet, col: 26, spent: false }]);
+    await page.goOn(0.5);
+    expect([map.debugMarches(), foam()]).toEqual([0, 0]);
+    map.destroy();
+  });
+
+  it('is never seen empty longer than a refresh when its window gets another size', async () => {
+    // (On a screen of 30 a second the map leaves out pictures now and then, to hear its pace.)
+    vi.unstubAllGlobals();
+    page.newPage(vi.stubGlobal, 2);
+    const map = await open();
+    const { chip } = page.canvasOf(host);
+    let longest = 0;
+    for (let i = 0; i < 1500; i++) {
+      host.clientWidth = 1280 - (i % 9) * 10;
+      page.refresh(1000 / 30); // (this picture is there before the page is laid out anew)
+      const before = chip!.drawn;
+      let empty = 0;
+      for (page.refresh(1000 / 30); chip!.drawn === before; page.refresh(1000 / 30)) empty++;
+      longest = Math.max(longest, empty);
+      for (let k = 0; k < 1 + (i % 5); k++) page.refresh(1000 / 30);
+      if (i % 30 === 0) await page.settle();
+    }
+    expect(longest).toBe(0);
+    map.destroy();
+  });
+});

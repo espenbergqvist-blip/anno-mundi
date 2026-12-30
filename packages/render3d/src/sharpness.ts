@@ -181,6 +181,12 @@ export class Sharpness {
    * last one before a step up, and the first ones after it, must be seen (`settling`).
    */
   private rest(gapMs: number): void {
+    // Late pictures of two looks in a row are the chip's fault; but a click holds up a picture or two, and
+    // on a map that rests between clicks every look has one. So a rest ends the row. (A chip that is too
+    // slow shows in how long its pictures take, and that is added up over a rest: a click wakes the map
+    // for less than one look on it.)
+    this.late = 0;
+    this.lateBefore = false;
     this.rested += gapMs;
     if (this.rested < LOOK * this.pace) return;
     this.rested = 0;
@@ -197,8 +203,11 @@ export class Sharpness {
   private hear(heard: number[], gapMs: number): boolean {
     heard.push(gapMs);
     if (this.pace > NORMAL_MS && gapMs < this.pace * (1 - ALIKE)) return this.believe(NORMAL_MS);
+    // (A tab that was hidden meanwhile, or a computer that slept, says nothing: the next slow look
+    // asks again.)
+    if (gapMs > AWAY_MS) this.accused = false;
     // The screen keeps its pace with nothing to draw: it was the chip.
-    if (!this.accused || gapMs < this.pace * SLOW || gapMs > AWAY_MS) return this.unheard();
+    if (!this.accused || gapMs < this.pace * SLOW) return this.unheard();
     if (heard.length < DRAIN + AGREE) return false;
     const last = heard.slice(-AGREE);
     const pace = last.reduce((sum, ms) => sum + ms, 0) / AGREE;

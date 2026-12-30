@@ -48,7 +48,7 @@ import {
 import { namesThatFit, type NameWish } from './names.ts';
 import { packTint, paintTint, TintPieces } from './tint.ts';
 import { surplus } from './pieces.ts';
-import { defaultCameraKey, type CameraKey } from './cameraKeys.ts';
+import { defaultCameraKey, HeldKeys, type CameraKey } from './cameraKeys.ts';
 import { pacer } from './pause.ts';
 import { sameBytes, sameData, sameUnknown } from './same.ts';
 import { Settling } from './settling.ts';
@@ -384,7 +384,10 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         await breathe();
       }
   } catch (e) {
+    chart.destroy();
     app.destroy(true, { children: true });
+    // (Pixi keeps a list of all pictures made from a canvas: they would stay as long as the page.)
+    for (const t of textures.values()) t.destroy(true);
     throw e;
   }
   const settling = new Settling();
@@ -1542,7 +1545,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     cam = zoomAt(cam, Math.exp(-e.deltaY * 0.0015), p.x, p.y, world);
     cameraMoved = true;
   };
-  const keys = new Set<string>();
+  const keys = new HeldKeys();
   const typing = () => {
     const el = document.activeElement;
     return (
@@ -1556,7 +1559,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     if (typing() || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = cameraKey(e);
     if (k === 'panUp' || k === 'panDown' || k === 'panLeft' || k === 'panRight') {
-      keys.add(k);
+      keys.down(e, k);
       e.preventDefault();
     } else if (k === 'zoomIn') {
       cam = zoomAt(cam, 1.25, cam.screenW / 2, cam.screenH / 2, world);
@@ -1566,10 +1569,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       cameraMoved = true;
     }
   };
-  const onKeyUp = (e: KeyboardEvent) => {
-    const k = cameraKey(e);
-    if (k) keys.delete(k);
-  };
+  const onKeyUp = (e: KeyboardEvent) => keys.up(e);
   const onBlur = () => keys.clear();
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
@@ -1924,6 +1924,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
+      // (The small map stays on the page, and would hold on to this one for good.)
+      view.attachMinimap(null);
       if (warming) window.cancelIdleCallback(warming);
       chart.destroy();
       app.destroy(true, { children: true });

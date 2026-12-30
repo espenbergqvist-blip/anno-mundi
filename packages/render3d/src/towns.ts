@@ -196,6 +196,10 @@ export class Towns {
   get more(): boolean {
     return this.maker.more;
   }
+  /** Nobody can build towns, for now. */
+  get lacking(): boolean {
+    return this.maker.lacking;
+  }
   /** Tests and tools: towns in view still to be built, and models standing. */
   get count(): { waiting: number; standing: number } {
     return { waiting: this.maker.waiting, standing: this.standing };

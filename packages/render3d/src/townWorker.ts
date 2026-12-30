@@ -26,8 +26,9 @@ export interface TownOrder {
 }
 /** What the page sends: first what is the same for all towns, then its orders. */
 export type TownTask = { base: LandBase } | { key: number; order: TownOrder };
-/** What comes back for each order: the finished town, or what went wrong. */
-export type TownAnswer = { key: number; shape: TownShape } | { key: number; error: string };
+/** What comes back: first that it is there, then for each order the finished town, or what went wrong. */
+export type TownAnswer =
+  { ready: true } | { key: number; shape: TownShape } | { key: number; error: string };
 
 export interface TownBuilder {
   /** Told once, before the first town. */
@@ -51,7 +52,7 @@ declare global {
   var annoTownBuilder: TownBuilder | undefined;
 }
 
-if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope)
+if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
   self.onmessage = ({ data }: MessageEvent<TownTask>) => {
     if ('base' in data) return builder.prepare(data.base);
     let answer: TownAnswer;
@@ -66,4 +67,5 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
     }
     self.postMessage(answer, { transfer: hand });
   };
-else globalThis.annoTownBuilder = builder;
+  self.postMessage({ ready: true } satisfies TownAnswer);
+} else globalThis.annoTownBuilder = builder;

@@ -16,16 +16,45 @@ import type { TownAnswer, TownBuilder, TownOrder, TownTask } from './townWorker.
 const AHEAD = 8;
 /** A worker that has not answered for so many beats (half a second each) will not. */
 const SILENT = 60;
+/**
+ * The same until it has been heard of at all: on a slow line its file, asked for together with the big
+ * photographs of the ground, may take more than half a minute, and begun again it would take longer.
+ */
+const SILENT_AT_FIRST = 240;
 const BEAT_MS = 500;
 /** The builder could not be loaded on the page (the connection failed): try again after this. */
 const AGAIN_MS = 10_000;
 
+/**
+ * The address of the worker's file in the memory of the browser, once a worker has started from it.
+ * A tab may play on while a new version of the game takes the place of its own: neither the website nor
+ * the store has its files then, and the next 3D map of that tab had no towns.
+ */
+let kept: string | null = null;
+
+/** Keeps the worker's file for the 3D maps that this page will make later. */
+export async function keepBuilder(url: string): Promise<void> {
+  if (kept) return;
+  // (The browser has it at hand: a worker has just been started from it. Its name says what is in it, so
+  // it is never out of date.)
+  const answer = await fetch(url, { cache: 'force-cache', priority: 'low' });
+  const text = answer.ok ? await answer.text() : '';
+  // (While the game is being developed the file asks for others, which it could not from memory.)
+  if (kept || !text.includes('annoTownBuilder') || /\bimport\b/.test(text)) return;
+  kept = URL.createObjectURL(new Blob([text], { type: 'text/javascript' }));
+}
+
+/** Where a worker is started from. */
+export const builderFile = (url: string): string => kept ?? url;
+
 let tries = 0;
 /** Loads the worker's own file on the page, for its builder. */
 export async function builderOf(url: string): Promise<TownBuilder> {
+  const load = (from: string): Promise<unknown> => import(/* @vite-ignore */ from);
   // (A browser may remember that a script did not come and never ask for it again: under another
   // "#" it does.)
-  if (!globalThis.annoTownBuilder) await import(/* @vite-ignore */ `${url}#${++tries}`);
+  const again = () => load(`${url}#${++tries}`);
+  if (!globalThis.annoTownBuilder) await (kept ? load(kept).catch(again) : again());
   if (!globalThis.annoTownBuilder) throw new Error(`no builder in ${url}`);
   return globalThis.annoTownBuilder;
 }
@@ -34,10 +63,12 @@ export interface TownMakerNeeds<W> {
   /** Starts the worker, and loads the same builder for the page. */
   start(): Worker;
   load(): Promise<TownBuilder>;
+  /** Called when the worker has started: its file has come. */
+  started?(): void;
   base(): LandBase;
   /** Everything a wanted town is built from, as it is now. */
   order(w: W): TownOrder;
-  /** Called when a town can be fetched. */
+  /** Called when a town can be fetched, or when for now none can be built (`lacking`). */
   ready(): void;
 }
 
@@ -55,6 +86,10 @@ export class TownMaker<W extends { readonly key: number }> {
   private readonly hopeless = new Set<number>();
   private beat: ReturnType<typeof setInterval> | undefined;
   private silent = 0;
+  /** The worker has been heard of (or its file is at hand: nothing to be patient with). */
+  private there = kept !== null;
+  /** Neither the worker nor the page has the builder, for now. */
+  lacking = false;
   private again: ReturnType<typeof setTimeout> | undefined;
   private over = false;
 
@@ -115,9 +150,9 @@ export class TownMaker<W extends { readonly key: number }> {
   get onPage(): boolean {
     return this.own !== null;
   }
-  /** Towns wanted and not yet fetched. */
+  /** Towns wanted and not yet fetched. (None that a loading picture could wait for in vain.) */
   get waiting(): number {
-    return this.wanted.size;
+    return this.lacking ? 0 : this.wanted.size;
   }
 
   dispose(): void {
@@ -154,13 +189,16 @@ export class TownMaker<W extends { readonly key: number }> {
       this.silent = 0;
       // (Counted in beats, not by the clock: a computer that sleeps has not been waiting.)
       this.beat = setInterval(() => {
-        if (++this.silent >= SILENT) this.giveUp(worker, 'no answer');
+        if (++this.silent >= (this.there ? SILENT : SILENT_AT_FIRST))
+          this.giveUp(worker, 'no answer');
       }, BEAT_MS);
     }
   }
 
   private answered(a: TownAnswer): void {
     this.silent = 0;
+    this.there = true;
+    if ('ready' in a) return this.needs.started?.();
     this.underWay.delete(a.key);
     if (!this.underWay.size) {
       clearInterval(this.beat);
@@ -189,6 +227,7 @@ export class TownMaker<W extends { readonly key: number }> {
       .load()
       .then((builder) => {
         if (this.over) return;
+        this.lacking = false;
         builder.prepare(this.needs.base());
         this.own = builder;
         this.needs.ready();
@@ -197,6 +236,9 @@ export class TownMaker<W extends { readonly key: number }> {
         if (this.over) return;
         console.warn('the builder of towns was not loaded', e);
         this.again = setTimeout(() => this.loadOwn(), AGAIN_MS);
+        if (this.lacking) return;
+        this.lacking = true;
+        this.needs.ready();
       });
   }
 }

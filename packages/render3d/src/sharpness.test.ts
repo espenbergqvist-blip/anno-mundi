@@ -235,6 +235,15 @@ describe('the sharpness on make-believe computers (speed pass 5)', () => {
     look(s, 0);
     expect(s.value).toBe(2);
     expect(s.listening).toBe(false);
+    // Nor when it is hidden just while the map listens: it listens again after the next slow look.
+    for (let k = 0; k < 2; k++) {
+      for (let i = 0; i < 45; i++) s.picture(33.3, 3);
+      expect(s.listening).toBe(true);
+      s.refresh(33.3, false);
+      s.refresh(600_000, false);
+      expect(s.listening).toBe(false);
+      expect(s.value).toBe(2);
+    }
   });
 
   it('tries what was too much from time to time while the map rests, as before', () => {
@@ -254,6 +263,44 @@ describe('the sharpness on make-believe computers (speed pass 5)', () => {
     const r = simulate(warm, 6 * MINUTE);
     expect(valueAt(r, 3 * MINUTE)).toBeLessThan(1.75);
     expect(r.steps.at(-1)!.value).toBe(2);
+  });
+
+  /** A map that is touched for a moment every so often, and rests in between. */
+  const clicked = (every: number, need: (ms: number) => number, holdsUp = 0): Computer => {
+    let click = -1;
+    let n = 0;
+    return {
+      queue: 1,
+      chip: (s, ms) => {
+        if (Math.floor(ms / every) !== click) n = 0;
+        click = Math.floor(ms / every);
+        // (The third picture after the click and the next are shown once more: 33 ms instead of 17.)
+        return ++n >= 3 && n < 3 + holdsUp ? 29 : chip(need(ms))(s);
+      },
+      hand: (ms) => ms % every < 100,
+    };
+  };
+
+  it('does not add up what every click holds up on a quick chip', () => {
+    for (const every of [5000, 8000, 15_000, 30_000]) {
+      const r = simulate(
+        clicked(every, () => 8, 2),
+        5 * MINUTE,
+      );
+      expect(Math.min(...r.steps.map((s) => s.value))).toBe(1.5);
+      expect(r.steps.at(-1)!.value).toBe(2);
+    }
+  });
+
+  it('sees that a chip has become too slow although the map is only clicked now and then', () => {
+    for (const every of [5000, 15_000])
+      for (const need of [30, 60, 100]) {
+        const c = clicked(every, (ms) => (ms < MINUTE ? 8 : need));
+        const now = simulate(c, 5 * MINUTE);
+        expect(valueAt(now, MINUTE)).toBe(2);
+        const before = simulate(c, 5 * MINUTE, 'before');
+        expect(now.steps.at(-1)!.value).toBe(before.steps.at(-1)!.value);
+      }
   });
 
   it('puts a slow look down to the chip when the app cannot wait for the answer', () => {
