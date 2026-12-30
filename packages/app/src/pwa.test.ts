@@ -184,7 +184,7 @@ describe('the page from its first script on', () => {
     p.loaded();
     vi.advanceTimersByTime(4000);
     expect(p.pwa.updateReady()).toBe(false);
-    p.next.state = 'activated';
+    p.next!.state = 'activated';
     p.takeOver();
     expect(p.reload).not.toHaveBeenCalled();
     expect(p.pwa.updateReady()).toBe(true);

@@ -8,7 +8,7 @@ import { DATA_FILES } from './dataFiles.ts';
 import { catchErrors, catchWorkerErrors } from './errorReport.ts';
 import { loadGameData } from './loadGameData.ts';
 import { applyLook } from './look.ts';
-import { registerPwa } from './pwa.ts';
+import { registerPwa, startServiceWorkerSoon } from './pwa.ts';
 import type { WorkerTrouble } from './workerEntry.ts';
 
 // Phase 16a: errors are caught from the start; they are offered as a report only if the player
@@ -43,6 +43,7 @@ loadGameData(false)
     // The same words as for a map that cannot be loaded (main.tsx), which need none of the game's
     // texts: those are in the script that could not start.
     console.error(e);
+    startServiceWorkerSoon();
     const splash = document.createElement('div');
     splash.className = 'splash';
     splash.textContent = (DATA_FILES?.failed ?? '{reason}').replace('{reason}', reason(e));
