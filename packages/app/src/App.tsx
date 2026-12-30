@@ -2647,7 +2647,10 @@ export function App({
         setSelected(null);
         setArmySel(now.id);
       }
-      flash(t('army.formed', { settlement: nameOf(p.town) }));
+      // (Those who have marched too far this turn stand ready in the town until the next.)
+      const home = mapMeta.settlements[p.town];
+      const waits = now?.id === out.armyId && now.col === home?.col && now.row === home.row;
+      flash(t(waits ? 'army.waits' : 'army.formed', { settlement: nameOf(p.town) }));
       return out.armyId;
     },
     [orderTroops, worker, me, map.cols, flash],
@@ -2719,6 +2722,10 @@ export function App({
         // An enemy at the gates: they form up only if the attack is ordered.
         if (plan.target && plan.adjacentNow) {
           if (!(await roomInTown())) return;
+          if (plan.spent) {
+            flash(t('army.spent'));
+            return;
+          }
           const o = orderFor('', plan.target);
           if (o.order.kind === 'army' || o.order.kind === 'settlement')
             await openBattle({ ...o.order, from: p }, o.title);

@@ -7,7 +7,7 @@ import { MAP_COLS } from '../data/mapFormat.ts';
 import { pairKey, relationOf } from '../diplomacy/relations.ts';
 import type { GameState } from '../state.ts';
 import { SETTLEMENT_ROW, testGame, testWorld } from '../testing/fixtures.ts';
-import { applyCommands } from '../turn.ts';
+import { applyCommands, processTurn } from '../turn.ts';
 import { warKey } from './armyCommands.ts';
 import { battleInputs, fieldBattleArmies, type BattleRecord } from './combat.ts';
 import type { ArmyState } from './state.ts';
@@ -92,6 +92,23 @@ describe('armies next to a battle join it', () => {
       const d = r.state.armies[id];
       if (d) expect(d.movement).toBe(0);
     }
+  });
+
+  it('a beaten army forgets the march it was on, and is still there next turn', () => {
+    const at = { owner: 'beta', units: spears(3) };
+    const s = setup([
+      { id: 'a1', units: spears(14) },
+      { ...at, id: 'd1', tile: T(101, 195), plan: [T(102, 194)] },
+      { ...at, id: 'd2', tile: T(102, 195), plan: [T(103, 195)] },
+    ]);
+    const after = attack(s, 'a1', 'd1').state;
+    for (const id of ['d1', 'd2']) {
+      expect(after.armies[id]).toBeDefined();
+      expect(after.armies[id]!.plan).toBeUndefined();
+    }
+    const end = [{ type: 'EndTurn' as const, playerId: 'p1' }];
+    const next = processTurn(world, after, end, after.rng).state;
+    expect(Object.keys(next.armies).sort()).toEqual(['a1', 'd1', 'd2']);
   });
 
   it('allies at war with the enemy join on both sides; an ally not at war stays out', () => {

@@ -977,6 +977,11 @@ export function* resolveTurnSteps(
       movement: movementOf(world, armies[aid]!.units),
       landed: false,
     };
+  for (const id of ids) {
+    const st = settlements[id]!;
+    if (st.garrison.some((g) => g.movement !== undefined))
+      st.garrison = st.garrison.map((g) => ({ unit: g.unit, men: g.men }));
+  }
   yield;
   // Standing orders: armies with a planned march carry on with the new turn's movement.
   let marched = false;

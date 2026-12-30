@@ -508,6 +508,27 @@ describe('starting maps of the known world (Phase 17c-3)', () => {
     expect(next.settlements['dd']!.petrified!.turnsLeft).toBe(12);
   });
 
+  it('a format 30 save loads as format 31: every garrison has all its movement', () => {
+    const raw = fixture(30);
+    const r = readSave(raw, ctx);
+    if (!r.ok) throw new Error(r.reason);
+    expect(r.migratedFrom).toBe(30);
+    expect(r.save.saveVersion).toBe(SAVE_VERSION);
+    expect(r.save.state).toEqual({
+      ...raw.state,
+      meta: { ...raw.state.meta, saveVersion: SAVE_VERSION },
+    });
+    // What is left to troops that marched is kept in a save.
+    const s = r.save.state;
+    const aa = { ...s.settlements['aa']!, garrison: [{ unit: 'lw_levy', men: 9, movement: 7 }] };
+    const again = readSave(
+      JSON.parse(JSON.stringify(makeSave({ ...s, settlements: { ...s.settlements, aa } }, 'test'))),
+      ctx,
+    );
+    if (!again.ok) throw new Error(again.reason);
+    expect(again.save.state.settlements['aa']!.garrison).toEqual(aa.garrison);
+  });
+
   it('a format 24 save loads as format 25: holy wars under way go on, the scripted crusade is gone', () => {
     const raw = fixture(24);
     const r = readSave(raw, ctx);

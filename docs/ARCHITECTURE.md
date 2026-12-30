@@ -1140,3 +1140,11 @@ Owner request: no button to form an army first; highlighted troops go where the 
 - **No rally point by accident.** With nobody highlighted a right-click sets the town's rally point, as before. Not while troops are being sent off nor for 0.6 seconds after (a double click), not on the square where they were sent until the pointer has left it (into a town near by nobody is seen going), and not with the first click after highlighted troops have gone from the garrison.
 - **On the 3D map** anywhere among a town's houses means the town for highlighted troops, as for agents: a right-click on the houses of their own town lets them form up there. For an army in hand it is the square under the pointer, as before.
 - **Keyboard:** the list of places to march to (`MoveTo`) is in the town window too while somebody is highlighted, but is seen only while it has the focus (`.keyOnly`). Its first entry is the town itself, unless the army there has no room for them. It lies over the window, and the hint under the garrison always keeps the height of two lines, so nothing moves away from under the pointer.
+
+## 53. Three faults of the rules (30 December 2026)
+
+- `GarrisonUnit.movement` (optional): what is left of this turn's movement, set by `intoGarrison` when an army that has marched joins a garrison, read by `garrisonMovement` (the rules and the worker's `marcher` alike), and taken away where the armies' movement is restored, before the standing marches of the new turn. **Save format 31**, migration `MIGRATIONS[30]` (nothing to change), fixture `tests/fixtures/save_v30.json` (made with the version before).
+- `moveArmy`: `mayStep` is one rule for every step, also into an army or a garrison: affordable, or the army has its full movement. An army never counts as standing in its own way, and a way whose next square does not touch the army ends the order.
+- `combat.ts`: all four places that put a beaten army on its place of retreat drop its `plan`.
+- `marchOut`: troops without enough movement for the first step become an army in the town with a standing order, when its square is free.
+- Hover: both maps ask again what is under a resting pointer when the camera, armies or agents move.

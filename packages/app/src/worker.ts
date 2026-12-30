@@ -54,6 +54,7 @@ import {
   moveStepCost,
   chebyshev,
   isHostile,
+  garrisonMovement,
   movementOf,
   previewBattle,
   wallPctOf,
@@ -1303,6 +1304,10 @@ function settlementDetail(id: string) {
       unit: g.unit,
       name: unitById.get(g.unit)?.name ?? g.unit,
       men: g.men,
+      // Marched here this turn: how much of its movement is left.
+      ...(mine && g.movement !== undefined
+        ? { leftPct: Math.trunc((g.movement * 100) / movementOf(world, [g])) }
+        : {}),
       tags: [...(unitById.get(g.unit)?.tags ?? [])],
     })),
     wallPct: wallPctOf(world, world.siege, st),
@@ -1635,9 +1640,9 @@ function marcher(who: string | Troops, s: GameState = game()): ArmyState | null 
     captain: { command: world.army.captainCommand[0] ?? 1 },
     general: null,
     landed: false,
-    movement: movementOf(
+    movement: garrisonMovement(
       world,
-      units.map((u) => ({ unit: u!.unit })),
+      units.map((u) => u!),
     ),
   };
 }
@@ -1686,6 +1691,8 @@ function planRoute(who: string | Troops, col: number, row: number) {
     movePath: moveTiles,
     /** Adjacent already: the attack can be ordered right away. */
     adjacentNow: target !== null && path.tiles.length === 1,
+    /** No movement left this turn (an attack needs some). */
+    spent: a.movement <= 0,
     target: target ? { ...target, ownerName: nameOfFaction(target.owner) } : null,
     /** Owner request (Phase 17c-3): the route ends in an own town, whose garrison it joins. */
     ownTown: town && townOwner === me ? (settlementById.get(town)?.name ?? town) : null,

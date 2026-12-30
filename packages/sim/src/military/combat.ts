@@ -326,6 +326,15 @@ function battlefield(
   };
 }
 
+function garrisonAfter(
+  garrison: SettlementState['garrison'],
+  losses: readonly number[],
+): SettlementState['garrison'] {
+  return garrison
+    .map((g, i) => ({ ...g, men: Math.max(0, g.men - (losses[i] ?? 0)) }))
+    .filter((g) => g.men > 0);
+}
+
 function applyLosses(
   units: readonly ArmyUnit[],
   losses: readonly number[],
@@ -1009,9 +1018,7 @@ export function applyCombatCommand(
         ...s,
         settlements: withEntry(s.settlements, relieved, {
           ...st,
-          garrison: st.garrison
-            .map((g, i) => ({ ...g, men: Math.max(0, g.men - (gLosses[i] ?? 0)) }))
-            .filter((g) => g.men > 0),
+          garrison: garrisonAfter(st.garrison, gLosses),
         }),
       };
     }
@@ -1054,6 +1061,7 @@ export function applyCombatCommand(
           defeats: beaten.defeats,
           tile: spot,
           movement: 0,
+          plan: undefined,
         };
     });
     // Lift any siege held by a beaten army.
@@ -1098,10 +1106,7 @@ export function applyCombatCommand(
     const inp = battleInputs(world, siege, state, cmd)!;
     const r = resolveBattle(rules, inp.attacker, inp.defender, inp.field, state.rng);
     const gWon = r.winner === 'attacker';
-    const newG = applyLosses(gUnits, r.attackerLosses, 0).map((u) => ({
-      unit: u.unit,
-      men: u.men,
-    }));
+    const newG = garrisonAfter(st.garrison, r.attackerLosses);
     const newB = applyLosses(besieger.units, r.defenderLosses, gWon ? 0 : siege.experiencePerWin);
     let s: GameState = { ...state, rng: r.rng, armies: { ...state.armies } };
     let outcome: BattleRecord['outcome'] = 'held';
@@ -1120,6 +1125,7 @@ export function applyCombatCommand(
           defeats: beaten.defeats,
           tile: spot,
           movement: 0,
+          plan: undefined,
         };
         outcome = 'retreat';
       }
@@ -1247,12 +1253,13 @@ export function applyCombatCommand(
           defeats: beaten.defeats,
           tile: spot,
           movement: 0,
+          plan: undefined,
         };
     }
   }
   const gLoss = r.defenderLosses.slice(0, gUnits.length);
   const iLoss = r.defenderLosses.slice(gUnits.length);
-  const newG = applyLosses(gUnits, gLoss, 0).map((u) => ({ unit: u.unit, men: u.men }));
+  const newG = garrisonAfter(st.garrison, gLoss);
   const newI = insideArmy
     ? applyLosses(insideArmy.units, iLoss, aWon ? 0 : siege.experiencePerWin)
     : [];
@@ -1311,6 +1318,7 @@ export function applyCombatCommand(
         defeats: beaten.defeats,
         tile: spot,
         movement: 0,
+        plan: undefined,
       };
   }
   return {

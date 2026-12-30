@@ -663,6 +663,10 @@ export function SettlementPanel({ s, econ: e, actions, picks, onClose }: Settlem
                     name={g.name}
                     tags={g.tags ?? []}
                     extra={`${t('garrison.men', { men: g.men })}${
+                      g.leftPct === undefined
+                        ? ''
+                        : ` — ${t('garrison.marched', { pct: g.leftPct })}`
+                    }${
                       !mine
                         ? ''
                         : ` — ${

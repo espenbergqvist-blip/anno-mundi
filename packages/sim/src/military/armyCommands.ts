@@ -3,6 +3,7 @@ import { canSailDeep, type World } from '../economy/world.ts';
 import { inContact } from '../diplomacy/reach.ts';
 import { fleetCapacity, harbourTile } from './fleets.ts';
 import { deepLaneOpen } from './oceans.ts';
+import type { GarrisonUnit } from '../economy/state.ts';
 import type { GameState, SettlementState } from '../state.ts';
 import { keysWith, sortedIds } from '../util/sortedIds.ts';
 import type { CommandBatch } from '../commands.ts';
@@ -107,6 +108,21 @@ export function movementOf(world: World, units: readonly { unit: string }[]): nu
     mp = Math.min(mp, speed);
   }
   return Number.isFinite(mp) ? mp : inf;
+}
+
+/** Movement of troops of a garrison: no more than they have left if they marched there this turn. */
+export function garrisonMovement(world: World, units: readonly GarrisonUnit[]): number {
+  return units.reduce((mp, u) => Math.min(mp, u.movement ?? mp), movementOf(world, units));
+}
+
+/** An army's soldiers as troops of a garrison: they keep what is left of this turn's movement. */
+function intoGarrison(world: World, army: ArmyState, left: number): GarrisonUnit[] {
+  const marched = left < movementOf(world, army.units);
+  return army.units.map((u) => ({
+    unit: u.unit,
+    men: u.men,
+    ...(marched ? { movement: left } : {}),
+  }));
 }
 
 function areAdjacent(world: World, a: number, b: number): boolean {
@@ -297,6 +313,10 @@ export function moveArmy(
   let joined = false;
   // Index of the first step not yet taken (what is left becomes the army's standing order).
   let taken = 0;
+  // An army with its full movement may always take one step, however hard (a slow river crossing
+  // never strands it); also into an army or a garrison (owner request, 30 December 2026: siege
+  // engines used to wait beside them for good).
+  const mayStep = (cost: number) => cost !== IMPASSABLE && (cost <= movement || movement >= full);
   for (let i = 0; i < path.length; i++) {
     const next = path[i]!;
     const c = tile % map.cols;
@@ -305,13 +325,20 @@ export function moveArmy(
     const dcRaw = (next % map.cols) - c;
     const dc = dcRaw > 1 ? -1 : dcRaw < -1 ? 1 : dcRaw;
     const dr = nr - r;
-    const other = armyAt.get(next);
+    // (An army is never in its own way, and never takes two squares at once.)
+    if (!areAdjacent(world, tile, next)) {
+      stop = 'blocked';
+      break;
+    }
+    const at = armyAt.get(next);
+    const other = at === armyId ? undefined : at;
     if (other !== undefined && next === joinTile && i === path.length - 1) {
       // Another own army stands in the town: walk in past it, into the garrison.
       const cost = moveStepCost(world, state, snow, c, r, dc, dr);
-      if (state.armies[other]!.owner === army.owner && cost !== IMPASSABLE && cost <= movement)
+      if (state.armies[other]!.owner === army.owner && mayStep(cost)) {
         joined = true;
-      else stop = state.armies[other]!.owner === army.owner ? 'movement' : 'blocked';
+        movement = Math.max(0, movement - cost);
+      } else stop = state.armies[other]!.owner === army.owner ? 'movement' : 'blocked';
       if (joined) taken = i + 1;
       break;
     }
@@ -323,7 +350,8 @@ export function moveArmy(
         o.units.length + army.units.length <= world.army.maxUnits
       ) {
         const cost = moveStepCost(world, state, snow, c, r, dc, dr);
-        if (cost !== IMPASSABLE && cost <= movement) {
+        if (mayStep(cost)) {
+          if (cost > movement) movement = 0;
           mergeInto = other;
           stop = 'merged';
         } else stop = 'movement';
@@ -349,9 +377,8 @@ export function moveArmy(
       stop = 'blocked';
       break;
     }
-    // A step dearer than the remaining movement waits for next turn; an army with its full
-    // movement may always take one step (a slow river crossing never strands it).
-    if (cost > movement && movement < full) {
+    // A step dearer than the remaining movement waits for next turn.
+    if (!mayStep(cost)) {
       stop = 'movement';
       break;
     }
@@ -386,7 +413,7 @@ export function moveArmy(
         armies,
         settlements: withEntry(state.settlements, joinAt, {
           ...st,
-          garrison: [...st.garrison, ...army.units.map((u) => ({ unit: u.unit, men: u.men }))],
+          garrison: [...st.garrison, ...intoGarrison(world, army, movement)],
         }),
       },
       stop: 'garrisoned',
@@ -436,9 +463,8 @@ function takeFromGarrison(
 ): { army: ArmyState; left: SettlementState } {
   const st = state.settlements[cmd.settlementId]!;
   const picked = new Set(cmd.units);
-  const units: ArmyUnit[] = st.garrison
-    .filter((_, i) => picked.has(i))
-    .map((g) => ({ unit: g.unit, men: g.men, exp: 0 }));
+  const troops = st.garrison.filter((_, i) => picked.has(i));
+  const units: ArmyUnit[] = troops.map((g) => ({ unit: g.unit, men: g.men, exp: 0 }));
   return {
     army: {
       id: `army_${state.meta.nextArmyId}`,
@@ -448,7 +474,7 @@ function takeFromGarrison(
       captain: { command: world.army.captainCommand[0] ?? 1 },
       general: null,
       landed: false,
-      movement: movementOf(world, units),
+      movement: garrisonMovement(world, troops),
     },
     left: { ...st, garrison: st.garrison.filter((_, i) => !picked.has(i)) },
   };
@@ -463,8 +489,7 @@ function whyTheyStay(
   stop: MoveOutcome['stop'],
 ): string {
   if (stop === 'contact') return 'an enemy is in the way';
-  // (Only a step that joins an army: any other may always be taken with a full turn's movement.)
-  if (stop === 'movement') return 'the way to that army is too hard for these troops';
+  if (stop === 'movement') return 'these troops have marched this turn: they can go on next turn';
   const other = occupancyOf(world, state).armyAt.get(step);
   if (other !== undefined)
     return state.armies[other]!.owner === faction
@@ -477,7 +502,8 @@ function whyTheyStay(
 /**
  * Owner request (30 December 2026): troops of a garrison march out along `path` at once. They never
  * stand on the town's square, so an army that is there does not matter. If they cannot take even
- * the first step they stay in the garrison, and the reason is handed back.
+ * the first step they stay in the garrison, and the reason is handed back. (Troops that have only
+ * marched too far this turn stand ready in the town, if no army is there, and go on next turn.)
  */
 function marchOut(
   world: World,
@@ -499,7 +525,8 @@ function marchOut(
     path,
     target ? { ...army, garrisonAt: target } : army,
   );
-  return out.armies[army.id]?.tile === army.tile
+  const waits = stop === 'movement' && !occupancyOf(world, state).armyAt.has(army.tile);
+  return out.armies[army.id]?.tile === army.tile && !waits
     ? whyTheyStay(world, state, cmd.factionId, path[0]!, stop)
     : out;
 }
@@ -590,7 +617,11 @@ export function applyArmyCommand(
             ...a,
             units: [...a.units, ...army.units],
             // The army now moves at the pace of its slowest unit.
-            movement: Math.min(a.movement, movementOf(world, [...a.units, ...army.units])),
+            movement: Math.min(
+              a.movement,
+              army.movement,
+              movementOf(world, [...a.units, ...army.units]),
+            ),
           }),
         };
       }
@@ -617,7 +648,7 @@ export function applyArmyCommand(
       delete armies[cmd.armyId];
       const joined = {
         ...st,
-        garrison: [...st.garrison, ...army.units.map((u) => ({ unit: u.unit, men: u.men }))],
+        garrison: [...st.garrison, ...intoGarrison(world, army, army.movement)],
       };
       return {
         ...state,

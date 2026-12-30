@@ -202,7 +202,8 @@ export interface SettlementEconomyView {
     cost: number;
   }[];
   buildOptions: BuildOptionView[];
-  garrison: { unit: string; name: string; men: number; tags?: string[] }[];
+  /** `leftPct`: marched there this turn; how much of its movement is left. */
+  garrison: { unit: string; name: string; men: number; tags?: string[]; leftPct?: number }[];
   /** Units one army holds at most: no more can be highlighted to march (owner, 30 December 2026). */
   armyMax: number;
   /** Units of the player's army that stands in the town (more can join it there); null without one. */
