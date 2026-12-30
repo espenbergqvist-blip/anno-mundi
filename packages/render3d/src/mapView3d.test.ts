@@ -148,7 +148,7 @@ describe('what a 3D map holds', () => {
 });
 
 describe('the keys of the 3D map', () => {
-  type Key = Partial<Record<'code' | 'metaKey' | 'ctrlKey' | 'altKey', unknown>>;
+  type Key = Partial<Record<'code' | 'metaKey' | 'ctrlKey' | 'altKey' | 'preventDefault', unknown>>;
   const press = (key: string, code: string, x: Key = {}) =>
     page.win.fire('keydown', { key, code, ...x });
   const letGo = (key: string, code: string, x: Key = {}) =>
@@ -205,6 +205,20 @@ describe('the keys of the 3D map', () => {
     press('Meta', 'MetaLeft', { metaKey: true });
     letGo('Meta', 'MetaLeft');
     expect(await runs(map)).toBe(false);
+    map.destroy();
+  });
+
+  it('do not lead out of the game with Command, as an arrow does on other pages', async () => {
+    const map = await open();
+    const preventDefault = vi.fn();
+    press('ArrowLeft', 'ArrowLeft', { metaKey: true, preventDefault });
+    expect(preventDefault).toHaveBeenCalledTimes(1);
+    expect(await runs(map)).toBe(false);
+    // (All other shortcuts are the browser's.)
+    press('r', 'KeyR', { metaKey: true, preventDefault });
+    press('+', 'Equal', { metaKey: true, preventDefault });
+    press('a', 'KeyA', { ctrlKey: true, preventDefault });
+    expect(preventDefault).toHaveBeenCalledTimes(1);
     map.destroy();
   });
 

@@ -983,9 +983,14 @@ async function buildMapView3D(
     const tgt = e.target as HTMLElement | null;
     if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'SELECT' || tgt.tagName === 'TEXTAREA'))
       return;
-    // (Shortcuts of the browser. But AltGr, which some keyboards need for "[", counts as Ctrl and Alt.)
-    if (e.metaKey || (e.ctrlKey && !e.altKey)) return;
     const k = cameraKey(e);
+    const scrolls = k !== null && (e.key.startsWith('Arrow') || e.key.startsWith('Page'));
+    // (Shortcuts of the browser. But AltGr, which some keyboards need for "[", counts as Ctrl and Alt.)
+    if (e.metaKey || (e.ctrlKey && !e.altKey)) {
+      // (With an arrow, Command leads back to the page before, and out of the game: not from the map.)
+      if (scrolls) e.preventDefault();
+      return;
+    }
     if (k === 'zoomIn') {
       cam.dist = Math.max(MIN_DIST, cam.dist / 1.25);
       updateCamera();
@@ -996,7 +1001,7 @@ async function buildMapView3D(
       if (flight?.locked) return;
       cancelFlight();
       keys.down(e, k);
-      if (e.key.startsWith('Arrow') || e.key.startsWith('Page')) e.preventDefault();
+      if (scrolls) e.preventDefault();
     }
   };
   const onKeyUp = (e: KeyboardEvent) => keys.up(e);
