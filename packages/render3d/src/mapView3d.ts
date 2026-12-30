@@ -61,7 +61,7 @@ import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds
 import { siegeRing } from './townModel.ts';
 import { townCovering, townRadius } from './townSize.ts';
 import { Towns, type Town } from './towns.ts';
-import { builderOf } from './townMaker.ts';
+import { builderFile, builderOf, keepBuilder } from './townMaker.ts';
 import { cutLand, landBase } from './landPiece.ts';
 import townWorkerUrl from './townWorker.ts?worker&url';
 import { PILGRIM_TOWNS } from './pilgrimTowns.ts';
@@ -235,8 +235,10 @@ async function buildMapView3D(
   /** Something near the camera has yet to be put on the map. (The towns' worker may say so early.) */
   let dirty = true;
   const towns = new Towns({
-    start: () => new Worker(townWorkerUrl, { type: 'module' }),
+    start: () => new Worker(builderFile(townWorkerUrl), { type: 'module' }),
     load: () => builderOf(townWorkerUrl),
+    // (Without it a later map asks for the file again, as ever.)
+    started: () => void keepBuilder(townWorkerUrl).catch(() => {}),
     base: () => landBase(field),
     ground: (x, z) => groundAt(field, x, z),
     order: ({ town, far }) => {
