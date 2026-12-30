@@ -72,19 +72,18 @@ test('the tutorial walks through the first 5 turns as Byzantium', async ({ page 
   await page.getByTestId('diplomacy').getByRole('button', { name: 'Close' }).click();
   await endTurn(page);
 
-  // Turn 3: form an army and march.
+  // Turn 3: highlight troops, and send them off.
   await expect(card).toContainText('turn 3 of 5');
   await clickCity(page, 'constantinople');
   await page.getByTestId('garrison-0').click();
-  await page.getByTestId('form-army').click();
   await ticked('form');
-  // The new army is selected once the worker answers (slower on CI).
-  await expect(page.getByTestId('army-panel')).toBeVisible({ timeout: 20_000 });
   const west = await page.evaluate(() =>
     (window as unknown as { __anno: Hooks }).__anno.screenPositionOfTile(822, 120),
   );
   await page.mouse.click(west.x, west.y, { button: 'right' });
   await ticked('march');
+  // The new army is selected once the worker answers (slower on CI).
+  await expect(page.getByTestId('army-panel')).toBeVisible({ timeout: 20_000 });
   await endTurn(page);
 
   // Turn 4: technology and the encyclopedia.

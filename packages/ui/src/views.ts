@@ -203,6 +203,10 @@ export interface SettlementEconomyView {
   }[];
   buildOptions: BuildOptionView[];
   garrison: { unit: string; name: string; men: number; tags?: string[] }[];
+  /** Units one army holds at most: no more can be highlighted to march (owner, 30 December 2026). */
+  armyMax: number;
+  /** Units of the player's army that stands in the town (more can join it there); null without one. */
+  armyHere: number | null;
   recruitQueue: {
     unit: string;
     /** An agent in training, not a unit. */

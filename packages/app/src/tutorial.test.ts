@@ -21,6 +21,16 @@ describe('tutorial', () => {
     ]);
   });
 
+  it('has troops highlighted and sent off in turn 3', () => {
+    let t = tutorialSignal(TUTORIAL_START, 2, { kind: 'command', type: 'FormArmy' });
+    expect(t.done).toEqual([]);
+    t = tutorialSignal(t, 2, { kind: 'pick' });
+    expect(t.done).toEqual(['form']);
+    // (App.tsx tells of troops that leave a garrison as of an army that marches.)
+    t = tutorialSignal(t, 2, { kind: 'command', type: 'MoveArmy' });
+    expect(t.done).toEqual(['form', 'march']);
+  });
+
   it('is finished after turn 5', () => {
     expect(tutorialView(TUTORIAL_START, 5).finished).toBe(true);
     expect(tutorialView(TUTORIAL_START, 4).finished).toBe(false);

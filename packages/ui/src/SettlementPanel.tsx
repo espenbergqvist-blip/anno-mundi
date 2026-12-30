@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   AgentIcon,
   BuildingIcon,
@@ -9,6 +9,9 @@ import {
 } from './BuildingIcon.tsx';
 import type { EconomyActions } from './EconomyTabs.tsx';
 import { agentKindLabel, faithSource, orderLabel, siegeFoodText, t } from './i18n.ts';
+import { MoveTo } from './Military.tsx';
+import { pickMany, togglePick, type PickedTroops } from './picks.ts';
+import { useWatched, type Watched } from './steady.ts';
 import { StormBadge } from './StormBadge.tsx';
 import { UnitIcon, unitKind } from './UnitIcon.tsx';
 import { RealmMark } from './emblems/RealmMark.tsx';
@@ -57,16 +60,28 @@ export interface SettlementPanelProps {
   s: SettlementView;
   econ: SettlementEconomyView | null;
   actions: EconomyActions;
+  /** The troops highlighted in the garrison: the map's right-click sends them off. */
+  picks: Watched<PickedTroops | null>;
   onClose: () => void;
 }
+
+const NOBODY: readonly number[] = [];
 
 /**
  * The city on one page (owner request): headline numbers with hover
  * breakdowns, and icon grids for buildings, troops and agents. Queued items
  * fill with green as they progress; click a queued item to cancel it.
  */
-export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPanelProps) {
-  const [picked, setPicked] = useState<ReadonlySet<number>>(new Set());
+export function SettlementPanel({ s, econ: e, actions, picks, onClose }: SettlementPanelProps) {
+  const pick = useWatched(picks);
+  const picked = pick?.town === s.id ? pick.units : NOBODY;
+  const setPicked = (units: readonly number[]) =>
+    picks.set(units.length ? { town: s.id, units } : null);
+  // The highlighted are known by their places in the garrison: when it changes, and when the
+  // window closes, nobody is highlighted any more.
+  const garrisonKey = e?.garrison.map((g) => `${g.unit}:${g.men}`).join() ?? '';
+  useLayoutEffect(() => picks.set(null), [picks, garrisonKey]);
+  useEffect(() => () => picks.set(null), [picks]);
   const [demolishChain, setDemolish] = useState<string | null>(null);
   const mine = !!e?.isMine;
   const demolishing = e?.buildings.find((b) => b.chain === demolishChain) ?? null;
@@ -77,13 +92,15 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
     : '';
   const tier = e?.tier ?? s.tier;
   const typeName = t(`econ.tier.${s.type}.${tier}`);
-  const toggle = (i: number) =>
-    setPicked((p) => {
-      const n = new Set(p);
-      if (n.has(i)) n.delete(i);
-      else n.add(i);
-      return n;
-    });
+  /** As many of the garrison as may march together. */
+  const most = Math.min(e?.garrison.length ?? 0, e?.armyMax ?? 0);
+  const full = !!e && picked.length >= e.armyMax;
+  // Asked for once, when the first unit is highlighted (keyboard players choose from a list).
+  const marching = picked.length > 0;
+  const targets = useMemo(
+    () => (marching ? (actions.onMarchTargets?.() ?? []) : []),
+    [marching, actions],
+  );
   return (
     <aside className={styles.city} aria-label={s.name} data-testid="settlement-panel">
       <button
@@ -616,16 +633,27 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                 key={`${g.unit}${i}`}
                 icon={<UnitIcon tags={g.tags ?? []} size={30} name={g.name} unit={g.unit} />}
                 badge={g.men}
-                selected={picked.has(i)}
+                selected={mine ? picked.includes(i) : undefined}
+                dim={full && !picked.includes(i)}
                 title={g.name}
                 info={
                   <UnitInfo
                     name={g.name}
                     tags={g.tags ?? []}
-                    extra={`${t('garrison.men', { men: g.men })}${mine && actions.onFormArmy ? ` — ${t('city.clickPick')}` : ''}`}
+                    extra={`${t('garrison.men', { men: g.men })}${
+                      !mine
+                        ? ''
+                        : ` — ${
+                            picked.includes(i)
+                              ? t('city.clickUnpick')
+                              : full
+                                ? t('city.pickFull', { n: picked.length })
+                                : t('city.clickPick')
+                          }`
+                    }`}
                   />
                 }
-                onClick={mine && actions.onFormArmy ? () => toggle(i) : undefined}
+                onClick={mine ? () => setPicked(togglePick(picked, i, e.armyMax)) : undefined}
                 testId={`garrison-${i}`}
               />
             ))}
@@ -665,29 +693,38 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
               </div>
             </div>
           )}
-          {mine && actions.onFormArmy && e.garrison.length > 0 && (
-            <p className={styles.gridActions}>
+          {mine && e.garrison.length > 0 && (
+            // Owner request (30 December 2026): no button to form an army. Highlighted troops
+            // march with a right-click on the map; the arrow shows their way.
+            <div className={styles.gridActions}>
               <button
                 type="button"
                 className={styles.smallButton}
-                disabled={picked.size === 0}
-                onClick={() => {
-                  actions.onFormArmy?.([...picked].sort((a, b) => a - b));
-                  setPicked(new Set());
-                }}
-                data-testid="form-army"
-              >
-                {t('city.formArmy', { n: picked.size })}
-              </button>{' '}
-              <button
-                type="button"
-                className={styles.smallButton}
-                onClick={() => setPicked(new Set(e.garrison.map((_, i) => i)))}
+                onClick={() => setPicked(pickMany(picked, e.garrison.length, e.armyMax))}
                 data-testid="pick-all"
               >
-                {t('city.pickAll')}
+                {picked.length >= most
+                  ? t('city.pickNone')
+                  : most < e.garrison.length
+                    ? t('city.pickMost', { n: most })
+                    : t('city.pickAll')}
               </button>
-            </p>
+              <div className={styles.note} aria-live="polite" data-testid="pick-hint">
+                {marching && t(full ? 'city.pickedFull' : 'city.picked', { n: picked.length })}
+                {marching && e.armyHere !== null && e.armyHere + picked.length <= e.armyMax && (
+                  <>
+                    <br />
+                    {t('city.pickedJoin', { name: s.name })}
+                  </>
+                )}
+              </div>
+              {marching && targets.length > 0 && (
+                // Only for the keyboard: it shows itself when it has the focus (key "March").
+                <div className={styles.keyOnly}>
+                  <MoveTo targets={targets} onMove={(id) => actions.onMarchTo?.(id)} />
+                </div>
+              )}
+            </div>
           )}
           {mine && e.recruitOptions.length > 0 && (
             <>

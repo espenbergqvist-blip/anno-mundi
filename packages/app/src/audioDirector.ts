@@ -71,7 +71,7 @@ export function commandSound(cmd: Command): SoundEvent {
   if (cmd.type === 'FaithRuling')
     return cmd.choice === 'pay' ? 'coins' : cmd.ruling === 'spoils' ? 'treaty' : 'seal';
   if (type === 'AttackArmy' || type === 'AttackSettlement' || type === 'Sally') return 'siege';
-  if (/^(Move|Sail)/.test(type)) return 'order';
+  if (/^(Move|Sail)/.test(type) || (cmd.type === 'FormArmy' && cmd.path)) return 'order';
   if (/Peace|Deal|Offer/.test(type)) return 'treaty';
   return 'click';
 }

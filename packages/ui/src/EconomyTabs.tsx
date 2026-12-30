@@ -1,7 +1,4 @@
-import { useState } from 'react';
-import { agentKindLabel, faithSource, orderLabel, siegeFoodText, t } from './i18n.ts';
-import { StormBadge } from './StormBadge.tsx';
-import { UnitIcon } from './UnitIcon.tsx';
+import { faithSource, orderLabel, t } from './i18n.ts';
 import styles from './ui.module.css';
 import type { SettlementEconomyView } from './views.ts';
 
@@ -15,8 +12,12 @@ export interface EconomyActions {
   onWonder?: ((action: 'build' | 'repair' | 'undo') => void) | undefined;
   onRecruit: (unit: string) => void;
   onCancelRecruit: (index: number) => void;
-  /** Phase 3: march the chosen garrison units out as a new army. */
-  onFormArmy?: ((units: number[]) => void) | undefined;
+  /**
+   * Owner request (30 December 2026): the highlighted troops of the garrison march to a settlement
+   * chosen with the keyboard (with the mouse: a right-click on the map), and where they can go.
+   */
+  onMarchTo?: ((settlementId: string) => void) | undefined;
+  onMarchTargets?: (() => { id: string; name: string }[]) | undefined;
   onSally?: (() => void) | undefined;
   /** Phase 4. */
   onGovernor?: ((characterId: string | null) => void) | undefined;
@@ -278,173 +279,6 @@ export function BuildingsTab({
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-export function GarrisonTab({ e, actions }: { e: SettlementEconomyView; actions: EconomyActions }) {
-  const [unticked, setUnticked] = useState<ReadonlySet<number>>(new Set());
-  const ticked = e.garrison.map((_, i) => i).filter((i) => !unticked.has(i));
-  const toggle = (i: number) =>
-    setUnticked((u) => {
-      const n = new Set(u);
-      if (n.has(i)) n.delete(i);
-      else n.add(i);
-      return n;
-    });
-  return (
-    <div data-testid="tab-garrison">
-      <NotMine e={e} />
-      {e.siege && (
-        <div className={styles.siegeBox} data-testid="siege-box">
-          <b>{t('garrison.siege', { by: e.siege.byName })}</b>
-          <br />
-          <small>
-            {t('garrison.siegeInfo', {
-              food: siegeFoodText(e.siege),
-              equipment: e.siege.equipment,
-            })}
-            <br />
-            <StormBadge
-              info={{
-                turns: e.siege.stormIn ?? 0,
-                have: e.siege.worksHave ?? 0,
-                needed: e.siege.worksNeeded ?? 0,
-                perTurn: e.siege.worksPerTurn ?? 0,
-                byYou: !!e.siege.byYou,
-              }}
-            />
-          </small>
-          {e.siege.canSally && actions.onSally && (
-            <p>
-              <button type="button" className={styles.smallButton} onClick={actions.onSally}>
-                {t('garrison.sally')}
-              </button>
-            </p>
-          )}
-        </div>
-      )}
-      <h3 className={styles.sectionTitle}>{t('garrison.units')}</h3>
-      {e.garrison.length === 0 ? (
-        <p className={styles.note}>{t('garrison.empty')}</p>
-      ) : (
-        <ul className={styles.list}>
-          {e.garrison.map((g, i) => (
-            <li key={`${g.unit}${i}`}>
-              {e.isMine && actions.onFormArmy && (
-                <input
-                  type="checkbox"
-                  checked={!unticked.has(i)}
-                  onChange={() => toggle(i)}
-                  aria-label={g.name}
-                />
-              )}
-              <UnitIcon tags={g.tags ?? []} name={g.name} unit={g.unit} />
-              <span className={styles.grow}>{g.name}</span>
-              <small>{t('garrison.men', { men: g.men })}</small>
-            </li>
-          ))}
-        </ul>
-      )}
-      {e.isMine && actions.onFormArmy && e.garrison.length > 0 && (
-        <p>
-          <button
-            type="button"
-            className={styles.smallButton}
-            disabled={ticked.length === 0}
-            onClick={() => {
-              actions.onFormArmy?.(ticked);
-              setUnticked(new Set());
-            }}
-            data-testid="form-army"
-          >
-            {t('garrison.formArmy')}
-          </button>
-          <br />
-          <small className={styles.note}>{t('garrison.formHint')}</small>
-        </p>
-      )}
-      {e.recruitQueue.length > 0 && (
-        <>
-          <h3 className={styles.sectionTitle}>{t('garrison.queue')}</h3>
-          <ul className={styles.list}>
-            {e.recruitQueue.map((q, i) => (
-              <li key={`${q.unit}${i}`}>
-                <span className={styles.grow}>
-                  {q.agent ? agentKindLabel(q.agent) : q.name}{' '}
-                  <small>({t('build.turns', { turns: q.turnsLeft })})</small>
-                </span>
-                {e.isMine && (
-                  <button
-                    type="button"
-                    className={styles.smallButton}
-                    onClick={() => actions.onCancelRecruit(i)}
-                  >
-                    {t('build.cancel')}
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {e.isMine && (
-        <>
-          <h3 className={styles.sectionTitle}>{t('garrison.options')}</h3>
-          <ul className={styles.list}>
-            {e.recruitOptions.map((o) => (
-              <li key={o.unit} className={o.ok ? undefined : styles.dim}>
-                <UnitIcon tags={o.tags} name={o.name} unit={o.unit} />
-                <span className={styles.grow}>
-                  {o.name} <small>· {t('garrison.men', { men: o.men })}</small>
-                  <br />
-                  <small>
-                    {t('build.cost', { coin: o.cost })} · {t('garrison.upkeep', { coin: o.upkeep })}
-                    {o.reason ? ` · ${o.reason}` : ''}
-                  </small>
-                </span>
-                <button
-                  type="button"
-                  className={styles.smallButton}
-                  disabled={!o.ok}
-                  onClick={() => actions.onRecruit(o.unit)}
-                  data-testid={`recruit-${o.unit}`}
-                >
-                  {t('garrison.recruit')}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {e.isMine && actions.onRecruitAgent && e.agentOptions && e.agentOptions.length > 0 && (
-        <>
-          <h3 className={styles.sectionTitle}>{t('agent.recruitTitle')}</h3>
-          <ul className={styles.list}>
-            {e.agentOptions.map((o) => (
-              <li key={o.kind} className={o.ok ? undefined : styles.dim}>
-                <span className={styles.grow}>
-                  {o.kind === 'cleric' && o.clericName ? o.clericName : t(`agent.kind.${o.kind}`)}
-                  <br />
-                  <small>
-                    {t('build.cost', { coin: o.cost })} · {t('garrison.upkeep', { coin: o.upkeep })}
-                    {o.reason ? ` · ${o.reason}` : ''}
-                  </small>
-                </span>
-                <button
-                  type="button"
-                  className={styles.smallButton}
-                  disabled={!o.ok}
-                  onClick={() => actions.onRecruitAgent?.(o.kind)}
-                  data-testid={`recruit-agent-${o.kind}`}
-                >
-                  {t('garrison.recruit')}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
     </div>
   );
 }

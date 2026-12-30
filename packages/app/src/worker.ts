@@ -366,13 +366,31 @@ let trails: Record<string, number[]> = {};
 /** Phase 17a (M3): armies that merged into another since the map last showed them (display only). */
 let ghosts: Record<string, ArmyState> = {};
 /**
+ * Owner request (30 December 2026): armies that have set out from a garrison since the map last
+ * showed them, with their town's tile: their walk begins there (display only).
+ */
+let setOut: Record<string, number> = {};
+/**
  * Speed pass 5: online the map is drawn once for several orders of other players, so both are kept
  * until the map has drawn them: what every change brought, with the revision it led to.
  */
-let walks: { revision: number; trails: typeof trails; ghosts: typeof ghosts }[] = [];
+let walks: {
+  revision: number;
+  trails: typeof trails;
+  ghosts: typeof ghosts;
+  setOut: typeof setOut;
+}[] = [];
 /** The revision the map last asked about, and the last one it has drawn. */
 let mapAsked = 0;
 let mapDrawn = 0;
+
+/** Another game: nobody has walked in it yet. */
+function forgetWalks(): void {
+  trails = {};
+  ghosts = {};
+  setOut = {};
+  walks = [];
+}
 
 /** Notes the routes walked from `before` to `after` under the given move orders. */
 function noteTrails(
@@ -392,7 +410,7 @@ function noteTrails(
           : c.type === 'MoveAgent'
             ? c.agentId
             : null;
-    if (id === null || !('path' in c)) continue;
+    if (id === null || !('path' in c) || !c.path) continue;
     paths.set(id, [...(paths.get(id) ?? []), c.path]);
   }
   const note = (id: string, from: number | undefined, to: number | undefined, plan?: number[]) => {
@@ -441,6 +459,23 @@ function noteTrails(
     note(id, was.tile, end, was.plan);
     if (trails[id]) ghosts[id] = { ...was, tile: end };
   }
+  // Owner request (30 December 2026): troops sent out of a garrison walk from their town. (A
+  // player's order, noted by itself; the computer's armies form up in the town first.) They may
+  // have joined an army or another garrison already: then they walk there as a ghost.
+  setOut = {};
+  const sent = orders.length === 1 && orders[0]!.type === 'FormArmy' ? orders[0]! : null;
+  const home = sent?.path ? world.settlementTile[sent.settlementId] : undefined;
+  if (sent?.path && home !== undefined) {
+    const id = `army_${before.meta.nextArmyId}`;
+    const end = after.armies[id]?.tile ?? sent.path[sent.path.length - 1]!;
+    paths.set(id, [sent.path]);
+    note(id, home, end);
+    if (trails[id]) {
+      setOut[id] = home;
+      const troops = marcher({ town: sent.settlementId, units: sent.units }, before);
+      if (!after.armies[id] && troops) ghosts[id] = { ...troops, id, tile: end };
+    }
+  }
   for (const id of sortedIds(after.fleets))
     note(id, before.fleets[id]?.tile, after.fleets[id]!.tile, before.fleets[id]?.plan);
   // Owner request (27 December 2026): agents walk too.
@@ -450,10 +485,11 @@ function noteTrails(
   // Speed pass 5: with what the map has not drawn yet.
   walks = [
     ...walks.filter((w) => w.revision > mapDrawn),
-    { revision: revision + 1, trails, ghosts },
+    { revision: revision + 1, trails, ghosts, setOut },
   ];
   const all = Object.assign({}, ...walks.map((w) => w.ghosts)) as typeof ghosts;
   ghosts = all;
+  setOut = Object.assign({}, ...walks.map((w) => w.setOut)) as typeof setOut;
   trails = joinWalks(
     walks.map((w) => w.trails),
     (id) => (after.armies[id] ?? after.fleets[id] ?? after.agents[id] ?? all[id])?.tile,
@@ -1257,6 +1293,10 @@ function settlementDetail(id: string) {
               : o.reason,
           }))
       : [],
+    // Owner request (30 December 2026): how many troops may march together, and the size of the
+    // player's army that stands in the town, if one does: more troops can join it.
+    armyMax: world.army.maxUnits,
+    armyHere: mine ? (s.armies[armyInTown(id) ?? '']?.units.length ?? null) : null,
     garrison: st.garrison.map((g) => ({
       unit: g.unit,
       name: unitById.get(g.unit)?.name ?? g.unit,
@@ -1389,6 +1429,10 @@ function armyMarkers() {
       // What the army is made of, in order (3D figures by kind of troop).
       kinds: a.units.map((u) => figureKind(unitById.get(u.unit)?.tags ?? [])),
       ...trailOf(id),
+      // (Another player's troops only if the town they come from is in sight.)
+      ...(setOut[id] !== undefined && (a.owner === me || !vis || vis[setOut[id]] === 1)
+        ? { setOut: true }
+        : {}),
     };
   });
 }
@@ -1559,9 +1603,51 @@ function rallyView(id: string) {
   };
 }
 
-function planRoute(armyId: string, col: number, row: number) {
+/** Highlighted troops of a town's garrison, by their places in it. */
+export interface Troops {
+  town: string;
+  units: readonly number[];
+}
+
+/**
+ * The army that is meant by its id; or, for troops still in a garrison, the army they would march
+ * out as (owner request, 30 December 2026: planned, previewed and ordered like any other).
+ */
+function marcher(who: string | Troops, s: GameState = game()): ArmyState | null {
+  if (typeof who === 'string') return s.armies[who] ?? null;
+  const st = s.settlements[who.town];
+  const tile = world.settlementTile[who.town];
+  const units = who.units.map((i) => st?.garrison[i]);
+  if (!st || tile === undefined || !units.length || units.some((u) => !u)) return null;
+  return {
+    id: '',
+    owner: st.owner,
+    tile,
+    units: units.map((u) => ({ unit: u!.unit, men: u!.men, exp: 0 })),
+    captain: { command: world.army.captainCommand[0] ?? 1 },
+    general: null,
+    landed: false,
+    movement: movementOf(
+      world,
+      units.map((u) => ({ unit: u!.unit })),
+    ),
+  };
+}
+
+/** The player's army that stands on the square of one of the player's towns, if any. */
+function armyInTown(id: string): string | null {
   const s = game();
-  const a = s.armies[armyId];
+  const tile = world.settlementTile[id];
+  return (
+    sortedIds(s.armies).find(
+      (a) => s.armies[a]!.tile === tile && s.armies[a]!.owner === s.settlements[id]?.owner,
+    ) ?? null
+  );
+}
+
+function planRoute(who: string | Troops, col: number, row: number) {
+  const s = game();
+  const a = marcher(who);
   const me = playerFaction();
   if (!a || a.owner !== me || !world.map) return null;
   const goal = row * MAP_COLS + col;
@@ -1600,10 +1686,11 @@ function planRoute(armyId: string, col: number, row: number) {
 }
 
 type BattleOrder =
-  | { kind: 'army'; armyId: string; targetArmyId: string }
+  /** `from`: highlighted troops of a garrison, who form up for it only when the attack begins. */
+  | { kind: 'army'; armyId: string; targetArmyId: string; from?: Troops }
   /** Phase 17a (M12): one fleet attacking another. */
   | { kind: 'fleet'; fleetId: string; targetFleetId: string }
-  | { kind: 'settlement'; armyId: string; settlementId: string; assault: boolean }
+  | { kind: 'settlement'; armyId: string; settlementId: string; assault: boolean; from?: Troops }
   | { kind: 'sally'; settlementId: string };
 
 function orderCommand(
@@ -1716,10 +1803,24 @@ function stormCountdown(s: GameState, sid: string) {
 }
 
 function battlePreview(o: BattleOrder) {
-  const s = game();
+  let s = game();
   const me = playerFaction();
   if (!me) return null;
   if (o.kind === 'fleet') return fleetPreview(o, me);
+  // Owner request (30 December 2026): troops still in the garrison, as if they had formed up.
+  if (o.kind !== 'sally' && o.from) {
+    const formed = applyCommands(world, s, [
+      {
+        type: 'FormArmy',
+        factionId: me,
+        settlementId: o.from.town,
+        units: [...o.from.units],
+      },
+    ]);
+    if (formed.events.some((e) => e.type === 'CommandRejected')) return null;
+    o = { ...o, armyId: `army_${s.meta.nextArmyId}` };
+    s = formed.state;
+  }
   const st = o.kind === 'army' ? null : s.settlements[o.settlementId];
   const wallPct = st ? wallPctOf(world, world.siege, st) : 100;
   // Phase 17b (N5): walls without enough siege works can only be besieged; preview that instead.
@@ -2197,9 +2298,7 @@ const api = {
     ledger = [];
     chronicle = chronicleStart(turnStart, []);
     scars = {};
-    trails = {};
-    ghosts = {};
-    walks = [];
+    forgetWalks();
     seat = extra.seat ?? null;
     active = seat ?? 0;
     lastAway = NOBODY;
@@ -2249,8 +2348,8 @@ const api = {
   fleetOrder: (id: string, col: number, row: number) =>
     fleetOrder(world, game(), id, col, row, MAP_COLS),
   embarkOptions: (armyId: string) => embarkOptions(world, game(), armyId),
-  boardPlan: (armyId: string, col: number, row: number) =>
-    boardPlan(world, game(), armyId, row * MAP_COLS + col, playerFaction(), MAP_COLS),
+  boardPlan: (who: string | Troops, col: number, row: number) =>
+    boardPlan(world, game(), marcher(who), row * MAP_COLS + col, playerFaction(), MAP_COLS),
   tech: () => {
     const s = game();
     return techView(
@@ -2261,6 +2360,7 @@ const api = {
     );
   },
   armyDetail,
+  armyInTown,
   governorView,
   outliner,
   /** Phase 15b: the advisor's counsellor and hints for the player's realm. */
@@ -2664,9 +2764,7 @@ const api = {
     ledger = r.save.ledger;
     chronicle = [...r.save.chronicle, ...chronicleStart(r.save.state, r.save.chronicle)];
     scars = { ...r.save.scars };
-    trails = {};
-    ghosts = {};
-    walks = [];
+    forgetWalks();
     seat = index;
     active = index;
     changed(AHEAD_AFTER_OPENING_MS);
@@ -2835,7 +2933,7 @@ const api = {
     ledger = r.save.ledger;
     chronicle = [...r.save.chronicle, ...chronicleStart(r.save.state, r.save.chronicle)];
     scars = { ...r.save.scars };
-    trails = {};
+    forgetWalks();
     // (`readSave` has just worked out this very fingerprint and compared it with the file's.)
     if (turnStart.meta.activePlayer === active)
       hashCache.set(turnStart, { active, hash: r.save.stateHash });
@@ -2854,6 +2952,7 @@ export type WorkerApi = typeof api;
 export type SettlementDetail = NonNullable<ReturnType<typeof settlementDetail>>;
 export type ArmyDetail = NonNullable<ReturnType<typeof armyDetail>>;
 export type RoutePlan = NonNullable<ReturnType<typeof planRoute>>;
+export type RouteTarget = NonNullable<Extract<RoutePlan, { blocked: null }>['target']>;
 export type BattlePreviewView = NonNullable<ReturnType<typeof battlePreview>>;
 export type DiplomacyRow = ReturnType<typeof diplomacy>[number];
 export type { BattleOrder };

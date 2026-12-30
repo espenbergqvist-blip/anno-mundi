@@ -17,6 +17,7 @@ export {
   WondersWindow,
 } from './quiet.ts';
 export { DrawnFrom, useWatched, watched, type Watched } from './steady.ts';
+export { pickMany, togglePick, type PickedTroops } from './picks.ts';
 export type { TopBarProps } from './TopBar.tsx';
 export { effectText, type SettlementPanelProps } from './SettlementPanel.tsx';
 export type { LegendProps } from './Legend.tsx';

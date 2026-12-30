@@ -23,6 +23,7 @@ import {
   sortedIds,
   validateFleetCommand,
   watersOf,
+  type ArmyState,
   type Command,
   type FleetState,
   type GameState,
@@ -306,8 +307,13 @@ function landingSpots(
 }
 
 /** Fleets an army could board now: own, in its port's harbour or alongside, with room. */
-export function embarkOptions(world: World, s: GameState, armyId: string) {
-  const a = s.armies[armyId];
+export function embarkOptions(
+  world: World,
+  s: GameState,
+  /** By id, or one that is not on the map yet (troops still in a garrison). */
+  army: string | ArmyState,
+) {
+  const a = typeof army === 'string' ? s.armies[army] : army;
   if (!a) return [];
   return sortedIds(s.fleets)
     .filter((id) => {
@@ -334,7 +340,8 @@ export function embarkOptions(world: World, s: GameState, armyId: string) {
 export function boardPlan(
   world: World,
   s: GameState,
-  armyId: string,
+  /** By id, or one that is not on the map yet (troops still in a garrison). */
+  army: string | ArmyState | null,
   goal: number,
   me: string | null,
   cols: number,
@@ -347,7 +354,7 @@ export function boardPlan(
     }
   | { kind: 'blocked'; reason: 'full' | 'small' | 'noRoute' }
   | null {
-  const a = s.armies[armyId];
+  const a = typeof army === 'string' ? s.armies[army] : army;
   if (!a || !me || a.owner !== me || !world.map) return null;
   const fleetId = sortedIds(s.fleets).find(
     (id) => s.fleets[id]!.tile === goal && s.fleets[id]!.owner === me,
@@ -356,7 +363,11 @@ export function boardPlan(
   const f = s.fleets[fleetId]!;
   if (f.carrying) return { kind: 'blocked', reason: 'full' };
   if (fleetCapacity(world, f) < a.units.length) return { kind: 'blocked', reason: 'small' };
-  if (embarkOptions(world, s, armyId).some((o) => o.id === fleetId))
+  const occupied = (tile: number) =>
+    sortedIds(s.armies).some((x) => x !== a.id && s.armies[x]!.tile === tile);
+  // (Troops of a garrison have no place in the town while an army stands there: they go aboard from
+  // the shore beside the fleet.)
+  if (!occupied(a.tile) && embarkOptions(world, s, a).some((o) => o.id === fleetId))
     return { kind: 'board', fleetId, movePath: [], shore: null };
   // Shore tiles beside the fleet, and the port whose harbour it lies in.
   const rows = world.map.rows;
@@ -375,9 +386,8 @@ export function boardPlan(
       goals.push(world.settlementTile[sid]!);
   let best: { cost: number; tiles: number[] } | null = null;
   for (const g of goals) {
+    if (occupied(g)) continue;
     if (g === a.tile) return { kind: 'board', fleetId, movePath: [], shore: null };
-    const occupied = sortedIds(s.armies).some((x) => x !== armyId && s.armies[x]!.tile === g);
-    if (occupied) continue;
     const p = findPath(world, s, me, a.tile, g);
     if (!p) continue;
     const cost = p.costs.reduce((x, y) => x + y, 0);

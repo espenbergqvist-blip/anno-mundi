@@ -1369,7 +1369,7 @@ describe('the computer’s own orders without the form check', () => {
         const right = CommandSchema.safeParse(cmd).success;
         if (plainForm(cmd)) expect(right).toBe(true);
         // Only the length of a way sends one of these orders to the check.
-        else expect('path' in cmd && [0, PATH_MAX + 1].includes(cmd.path.length)).toBe(true);
+        else expect('path' in cmd && [0, PATH_MAX + 1].includes(cmd.path?.length ?? 1)).toBe(true);
       }),
       { numRuns: 600 },
     );

@@ -58,9 +58,8 @@ function UnitList({
   );
 }
 
-/** Side panel for a selected army. */
 /** Phase 12b: the keyboard way to march (M focuses the list; Tab, then Enter, marches). */
-function MoveTo({
+export function MoveTo({
   targets,
   onMove,
 }: {
@@ -98,6 +97,7 @@ function MoveTo({
   );
 }
 
+/** Side panel for a selected army. */
 export function ArmyPanel({
   a,
   actions,

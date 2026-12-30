@@ -3,7 +3,7 @@ import { canSailDeep, type World } from '../economy/world.ts';
 import { inContact } from '../diplomacy/reach.ts';
 import { fleetCapacity, harbourTile } from './fleets.ts';
 import { deepLaneOpen } from './oceans.ts';
-import type { GameState } from '../state.ts';
+import type { GameState, SettlementState } from '../state.ts';
 import { keysWith, sortedIds } from '../util/sortedIds.ts';
 import type { CommandBatch } from '../commands.ts';
 import { withEntry } from '../indexes.ts';
@@ -30,6 +30,13 @@ export const FormArmySchema = z
     factionId: Id,
     settlementId: Id,
     units: z.array(z.number().int().min(0)).min(1),
+    /**
+     * Owner request (30 December 2026): the troops march out at once along this way, as an army of
+     * their own (past one that stands in the town). Without it they form up in the town.
+     */
+    path: z.array(z.number().int().min(0)).min(1).max(PATH_MAX).optional(),
+    /** With `path`: it ends in an own town, whose garrison they join (as for `MoveArmy`). */
+    garrison: z.boolean().optional(),
   })
   .strict();
 export const MoveArmySchema = z
@@ -109,6 +116,26 @@ function settlementAtTile(world: World, tile: number): string | null {
   return settlementsOn(world, tile)[0] ?? null;
 }
 
+/** What is wrong with a way that is to be marched from `from` (and with joining a garrison there). */
+function wayProblem(
+  world: World,
+  state: GameState,
+  cmd: { factionId: string; path: readonly number[]; garrison?: boolean | undefined },
+  from: number,
+): string | null {
+  let prev = from;
+  for (const t of cmd.path) {
+    if (!areAdjacent(world, prev, t)) return 'the path is not continuous';
+    prev = t;
+  }
+  if (cmd.garrison) {
+    const sid = settlementAtTile(world, prev);
+    if (!sid || state.settlements[sid]?.owner !== cmd.factionId)
+      return 'only an own town can take the army into its garrison';
+  }
+  return null;
+}
+
 export function validateArmyCommand(
   world: World,
   state: GameState,
@@ -133,6 +160,15 @@ export function validateArmyCommand(
       return 'no such garrison units';
     const tile = world.settlementTile[cmd.settlementId];
     if (tile === undefined) return 'settlement is not on the map';
+    if (cmd.path) {
+      if (cmd.units.length > world.army.maxUnits)
+        return `an army holds at most ${world.army.maxUnits} units`;
+      return (
+        wayProblem(world, state, { ...cmd, path: cmd.path }, tile) ??
+        (marchOut(world, state, cmd, cmd.path) ? null : 'the troops cannot leave the town that way')
+      );
+    }
+    if (cmd.garrison) return 'the troops need a way to that garrison';
     const { armyAt } = occupancyOf(world, state);
     const here = armyAt.get(tile);
     const already = here ? state.armies[here]!.units.length : 0;
@@ -183,17 +219,7 @@ export function validateArmyCommand(
     }
     case 'MoveArmy': {
       // With no movement left, the route simply becomes the army's order for the coming turns.
-      let prev = army.tile;
-      for (const t of cmd.path) {
-        if (!areAdjacent(world, prev, t)) return 'the path is not continuous';
-        prev = t;
-      }
-      if (cmd.garrison) {
-        const sid = settlementAtTile(world, prev);
-        if (!sid || state.settlements[sid]?.owner !== cmd.factionId)
-          return 'only an own town can take the army into its garrison';
-      }
-      return null;
+      return wayProblem(world, state, cmd, army.tile);
     }
   }
 }
@@ -376,10 +402,70 @@ export function moveArmy(
   if (keep) moved.plan = rest;
   else delete moved.plan;
   return {
-    state: { ...state, armies: withEntry(state.armies, armyId, moved) },
+    state: {
+      ...state,
+      armies: state.armies[armyId]
+        ? withEntry(state.armies, armyId, moved)
+        : // (Troops marching out of a garrison are on the map only from here on.)
+          keysWith({ ...state.armies, [armyId]: moved }, state.armies, [armyId]),
+    },
     stop,
     contact,
   };
+}
+
+/** Troops of a garrison as an army of their own (not on the map yet), and the town without them. */
+function takeFromGarrison(
+  world: World,
+  state: GameState,
+  cmd: { factionId: string; settlementId: string; units: readonly number[] },
+): { army: ArmyState; left: SettlementState } {
+  const st = state.settlements[cmd.settlementId]!;
+  const picked = new Set(cmd.units);
+  const units: ArmyUnit[] = st.garrison
+    .filter((_, i) => picked.has(i))
+    .map((g) => ({ unit: g.unit, men: g.men, exp: 0 }));
+  return {
+    army: {
+      id: `army_${state.meta.nextArmyId}`,
+      owner: cmd.factionId,
+      tile: world.settlementTile[cmd.settlementId]!,
+      units,
+      captain: { command: world.army.captainCommand[0] ?? 1 },
+      general: null,
+      landed: false,
+      movement: movementOf(world, units),
+    },
+    left: { ...st, garrison: st.garrison.filter((_, i) => !picked.has(i)) },
+  };
+}
+
+/**
+ * Owner request (30 December 2026): troops of a garrison march out along `path` at once. They never
+ * stand on the town's square, so an army that is there does not matter. Null if they cannot take
+ * even the first step: then they stay in the garrison.
+ */
+function marchOut(
+  world: World,
+  state: GameState,
+  cmd: Extract<ArmyCommand, { type: 'FormArmy' }>,
+  path: readonly number[],
+  batch?: CommandBatch,
+): GameState | null {
+  const { army, left } = takeFromGarrison(world, state, cmd);
+  const target = cmd.garrison ? settlementAtTile(world, path[path.length - 1]!) : null;
+  const out = moveArmy(
+    world,
+    {
+      ...state,
+      meta: { ...state.meta, nextArmyId: state.meta.nextArmyId + 1 },
+      settlements: withEntry(state.settlements, cmd.settlementId, left, batch),
+    },
+    army.id,
+    path,
+    target ? { ...army, garrisonAt: target } : army,
+  ).state;
+  return out.armies[army.id]?.tile === army.tile ? null : out;
 }
 
 /** Where a sailing army comes ashore: inside an own port, or on a free land tile next to an enemy one. */
@@ -450,16 +536,10 @@ export function applyArmyCommand(
     case 'DeclareWar':
       return startWar(state, cmd.factionId, cmd.target);
     case 'FormArmy': {
-      const st = state.settlements[cmd.settlementId]!;
-      const tile = world.settlementTile[cmd.settlementId]!;
-      const picked = new Set(cmd.units);
-      const moving: ArmyUnit[] = st.garrison
-        .filter((_, i) => picked.has(i))
-        .map((g) => ({ unit: g.unit, men: g.men, exp: 0 }));
-      const garrison = st.garrison.filter((_, i) => !picked.has(i));
+      if (cmd.path) return marchOut(world, state, cmd, cmd.path, batch)!;
+      const { army, left } = takeFromGarrison(world, state, cmd);
       const { armyAt } = occupancyOf(world, state);
-      const here = armyAt.get(tile);
-      const left = { ...st, garrison };
+      const here = armyAt.get(army.tile);
       const settlements = withEntry(state.settlements, cmd.settlementId, left, batch);
       if (here) {
         const a = state.armies[here]!;
@@ -468,29 +548,17 @@ export function applyArmyCommand(
           settlements,
           armies: withEntry(state.armies, here, {
             ...a,
-            units: [...a.units, ...moving],
+            units: [...a.units, ...army.units],
             // The army now moves at the pace of its slowest unit.
-            movement: Math.min(a.movement, movementOf(world, [...a.units, ...moving])),
+            movement: Math.min(a.movement, movementOf(world, [...a.units, ...army.units])),
           }),
         };
       }
-      const id = `army_${state.meta.nextArmyId}`;
-      const command = world.army.captainCommand[0] ?? 1;
-      const army: ArmyState = {
-        id,
-        owner: cmd.factionId,
-        tile,
-        units: moving,
-        captain: { command },
-        general: null,
-        landed: false,
-        movement: movementOf(world, moving),
-      };
       return {
         ...state,
         meta: { ...state.meta, nextArmyId: state.meta.nextArmyId + 1 },
         settlements,
-        armies: keysWith({ ...state.armies, [id]: army }, state.armies, [id]),
+        armies: keysWith({ ...state.armies, [army.id]: army }, state.armies, [army.id]),
       };
     }
     case 'MoveArmy': {

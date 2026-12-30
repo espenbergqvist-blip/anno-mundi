@@ -332,7 +332,16 @@ export function applyCommandsStep(
           s = remember(world, s, e.targetOwner, e.owner, 'assassination', mem.assassinCaught);
         }
       }
-    } else s = applyCommand(world, s, cmd, batch);
+    } else {
+      s = applyCommand(world, s, cmd, batch);
+      if (cmd.type === 'FormArmy' && cmd.path)
+        events.push({
+          type: 'MarchedOut',
+          settlementId: cmd.settlementId,
+          armyId: `army_${was.meta.nextArmyId}`,
+          owner: cmd.factionId,
+        });
+    }
     // Speed pass 5: a register that is another one after this order was made by it (a captured
     // town's, a town won for a faith, the realms after a payment). Nobody else has seen it, so the
     // batch's later orders may write into it; the next realm's first order used to copy the towns

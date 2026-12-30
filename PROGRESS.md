@@ -1,6 +1,13 @@
 # PROGRESS
 
 ## Current phase
+**Troops march straight out of the garrison** (owner request, 30 December 2026: 'the "form army" button … feels unnecessary and confusing. When highlighting garrison, allow players to simply right click on the map for them to move … only allowing 20 units to be highlighted at once'; playtest `docs/PLAYTEST_MARCH_OUT_DEC30.md`, notes `docs/ARCHITECTURE.md` §52). The button is gone. Highlighted troops go where the player right-clicks, and the usual arrow follows the mouse before that.
+  - They leave as an army of their own, also past an army that stands in the town. A right-click on the town itself lets them join that army, or stand ready there as a new one; on another own town they join its garrison; on an own fleet they go aboard; on an enemy next to the town the attack window opens, and nobody leaves the garrison unless the attack is ordered.
+  - No more than 20 units can be highlighted, as many as one army holds. **Pick all** says **Pick 20** in larger garrisons.
+  - Keyboard: highlight, then **M**, as for an army.
+  - *Rules:* the order to form an army may name a way (`path`), and then does in one step what forming and marching did in two. The computer does not use it, so games play out as before. The save format (30) stays.
+  - *Not changed, for the owner to decide:* troops that marched into a garrison this turn can march out again with their full movement (`docs/IDEAS.md`). It was like that before; it now takes fewer clicks.
+
 **Speed pass 5: the numbered list** (owner, 29 December 2026: "build 1 to 27 as well. let's discard do 28 to 31"; list `docs/SPEED_SEARCH_4.md` section 3, playtest `docs/PLAYTEST_SPEED_PASS_5.md`, notes `docs/ARCHITECTURE.md` §51). It goes live in groups; the rules and the save format (30) stay as they are.
 - **First group:** numbers 2, 3, 7, 8, 11, 12, 14, 16, 22, 23, 25 and the ruins and roads of number 10. **Live 29 December 2026.**
   - *Saves:* the newest autosave is made ready behind the title; saves no longer hold everyone's orders of the last twenty turns (nothing read them, and no new format was needed); the browser packs them in a small worker of its own; an autosave moves one older save instead of four; lists of saves are not read whole. Version `392a995` opens the new saves, and the new version opens all older ones.

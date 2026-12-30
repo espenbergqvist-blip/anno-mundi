@@ -140,7 +140,7 @@ async function field(page: Page, file: string) {
   const cp = await pos('constantinople');
   await page.mouse.click(cp!.x, cp!.y);
   await page.getByTestId('pick-all').click();
-  await page.getByTestId('form-army').click();
+  await page.mouse.click(cp!.x, cp!.y, { button: 'right' });
   const dialog = page.getByTestId('battle-dialog');
   for (let turn = 0; turn < 10 && !(await dialog.isVisible()); turn++) {
     const sp = await pos('sredets');

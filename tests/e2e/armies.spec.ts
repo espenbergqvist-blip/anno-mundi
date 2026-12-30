@@ -72,11 +72,11 @@ test('at war with Bulgaria: form an army, march, and storm a settlement', async 
   await expect(page.getByTestId('realm-panel')).toContainText('War');
   await page.getByRole('button', { name: 'Close' }).click();
 
-  // An army marches out of Constantinople.
+  // The garrison of Constantinople joins the army that stands there (a right-click on the town).
   const cp = await settlementPos(page, 'constantinople');
   await page.mouse.click(cp!.x, cp!.y);
   await page.getByTestId('pick-all').click();
-  await page.getByTestId('form-army').click();
+  await page.mouse.click(cp!.x, cp!.y, { button: 'right' });
   const panel = page.getByTestId('army-panel');
   await expect(panel).toBeVisible();
   await expect(panel).toContainText('100%');
@@ -190,11 +190,11 @@ test('a besieged city shows a siege ring on the map (owner request, Phase 7)', a
   await expect(page.getByTestId('realm-panel')).toContainText('War');
   await page.getByRole('button', { name: 'Close' }).click();
 
-  // An army marches out of Constantinople.
+  // The garrison of Constantinople joins the army that stands there (a right-click on the town).
   const cp = await settlementPos(page, 'constantinople');
   await page.mouse.click(cp!.x, cp!.y);
   await page.getByTestId('pick-all').click();
-  await page.getByTestId('form-army').click();
+  await page.mouse.click(cp!.x, cp!.y, { button: 'right' });
   const panel = page.getByTestId('army-panel');
   await expect(panel).toBeVisible();
   await expect(panel).toContainText('100%');

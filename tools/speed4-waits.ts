@@ -715,17 +715,21 @@ async function partOrders(page: Page, f: Facts | null) {
       ) {
         await page.locator(`${panel} ${T('pick-all')}`).click();
         await page.waitForTimeout(300);
+        // (Since 30 December 2026 there is no button for it: a right-click on the town itself.)
+        const p = placeOf(town)!;
+        const spot = (await page.evaluate(
+          `window.__anno.screenPositionOfTile(${p.col}, ${p.row})`,
+        )) as { x: number; y: number };
         await wait(
           page,
           'order: form an army',
           here('army-panel'),
-          () => page.locator(`${panel} ${T('form-army')}`).click(),
+          () => page.mouse.click(spot.x, spot.y, { button: 'right' }),
           {
             round: r,
             limit: 10_000,
           },
         );
-        const p = placeOf(town)!;
         await moveBy(page, 'army-panel', 'order: march', p.col, p.row, r);
       }
       await deselect(page);
