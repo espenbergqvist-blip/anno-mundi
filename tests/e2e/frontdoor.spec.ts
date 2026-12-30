@@ -191,7 +191,11 @@ test.describe('while the map is on its way', () => {
       );
     }, town);
 
-  /** Holds the map back: its script comes only when this is called. */
+  /**
+   * Holds the map back: its script comes only when this is called. (In Safari's engine only on a first
+   * visit: a script that it has loaded before comes all the same.)
+   */
+  const ONCE = 'here the map can be held back only once';
   async function holdMap(page: Page): Promise<() => void> {
     let bringMap = () => {};
     const gate = new Promise<void>((go) => (bringMap = go));
@@ -270,7 +274,9 @@ test.describe('while the map is on its way', () => {
 
   test('the tutorial waits behind the picture too, from the title and by its address', async ({
     page,
+    browserName,
   }) => {
+    test.skip(browserName === 'webkit', ONCE);
     test.setTimeout(150_000);
     const errors = collectErrors(page);
     await watchForHoles(page);
@@ -343,7 +349,9 @@ test.describe('while the map is on its way', () => {
 
   test('a save from the list waits behind the picture too, also one of the other world', async ({
     page,
+    browserName,
   }) => {
+    test.skip(browserName === 'webkit', ONCE);
     test.setTimeout(240_000);
     const errors = collectErrors(page);
     await watchForHoles(page);

@@ -36,6 +36,7 @@
     "frontdoor.spec.ts › while the map is on its way › the map is whole as soon as the picture has gone": 11,
     "frontdoor.spec.ts › while the map is on its way › the quickest click on the tutorial gets the tutorial’s own game": 18,
     "frontdoor.spec.ts › while the map is on its way › the title can be used at once, and the game waits behind its picture for the map": 10,
+    "frontdoor.spec.ts › while the map is on its way › the tutorial by its address keeps the kind of map that the address asks for": 15,
     "frontdoor.spec.ts › while the map is on its way › the tutorial waits behind the picture too, from the title and by its address": 42,
     "hall.spec.ts › the Hall keeps a game with its Chronicle; old saves survive the upgrade": 58,
     "hotseat.spec.ts › no key of the game works behind the hand-over card": 9,
