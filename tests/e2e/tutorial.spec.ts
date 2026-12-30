@@ -43,6 +43,8 @@ test('the tutorial walks through the first 5 turns as Byzantium', async ({ page 
   const card = page.getByTestId('tutorial');
   await expect(card).toContainText('turn 1 of 5', { timeout: 30_000 });
   await expect(page.getByTestId('faction')).toContainText('Byzantine');
+  // (The loading picture goes when the map is there: on a slow machine long after the game.)
+  await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 60_000 });
   const ticked = (id: string) =>
     expect(page.getByTestId(`tut-${id}`)).toContainText('✓', { timeout: 20_000 });
 

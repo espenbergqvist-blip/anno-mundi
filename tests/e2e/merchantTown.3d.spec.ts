@@ -65,13 +65,14 @@ test('a right-click among the houses at the edge of a city sends a merchant into
   await rightClick(-3, 1, 80);
   await expect(trade).toContainText('+0 coin');
   await endTurn();
-  // (The turn in brief lies over the list on some turns.)
+  // (The turn in brief lies over the list on some turns. A click waits for two pictures of the page,
+  // and without a graphics chip one of the 3D map can take more than a second.)
   await expect(async () => {
     const brief = page.getByTestId('turn-summary');
     if (await brief.isVisible())
-      await brief.getByRole('button', { name: 'Close' }).click({ timeout: 2000 });
-    await page.locator(`[data-testid="outliner-agent-${merchant}"]`).click({ timeout: 2000 });
-  }).toPass({ timeout: 30_000 });
+      await brief.getByRole('button', { name: 'Close' }).click({ timeout: 10_000 });
+    await page.locator(`[data-testid="outliner-agent-${merchant}"]`).click({ timeout: 10_000 });
+  }).toPass({ timeout: 90_000 });
   await expect(panel).toHaveAttribute('data-agent', merchant!);
   await page.getByTestId('idle-button').click();
   await expect(page.getByTestId(`idle-agent-${merchant}`)).toContainText('earns nothing here');
