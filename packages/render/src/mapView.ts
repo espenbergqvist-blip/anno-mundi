@@ -1924,6 +1924,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
+      // (The small map stays on the page, and would hold on to this one for good.)
+      view.attachMinimap(null);
       if (warming) window.cancelIdleCallback(warming);
       chart.destroy();
       app.destroy(true, { children: true });

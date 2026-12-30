@@ -2589,8 +2589,9 @@ async function buildMapView3D(
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
-      // Speed pass 5: the small map stays on the page and held on to this one, which kept its memory
-      // and its place on the graphics chip for good (as shapes that all maps share still would).
+      // Speed pass 5: the small map stays on the page and held on to this one. So did the shapes that all
+      // maps share: they know every chip they were drawn on, and that its canvas. This map kept its
+      // memory for good, and its place on the graphics chip.
       minimap?.removeEventListener('pointerdown', minimapDown);
       minimap = null;
       gone.abort();

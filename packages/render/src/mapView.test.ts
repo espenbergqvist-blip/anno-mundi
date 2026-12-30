@@ -1,5 +1,6 @@
-/** Speed pass 5: a 2D map that is given up while it is being built leaves nothing behind. */
+/** Speed pass 5: a 2D map that is given up while it is being built, or put away, leaves nothing behind. */
 import { afterEach, expect, it, vi } from 'vitest';
+import type * as SmallMap from './minimap.ts';
 import type { MapInput } from './types.ts';
 
 /** The pictures made from a canvas, and those let go again. */
@@ -25,12 +26,19 @@ vi.mock('pixi.js', () => {
   };
 });
 vi.mock('./chunkPainter.ts', () => ({ paintChunk: () => ({}) }));
+vi.mock('./minimap.ts', async (original) => ({
+  ...(await original<typeof SmallMap>()),
+  drawMinimapBase: () => ({}),
+}));
 const { createMapView } = await import('./mapView.ts');
 
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
+
+const host = { clientWidth: 800, clientHeight: 600, appendChild() {} } as unknown as HTMLElement;
+const nothing = () => {};
 
 it('gives back the pieces painted so far', async () => {
   // (Every piece seems to last long, so every pause is taken, and asks whether to go on.)
@@ -39,8 +47,30 @@ it('gives back the pieces painted so far', async () => {
   vi.stubGlobal('window', { devicePixelRatio: 1 });
   const [cols, rows] = [640, 320];
   const map = { cols, rows } as MapInput;
-  const host = { clientWidth: 800, clientHeight: 600, appendChild() {} } as unknown as HTMLElement;
   const stopped = () => pictures.made === 7;
   await expect(createMapView(host, { map, stopped })).rejects.toThrow('no longer wanted');
   expect(pictures).toEqual({ made: 7, gone: 7 });
+});
+
+it('lets go of the small map, which stays on the page', async () => {
+  const page = { addEventListener: nothing, removeEventListener: nothing };
+  vi.stubGlobal('window', { devicePixelRatio: 1, ...page });
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe = nothing;
+      disconnect = nothing;
+    },
+  );
+  const [cols, rows] = [64, 32];
+  const map = { cols, rows, terrain: new Uint8Array(cols * rows) } as unknown as MapInput;
+  const view = await createMapView(host, { map });
+  const heard = new Set<string>();
+  view.attachMinimap({
+    addEventListener: (kind: string) => heard.add(kind),
+    removeEventListener: (kind: string) => heard.delete(kind),
+  } as unknown as HTMLCanvasElement);
+  expect(heard.size).toBe(3);
+  view.destroy();
+  expect(heard.size).toBe(0);
 });
