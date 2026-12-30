@@ -177,11 +177,17 @@ test('an army can be picked and marched with the keyboard', async ({ page }) => 
   const field = page.getByTestId('army-move-target');
   const height = async () => (await field.locator('..').locator('..').boundingBox())!.height;
   expect(await height()).toBeLessThan(5);
+  // (It moves nothing below it: a click there would miss when the list goes.)
+  const raise = async () =>
+    (await panel.getByText('Troops to raise').boundingBox())!.y -
+    (await panel.getByTestId('garrison-grid').boundingBox())!.y;
+  const before = await raise();
   await page.keyboard.press('m');
   await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe('army-move-target');
   expect(await height()).toBeGreaterThan(15);
-  // The first place in the list is the town itself: they stand ready there.
-  await expect(field.locator('option').first()).toContainText('(stand ready there)');
+  expect(await raise()).toBeCloseTo(before, 0);
+  // The first place in the list is the town itself: they form up there, or join the army there.
+  await expect(field.locator('option').first()).toContainText(/\((form up|join the army) there\)/);
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   const army = page.getByTestId('army-panel');

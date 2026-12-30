@@ -1298,6 +1298,12 @@
   position: relative;
   margin: 4px 0;
 }
+/* Always as high as two lines: in a window at its end, the tiles above would move otherwise. */
+.pickHint {
+  min-height: 2.8em;
+  margin-top: 2px;
+  line-height: 1.4;
+}
 .tile {
   position: relative;
   display: flex;
@@ -2215,15 +2221,26 @@ input[type='radio'] {
   flex: 1;
   min-width: 0;
 }
-/* Owner request (30 December 2026): a control for keyboard players, seen only while it is in use. */
+/*
+ * Owner request (30 December 2026): a control for keyboard players, seen only while it is in use.
+ * It lies over the window, so that nothing moves away from under the pointer when it goes.
+ */
 .keyOnly {
-  margin-top: 4px;
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: calc(100% + 2px);
+  padding: 6px 8px;
+  background: var(--parchment);
+  border: 1px solid var(--gold-dim);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
 .keyOnly:not(:focus-within) {
-  position: absolute;
   width: 1px;
   height: 1px;
-  margin: 0;
+  padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;

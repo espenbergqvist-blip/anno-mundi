@@ -2673,7 +2673,10 @@ export function App({
           flash(
             plan.blocked === 'notAtWar'
               ? t('battle.notAtWar', { owner: plan.target.ownerName })
-              : t('battle.noRoute'),
+              : // (Troops of a garrison have no window of their own to sail from yet.)
+                settlementById.get(p.town)?.isPort
+                ? t('garrison.noRoute', { settlement })
+                : t('battle.noRoute'),
           );
           return;
         }
@@ -3494,10 +3497,7 @@ export function App({
       },
       onMarchTargets: () => {
         const tile = mapMeta.settlements[sid];
-        if (!tile) return [];
-        // Nearest first: the town itself, where they would stand ready.
-        const here = { id: sid, name: t('army.formUpHere', { name: nameOf(sid) }) };
-        return [here, ...targetsRef.current(tile)];
+        return tile ? targetsRef.current(tile) : [];
       },
       onGovernor: (characterId) =>
         void send({ type: 'AssignGovernor', factionId: me, settlementId: sid, characterId }),

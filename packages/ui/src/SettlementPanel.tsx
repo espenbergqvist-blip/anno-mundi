@@ -97,9 +97,19 @@ export function SettlementPanel({ s, econ: e, actions, picks, onClose }: Settlem
   const full = !!e && picked.length >= e.armyMax;
   // Asked for once, when the first unit is highlighted (keyboard players choose from a list).
   const marching = picked.length > 0;
+  /** May they form up in the town itself, or join the army that stands there? */
+  const roomHere = !!e && (e.armyHere ?? 0) + picked.length <= e.armyMax;
+  const hereAs = !roomHere ? null : e.armyHere === null ? 'army.formUpHere' : 'army.joinHere';
   const targets = useMemo(
-    () => (marching ? (actions.onMarchTargets?.() ?? []) : []),
-    [marching, actions],
+    () =>
+      marching
+        ? [
+            // Nearest first: the town itself.
+            ...(hereAs ? [{ id: s.id, name: t(hereAs, { name: s.name }) }] : []),
+            ...(actions.onMarchTargets?.() ?? []),
+          ]
+        : [],
+    [marching, actions, hereAs, s],
   );
   return (
     <aside className={styles.city} aria-label={s.name} data-testid="settlement-panel">
@@ -709,14 +719,21 @@ export function SettlementPanel({ s, econ: e, actions, picks, onClose }: Settlem
                     ? t('city.pickMost', { n: most })
                     : t('city.pickAll')}
               </button>
-              <div className={styles.note} aria-live="polite" data-testid="pick-hint">
-                {marching && t(full ? 'city.pickedFull' : 'city.picked', { n: picked.length })}
-                {marching && e.armyHere !== null && e.armyHere + picked.length <= e.armyMax && (
-                  <>
-                    <br />
-                    {t('city.pickedJoin', { name: s.name })}
-                  </>
-                )}
+              <div
+                className={`${styles.note} ${styles.pickHint}`}
+                aria-live="polite"
+                data-testid="pick-hint"
+              >
+                {!marching
+                  ? t('city.pickHow')
+                  : t(
+                      !roomHere
+                        ? 'city.picked'
+                        : e.armyHere === null
+                          ? 'city.pickedForm'
+                          : 'city.pickedJoin',
+                      { n: picked.length, name: s.name },
+                    )}
               </div>
               {marching && targets.length > 0 && (
                 // Only for the keyboard: it shows itself when it has the focus (key "March").

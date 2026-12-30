@@ -20,11 +20,7 @@ interface Anno {
   screenPositionOf(id: string): Point | null;
   screenPositionOfArmy(id: string): Point | null;
   screenPositionOfTile(col: number, row: number): Point;
-  view: {
-    centerOn(col: number, row: number, ppt?: number): void;
-    getCamera(): { cx: number };
-    debugPath(): number;
-  };
+  view: { centerOn(col: number, row: number, ppt?: number): void; debugPath(): number };
 }
 const { world, data } = loadWorld('regional_slice');
 const home = world.settlementTile[TOWN]!;
@@ -66,18 +62,16 @@ async function open(page: Page, save: Buffer): Promise<string[]> {
   });
   await expect(page.getByTestId('status')).toContainText('Loaded', { timeout: 60_000 });
   await page.waitForFunction(() => Boolean((window as unknown as { __anno?: Anno }).__anno));
-  // (An opened game shows its capital, behind the loading picture. On a slow machine that takes
-  // seconds: until the map stays where the test looks, no place on it is worth measuring.)
+  // (An opened game shows its capital, behind the loading picture; and until the next picture is
+  // drawn, which takes seconds on a slow machine, the towns are where they were in the last one.)
   await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 60_000 });
   await expect(async () => {
     await page.evaluate(() =>
       (window as unknown as { __anno: Anno }).__anno.view.centerOn(829, 122, 30),
     );
     await page.waitForTimeout(700);
-    const cx = await page.evaluate(
-      () => (window as unknown as { __anno: Anno }).__anno.view.getCamera().cx,
-    );
-    expect(Math.abs(cx - 829)).toBeLessThan(1);
+    // Constantinople lies six tiles east of there.
+    expect(Math.abs((await town(page)).x - 820)).toBeLessThan(3);
   }).toPass({ timeout: 60_000 });
   return errors;
 }
@@ -126,7 +120,7 @@ test('highlighted troops march with a right-click, twenty at most, and board a f
   await expect(pick).toHaveText('Pick 20');
   await pick.click();
   await expect(highlighted(page)).toHaveCount(20);
-  await expect(page.getByTestId('pick-hint')).toContainText('the most one army holds');
+  await expect(page.getByTestId('pick-hint')).toContainText('20 highlighted');
   await page.getByTestId('garrison-24').click();
   await expect(highlighted(page)).toHaveCount(20);
   await expect(page.getByTestId('garrison-24')).toHaveAttribute('aria-pressed', 'false');

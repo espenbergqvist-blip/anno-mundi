@@ -1136,4 +1136,4 @@ Owner request: no button to form an army first; highlighted troops go where the 
 - **A fleet in the harbour while an army stands in the town:** the troops go aboard from the shore beside it.
 - **On the map** an army whose marker says `setOut` has just left a garrison: its walk begins at the town (both maps), once. If it has already joined an army or a garrison it is a ghost, as merged armies are.
 - **A double right-click** is one order: while troops are being sent off, and for 0.6 seconds after, a right-click sets no rally point.
-- **Keyboard:** the list of places to march to (`MoveTo`) is in the town window too while somebody is highlighted, but is seen only while it has the focus (`.keyOnly`). Its first entry is the town itself.
+- **Keyboard:** the list of places to march to (`MoveTo`) is in the town window too while somebody is highlighted, but is seen only while it has the focus (`.keyOnly`). Its first entry is the town itself, unless the army there has no room for them. It lies over the window, and the hint under the garrison always keeps the height of two lines, so nothing moves away from under the pointer.
