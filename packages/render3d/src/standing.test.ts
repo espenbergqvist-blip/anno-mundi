@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { HeightField } from './heights.ts';
 import { COAST_PER, shoreAt, type Landform } from './landform.ts';
-import { agentPlace, besideTown, clearOfWalls, takeSlots } from './standing.ts';
+import { agentPlace, besideTown, clearOfWalls, takeSlots, wayOut } from './standing.ts';
 
 /** A 12 × 12 map where `land(x, z)` says which ground is dry. */
 function field(land: (x: number, z: number) => boolean): HeightField {
@@ -84,5 +84,26 @@ describe('agents (owner request, 27 December 2026)', () => {
     expect(slots()).toEqual({ b: 1, c: 2, far: 0 });
     takeSlots(held, [at('b'), at('c'), at('far')]);
     expect(slots()).toEqual({ b: 1, c: 2, far: 0 });
+  });
+});
+
+describe('wayOut', () => {
+  const way = (...at: [number, number][]) => at.map(([x, z]) => ({ x, z }));
+
+  it('is at the walls, on the side of the way', () => {
+    const at = wayOut(way([5, 5], [4, 5], [3, 5]), 0.8);
+    expect(at.x).toBeCloseTo(4.2);
+    expect([at.z, at.next]).toEqual([5, 1]);
+    const down = wayOut(way([5, 5], [6, 6], [7, 7]), 0.8);
+    expect(Math.hypot(down.x - 5, down.z - 5)).toBeCloseTo(0.8);
+    expect(down.x).toBeCloseTo(down.z);
+  });
+
+  it('leaves out the places inside the walls, but never the last', () => {
+    const at = wayOut(way([5, 5], [6, 5], [7, 4]), 1.1);
+    expect(at.next).toBe(2);
+    expect(Math.hypot(at.x - 5, at.z - 5)).toBeCloseTo(1.1);
+    expect(at.z).toBeLessThan(5);
+    expect(wayOut(way([5, 5], [6, 5]), 1.1)).toEqual({ x: 6, z: 5, next: 1 });
   });
 });

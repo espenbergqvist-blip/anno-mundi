@@ -11,6 +11,7 @@ import {
   type CameraKey,
   type MapClick,
   type MapCover,
+  type MapHover,
   type MapInput,
   type MapView,
   type Marker,
@@ -894,8 +895,14 @@ const savedYear = (): Promise<number | undefined> =>
     new Promise<undefined>((go) => setTimeout(go, 300)),
   ]);
 
-/** The square under the pointer, and the town whose houses stand there. */
-type HoverTile = { col: number; row: number; town?: { col: number; row: number } };
+/**
+ * The square an order with this click means, for the arrow as for the order itself. For agents and
+ * troops of a garrison: anywhere among a town's houses means the town. (Beside it a merchant would
+ * earn nothing, and troops would march out of their own town instead of forming up in it.)
+ */
+const intoTown = (c: MapClick): { col: number; row: number } => c.town ?? c;
+/** For a fleet: a town's name plate may lie over open water, so there it is the square under it. */
+const onWater = (c: MapClick): { col: number; row: number } => c.under ?? c;
 
 // ---- Speed pass 5: the page is drawn again as a whole only when it has to be. ----
 
@@ -1150,6 +1157,7 @@ export function App({
    */
   const forgetGame = useCallback(() => {
     stopCinematics();
+    viewRef.current?.forgetWalks?.();
     // (Towns with other owners than in the last game are no news.)
     prevOwners.current = null;
     prevBesieged.current = [];
@@ -1203,7 +1211,7 @@ export function App({
   );
 
   const clickRef = useRef<(c: MapClick) => void>(() => {});
-  const hoverRef = useRef<(tile: HoverTile | null) => void>(() => {});
+  const hoverRef = useRef<(tile: MapHover | null) => void>(() => {});
   const pictureUp = useRef(false);
   pictureUp.current = loading !== null;
   const flash = useCallback((msg: string) => {
@@ -1288,7 +1296,7 @@ export function App({
     const viewOpts = {
       map,
       onClick: (c: MapClick) => clickRef.current(c),
-      onHover: (tile: HoverTile | null) => hoverRef.current(tile),
+      onHover: (tile: MapHover | null) => hoverRef.current(tile),
       start,
       graphics: settings.graphics,
       stopped: () => cancelled,
@@ -2198,6 +2206,7 @@ export function App({
       };
       // Hot-seat: clear every panel so nothing of the previous player's view remains.
       if (r.handover) {
+        viewRef.current?.forgetWalks?.();
         setShowIdle(false);
         setSelected(null);
         setArmySel(null);
@@ -2482,23 +2491,23 @@ export function App({
       col: number,
       row: number,
     ) => {
-      if (plan.ownTown) flash(t('army.joinsGarrison', { town: plan.ownTown }));
+      const detail = await worker.armyDetail(armyId);
+      // (Where they got in at once there is no such army any more.)
+      if (plan.ownTown)
+        flash(t(detail ? 'army.joinsGarrison' : 'army.joinedGarrison', { town: plan.ownTown }));
       // Owner request: stopped by an enemy army's zone on the way? Say so: it can still attack.
       if (!plan.target) {
         const near = await worker.adjacentEnemies(armyId);
-        const detail = await worker.armyDetail(armyId);
         if (near.length && detail && detail.movement > 0)
           flash(t('army.intercepted', { owner: near[0]!.ownerName }));
         return;
       }
       // Arrived next to the target with movement left: offer the attack straight away.
+      if (!detail || detail.movement <= 0) return;
       const again = await worker.planRoute(armyId, col, row);
       if (again && again.blocked === null && again.adjacentNow && again.target) {
-        const detail = await worker.armyDetail(armyId);
-        if (detail && detail.movement > 0) {
-          const o = orderFor(armyId, again.target);
-          await openBattle(o.order, o.title);
-        }
+        const o = orderFor(armyId, again.target);
+        await openBattle(o.order, o.title);
       }
     },
     [worker, flash, orderFor, openBattle],
@@ -2825,19 +2834,14 @@ export function App({
     if (screen !== 'game') return;
     if (dialog || battle) return;
     if (c.button === 2) {
-      // (Anywhere among a town's houses means the town: beside it a merchant would earn nothing.)
-      if (agent?.mine && agentSel)
-        void moveAgent(agentSel, c.town?.col ?? c.col, c.town?.row ?? c.row);
+      const { col, row } = intoTown(c);
+      const sea = onWater(c);
+      if (agent?.mine && agentSel) void moveAgent(agentSel, col, row);
       else if (army?.isMine && armySel) void orderArmy(armySel, c.col, c.row);
-      // (A town's name plate may lie over open water: a fleet sails to the tile under the pointer.)
-      else if (fleet?.isMine && fleetSel)
-        void orderFleet(fleetSel, c.under?.col ?? c.col, c.under?.row ?? c.row);
+      else if (fleet?.isMine && fleetSel) void orderFleet(fleetSel, sea.col, sea.row);
       else if (selected && econ?.id === selected && econ.isMine && game?.playerFactionId) {
         const troops = troopsNow();
         if (troops) {
-          // (Anywhere among a town's houses means the town, as for agents: most of all their own,
-          // where they form up. Beside it they would have marched out.)
-          const { col, row } = c.town ?? c;
           sentTo.current = { col, row };
           void sendTroops(troops, col, row);
           return;
@@ -2846,7 +2850,6 @@ export function App({
         // nor does another click where they went: into a town near by nobody is seen going.)
         if (sending.current.has(selected) || performance.now() - sentAt.current < DOUBLE_CLICK_MS)
           return;
-        const { col, row } = c.town ?? c;
         if (sentTo.current?.col === col && sentTo.current.row === row) return;
         // (Nor one that was meant for highlighted troops who have gone.)
         if (goneFrom.current === selected) {
@@ -2908,7 +2911,7 @@ export function App({
     );
   }, [army, armySel, fleet, fleetSel, agent, agentSel, econ, selected, picks]);
   /** The square under the pointer, and whether a sea route to an earlier one is being worked out. */
-  const hoverTile = useRef<HoverTile | null>(null);
+  const hoverTile = useRef<MapHover | null>(null);
   const routeBusy = useRef(false);
   const hoverSeq = useRef(0);
   useEffect(() => {
@@ -2943,7 +2946,7 @@ export function App({
     if (tile && agentSel && agent?.mine) {
       if (routeBusy.current) return;
       routeBusy.current = true;
-      const to = tile.town ?? tile;
+      const to = intoTown(tile.click);
       void worker
         .planAgentRoute(agentSel, to.col, to.row)
         .then((plan) => {
@@ -2967,8 +2970,9 @@ export function App({
     if (tile && fleetSel && fleet?.isMine) {
       if (routeBusy.current) return;
       routeBusy.current = true;
+      const to = onWater(tile.click);
       void worker
-        .fleetOrder(fleetSel, tile.col, tile.row)
+        .fleetOrder(fleetSel, to.col, to.row)
         .then((o) => {
           if (seq !== hoverSeq.current) return;
           if (o.kind === 'none') showPlan();
@@ -2995,7 +2999,7 @@ export function App({
     }
     if (routeBusy.current) return;
     routeBusy.current = true;
-    const to = troops ? (tile.town ?? tile) : tile;
+    const to = troops ? intoTown(tile.click) : tile.click;
     void worker
       .planRoute(who, to.col, to.row)
       .then(async (first) => {

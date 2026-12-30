@@ -2409,6 +2409,7 @@
   "rally.marching": "It sets out for the rally point.",
   "rally.stayed": "It stays in the garrison: no free road to the rally point.",
   "army.joinsGarrison": "The troops will join the garrison of {town} when they get there.",
+  "army.joinedGarrison": "The troops have joined the garrison of {town}.",
   "top.pacing.18m": "1 turn per 18 months",
   "mp.title": "Multiplayer",
   "mp.titleHint": "Play with friends: online, or on this computer",

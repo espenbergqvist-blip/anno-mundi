@@ -96,7 +96,12 @@ test('highlighted troops march with a right-click, twenty at most, and board a f
   page,
 }) => {
   test.setTimeout(180_000);
-  const errors = await open(page, prepared());
+  let guard = '';
+  const save = prepared((s) => {
+    guard = Object.values(s.armies).find((a) => a.tile === home)!.id;
+    return s;
+  });
+  const errors = await open(page, save);
   const at = await town(page);
   await page.mouse.click(at.x, at.y);
   await expect(garrison(page)).toHaveCount(25);
@@ -112,6 +117,30 @@ test('highlighted troops march with a right-click, twenty at most, and board a f
   await expect(page.getByTestId('pick-hint')).toContainText('join the army there');
   await page.mouse.move(west.x, west.y, { steps: 3 });
   await expect.poll(() => arrow(page)).toBeGreaterThan(3);
+  // The arrow shows what the click will do. The flag of the army in the town is drawn beside it, and
+  // the name of a town below it: both mean the town.
+  const flag = (await page.evaluate(
+    (id) => (window as unknown as { __anno: Anno }).__anno.screenPositionOfArmy(id),
+    guard,
+  ))!;
+  expect(Math.max(at.x - flag.x, at.y - flag.y)).toBeGreaterThan(15); // (another square)
+  await page.mouse.move(flag.x, flag.y, { steps: 3 });
+  await expect.poll(() => arrow(page)).toBe(0);
+  const far = (await page.evaluate(() =>
+    (window as unknown as { __anno: Anno }).__anno.screenPositionOf('philippopolis'),
+  ))!;
+  await page.mouse.move(far.x, far.y, { steps: 3 });
+  await expect.poll(() => arrow(page)).toBeGreaterThan(3);
+  const steps = await arrow(page);
+  await page.mouse.move(far.x, far.y + 22, { steps: 3 });
+  await page.waitForTimeout(400);
+  expect(
+    await page
+      .locator('canvas')
+      .first()
+      .evaluate((c) => c.style.cursor),
+  ).toBe('pointer');
+  expect(await arrow(page)).toBe(steps);
   await page.getByTestId('garrison-0').click();
   await expect(highlighted(page)).toHaveCount(0);
 

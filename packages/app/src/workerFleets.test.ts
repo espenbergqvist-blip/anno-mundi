@@ -5,12 +5,15 @@ import {
   harbourTile,
   isHostile,
   isSea,
+  landOpen,
+  movementOf,
   newGame,
+  type ArmyState,
   type FleetState,
   type GameState,
 } from '@anno/sim';
 import { loadWorld } from '../../../tools/lib/world.ts';
-import { fleetDetail, fleetOrder } from './workerFleets.ts';
+import { boardPlan, fleetDetail, fleetOrder } from './workerFleets.ts';
 
 /**
  * Owner request (6 December 2026): towns on islands no bigger than a town (Lakeba, Tutuila, …) could
@@ -199,5 +202,59 @@ describe('the line to where a fleet can go', { timeout: 120_000 }, () => {
     expect(fleetDetail(world, s, 'fx', 'byzantium', cols)!.plan!.stepTurns).toEqual([2]);
     // A foreign fleet keeps its destination to itself.
     expect(fleetDetail(world, s, 'fx', 'bulgaria', cols)!.plan).toBeNull();
+  });
+});
+
+/** Review of 30 December 2026: an army sent aboard went to the nearest shore, also if it was closed. */
+describe('going aboard beside a closed coast', { timeout: 120_000 }, () => {
+  const { world, data } = loadWorld('world_1000');
+  const map = world.map!;
+  const sc = data.scenarios.find((s) => s.id === 'world_1000')!;
+  const base = newGame(world, {
+    scenarioId: sc.id,
+    seed: 1,
+    pacing: 2,
+    startYear: 1000,
+    winterSeverityBp: [2500, 5000, 1700, 800],
+    players: [{ id: 'p1', factionId: null }],
+    startingTreasury: sc.startingTreasury,
+  });
+
+  it('begins on a shore the realm may enter, if there is one', () => {
+    const ways = new Set<string>();
+    for (const town of ['starigard', 'senj', 'constantinople']) {
+      const home = world.settlementTile[town]!;
+      const me = base.settlements[town]!.owner;
+      const units = [{ unit: 'lw_levy', men: 100, exp: 0 }];
+      const army: ArmyState = {
+        id: 'a',
+        owner: me,
+        tile: home,
+        units,
+        movement: movementOf(world, units),
+        general: null,
+        captain: { command: 1 },
+        landed: false,
+      } as unknown as ArmyState;
+      for (let dr = -4; dr <= 4; dr++)
+        for (let dc = -4; dc <= 4; dc++) {
+          const tile = home + dr * map.cols + dc;
+          if (!isSea(world, tile)) continue;
+          const fleet: FleetState = {
+            id: 'f',
+            owner: me,
+            tile,
+            ships: [{ unit: 'lw_cog', men: 60 }],
+            movement: 100_000,
+            carrying: null,
+          };
+          const s = { ...base, armies: {}, fleets: { f: fleet } };
+          const plan = boardPlan(world, s, army, tile, me, map.cols)!;
+          ways.add(plan.kind === 'board' ? 'aboard' : plan.reason);
+          if (plan.kind !== 'board' || !plan.movePath.length) continue;
+          expect(landOpen(world, s, me, plan.movePath.at(-1)!)).toBe(true);
+        }
+    }
+    expect([...ways].sort()).toEqual(['aboard', 'noRoute']);
   });
 });

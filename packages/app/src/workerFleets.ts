@@ -386,7 +386,8 @@ export function boardPlan(
       goals.push(world.settlementTile[sid]!);
   let best: { cost: number; tiles: number[] } | null = null;
   for (const g of goals) {
-    if (occupied(g)) continue;
+    // (Nor from land that is closed to the realm: the army would stop at its border for good.)
+    if (occupied(g) || !landOpen(world, s, me, g)) continue;
     if (g === a.tile) return { kind: 'board', fleetId, movePath: [], shore: null };
     const p = findPath(world, s, me, a.tile, g);
     if (!p) continue;
