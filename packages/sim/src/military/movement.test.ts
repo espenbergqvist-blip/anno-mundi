@@ -344,6 +344,81 @@ describe('rivers, merging and garrisons', () => {
       expect(joined.events).toEqual([]);
     });
 
+    describe('troops that marched into a town this turn (owner request, 30 December 2026)', () => {
+      const near: World = { ...world, settlementTile: { ...world.settlementTile, bb: T(103) } };
+      const both = (armies: Partial<ArmyState>[] = []) => {
+        const s = town(armies);
+        const bb = { ...s.settlements['bb']!, owner: 'alpha', garrison: [] };
+        const settlements: GameState['settlements'] = { ...s.settlements, bb };
+        return { ...s, settlements };
+      };
+      const there = [T(101), T(102), T(103)];
+      const from = (id: string, path?: number[]): Command => ({
+        type: 'FormArmy',
+        factionId: 'alpha',
+        settlementId: id,
+        units: [0],
+        ...(path ? { path } : {}),
+      });
+
+      it('go on with what they had left, and with all of it next turn', () => {
+        const s = both();
+        const walked = applyCommands(near, s, [out([0], there)]).state;
+        const left = walked.armies[`army_${s.meta.nextArmyId}`]!.movement;
+        const inside = applyCommands(near, s, [out([0], there, true)]).state;
+        expect(inside.settlements['bb']!.garrison).toEqual([
+          { unit: 'lw_levy', men: 150, movement: left },
+        ]);
+        const id = `army_${inside.meta.nextArmyId}`;
+        expect(applyCommands(near, inside, [from('bb')]).state.armies[id]!.movement).toBe(left);
+        const next = processTurn(
+          near,
+          inside,
+          [{ type: 'EndTurn', playerId: 'p1' }],
+          inside.rng,
+        ).state;
+        expect(next.settlements['bb']!.garrison[0]).toEqual({ unit: 'lw_levy', men: 150 });
+        const again = applyCommands(near, next, [from('bb')]).state;
+        expect(again.armies[`army_${next.meta.nextArmyId}`]!.movement).toBe(
+          world.army.movementPoints[0],
+        );
+      });
+
+      it('stand ready with their order when nothing is left, or stay if an army is there', () => {
+        const tired = { unit: 'lw_levy', men: 150, movement: 0 };
+        const s = both();
+        s.settlements['aa'] = { ...s.settlements['aa']!, garrison: [tired] };
+        const r = applyCommands(near, s, [from('aa', there)]).state;
+        expect(r.armies[`army_${s.meta.nextArmyId}`]).toMatchObject({
+          tile: T(100),
+          movement: 0,
+          plan: there,
+        });
+        const taken = both([{ id: 'home', tile: T(100) }]);
+        taken.settlements['aa'] = { ...taken.settlements['aa']!, garrison: [tired] };
+        expect(applyCommands(near, taken, [from('aa', there)]).events[0]).toMatchObject({
+          reason: 'these troops have marched this turn: they can go on next turn',
+        });
+        // Joined by them, the army there is as tired as they are.
+        const joined = applyCommands(near, taken, [from('aa')]).state;
+        expect(joined.armies['home']!.movement).toBe(0);
+      });
+
+      it('an army that has not marched yet goes in and out with all its movement', () => {
+        const s = both([{ id: 'home', tile: T(100) }]);
+        const r = applyCommands(near, s, [
+          { type: 'GarrisonArmy', factionId: 'alpha', armyId: 'home' },
+        ]).state;
+        expect(r.settlements['aa']!.garrison.every((g) => g.movement === undefined)).toBe(true);
+      });
+    });
+
+    it('an army is never in its own way, and never takes two squares at once', () => {
+      const s = town([{ id: 'x', tile: T(102), plan: [T(102)] }]);
+      expect(moveArmy(world, s, 'x', [T(102)]).state.armies['x']).toMatchObject({ tile: T(102) });
+      expect(moveArmy(world, s, 'x', [T(104)]).state.armies['x']!.tile).toBe(T(102));
+    });
+
     it('joins the army at the end of its way', () => {
       const s = town([{ id: 'field', tile: T(102) }]);
       const r = applyCommands(world, s, [out([0], [T(101), T(102)])]);
@@ -393,7 +468,7 @@ describe('rivers, merging and garrisons', () => {
       const region = world.map!.region.slice();
       region[T(101)] = world.map!.regionSettlement.indexOf('dd');
       const shut: World = { ...world, map: { ...world.map!, region } };
-      // Troops so slow that one step is more than a turn. They may take it, but not to join an army.
+      // Troops so slow that one step is more than a turn. They may take it, also to join an army.
       const points = world.army.movementPoints.map(() => 100);
       const slow: World = { ...world, army: { ...world.army, movementPoints: points } };
       const near = town([{ id: 'near', tile: T(101) }]);
@@ -407,7 +482,7 @@ describe('rivers, merging and garrisons', () => {
           'the army there has no room for them: an army holds at most 20 units',
         ],
         [town(), out([0], [T(101)]), 'the land there is closed to your troops', shut],
-        [near, out([0], [T(101)]), 'the way to that army is too hard for these troops', slow],
+        [near, out([0], [T(101)]), null, slow],
         [town(), out([0], [T(100, SETTLEMENT_ROW + 1)]), null],
         [town(), out([0], [T(103)]), 'the path is not continuous'],
         [town(), out([0], [T(101)], true), 'only an own town can take the army into its garrison'],

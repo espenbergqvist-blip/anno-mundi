@@ -253,7 +253,15 @@ export const GameStateSchema = z
               })
               .strict(),
           ),
-          garrison: z.array(z.object({ unit: z.string(), men: z.number().int().min(0) }).strict()),
+          garrison: z.array(
+            z
+              .object({
+                unit: z.string(),
+                men: z.number().int().min(0),
+                movement: z.number().int().min(0).optional(),
+              })
+              .strict(),
+          ),
           religion: z.record(z.string(), z.number().int().min(0)),
           order: z.number().int().min(0).max(20000),
           rioting: z.boolean(),
@@ -1220,6 +1228,15 @@ export const MIGRATIONS: Readonly<
       ? (refreshMonuments(world, bare as unknown as GameState) as unknown as Json)
       : bare;
     return { ...save, saveVersion: 30, state: migrated };
+  },
+  /**
+   * v30 → v31 (30 December 2026): troops of a garrison remember what movement they have left when
+   * they marched there this turn. In older games nobody has marched: nothing changes.
+   */
+  30: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    return { ...save, saveVersion: 31, state: { ...state, meta: { ...meta, saveVersion: 31 } } };
   },
   16: (save) => {
     const state = save['state'] as Json;

@@ -1448,8 +1448,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     canvas.setPointerCapture(e.pointerId);
     canvas.focus();
   };
-  const onMove = (e: PointerEvent) => {
-    const p = local(e);
+  function pointerAt(p: { x: number; y: number }): void {
     if (dragging) {
       dragMoved += Math.abs(p.x - last.x) + Math.abs(p.y - last.y);
       cam = panBy(cam, p.x - last.x, p.y - last.y, world);
@@ -1460,16 +1459,25 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       const click = clickAt(p.x, p.y, 2);
       canvas.style.cursor = click && click.kind !== 'tile' ? 'pointer' : 'grab';
       if (opts.onHover) {
-        const k = t && click ? `${t.col},${t.row},${click.kind},${click.id}` : '';
+        const hover = t && click ? { ...t, click } : null;
+        const k = hover ? JSON.stringify(hover) : '';
         if (k !== hoverKey) {
           hoverKey = k;
-          opts.onHover(t && click ? { ...t, click } : null);
+          opts.onHover(hover);
         }
       }
     }
+  }
+  const onMove = (e: PointerEvent) => {
+    const p = local(e);
+    resting = p;
+    pointerAt(p);
   };
   let hoverKey = '';
+  /** Where the pointer is on the map: the map may move, or armies come, under it while it rests. */
+  let resting: { x: number; y: number } | null = null;
   const onLeave = () => {
+    resting = null;
     if (hoverKey !== '' && opts.onHover) opts.onHover(null);
     hoverKey = '';
   };
@@ -1625,7 +1633,9 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     if (cameraMoved) redo('minimap');
     if (due.size) {
       wake();
+      const under = cameraMoved || due.has('armies') || due.has('agents');
       frame();
+      if (under && resting && !dragging) pointerAt(resting);
       cameraMoved = false;
       warmPending = true;
       stillSince = now;

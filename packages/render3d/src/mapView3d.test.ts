@@ -603,6 +603,18 @@ describe('the pointer over the 3D map', () => {
     expect([...kinds].sort()).toEqual(['agent', 'army', 'settlement', 'tile', 'tile among houses']);
     // (The army in the town stands beside it: a click on it means the town's square.)
     expect(apart).toBeGreaterThan(5);
+    // The pointer rests on an army, and the army goes: a click there means the ground from now on.
+    let over: { clientX: number; clientY: number } | null = null;
+    for (let clientX = 300; clientX < 1000 && !over; clientX += 11)
+      for (let clientY = 150; clientY < 650 && !over; clientY += 11) {
+        canvas.fire('pointermove', { clientX, clientY, pointerId: 1, pointerType: 'mouse' });
+        page.refresh();
+        if ((hover as MapHover | null)?.click.id === 'b') over = { clientX, clientY };
+      }
+    expect(over).not.toBeNull();
+    map.setArmies([army]);
+    page.refresh();
+    expect((hover as MapHover | null)?.click.id).not.toBe('b');
     map.destroy();
   });
 });

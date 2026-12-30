@@ -22,6 +22,11 @@ export interface QueuedUnit {
 export interface GarrisonUnit {
   unit: string;
   men: number;
+  /**
+   * Movement left this turn, of troops that marched here this turn (owner request, 30 December
+   * 2026: from town to town they used to cross a realm in one turn). Not set: all of their own.
+   */
+  movement?: number;
 }
 
 /** Phase 19: a town's monument. Absent: nothing stands and nothing is begun. */

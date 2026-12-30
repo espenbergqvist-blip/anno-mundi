@@ -648,7 +648,11 @@ async function buildMapView3D(
     spot.set(wrapX(x), 0, z).project(camera);
     return Math.abs(spot.x) < 1.2 && Math.abs(spot.y) < 1.2 && spot.z < 1;
   }
+  let pendingHover: { x: number; y: number } | null = null;
+  /** Where the pointer is: the map may move, or armies come, under it while it rests. */
+  let resting: { x: number; y: number } | null = null;
   function updateCamera(): void {
+    pendingHover ??= resting;
     cam.tz = Math.min(rows - 2, Math.max(2, cam.tz));
     cam.tx = ((cam.tx % cols) + cols) % cols;
     const p = pitch();
@@ -944,7 +948,7 @@ async function buildMapView3D(
         }
       }
     }
-    pendingHover = { x, y };
+    pendingHover = resting = { x, y };
   });
   listen('pointerup', (e) => {
     const r = canvas.getBoundingClientRect();
@@ -959,7 +963,7 @@ async function buildMapView3D(
     else if (e.button === 0) opts.onSelect?.(hit.kind === 'settlement' ? hit.id : null);
   });
   listen('pointerleave', () => {
-    pendingHover = null;
+    pendingHover = resting = null;
     // (Coming back to the same square counts as a new one.)
     lastHoverKey = '';
     opts.onHover?.(null);
@@ -1021,7 +1025,6 @@ async function buildMapView3D(
   window.addEventListener('blur', onBlur);
   for (const hand of ['pointerdown', 'pointermove', 'pointerup', 'wheel'] as const)
     listen(hand, () => rhythm.touch(), { passive: true });
-  let pendingHover: { x: number; y: number } | null = null;
   let lastHoverKey = '';
 
   // ---- chunk detail management ----
@@ -2115,6 +2118,7 @@ async function buildMapView3D(
       dirty = true;
     },
     setArmies(list) {
+      pendingHover ??= resting;
       armies = [...list];
       const now = performance.now() / 1000;
       const keep = new Set(list.map((a) => a.id));

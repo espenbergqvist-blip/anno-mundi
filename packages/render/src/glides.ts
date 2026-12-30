@@ -62,8 +62,9 @@ export class Glides {
     const g = this.on(id, now) ? this.under.get(id)! : null;
     if (g?.key === key) return;
     const end = g?.way.at(-1);
-    const f = g && end?.col === from.col && end.row === from.row ? this.gone(g, now) : 0;
-    const left = f ? g!.way.slice(Math.floor(f), -1) : [];
+    const goesOn = g !== null && end?.col === from.col && end.row === from.row;
+    const f = goesOn ? this.gone(g, now) : 0;
+    const left = goesOn ? g.way.slice(Math.floor(f), -1) : [];
     const way = [...left, ...trail.map((p) => ({ col: p.col, row: p.row }))];
     const steps = way.length - 1;
     const ms = Math.min(2500, Math.max(600, steps * 250));
