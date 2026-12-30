@@ -48,12 +48,16 @@ import {
 import { namesThatFit, type NameWish } from './names.ts';
 import { packTint, paintTint, TintPieces } from './tint.ts';
 import { surplus } from './pieces.ts';
+import { defaultCameraKey, HeldKeys, type CameraKey } from './cameraKeys.ts';
+import { pacer } from './pause.ts';
 import { sameBytes, sameData, sameUnknown } from './same.ts';
+import { Settling } from './settling.ts';
 import type {
   AgentMarker,
   ArmyMarker,
   FrameStats,
   MapClick,
+  MapCover,
   MapInput,
   Marker,
   PathPreview,
@@ -81,47 +85,16 @@ export interface MapViewOptions {
    */
   cameraKey?: ((e: KeyboardEvent) => CameraKey | null) | undefined;
   /**
-   * The graphics level to begin with (2D map, speed pass 5): edges are smoothed or not from the
-   * start on, the rest follows `setGraphics`. Without it, as 'high'.
+   * The graphics level to begin with; the rest follows `setGraphics`. (Speed pass 5: at Low the 3D
+   * map's canvas smooths by itself and the 2D map's does not. Without it 'auto' in 3D, 'high' in 2D.)
    */
   graphics?: GraphicsLevel | undefined;
-}
-
-/** Camera actions the map views handle themselves. Turning and tilting are 3D-only. */
-export type CameraKey =
-  | 'panUp'
-  | 'panDown'
-  | 'panLeft'
-  | 'panRight'
-  | 'zoomIn'
-  | 'zoomOut'
-  | 'rotateLeft'
-  | 'rotateRight'
-  | 'tiltUp'
-  | 'tiltDown';
-
-const DEFAULT_CAMERA_KEYS: Readonly<Record<string, CameraKey>> = {
-  w: 'panUp',
-  arrowup: 'panUp',
-  s: 'panDown',
-  arrowdown: 'panDown',
-  a: 'panLeft',
-  arrowleft: 'panLeft',
-  d: 'panRight',
-  arrowright: 'panRight',
-  '+': 'zoomIn',
-  '=': 'zoomIn',
-  '-': 'zoomOut',
-  _: 'zoomOut',
-  '[': 'rotateLeft',
-  ']': 'rotateRight',
-  pageup: 'tiltUp',
-  pagedown: 'tiltDown',
-};
-
-/** The camera keys used when no key map is given. */
-export function defaultCameraKey(e: KeyboardEvent): CameraKey | null {
-  return DEFAULT_CAMERA_KEYS[e.key.toLowerCase()] ?? null;
+  /**
+   * Speed pass 5: the map is built in steps, with pauses in which the page paints and answers
+   * clicks. Asked after each pause: true when the map is no longer wanted; building it ends there,
+   * with an error, and nothing of it is left in the page.
+   */
+  stopped?: (() => boolean) | undefined;
 }
 
 export interface MapView {
@@ -163,6 +136,12 @@ export interface MapView {
    */
   setCinematic?(mode: 'title' | 'tour' | null): void;
   flying?(): boolean;
+  /**
+   * Speed pass 5: settles once the map has drawn a picture in which nothing is missing any more, or
+   * after a few seconds at most. `covered`: a loading picture hides the map meanwhile, so it is
+   * built in bigger pieces than while the player looks on, and changes at once (snow, seasons).
+   */
+  settled(covered: boolean): Promise<void>;
   attachMinimap(canvas: HTMLCanvasElement | null): void;
   /** Shows snow for the given levels, cross-fading from the previous ones. */
   setSnow(levels: SnowLevels): void;
@@ -196,6 +175,12 @@ export interface MapView {
   setScrollSpeed(pct: number): void;
   /** The graphics level (graphics pass); on the 2D map only 'low' differs (speed pass 5). */
   setGraphics?(level: 'auto' | 'high' | 'medium' | 'low'): void;
+  /**
+   * Speed pass 5 (3D map): what now lies over the map, so that it draws fewer pictures behind a
+   * window and none under something that hides it. Panels that leave the map free to use do not
+   * count. (The 2D map rests by itself.)
+   */
+  setCovered?(by: MapCover): void;
   /** Phase 10b: trade routes (3D map only; the 2D map ignores them). */
   setTradeRoutes?(routes: readonly TradeRouteView[] | null): void;
   /** 3D map (Phase 10c): owner colour per region, for realm borders drawn at all times. */
@@ -219,6 +204,8 @@ export interface MapView {
 }
 
 const MAX_NEW_TEXTURES_PER_FRAME = 1;
+/** The same behind a loading picture, where nobody sees the map stand still (speed pass 5). */
+const COVERED_TEXTURES_PER_FRAME = 8;
 /**
  * Texture cache caps per level (about 50 MB of mid and 64 MB of near textures). A screen that needs
  * more has them all.
@@ -388,9 +375,22 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   // The far level is cheap: build it all up front so there is never a blank chunk.
   const chunkCols = Math.ceil(map.cols / CHUNK);
   const chunkRows = Math.ceil(map.rows / CHUNK);
-  for (let cy = 0; cy < chunkRows; cy++) {
-    for (let wx = 0; wx < chunkCols; wx++) create(wx, cy, 'far');
+  // (Speed pass 5: with pauses, so that the title is painted and can be used meanwhile.)
+  const { breathe } = pacer(opts.stopped);
+  try {
+    for (let cy = 0; cy < chunkRows; cy++)
+      for (let wx = 0; wx < chunkCols; wx++) {
+        create(wx, cy, 'far');
+        await breathe();
+      }
+  } catch (e) {
+    chart.destroy();
+    app.destroy(true, { children: true });
+    // (Pixi keeps a list of all pictures made from a canvas: they would stay as long as the page.)
+    for (const t of textures.values()) t.destroy(true);
+    throw e;
   }
+  const settling = new Settling();
 
   /** How far a piece is from the middle of the view, in pieces. */
   function distance(wx: number, cy: number): number {
@@ -492,7 +492,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
 
   function layoutTiles(): void {
     const lod = lodFor(cam.ppt);
-    let budget = MAX_NEW_TEXTURES_PER_FRAME;
+    let budget = settling.covered ? COVERED_TEXTURES_PER_FRAME : MAX_NEW_TEXTURES_PER_FRAME;
     inUse.clear();
     // (Speed pass 5: all that the area needs is protected before a new piece pushes an old one out.
     // On a screen that needs more pieces than are kept, each new one pushed out the next, for good.)
@@ -1545,7 +1545,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     cam = zoomAt(cam, Math.exp(-e.deltaY * 0.0015), p.x, p.y, world);
     cameraMoved = true;
   };
-  const keys = new Set<string>();
+  const keys = new HeldKeys();
   const typing = () => {
     const el = document.activeElement;
     return (
@@ -1559,7 +1559,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     if (typing() || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = cameraKey(e);
     if (k === 'panUp' || k === 'panDown' || k === 'panLeft' || k === 'panRight') {
-      keys.add(k);
+      keys.down(e, k);
       e.preventDefault();
     } else if (k === 'zoomIn') {
       cam = zoomAt(cam, 1.25, cam.screenW / 2, cam.screenH / 2, world);
@@ -1569,10 +1569,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       cameraMoved = true;
     }
   };
-  const onKeyUp = (e: KeyboardEvent) => {
-    const k = cameraKey(e);
-    if (k) keys.delete(k);
-  };
+  const onKeyUp = (e: KeyboardEvent) => keys.up(e);
   const onBlur = () => keys.clear();
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
@@ -1670,6 +1667,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     if (now < drawUntil || now - lastDraw >= DRAW_STILL_MS) {
       lastDraw = now;
       app.render();
+      settling.drawn(!due.has('ground') && !due.has('tint'));
     }
   });
 
@@ -1843,6 +1841,12 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       cam = clampCamera({ ...cam, cx: s.col + 0.5, cy: s.row + 0.5, ppt: s.ppt }, world);
       cameraMoved = true;
     },
+    settled(covered) {
+      if (covered && snowFadeStart >= 0)
+        snowFadeStart = Math.max(0, performance.now() - SNOW_FADE_MS);
+      wake();
+      return settling.wait(covered);
+    },
     attachMinimap(c) {
       if (c === minimap) return;
       if (minimap) {
@@ -1920,6 +1924,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
+      // (The small map stays on the page, and would hold on to this one for good.)
+      view.attachMinimap(null);
       if (warming) window.cancelIdleCallback(warming);
       chart.destroy();
       app.destroy(true, { children: true });

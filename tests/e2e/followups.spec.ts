@@ -42,6 +42,7 @@ test('idle settlements list and the Elsewhere filter', async ({ page }) => {
     'idle-army-',
     '',
   );
+  await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
   await armyItems.first().click();
   await expect(page.getByTestId('army-panel')).toBeVisible();
   // The map goes to the army at once, but its place on the screen follows with the next picture drawn:

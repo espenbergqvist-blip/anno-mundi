@@ -5,7 +5,11 @@
  */
 import * as THREE from 'three';
 import { lin, SURFACE, type RGB } from './geometry.ts';
+import { unseen } from './plainer.ts';
 
+const TAU = Math.PI * 2;
+/** The smallest patch drawn in a town seen from far away, in square town units (see plainer.ts). */
+const LEAST_PATCH = 1.2e-5;
 export type P3 = readonly [number, number, number];
 type Ink = readonly [number, number, number, number];
 
@@ -32,6 +36,10 @@ export class Pen {
   private n = 0;
   /** Low graphics: the smallest things (back windows, battlements, fences) are left out. */
   plain = false;
+  /** Speed pass 5: a town seen from far away, of simpler shapes (see plainer.ts). */
+  far = false;
+  /** Draws nothing (the finest things of a town seen from far away). */
+  mute = false;
   /** Where the finest things go when set apart, so they can be left undrawn from far away. */
   apart: Pen | null = null;
   /** The pen for the finest things (this one, unless they are set apart). */
@@ -89,6 +97,7 @@ export class Pen {
 
   /** A triangle, its corners anticlockwise as seen from outside; `k` lightens or darkens it. */
   tri(a: P3, b: P3, c: P3, color: RGB, k = 1): void {
+    if (this.mute) return;
     const ux = b[0] - a[0];
     const uy = b[1] - a[1];
     const uz = b[2] - a[2];
@@ -131,16 +140,33 @@ export class Pen {
     this.tri(a, c, d, color, k);
   }
 
-  /** A box standing on y (no underside), turned by `rot` about the vertical. */
-  box(at: P3, w: number, h: number, d: number, rot: number, c: RGB, top: RGB = c, k = 1): void {
+  /** A box standing on y (no underside; no top either, if it is null), turned by `rot`. */
+  box(
+    at: P3,
+    w: number,
+    h: number,
+    d: number,
+    rot: number,
+    c: RGB,
+    top: RGB | null = c,
+    k = 1,
+  ): void {
     const p = place(at, rot);
-    const x = w / 2;
-    const z = d / 2;
+    let x = w / 2;
+    let z = d / 2;
+    if (this.far && unseen(w, h, d)) {
+      // Of a chimney only a patch, about as large as what is seen of its top and sides together.
+      const wider = Math.sqrt(1 + (0.2 * (w + d) * h) / (w * d));
+      if (!top || w * d * wider * wider < LEAST_PATCH) return;
+      x *= wider;
+      z *= wider;
+      return this.quad(p(-x, h, z), p(x, h, z), p(x, h, -z), p(-x, h, -z), top, k);
+    }
     this.quad(p(-x, 0, z), p(x, 0, z), p(x, h, z), p(-x, h, z), c, k);
     this.quad(p(x, 0, -z), p(-x, 0, -z), p(-x, h, -z), p(x, h, -z), c, k);
     this.quad(p(x, 0, z), p(x, 0, -z), p(x, h, -z), p(x, h, z), c, k);
     this.quad(p(-x, 0, -z), p(-x, 0, z), p(-x, h, z), p(-x, h, -z), c, k);
-    this.quad(p(-x, h, z), p(x, h, z), p(x, h, -z), p(-x, h, -z), top, k);
+    if (top) this.quad(p(-x, h, z), p(x, h, z), p(x, h, -z), p(-x, h, -z), top, k);
   }
 
   /** A ridge roof over w × d (ridge along the length w), its eaves reaching out by `over`. */
@@ -185,6 +211,18 @@ export class Pen {
     for (const s of [1, -1] as const) {
       const l = -x * s;
       const r = x * s;
+      if (this.far) {
+        // One slope for the two (it takes as much light as they do together), the dark ridge in it.
+        this.quad(
+          p(l, -0.0015 + lift, z * s),
+          p(r, -0.0015 + lift, z * s),
+          p(r * 0.94, h, 0),
+          p(l * 0.94, h, 0),
+          roof,
+          0.985,
+        );
+        continue;
+      }
       this.quad(
         p(l, -0.0015 + lift, z * s),
         p(r, -0.0015 + lift, z * s),
@@ -203,6 +241,7 @@ export class Pen {
     const g = w / 2;
     this.tri(p(g, 0, d / 2), p(g, 0, -d / 2), p(g, h * 0.9, 0), wall);
     this.tri(p(-g, 0, -d / 2), p(-g, 0, d / 2), p(-g, h * 0.9, 0), wall);
+    if (this.far) return;
     const top = p(0, h, 0);
     this.box([top[0], top[1] - 0.0008, top[2]], w * 1.02, 0.0022, 0.0022, rot, roof, roof, 0.6);
   }
@@ -222,6 +261,16 @@ export class Pen {
   /** A round wall (radii at foot and top), and optionally a flat top. */
   drum(at: P3, r0: number, r1: number, h: number, seg: number, c: RGB, top?: RGB, k = 1): void {
     const [x, y, z] = at;
+    if (this.far) {
+      const wide = 2 * Math.max(r0, r1);
+      if (unseen(wide, h, wide)) return;
+      // Half the sides, and as large as before when seen from above.
+      const n = Math.max(4, 2 * Math.ceil(seg / 4));
+      const wider = Math.sqrt((seg * Math.sin(TAU / seg)) / (n * Math.sin(TAU / n)));
+      r0 *= wider;
+      r1 *= wider;
+      seg = n;
+    }
     for (let i = 0; i < seg; i++) {
       const a = (i / seg) * Math.PI * 2;
       const b = ((i + 1) / seg) * Math.PI * 2;
@@ -238,9 +287,21 @@ export class Pen {
     }
   }
 
+  /**
+   * A tree or palm seen from far away: a leafy roof. Its underside is not seen, but it throws the
+   * shadow (the sun's picture is drawn of the faces turned away from it).
+   */
+  crown(at: P3, r: number, h: number, c: RGB, k = 1): void {
+    this.drum(at, r, 0, h, 4, c, undefined, k);
+    const [x, y, z] = at;
+    const s = r * 0.886;
+    this.quad([x - s, y, z - s], [x + s, y, z - s], [x + s, y, z + s], [x - s, y, z + s], c, k);
+  }
+
   /** A small bushy tree. */
   tree(at: P3, r: number, h: number, c: RGB, trunk: RGB, k = 1): void {
     const [x, y, z] = at;
+    if (this.far) return this.crown([x, y + h * 0.55, z], r, h * 0.47, c, k * 1.05);
     this.drum([x, y, z], r * 0.14, r * 0.1, h * 0.5, 4, trunk);
     this.drum([x, y + h * 0.32, z], r * 0.55, r, h * 0.26, 6, c, undefined, k * 0.8);
     this.drum([x, y + h * 0.58, z], r, r * 0.62, h * 0.26, 6, c, undefined, k);

@@ -4,7 +4,10 @@ import { expect, test } from '@playwright/test';
 test('rolling autosaves, and recovery from a damaged save', async ({ page }) => {
   test.setTimeout(240_000);
   const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('pageerror', (e) => {
+    // (To Safari's engine a sound still on its way when the page is left is an error.)
+    if (!/\/audio\/.* due to access control checks/.test(e.message)) errors.push(e.message);
+  });
   await page.goto('/?scenario=regional_slice&notitle=1');
   await expect(page.getByTestId('date')).toContainText('1000 CE', { timeout: 30_000 });
   await page.waitForFunction(() => Boolean(window.__anno));

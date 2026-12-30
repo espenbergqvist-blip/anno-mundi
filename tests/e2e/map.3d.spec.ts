@@ -6,8 +6,10 @@ type Hooks = {
   screenPositionOfArmy(id: string): { x: number; y: number } | null;
   screenPositionOfTile(col: number, row: number): { x: number; y: number };
   view: {
-    getCamera(): { ppt: number };
+    getCamera(): { cx: number; ppt: number };
     centerOn(c: number, r: number, ppt?: number): void;
+    flyTo(stops: object[], opts: object): void;
+    flying(): boolean;
     debugMarches(): number;
     debugAgents(): { id: string; x: number; z: number; walking: boolean }[];
   };
@@ -137,6 +139,19 @@ test('the 3D map: political view, trade routes, cinematics, graphics levels, the
   test.setTimeout(600_000);
   const errors = await start(page);
 
+  // A key that is let go while another window is in front does not leave the map running.
+  const cx = () =>
+    page.evaluate(() => (window as unknown as { __anno: Hooks }).__anno.view.getCamera().cx);
+  const before = await cx();
+  await page.keyboard.down('d');
+  await expect.poll(cx).toBeGreaterThan(before);
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await page.waitForTimeout(500);
+  const stopped = await cx();
+  await page.waitForTimeout(700);
+  expect(await cx()).toBe(stopped);
+  await page.keyboard.up('d');
+
   // The political view and back.
   await page.evaluate(() =>
     (window as unknown as { __anno: Hooks }).__anno.view.centerOn(830, 123, 40),
@@ -213,4 +228,121 @@ test('the 3D map: political view, trade routes, cinematics, graphics levels, the
   await page.getByTestId('settings-done').click();
   await expect.poll(() => anno(page)).toBe(true);
   expect(errors).toEqual([]);
+});
+
+test.describe('in a tab that plays on while a new version takes the place of its own', () => {
+  test.use({ viewport: { width: 1280, height: 720 } });
+
+  /** Speed pass 5: the next 3D map had no towns, and the last one kept its memory for good. */
+  test('the 3D map comes back with its towns, and nothing is left of the one before', async ({
+    page,
+  }) => {
+    test.setTimeout(600_000);
+    // Every place on the graphics chip that the page is given, as long as it is held.
+    type Places = { places: WeakRef<WebGL2RenderingContext>[] };
+    await page.addInitScript(() => {
+      // (There the worker that stores the game has let go of this version's files; here there is none.)
+      delete (Navigator.prototype as { serviceWorker?: unknown }).serviceWorker;
+      const w = window as unknown as Places;
+      w.places = [];
+      const get = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'getContext')!
+        .value as (this: HTMLCanvasElement, ...a: unknown[]) => unknown;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...a: unknown[]) {
+        const had = w.places.length && w.places.some((p) => p.deref()?.canvas === this);
+        const c = get.apply(this, a);
+        if (c && a[0] === 'webgl2' && !had) w.places.push(new WeakRef(c as WebGL2RenderingContext));
+        return c;
+      } as typeof HTMLCanvasElement.prototype.getContext;
+    });
+    const errors = await start(page);
+    /** The towns round Constantinople on the 3D map (the 2D map cannot be asked). */
+    const towns = () =>
+      page.evaluate(() => {
+        const { view } = (window as unknown as { __anno: Hooks }).__anno;
+        view.centerOn(830, 123, 40);
+        const n = 'debugTowns' in view ? (view.debugTowns as () => Record<string, number>)() : {};
+        return { waiting: n['waiting'] ?? -1, some: (n['standing'] ?? 0) > 0 };
+      });
+    const all = { waiting: 0, some: true };
+    await expect.poll(towns, { timeout: 120_000 }).toEqual(all);
+    await page.route('**/assets/townWorker-*', (r) => r.fulfill({ status: 404 }));
+    for (const [kind, wanted] of [
+      ['2d', { waiting: -1, some: false }],
+      ['3d', all],
+    ] as const) {
+      await page.getByTestId('settings-button').click();
+      await page.getByTestId('set-map').selectOption(kind);
+      await page.getByTestId('settings-done').click();
+      await expect.poll(towns, { timeout: 120_000 }).toEqual(wanted);
+    }
+    const cdp = await page.context().newCDPSession(page);
+    const places = async () => {
+      await cdp.send('HeapProfiler.collectGarbage');
+      return await page.evaluate(() =>
+        (window as unknown as Places).places
+          .map((p) => p.deref())
+          .filter((c) => c && !c.isContextLost())
+          .map((c) => (c!.canvas as HTMLCanvasElement).isConnected),
+      );
+    };
+    await expect.poll(places, { timeout: 30_000 }).toEqual([true]);
+    expect(errors).toEqual([]);
+  });
+});
+
+/** Speed pass 5: the camera when a game opens from the title. */
+test('the 3D map: a game opens at its capital, near and at rest, whatever flight was on', async ({
+  page,
+}) => {
+  test.setTimeout(400_000);
+  await page.goto('/?scenario=regional_slice');
+  await expect.poll(() => anno(page), { timeout: 60_000 }).toBe(true);
+  const camera = () =>
+    page.evaluate(() => {
+      const { view } = (window as unknown as { __anno: Hooks }).__anno;
+      return { ppt: Math.round(view.getCamera().ppt * 10) / 10, flying: view.flying() };
+    });
+  expect((await camera()).flying).toBe(true);
+  await page.getByTestId('title-new').click();
+  await page.getByTestId('chooser-tour').uncheck();
+  // The game is begun while the camera is still on its way to the realm just chosen, high up.
+  await page.evaluate(() => {
+    const go = () => {
+      const begin = document.querySelector<HTMLButtonElement>('[data-testid="chooser-start"]');
+      if (begin && !begin.disabled) begin.click();
+      else requestAnimationFrame(go);
+    };
+    document.querySelector<HTMLButtonElement>('[data-testid="realm-cordoba"]')!.click();
+    go();
+  });
+  await expect(page.getByTestId('faction')).toContainText('Córdoba', { timeout: 60_000 });
+  await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 60_000 });
+  expect(await camera()).toEqual({ ppt: 8, flying: false });
+
+  // A save loaded from the title ends the title's flight, even one that begins in that very moment
+  // (as it once could, when the map was ready just as the save came).
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.locator('#slot-name').fill('Kept');
+  await page.getByTestId('save-confirm').click();
+  await expect(page.getByTestId('status')).toContainText('Saved');
+  await page.goto('/?scenario=regional_slice');
+  await expect.poll(() => anno(page), { timeout: 60_000 }).toBe(true);
+  await page.evaluate(() => {
+    const { view } = (window as unknown as { __anno: Hooks }).__anno;
+    const centerOn = view.centerOn;
+    view.centerOn = (...at) => {
+      centerOn(...at);
+      view.centerOn = centerOn;
+      const round = [
+        { col: 100, row: 100, ppt: 7 },
+        { col: 900, row: 120, ppt: 7 },
+      ];
+      view.flyTo(round, { sec: 16, loop: true, locked: true });
+    };
+  });
+  await page.getByTestId('title-load').click();
+  await page.getByTestId('load-Kept').click();
+  await expect(page.getByTestId('faction')).toContainText('Córdoba', { timeout: 60_000 });
+  await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 60_000 });
+  await expect.poll(camera).toEqual({ ppt: 10, flying: false });
 });

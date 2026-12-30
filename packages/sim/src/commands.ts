@@ -33,6 +33,7 @@ import {
   validateArmyCommand,
   type ArmyCommand,
 } from './military/armyCommands.ts';
+import { PATH_MAX } from './military/movement.ts';
 import {
   COMBAT_COMMAND_SCHEMAS,
   validateCombatCommand,
@@ -71,8 +72,8 @@ import {
   type PostCommand,
 } from './characters/posts.ts';
 import type { GameState } from './state.ts';
-import { replacedOne, sameKeysAs } from './util/sortedIds.ts';
-import { replacedInPlace } from './indexes.ts';
+import { sameKeysAs } from './util/sortedIds.ts';
+import { withEntry } from './indexes.ts';
 import {
   type FaithRuling,
   FaithRulingSchema,
@@ -165,6 +166,30 @@ export const CommandSchema = z.discriminatedUnion('type', [
   WorkOnMonumentSchema,
 ]);
 export type Command = z.infer<typeof CommandSchema>;
+
+/**
+ * Speed pass 5: may an order that one of the computer's own planners has just made go without the
+ * form check (`CommandSchema`, which goes through every square of a way)? Only the orders they give
+ * by the hundred, whose parts are ids they looked up, words the compiler has checked and squares
+ * the route search found; all the form check could object to is the length of the way. Every other
+ * order (a deal with its sums, say) is checked like a player's, and so are these while the
+ * remembered answers are being checked (`setVerifyCaches`; see `applyCommandsStep`).
+ */
+export function plainForm(cmd: Command): boolean {
+  switch (cmd.type) {
+    case 'QueueBuilding':
+    case 'RecruitUnit':
+    case 'RecruitAgent':
+    case 'AssignGovernor':
+    case 'AttackSettlement':
+      return true;
+    case 'MoveArmy':
+    case 'MoveAgent':
+      return cmd.path.length > 0 && cmd.path.length <= PATH_MAX;
+    default:
+      return false;
+  }
+}
 
 /** Recruitment cost: joiners of an active Sanctioned War pay less (brief §5.11). */
 export function recruitCost(
@@ -380,7 +405,7 @@ export function applyCommand(
   cmd: Exclude<Command, { type: 'EndTurn' } | CombatCommand | ProposePeace>,
   batch?: CommandBatch,
 ): GameState {
-  if (isArmyCommand(cmd)) return applyArmyCommand(world, state, cmd);
+  if (isArmyCommand(cmd)) return applyArmyCommand(world, state, cmd, batch);
   return applyEconomyCommand(world, state, cmd as EconomyCommand, batch);
 }
 
@@ -388,11 +413,24 @@ export function applyCommand(
  * Commands applied one after another in one call (speed pass, December 2026). The first economy
  * command of a batch copies the settlements and factions records, as every command used to (two
  * copies of 1,500 and 130 entries); those copies belong to the batch, nothing outside has seen
- * them, so the batch's later economy commands write into them directly. The state handed to the
- * batch is never touched, and the result is the same state, value for value.
+ * them, so the batch's later economy commands write into them directly (`withEntry`). The state
+ * handed to the batch is never touched, and the result is the same state, value for value.
+ * Speed pass 5: so do the orders to agents and governors, and those that begin a siege, hold one
+ * or call soldiers out of a garrison; and a register that any order of the batch had to make anew
+ * is the batch's own too (see the end of `applyCommandsStep`).
+ *
+ * What must stay so:
+ * - only a caller that alone holds the states in between, and throws none of them away for an
+ *   earlier one, may carry a batch on over several calls;
+ * - an order writes last, when it no longer looks at the register as it was;
+ * - an order that changes who owns something hands back a new state object all the same: the realms
+ *   one knows of and the dead ends of the route search are remembered by it;
+ * - the armies are never written into: a battle's armies are compared with those before it, and
+ *   the route search knows its dead ends by the armies record;
+ * - the people never are either: the court's planner sees by the record that somebody changed.
  */
 export interface CommandBatch {
-  /** Records created by this batch and still private to it. */
+  /** Registers (towns, realms, agents) made by this batch, which nobody else has seen. */
   own: WeakSet<object>;
 }
 
@@ -410,30 +448,12 @@ function applyEconomyCommand(
   const faction = state.factions[cmd.factionId]!;
   const withChanges = (settlement: typeof st, treasuryDelta: number): GameState => {
     const paid = { ...faction, treasury: faction.treasury + treasuryDelta };
-    if (batch && batch.own.has(state.settlements) && batch.own.has(state.factions)) {
-      // Both records are this batch's own copies: write in place, and drop whatever was worked
-      // out from their old contents.
-      (state.settlements as Record<string, typeof st>)[cmd.settlementId] = settlement;
-      (state.factions as Record<string, typeof faction>)[cmd.factionId] = paid;
-      replacedInPlace(state.settlements, cmd.settlementId, st);
-      replacedInPlace(state.factions, cmd.factionId, faction);
-      return state;
-    }
-    const settlements = replacedOne(
-      { ...state.settlements, [cmd.settlementId]: settlement },
-      state.settlements,
-      cmd.settlementId,
-    );
-    const factions = replacedOne(
-      { ...state.factions, [cmd.factionId]: paid },
-      state.factions,
-      cmd.factionId,
-    );
-    if (batch) {
-      batch.own.add(settlements);
-      batch.own.add(factions);
-    }
-    return { ...state, settlements, factions };
+    const settlements = withEntry(state.settlements, cmd.settlementId, settlement, batch);
+    const factions = withEntry(state.factions, cmd.factionId, paid, batch);
+    // (Both the batch's own: they were written into, and the state holds the change already.)
+    return settlements === state.settlements && factions === state.factions
+      ? state
+      : { ...state, settlements, factions };
   };
   switch (cmd.type) {
     case 'SetTaxRate':

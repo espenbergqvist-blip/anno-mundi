@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import type { Marker, SettlementLook } from '@anno/render';
 import { ship, shipKindFor } from './ships.ts';
 import { groundAt, heightAt, type HeightField } from './heights.ts';
-import { groundColorAt } from './terrain.ts';
+import { groundColorAt } from './groundColour.ts';
 import {
   box,
   cone,
@@ -26,13 +26,14 @@ import {
   STUPA,
   type RGB,
   cloth,
-  swayMaterial,
 } from './geometry.ts';
 import { riverAt } from './landform.ts';
-import { named, S, slot, withTownSurfaces } from './townSurfaces.ts';
+import { named, S, slot } from './surfaces.ts';
+import { RADIUS, TOWN_SCALE } from './townSize.ts';
 import { Pen } from './pen.ts';
+import { plainer } from './plainer.ts';
 import { TownPlan } from './townPlan.ts';
-import { landmarksOf } from './landmarks.ts';
+import { landmarksOf, landmarkYears } from './landmarks.ts';
 import { MONUMENT_MODELS, monumentParts } from './monuments/index.ts';
 import {
   C,
@@ -710,43 +711,12 @@ function rng(seed: string): () => number {
   };
 }
 
-/** Towns are modelled at this fraction of their shown size. */
-export const TOWN_SCALE = 2.2;
 /** The terrace under a great building on a slope. */
 const TERRACE: RGB = [158, 146, 124];
 /** Monuments stand a little larger than life, to be seen from afar (owner, 28 December 2026). */
 const MONUMENT_SCALE = 1.25;
 /** Pieces of a monument smaller than this (town units) are drawn only from near. */
 const MONUMENT_FINE = 0.016;
-const RADIUS = [0.2, 0.26, 0.32, 0.38, 0.44, 0.5];
-
-/** A town's shown radius in tiles (for placing armies at its edge). */
-export function townRadius(tier: number): number {
-  return (RADIUS[Math.min(6, Math.max(1, tier)) - 1] ?? 0.3) * TOWN_SCALE;
-}
-
-/** The nearest town whose houses cover a point of the map (which wraps around after `cols`). */
-export function townCovering(
-  towns: readonly { col: number; row: number; look?: { tier: number } | undefined }[],
-  x: number,
-  z: number,
-  cols: number,
-): { col: number; row: number } | null {
-  let best: { col: number; row: number } | null = null;
-  let near = Infinity;
-  for (const m of towns) {
-    const dz = z - (m.row + 0.5);
-    if (Math.abs(dz) > 1.2) continue;
-    const apart = Math.abs(x - (m.col + 0.5)) % cols;
-    const d = Math.hypot(Math.min(apart, cols - apart), dz);
-    if (d <= townRadius(m.look?.tier ?? 2) && d < near) {
-      best = { col: m.col, row: m.row };
-      near = d;
-    }
-  }
-  return best;
-}
-
 // ---------------------------------------------------------------------------------------------
 // Religious buildings, by faith and culture
 
@@ -2321,26 +2291,6 @@ function uniqueBuilding(
   return out;
 }
 
-const TOWN_MAT = swayMaterial(
-  {
-    vertexColors: true,
-    roughness: 0.82,
-    metalness: 0.02,
-  },
-  true,
-);
-withTownSurfaces(TOWN_MAT, TOWN_SCALE);
-
-/**
- * Draws a town with or without its finest things (windows, battlements, fences, garden trees):
- * from far away they are smaller than a pixel and would only cost time.
- */
-export function townDetail(town: THREE.Object3D, near: boolean): void {
-  for (const m of town.children)
-    if (m instanceof THREE.Mesh && typeof m.userData['coarse'] === 'number')
-      (m.geometry as THREE.BufferGeometry).setDrawRange(0, near ? Infinity : m.userData['coarse']);
-}
-
 /** What the map knows of a town beyond its marker (Phase 18c). */
 export interface TownSetting {
   /** The game year: landmarks show only while they stand. */
@@ -2349,16 +2299,48 @@ export interface TownSetting {
   roads?: readonly number[] | undefined;
   /** Low graphics (the ground is drawn coarser there). */
   low?: boolean;
+  /** Speed pass 5: as it is seen from far away, the same town of far fewer faces (see plainer.ts). */
+  far?: boolean;
+  /** How far from the town the land is at hand, in tiles (all of it, unless said; see landPiece.ts). */
+  reach?: number;
 }
 
-/** Builds a settlement model, sitting on the terrain around (x, z). */
-export function settlementModel(
-  m: Marker,
+/** What the look of a town is worked out from (the rest of its marker does not matter). */
+export type TownMark = Pick<Marker, 'id' | 'col' | 'row' | 'color' | 'major' | 'look'>;
+
+/**
+ * A finished town as plain numbers. Speed pass 5: towns are worked out in a worker, which can hand
+ * over numbers but no three.js shapes; townModel.ts makes the shape of them on the page.
+ */
+export interface TownShape {
+  /** For each corner, three to a triangle: its place, normal and colour (three numbers each) … */
+  position: Float32Array<ArrayBuffer>;
+  normal: Float32Array<ArrayBuffer>;
+  color: Float32Array<ArrayBuffer>;
+  /** … how far it sways in the wind, and its photographed surface (one number each). */
+  wave: Float32Array<ArrayBuffer>;
+  surf: Float32Array<ArrayBuffer>;
+  /** The ball round it all: the middle and the radius. */
+  ball: readonly [x: number, y: number, z: number, radius: number];
+  /** Corners drawn from far away: the finest things come after them (see `townDetail`). */
+  coarse: number;
+  /** Where the town's monument came to stand, and how large (1 is full size), if it has one. */
+  wonder?: { x: number; z: number; size: number } | undefined;
+  /** The first and the last year in which its famous buildings stand as they do here. */
+  years: readonly [first: number, last: number];
+}
+/** What a town's numbers lie in, to be handed over instead of copied. */
+export const shapeBuffers = (s: TownShape): ArrayBuffer[] =>
+  [s.position, s.normal, s.color, s.wave, s.surf].map((a) => a.buffer);
+
+/** Builds a settlement, sitting on the terrain around (x, z). */
+export function townShape(
+  m: TownMark,
   f: HeightField,
   x: number,
   z: number,
   setting: TownSetting = {},
-): THREE.Object3D {
+): TownShape {
   const look: SettlementLook = m.look ?? {
     group: 'latin_west',
     culture: 'frankish',
@@ -2379,11 +2361,19 @@ export function settlementModel(
   const y0 = groundAt(f, x, z);
   // Towns are modelled small and shown TOWN_SCALE times larger, so they read at campaign zoom.
   const land = landMesh(f, setting.low ? 1 : 0.5);
-  const gy = (dx: number, dz: number) =>
-    (land(x + dx * TOWN_SCALE, z + dz * TOWN_SCALE) - y0) / TOWN_SCALE;
+  /** Never lets a town stand on land that is not at hand (speed pass 5; tests see to it that none does). */
+  const within = (dx: number, dz: number): void => {
+    if (Math.max(Math.abs(dx), Math.abs(dz)) * TOWN_SCALE > (setting.reach ?? Infinity))
+      throw new Error(`${m.id} asks for land too far away`);
+  };
+  const gy = (dx: number, dz: number) => {
+    within(dx, dz);
+    return (land(x + dx * TOWN_SCALE, z + dz * TOWN_SCALE) - y0) / TOWN_SCALE;
+  };
   const form = f.form;
   // Buildable ground: clear of the sea and of the rivers' banks.
   const dryAt = (dx: number, dz: number) => {
+    within(dx, dz);
     const wx = x + dx * TOWN_SCALE;
     const wz = z + dz * TOWN_SCALE;
     return heightAt(f, wx, wz) > 0.012 && !(form && riverAt(form, wx, wz) > 0.86);
@@ -2395,8 +2385,11 @@ export function settlementModel(
   const thrive = look.prosperity ?? 1;
   const parts: Parts = [];
   const pen = new Pen();
+  const far = setting.far === true;
   pen.plain = setting.low === true;
+  pen.far = far;
   pen.apart = new Pen();
+  pen.apart.mute = far;
   // After a sack (Phase 14a): fresh ruins, fading as the town rebuilds over about eight years.
   const ruin = sackRuin(look.sackedYearsAgo);
   const wallLevel = look.castle ? Math.max(1, look.walls) : look.walls;
@@ -2645,7 +2638,7 @@ export function settlementModel(
       burnt: ruin > 0 && unit(m.id, i) < ruin * 0.62,
     });
   });
-  drawYards(pen, plan, style, gy);
+  if (!far) drawYards(pen, plan, style, gy);
   // The town's ground: worn earth or paving inside the walls, and its streets, better laid with
   // each level of roads.
   const ground: RGB = ruin > 0 ? scorch(pal.ground, ruin) : worn(pal.ground);
@@ -2691,7 +2684,7 @@ export function settlementModel(
   }
   // Trees in the gardens and lanes.
   const dryLand = ['islamic', 'persian', 'sahel', 'nubian', 'pueblo', 'steppe'].includes(style);
-  if (style !== 'steppe' && ruin < 0.6)
+  if (!far && style !== 'steppe' && ruin < 0.6)
     drawTrees(
       pen,
       plan,
@@ -2756,26 +2749,32 @@ export function settlementModel(
     cloth(box(0.0016, 0.024, 0.042), bannerRGB, [px, py + poleH - 0.026, -px * 0.5 + 0.021]),
   );
   const drawn = pen.geometry();
-  if (drawn) parts.push(drawn);
   // The finest things last, so that from far away they can be left undrawn (see `townDetail`).
-  const fine = [...parts.filter((g) => tiny.has(g)), pen.apart.geometry()].filter((g) => !!g);
-  const mesh = new THREE.Mesh(
-    mergeParts([...parts.filter((g) => !tiny.has(g)), ...fine]),
-    TOWN_MAT,
+  const large = parts.filter((g) => !tiny.has(g));
+  const fine = far
+    ? []
+    : [...parts.filter((g) => tiny.has(g)), pen.apart.geometry()].filter((g) => !!g);
+  const all = mergeParts(
+    [...(far ? [plainer(large, gy)] : large), drawn, ...fine].filter((g) => !!g),
   );
-  const all = mesh.geometry.getAttribute('position').count;
-  if (wonder) mesh.userData['wonder'] = placed;
-  mesh.userData['coarse'] =
-    all - fine.reduce((n, g) => n + (g.getAttribute('position')?.count ?? 0), 0);
   // (The merge copied what was drawn.)
   pen.apart.free();
   pen.free();
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  mesh.scale.setScalar(TOWN_SCALE);
-  const group = new THREE.Group();
-  group.add(mesh);
-  return group;
+  const numbers = (name: string) => all.getAttribute(name).array as Float32Array<ArrayBuffer>;
+  const { center, radius } = all.boundingSphere!;
+  return {
+    position: numbers('position'),
+    normal: numbers('normal'),
+    color: numbers('color'),
+    wave: numbers('wave'),
+    surf: numbers('surf'),
+    ball: [center.x, center.y, center.z, radius],
+    coarse:
+      all.getAttribute('position').count -
+      fine.reduce((n, g) => n + (g.getAttribute('position')?.count ?? 0), 0),
+    ...(wonder ? { wonder: placed } : {}),
+    years: landmarkYears(m.id, setting.year ?? 1000),
+  };
 }
 
 /** How regular each people laid out its lanes (0 crooked … 1 straight). */
@@ -2932,22 +2931,3 @@ function paint(g: THREE.BufferGeometry, c: readonly [number, number, number]): v
 const BEACH = [0.66, 0.57, 0.4] as const;
 /** A blue base (a moat or a pool) stays water. */
 const isWater = (c: RGB) => c[2] > c[0] * 1.2;
-
-/** A pulsing ring for sieges (red) and captures (the new owner's colour). */
-export function siegeRing(color: number): THREE.Group {
-  const g = new THREE.Group();
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.55, 0.68, 40),
-    new THREE.MeshBasicMaterial({
-      color,
-      transparent: true,
-      opacity: 0.85,
-      depthTest: false,
-      side: THREE.DoubleSide,
-    }),
-  );
-  ring.rotation.x = -Math.PI / 2;
-  ring.renderOrder = 4;
-  g.add(ring);
-  return g;
-}

@@ -1,0 +1,84 @@
+{
+ "scenario": "world_1000",
+ "seed": 1,
+ "pacing": 2,
+ "campaign": "long",
+ "historicalMaps": true,
+ "players": [
+  "cordoba"
+ ],
+ "firstTurn": [
+  {
+   "type": "ProposeDeal",
+   "factionId": "cordoba",
+   "target": "aquitaine",
+   "items": [
+    {
+     "kind": "mapInfo"
+    },
+    {
+     "kind": "payment",
+     "from": "cordoba",
+     "amount": 300,
+     "years": 0
+    }
+   ]
+  },
+  {
+   "type": "ProposeDeal",
+   "factionId": "cordoba",
+   "target": "denmark",
+   "items": [
+    {
+     "kind": "payment",
+     "from": "cordoba",
+     "amount": 200,
+     "years": 0
+    }
+   ]
+  }
+ ],
+ "turns": 40,
+ "hashes": [
+  "ef718ec038676c02",
+  "95e3affbd8ea630b",
+  "fd160b3d1629e5be",
+  "05d016e16891b547",
+  "78a77fc6346c1d05",
+  "b755290860c2b5f9",
+  "1c02b90adede5a42",
+  "5c1e6becbd29ed36",
+  "0d2d4e32926809c5",
+  "45ba1f00a128d5c2",
+  "80acbcad294cf701",
+  "1ec93cdc39f699c0",
+  "f729fc2690b9b1b1",
+  "e9ccdb9a70e8d1f2",
+  "e1d855cea751f7ca",
+  "31a572fb835d4091",
+  "e9257bb5cdf82266",
+  "959e77d9cd74d9a8",
+  "04766cff3c05fa24",
+  "5de0c866b83c916f",
+  "b44c7c13d1a73fb3",
+  "b00adc29091d0679",
+  "e60d0144187e2a24",
+  "62d7e21c18767a4b",
+  "af62959f7af2183b",
+  "25ae2ec37aceb83b",
+  "b20f7277cfa12759",
+  "ad09e2a84a02f8e1",
+  "df3b0dc5a5ece681",
+  "3d2dd5ba48f4ee50",
+  "61331782a2a8259a",
+  "052b8338e5efcf31",
+  "b48b68f878d8c6a1",
+  "03a3b067ab9ad38c",
+  "21c3c18d41882b61",
+  "26961cd2905b609c",
+  "89024bdd48a37359",
+  "6d2ef188a70b49be",
+  "4aba49444b1e0e8d",
+  "64e069853d1663af"
+ ]
+}

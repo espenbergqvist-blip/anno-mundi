@@ -1,0 +1,145 @@
+/**
+ * Speed pass 5: the land round one town, for the worker that builds towns (townWorker.ts).
+ *
+ * The whole land is some 90 MB (heights, shore, rivers, ground colours), and a town reads no more of
+ * it than five tiles round itself. So every order brings these few tiles along (30 KB). The worker
+ * need not hold the land, nor hear of a river that changes its course.
+ *
+ * The worker lays them into a land of its own that is as high as the world but only PIECE tiles wide
+ * and, like the world, comes round again. In it every tile keeps the row and the column it has on the
+ * map, so heights.ts and landform.ts reckon with the true places and find the very same numbers: the
+ * heights are those of the page to the last bit.
+ */
+import { colorCache } from './groundColour.ts';
+import type { HeightField } from './heights.ts';
+import { COAST_PER, MOUNT_SIZE } from './landform.ts';
+
+/** Tiles across a piece, and from top to bottom. */
+export const PIECE = 16;
+/** Its first column and row lie so many tiles before the town's own. */
+const BEFORE = PIECE / 2 - 1;
+/**
+ * No further from the town than this, in tiles and in every direction, may a builder ask for the
+ * height or the colour of the land: beyond lies, unmarked, what is left of other towns' pieces. (What
+ * is asked for is blended from samples up to 1.5 tiles away.)
+ */
+export const PIECE_REACH = 5.5;
+
+type Numbers = Uint8Array<ArrayBuffer> | Float32Array<ArrayBuffer>;
+
+/** What is the same for every town. */
+export interface LandBase {
+  /** The world's height in tiles, and samples to a tile. */
+  rows: number;
+  per: number;
+  /** The mountain tile, which repeats over the world (none in small test fields). */
+  mount: Uint8Array<ArrayBuffer> | null;
+}
+
+/** The land round one town: each grid of the land, cut out (see `grids`). */
+export interface LandPiece {
+  /** Its first row on the map. */
+  top: number;
+  grids: (Numbers | null)[];
+}
+
+/** The grids a town is built on: their samples to a tile, and the numbers of each sample. */
+function grids(
+  f: HeightField,
+): [grid: Uint8Array | Float32Array | undefined, per: number, k: number][] {
+  const l = f.form;
+  return [
+    [l?.coast, COAST_PER, 1],
+    [l?.river, COAST_PER, 1],
+    [l?.land, f.per, 1],
+    [l?.depth, f.per, 1],
+    [l?.amp, f.per, 1],
+    [f.y, f.per, 1],
+    [colorCache.get(f), f.per, 3],
+  ];
+}
+
+export function landBase(f: HeightField): LandBase {
+  return {
+    rows: f.h / f.per,
+    per: f.per,
+    mount: f.form ? new Uint8Array(f.form.mount.subarray(0, MOUNT_SIZE * MOUNT_SIZE)) : null,
+  };
+}
+
+const round = (a: number, n: number): number => ((a % n) + n) % n;
+
+/** Cuts out the land round a tile. */
+export function cutLand(f: HeightField, col: number, row: number): LandPiece {
+  const rows = f.h / f.per;
+  const top = Math.max(0, Math.min(rows - PIECE, row - BEFORE));
+  return {
+    top,
+    grids: grids(f).map(([grid, per, k]) => {
+      if (!grid) return null;
+      const n = PIECE * per;
+      const w = (f.w / f.per) * per;
+      const out =
+        grid instanceof Uint8Array ? new Uint8Array(n * n * k) : new Float32Array(n * n * k);
+      for (let i = 0; i < n; i++) {
+        // (Counted on past the date line, a column keeps its place in the narrow land.)
+        const x = (col - BEFORE) * per + i;
+        const from = round(x, w);
+        const to = round(x, n);
+        for (let z = 0; z < n; z++)
+          for (let j = 0; j < k; j++)
+            out[(z * n + to) * k + j] = grid[((top * per + z) * w + from) * k + j]!;
+      }
+      return out;
+    }),
+  };
+}
+
+/** The buffers of a piece, to be handed over instead of copied. */
+export const pieceBuffers = (p: LandPiece): ArrayBuffer[] =>
+  p.grids.flatMap((g) => (g ? [g.buffer] : []));
+
+/** The worker's own land, as high as the world and PIECE tiles wide. */
+export class NarrowLand {
+  private readonly field: HeightField;
+  private readonly colour: Float32Array<ArrayBuffer>;
+
+  constructor(base: LandBase) {
+    const { rows, per } = base;
+    const [w, h] = [PIECE * per, rows * per];
+    const shore = PIECE * COAST_PER * rows * COAST_PER;
+    this.colour = new Float32Array(w * h * 3);
+    this.field = {
+      w,
+      h,
+      per,
+      ...(base.mount
+        ? {
+            form: {
+              cols: PIECE,
+              rows,
+              land: new Float32Array(w * h),
+              depth: new Float32Array(w * h),
+              amp: new Uint8Array(w * h),
+              coast: new Uint8Array(shore),
+              river: new Uint8Array(shore),
+              mount: base.mount,
+              per,
+            },
+          }
+        : { y: new Float32Array(w * h) }),
+    };
+  }
+
+  /** Lays a town's piece of the land in its place. Good until the next is laid. */
+  lay(p: LandPiece): HeightField {
+    const f = this.field;
+    if (p.grids.at(-1)) colorCache.set(f, this.colour);
+    else colorCache.delete(f);
+    grids(f).forEach(([grid, per, k], i) => {
+      const cut = p.grids[i];
+      if (grid && cut) grid.set(cut, p.top * per * PIECE * per * k);
+    });
+    return f;
+  }
+}

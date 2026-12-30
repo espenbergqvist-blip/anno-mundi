@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as Comlink from 'comlink';
 import {
-  createMapView,
   OPEN_OCEAN,
+  painted,
   RIVER,
   sameData,
   sameRows,
@@ -10,6 +10,7 @@ import {
   rgb,
   type CameraKey,
   type MapClick,
+  type MapCover,
   type MapInput,
   type MapView,
   type Marker,
@@ -212,6 +213,7 @@ import {
 import { handleGameKey } from './keyboard.ts';
 import { focusFirstIn, installFocusManager } from './focus.ts';
 import { loadLandShape } from './mapData.ts';
+import { mapStandIn } from './mapStandIn.ts';
 import {
   browserClock,
   GuestSession,
@@ -220,9 +222,12 @@ import {
   type Notice,
   type Succession,
   type TurnStatus,
+  TAKE_OVER_MS,
   TURN_OVER,
 } from './net/session.ts';
 import { cleanCode, connect, isGameCode, newGameCode, newSecret } from './net/link.ts';
+import { openAgain, type Room } from './net/reopen.ts';
+import { Retry } from './net/retry.ts';
 import {
   inviteLink,
   keepName,
@@ -235,6 +240,7 @@ import {
 } from './multiplayer.ts';
 import { setColourBlind } from './colors.ts';
 import {
+  balanceNumber,
   buildingById,
   cultureById,
   factionById,
@@ -349,7 +355,6 @@ function settlementView(id: string, owners: Record<string, string>): SettlementV
     col: tile.col,
     row: tile.row,
     landForced: tile.landForced,
-    fieldProvenance: { ...s.fieldProvenance },
   };
 }
 
@@ -611,7 +616,13 @@ function switchScenario(id: string, opts: { resume?: string } = {}): void {
   if (opts.resume !== undefined) q.set('resume', opts.resume);
   // Phase 11: a scenario chosen in the New game window reopens that window, not the title.
   else q.set('notitle', '1');
-  window.location.search = q.toString();
+  leaveFor(q.toString());
+}
+/** The page is on its way to the other scenario. */
+let leaving = false;
+function leaveFor(address: string): void {
+  leaving = true;
+  window.location.search = address;
 }
 
 /** 3D map (Phase 10): what a settlement looks like, from its people's culture and its data. */
@@ -807,8 +818,11 @@ function emblemUrl(owner: string): string | undefined {
 }
 
 export function pickVignette(): VignetteView | null {
-  return vignettes.length ? vignettes[Math.floor(Math.random() * vignettes.length)]! : null;
+  lastVignette = vignettes.length ? vignettes[Math.floor(Math.random() * vignettes.length)]! : null;
+  return lastVignette;
 }
+/** The picture chosen last (the one shown while the page came, until there is another). */
+let lastVignette: VignetteView | null = null;
 
 /** Phase 11: the title screen's slow flight over the world (great cities, east to west). */
 const TITLE_STOPS = [
@@ -837,18 +851,42 @@ const TITLE_STOPS = [
 
 /** World sounds on the title screen: wind, sea and gulls only, so the first page stays light. */
 const TITLE_LOOPS = ['amb_wind', 'amb_ocean', 'amb_gulls', 'amb_desert_wind'] as const;
+/** A loading picture shows for at least this long, or it would only flicker (ms; speed pass 5). */
+const LOADING_LEAST_MS = 400;
+/** … and is not kept longer than this for a map that does not come (a slow computer's first one). */
+const LOADING_MOST_MS = 20_000;
+/** A new map waits this long for the first game before it is shown without one. */
+const FIRST_GAME_MS = 1500;
+/** How near the map shows the realm that is chosen, and the game begun from there. */
+const REALM_PPT = 8;
 type Screen = 'title' | 'choose' | 'tour' | 'game' | 'mp' | 'mpHost' | 'mpJoin';
 
 /** Multiplayer online (19 December 2026): this laptop's session. */
-type Net =
-  | { role: 'host'; session: HostSession<CommandResult, ResolveResult>; code: string; key: string }
-  | { role: 'guest'; session: GuestSession<CommandResult, ResolveResult>; code: string };
+type Net = Room<CommandResult, ResolveResult>;
 /** Straight into the game when the address asks for it (tests, the tutorial, a scenario switch). */
 function initialScreen(): Screen {
   const q = new URLSearchParams(window.location.search);
   if (q.has('join')) return 'mpJoin';
   return q.has('notitle') || q.has('tutorial') || q.has('resume') ? 'game' : 'title';
 }
+/** … and there it waits behind the picture that was shown while the page came (speed pass 5). */
+function initialPicture(): VignetteView | null {
+  const q = new URLSearchParams(window.location.search);
+  return q.has('tutorial') || q.has('resume') ? lastVignette : null;
+}
+
+/**
+ * Speed pass 5: the year of the newest autosave, which Continue opens. (Not waited for long: it only
+ * spares the map some work.)
+ */
+const savedYear = (): Promise<number | undefined> =>
+  Promise.race([
+    getSave(AUTOSAVE).then(
+      (s) => s?.year,
+      () => undefined,
+    ),
+    new Promise<undefined>((go) => setTimeout(go, 300)),
+  ]);
 
 /** The square under the pointer, and the town whose houses stand there. */
 type HoverTile = { col: number; row: number; town?: { col: number; row: number } };
@@ -882,7 +920,16 @@ function PointerLabel({ at, dormant }: { at: Watched<number>; dormant?: string[]
   );
 }
 
-export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<WorkerApi> }) {
+export function App({
+  map,
+  worker,
+  failed,
+}: {
+  map: MapInput;
+  worker: Comlink.Remote<WorkerApi>;
+  /** Says that the game cannot go on without a map (main.tsx). */
+  failed: (err: unknown) => void;
+}) {
   // Phase 17c-1 (J1): rivers that change course, as tile edges on this map.
   const riverTracks = useMemo(
     () =>
@@ -899,6 +946,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   );
   const rallyFlagRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<MapView | null>(null);
+  /** There has been a map: from then on the game goes on without one (speed pass 5). */
+  const hadMap = useRef(false);
   const [game, setGame] = useState<WorkerGameView | null>(null);
   // Emblems follow the calendar (Latin realms take up coats of arms in the 12th century).
   setEmblemYear(game?.year ?? 1000);
@@ -907,6 +956,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [selected, setSelected] = useState<string | null>(null);
   const [econ, setEcon] = useState<SettlementDetail | null>(null);
   const [screen, setScreen] = useState<Screen>(initialScreen);
+  /** A game is on the screen, not only behind the title or the choice of a realm. */
+  const gameShown = screen === 'game' || screen === 'tour';
+  const gameShownRef = useRef(gameShown);
+  gameShownRef.current = gameShown;
   const [dialog, setDialog] = useState<Dialog>(() => (initialScreen() === 'game' ? 'new' : null));
   // Phase 17a (M14): the names already saved, so a new save's default name is never one of them.
   const [saveSlots, setSaveSlots] = useState<string[] | null>(null);
@@ -928,6 +981,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [hotseatChoice, setHotseatChoice] = useState(false);
   // Multiplayer online (19 December 2026).
   const netRef = useRef<Net | null>(null);
+  /** Goes up when the online game is left: what it still says after that is not heard. */
+  const netRun = useRef(0);
+  /** Done once nothing of the online game left last is on its way to the game worker any more. */
+  const netStill = useRef<Promise<unknown> | null>(null);
   const [netRole, setNetRole] = useState<'host' | 'guest' | null>(null);
   const [netCode, setNetCode] = useState('');
   const [lobby, setLobby] = useState<LobbyView | null>(null);
@@ -951,7 +1008,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   /** Phase 14b: the event cinematic now playing (the camera flies; panels wait). */
   const [cine, setCine] = useState<CineStop | null>(null);
   const [continueInfo, setContinueInfo] = useState<string | null>(null);
-  const [loading, setLoading] = useState<VignetteView | null>(null);
+  const [loading, setLoading] = useState<VignetteView | null>(initialPicture);
   const [audioSettings, setAudioSettingsState] = useState<AudioSettings>(loadAudioSettings);
   const [soundOn, setSoundOn] = useState(audio.unlocked);
   /** Settings → Sound: plays one region's music while the window is open. */
@@ -988,6 +1045,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [mapReady, setMapReady] = useState(false);
+  /** Speed pass 5: a loading picture waits for the map to have drawn the new game (`withLoading`). */
+  const [settling, setSettling] = useState<{ done: () => void } | null>(null);
   const [political, setPolitical] = useState(false);
   // Phase 18b: the faith map (instead of the political one), and what it shows.
   const [faithView, setFaithView] = useState(false);
@@ -1035,6 +1094,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     playerNo: number;
     summary: { title: string; lines: SummaryLineView[]; reports: BattleReportView[] } | null;
   } | null>(null);
+  const handoverRef = useRef(false);
+  handoverRef.current = handover !== null;
   /** Phase 14b: the camera's stops still to come at the start of a turn, and those shown so far. */
   const cineQueue = useRef<CineStop[]>([]);
   const cineShown = useRef(0);
@@ -1058,19 +1119,39 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const stopCinematics = useCallback(() => {
     dropStops();
     wondersTold.current.clear();
-    // (Its cards and notices too: a war of the last game stood over the next one. And towns with
-    // other owners than in the last game are no news.)
+    // (Its cards and notices too: a war of the last game stood over the next one.)
     setWarAlerts([]);
     setAttacks([]);
     setFallen([]);
     setNotices([]);
     setFlashes({});
-    prevOwners.current = null;
-    prevBesieged.current = [];
+    setOfferAlerts([]);
+    setMoments([]);
   }, [dropStops]);
   useEffect(() => {
     if (screen !== 'game') stopCinematics();
   }, [screen, stopCinematics]);
+  /**
+   * Another game comes in (a new one, a save, an online one): what the page has noted about the
+   * last one says nothing about this one. Every way in calls this, and nothing else does: when the
+   * owners of the towns were forgotten with each change of the screen, the first turn after the
+   * tour of the realm had no news.
+   */
+  const forgetGame = useCallback(() => {
+    stopCinematics();
+    // (Towns with other owners than in the last game are no news.)
+    prevOwners.current = null;
+    prevBesieged.current = [];
+    // (The numbers of offers, armies, fleets and agents start again in every game.)
+    seenOffers.current.clear();
+    struckRef.current = {};
+    lastLosses.current = {};
+    // (The end screen lists the achievements earned in the game that has ended.)
+    earnedThisGame.current = [];
+    setFleetSel(null);
+    setAgentSel(null);
+    setStoryLater([]);
+  }, [stopCinematics]);
   const lastTurn = useRef<{
     events: GameEvent[];
     labels: EventLabels;
@@ -1112,11 +1193,20 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
 
   const clickRef = useRef<(c: MapClick) => void>(() => {});
   const hoverRef = useRef<(tile: HoverTile | null) => void>(() => {});
+  const pictureUp = useRef(false);
+  pictureUp.current = loading !== null;
   const flash = useCallback((msg: string) => {
     setStatus(msg);
     window.clearTimeout(statusTimer.current);
-    statusTimer.current = window.setTimeout(() => setStatus(null), 6000);
+    if (!pictureUp.current) statusTimer.current = window.setTimeout(() => setStatus(null), 6000);
   }, []);
+  // (Speed pass 5: what is said behind a loading picture, which game it is, can be read only when
+  // the picture has gone: its time begins then.)
+  useEffect(() => {
+    if (loading) return;
+    window.clearTimeout(statusTimer.current);
+    statusTimer.current = window.setTimeout(() => setStatus(null), 6000);
+  }, [loading]);
 
   const startGame = useCallback(
     async (
@@ -1132,6 +1222,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       /** The world shown behind the title screen. */
       title = false,
     ) => {
+      // (From the title or the choice of a realm the map may still be on its flight, which rises
+      // high above the land: the game opens where that flight ends, the tutorial near enough for the
+      // names of the towns. A game begun in the middle of another keeps the player's own zoom.)
+      const near = seed === TUTORIAL_SEED ? 10 : REALM_PPT;
+      const ppt = gameShownRef.current ? undefined : near;
+      const online = netRef.current !== null;
+      const left = leaveOnline();
+      // (None on page load: the first game is asked for at once, before anything else.)
+      if (left) await left;
       setGame(
         await worker.newGame(
           seed,
@@ -1145,17 +1244,18 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         ),
       );
       lastTurn.current = null;
-      stopCinematics();
+      forgetGame();
       setHandover(null);
       setEndSeen(false);
       setSelected(null);
       setArmySel(null);
       setSummary(null);
-      flash(t('status.newGame', { seed }));
+      flash((online ? `${t('mp.n.youLeft')} ` : '') + t('status.newGame', { seed }));
       const cap = factionId
         ? mapMeta.settlements[factionById.get(factionId)?.capital ?? '']
         : undefined;
-      if (cap) viewRef.current?.centerOn(cap.col, cap.row);
+      // (Behind the title the map is on its way round the world.)
+      if (cap && !title) viewRef.current?.centerOn(cap.col, cap.row, ppt);
     },
     [worker, flash],
   );
@@ -1166,14 +1266,25 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     let view: MapView | null = null;
     const host = hostRef.current;
     if (!host) return;
-    const cp = mapMeta.settlements['constantinople'];
+    const cp = mapMeta.settlements['constantinople'] ?? { col: 0, row: 0 };
+    const start = { col: cp.col, row: cp.row, ppt: 10 };
+    // Speed pass 5: the title shows and can be used before the map is there. What is asked of the
+    // map until then is kept for it.
+    const standIn = mapStandIn(start);
+    viewRef.current = standIn.view;
+    delete host.dataset.map;
+    const saved = savedYear();
     const viewOpts = {
       map,
       onClick: (c: MapClick) => clickRef.current(c),
       onHover: (tile: HoverTile | null) => hoverRef.current(tile),
-      start: cp ? { col: cp.col, row: cp.row, ppt: 10 } : undefined,
+      start,
+      graphics: settings.graphics,
+      stopped: () => cancelled,
       maxFps: Number(new URLSearchParams(window.location.search).get('maxfps')) || 0,
       cameraKey: (e: KeyboardEvent): CameraKey | null => {
+        // (Behind the hand-over card a key does nothing. But one let go there is let go.)
+        if (handoverRef.current && e.type === 'keydown') return null;
         const a = actionForKey(keyMapRef.current, keyFromEvent(e));
         return a && (CAMERA_ACTIONS as readonly string[]).includes(a) ? (a as CameraKey) : null;
       },
@@ -1182,9 +1293,30 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     const want3d =
       settings.map === '3d' && new URLSearchParams(window.location.search).get('map') !== '2d';
     const make = async (): Promise<MapView> => {
+      await painted();
+      // The rivers as they run in the year on the map, or behind the title in the year that Continue
+      // leads to: when a game's rivers run elsewhere, all of them have to be laid anew.
+      applyCourses(
+        map.flags,
+        riverTracks,
+        (gameShownRef.current ? gameRef.current?.year : null) ??
+          (await saved) ??
+          balanceNumber('calendar.startYear'),
+        map.flagBits.riverEast,
+        map.flagBits.riverSouth,
+      );
       if (want3d) {
-        const r3 = await import('@anno/render3d');
-        if (r3.isWebGL2Available()) {
+        /** What the player is told when it has to be the 2D map after all. */
+        let why = t('settings.no3d');
+        const broken = (err: unknown) => {
+          console.error('3D map failed', err);
+          why = t('settings.failed3d', {
+            reason: err instanceof Error ? err.message : String(err),
+          });
+          return null;
+        };
+        const r3 = await import('@anno/render3d').catch(broken);
+        if (r3?.isWebGL2Available()) {
           try {
             const shape = await loadLandShape();
             const sites = Object.entries(mapMeta.settlements).map(([id, t]) => ({
@@ -1197,22 +1329,43 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
               map: { ...map, ...shape, reliefPerTile: 2, sites },
             });
           } catch (err) {
+            // (The other kind of map has been chosen meanwhile.)
+            if (cancelled) throw err;
             // Never leave the player without a map: fall back to 2D and say why.
-            console.error('3D map failed', err);
+            broken(err);
+            host.replaceChildren();
           }
         }
-        flash(t('settings.no3d'));
+        flash(why);
       }
-      return createMapView(host, { ...viewOpts, graphics: settings.graphics });
+      // Speed pass 5: a script of its own (it brings a large library that the 3D map has no use for).
+      const { createMapView } = await import('@anno/render/map2d');
+      return createMapView(host, viewOpts);
     };
     setMapReady(false);
-    void make().then((v) => {
+    const made = make().catch((err: unknown) => {
+      // (Firefox breaks off what a page still loads as soon as it is left: nothing has failed then.)
+      if (cancelled || leaving) return null;
+      if (!hadMap.current) failed(err);
+      else {
+        // The other kind of map has been chosen in the settings, in the middle of a game perhaps:
+        // that stays, with the stand-in for a map, and the player can choose the first kind again.
+        console.error(err);
+        flash(t('app.loadFailed', { reason: err instanceof Error ? err.message : String(err) }));
+        setMapReady(true);
+      }
+      return null;
+    });
+    void made.then((v) => {
+      if (!v) return;
       if (cancelled) {
         v.destroy();
         return;
       }
       view = v;
       viewRef.current = v;
+      hadMap.current = true;
+      standIn.handOn(v);
       // (The rivers are checked against the year again; a map drawn with them as they are is kept.)
       riverKeyRef.current = '';
       setMapReady(true);
@@ -1645,9 +1798,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     // Phase 17a (M5): the causeway to Sri Lanka, until the sea breaks it.
     viewRef.current?.setCauseways?.(game.causeways);
     viewRef.current?.setYear?.(game.year); // (Phase 18c: famous buildings of the time)
-    // Phase 17c-1 (J1): rivers that change course run where they ran in this year.
+    // Phase 17c-1 (J1): rivers that change course run where they ran in this year. (Speed pass 5:
+    // behind the title they stay as the map was made with them.)
     const key = riverTracks.map((r) => courseIn(r, game.year).id).join('|');
-    if (key !== riverKeyRef.current) {
+    if (gameShown && key !== riverKeyRef.current) {
       riverKeyRef.current = key;
       applyCourses(
         map.flags,
@@ -1661,15 +1815,19 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       );
       viewRef.current?.refreshRivers?.(tiles);
     }
-  }, [game, mapReady, map, riverTracks]);
+  }, [game, gameShown, mapReady, map, riverTracks]);
 
   // First game on page load (the New game dialog opens over it to choose a faction), or the
-  // save that brought us here from the other scenario.
-  useEffect(() => {
+  // save that brought us here from the other scenario. (Speed pass 5: a layout effect. It has to be
+  // asked for before anything on the page can be clicked, or a game asked for by the very first
+  // click, the tutorial's, would be replaced by it.)
+  useLayoutEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('tutorial') !== null) {
-      history.replaceState(null, '', `?scenario=${scenario.id}`);
-      void startGame(TUTORIAL_SEED, 2, TUTORIAL_FACTION).then(() => {
+      void behindPicture(async () => {
+        await startGame(TUTORIAL_SEED, 2, TUTORIAL_FACTION);
+        // (Not before: the map is set up after this effect, and reads the address too.)
+        history.replaceState(null, '', `?scenario=${scenario.id}`);
         setDialog(null);
         setTutorial(TUTORIAL_START);
       });
@@ -1677,13 +1835,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     }
     const resume = params.get('resume');
     if (resume !== null) {
-      void (async () => {
+      void behindPicture(async () => {
         const stored = await getSave(RESUME_SLOT);
         await deleteSave(RESUME_SLOT);
         history.replaceState(null, '', `?scenario=${scenario.id}`);
         if (stored) await loadBytesRef.current(stored.bytes, resume, 'status.loadFailed');
-        else void startGame(randomSeed(), 2, scenario.defaultFaction);
-      })();
+        else await startGame(randomSeed(), 2, scenario.defaultFaction);
+      });
       return;
     }
     void startGame(randomSeed(), 2, scenario.defaultFaction, 'normal', 'long', [], false, 0, true);
@@ -2160,7 +2318,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     async (cmd: Command): Promise<GameEvent[] | null> => {
       // Online, the order goes through the host, which puts it in everyone's sequence.
       const net = netRef.current;
+      const run = netRun.current;
       const r = net ? await net.session.submit(cmd) : await worker.command(cmd);
+      // (That online game has been left meanwhile: the answer says nothing about this one.)
+      if (net && run !== netRun.current) return null;
       if (r.ok) {
         noteLosses(lastLosses.current, r.events);
         gameRef.current = r.view;
@@ -2247,7 +2408,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       }
     });
     void worker.agents().then((list) => {
-      if (live) viewRef.current?.setAgents(list);
+      if (!live) return;
+      viewRef.current?.setAgents(list);
+      // Speed pass 5: online, walks are added up until the map has drawn them.
+      if (netRef.current) void worker.mapShown();
     });
     void worker.fog().then((vis) => {
       // Phase 11: the title screen and the realm choice show the whole world.
@@ -3217,6 +3381,17 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       failKey: string,
       ready = false,
     ): Promise<string | null> => {
+      const online = netRef.current !== null;
+      if (online) {
+        // A save that cannot be read is no reason to leave the online game.
+        const seen = await worker.verifySave(bytes);
+        if (!seen.ok) {
+          setDialog(null);
+          if (failKey) flash(t(failKey, { reason: seen.reason }));
+          return seen.reason;
+        }
+      }
+      await leaveOnline();
       const text = ready ? null : await browserUnpack(bytes).catch(() => null);
       const r = await (text
         ? worker.load(Comlink.transfer(text, [text.buffer]), true)
@@ -3234,6 +3409,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           bytes,
         });
         switchScenario(r.scenarioId, { resume: label });
+        // (Speed pass 5: the page is on its way there. A loading picture stays in front until then.)
+        await new Promise((go) => setTimeout(go, LOADING_MOST_MS));
         return null;
       }
       if (!r.ok) {
@@ -3242,7 +3419,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       }
       setGame(r.view);
       lastTurn.current = null;
-      stopCinematics();
+      forgetGame();
+      // (The tutorial's card goes on in a save of the tutorial, not in another game.)
+      if (r.view.seed !== TUTORIAL_SEED) setTutorial(null);
+      setHandover(null);
+      setEndSeen(false);
       setSelected(null);
       setArmySel(null);
       setSummary(null);
@@ -3262,15 +3443,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         : undefined;
       if (cap) viewRef.current?.centerOn(cap.col, cap.row, 10);
       flash(
-        t(r.migratedFrom ? 'status.loadedMigrated' : 'status.loaded', {
-          slot: label,
-          hash: r.hash,
-          from: r.migratedFrom ?? 0,
-        }),
+        (online ? `${t('mp.n.youLeft')} ` : '') +
+          t(r.migratedFrom ? 'status.loadedMigrated' : 'status.loaded', {
+            slot: label,
+            hash: r.hash,
+            from: r.migratedFrom ?? 0,
+          }),
       );
       return null;
     },
-    [worker, flash, stopCinematics],
+    [worker, flash, forgetGame],
   );
 
   // Phase 16a: the install offer and a waiting new version.
@@ -3317,7 +3499,6 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const doLoad = useCallback(
     async (slot: string, label = slot, row?: SaveRow) => {
       setOpening(null);
-      earnedThisGame.current = [];
       const explain = async (place: string, reason: string) => {
         setDialog(null);
         setRecover({ reason, ...(await findGoodAutosave(place, label)) });
@@ -3533,7 +3714,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   };
   const keyHandler = useRef<(e: KeyboardEvent) => void>(() => {});
   keyHandler.current = (e: KeyboardEvent) => {
-    if (screenRef.current !== 'game') return;
+    // (Speed pass 5: a loading picture stays until the map has drawn the game. The game behind it
+    // is there already, and must not take an impatient key for an order.)
+    // (Nor behind the hand-over card: it would be the next player's, who has seen nothing yet.)
+    if (screenRef.current !== 'game' || loading || handover) return;
     // Phase 12b: Escape closes an open tooltip card before anything else.
     if (e.key === 'Escape' && closeTopTip()) return;
     // Review Q18: Escape closes the Idle list too, once nothing is selected.
@@ -3871,12 +4055,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   tourRef.current = tour;
 
   // The title screen: a slow flight over the world; the realm choice shows the political map.
-  useEffect(() => {
+  // (Speed pass 5: a layout effect. The title is there before the map now, and a save asked for
+  // meanwhile could come between the drawing that knows of the map and the flight that it begins:
+  // the game then opened on a flight round the world that never ended. A game ends it in any case,
+  // unless it is the flight of its own cinematic.)
+  useLayoutEffect(() => {
     if (!mapReady) return;
     const v = viewRef.current;
     v?.setCinematic?.(screen === 'title' ? 'title' : screen === 'tour' ? 'tour' : null);
     if (screen === 'title') v?.flyTo?.(TITLE_STOPS, { sec: 16, loop: true, locked: true });
-    else if (screen === 'choose') v?.stopFlight?.();
+    else if (screen === 'choose' || (screen === 'game' && !cineRef.current)) v?.stopFlight?.();
   }, [screen, mapReady]);
   useEffect(() => {
     if (screen !== 'title') return;
@@ -3910,8 +4098,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   useEffect(() => {
     if (screen !== 'choose' || !choice) return;
     const cap = mapMeta.settlements[factionById.get(choice)?.capital ?? ''];
-    if (cap) viewRef.current?.flyTo?.([{ col: cap.col, row: cap.row, ppt: 8 }], { sec: 2.4 });
-  }, [choice, screen]);
+    if (cap)
+      viewRef.current?.flyTo?.([{ col: cap.col, row: cap.row, ppt: REALM_PPT }], { sec: 2.4 });
+  }, [choice, screen, mapReady]);
 
   // A window lies over the captions: they wait behind it.
   const covered = !!(dialog || battle || report || (game?.outcome && !endSeen));
@@ -3969,31 +4158,101 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
 
   const startTutorial = useCallback(() => {
     if (scenario.id !== TUTORIAL_SCENARIO) {
-      window.location.search = `scenario=${TUTORIAL_SCENARIO}&tutorial=1`;
+      leaveFor(`scenario=${TUTORIAL_SCENARIO}&tutorial=1`);
       return;
     }
     setDialog(null);
     setScreen('game');
     setPolitical(false);
-    void startGame(TUTORIAL_SEED, 2, TUTORIAL_FACTION).then(() => setTutorial(TUTORIAL_START));
+    void behindPicture(async () => {
+      await startGame(TUTORIAL_SEED, 2, TUTORIAL_FACTION);
+      setTutorial(TUTORIAL_START);
+    });
   }, [startGame]);
 
-  /** Shows a loading picture for at least `min` ms while `work` runs. */
-  const withLoading = useCallback(async (work: () => Promise<void>, min = 1800) => {
-    setLoading(pickVignette());
-    const t0 = performance.now();
-    await work();
-    const left = min - (performance.now() - t0);
-    if (left > 0) await new Promise((r) => setTimeout(r, left));
-    setLoading(null);
+  /** Counts the loading pictures (Enter pressed twice on Continue: the later one counts). */
+  const loadings = useRef(0);
+  /**
+   * Shows a loading picture while `work` brings a game up. Speed pass 5: it goes as soon as the map
+   * has drawn that game (it used to stay for a fixed 0.8 to 1.8 s).
+   */
+  const withLoading = useCallback(async (work: () => Promise<void>) => {
+    const mine = ++loadings.current;
+    setLoading((v) => v ?? pickVignette());
+    const after = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+    const least = after(LOADING_LEAST_MS);
+    try {
+      await work();
+      if (mine !== loadings.current) return;
+      const settled = new Promise<void>((done) => setSettling({ done }));
+      await Promise.race([settled, after(LOADING_MOST_MS)]);
+      await least;
+    } finally {
+      if (mine === loadings.current) {
+        setSettling(null);
+        setLoading(null);
+      }
+    }
   }, []);
+  /**
+   * The ways into a game that show no picture once the map is there: the tutorial, a save from the
+   * list, a game that its host begins. Speed pass 5: as long as nothing is to be seen of the first
+   * map they wait behind one too, or the game's bars and cards would stand round a black hole. (Not
+   * a save that is to be hosted: it opens its lobby.)
+   */
+  const behindPicture = useCallback(
+    (work: () => Promise<void>) =>
+      hostRef.current?.dataset.map || hostingSavedRef.current ? work() : withLoading(work),
+    [withLoading],
+  );
+  // (Below all that tells the map something: by the time this runs, it has been asked for.)
+  useEffect(() => {
+    if (!settling) return;
+    // Nothing has come of it: a save that cannot be read leaves the title as it was, and a host who
+    // cannot begin the game leaves the lobby.
+    if (!gameShown) return settling.done();
+    if (!mapReady) return;
+    let live = true;
+    // (The map may build in bigger pieces from here on: nobody sees it.)
+    void viewRef.current?.settled(true);
+    // The worker answers in the order it is asked, so with this answer the map knows everything.
+    void worker
+      .seats()
+      .catch(() => null)
+      .then(() => viewRef.current?.settled(true))
+      .then(() => {
+        if (!live) return;
+        // (It is not to come in softly any more: the picture in front of it goes now.)
+        if (hostRef.current) hostRef.current.dataset.map = 'now';
+        settling.done();
+      });
+    return () => {
+      live = false;
+    };
+  }, [settling, gameShown, mapReady, worker]);
+  // A new map comes in softly (global.css) once it has drawn a whole picture, with the borders of
+  // the first game on it. That game is not waited for long: the map is worth seeing without it.
+  const gameThere = game !== null;
+  useEffect(() => {
+    const host = hostRef.current;
+    const view = viewRef.current;
+    if (!mapReady || !host || !view) return;
+    const show = () =>
+      void view.settled(false).then(() => {
+        if (viewRef.current === view) host.dataset.map ??= 'softly';
+      });
+    if (gameThere) return show();
+    const limit = setTimeout(show, FIRST_GAME_MS);
+    return () => clearTimeout(limit);
+  }, [mapReady, gameThere]);
 
   const beginChronicle = useCallback(
     async (c: ChooserStart) => {
       const lead = c.factions[0]!;
       setTutorial(null);
-      await withLoading(() =>
-        startGame(
+      // (Speed pass 5: all of it behind the loading picture, so that it goes from a finished view.)
+      await withLoading(async () => {
+        await startGame(
           c.seed,
           c.pacing,
           lead,
@@ -4002,25 +4261,24 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           c.factions.slice(1),
           c.historicalMaps,
           c.turnLimitSec,
-        ),
-      );
-      setPolitical(false);
-      earnedThisGame.current = [];
-      // Review 4a: a single-player campaign opens with "Your chronicle begins".
-      if (c.factions.length === 1) {
-        const a = await worker.ambitions().catch(() => null);
-        setOpening(
-          (a?.rows ?? [])
-            .filter((r) => r.open)
-            .slice(0, 4)
-            .map((r) => r.title),
         );
-      } else setOpening(null);
-      const card = realmCards.get(lead);
-      if (c.tour && card && card.tour.length) {
-        setTour({ faction: lead, stops: card.tour, index: 0 });
-        setScreen('tour');
-      } else setScreen('game');
+        setPolitical(false);
+        // Review 4a: a single-player campaign opens with "Your chronicle begins".
+        if (c.factions.length === 1) {
+          const a = await worker.ambitions().catch(() => null);
+          setOpening(
+            (a?.rows ?? [])
+              .filter((r) => r.open)
+              .slice(0, 4)
+              .map((r) => r.title),
+          );
+        } else setOpening(null);
+        const card = realmCards.get(lead);
+        if (c.tour && card && card.tour.length) {
+          setTour({ faction: lead, stops: card.tour, index: 0 });
+          setScreen('tour');
+        } else setScreen('game');
+      });
     },
     [startGame, withLoading, worker],
   );
@@ -4049,9 +4307,12 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   /** Everything a new or received game needs before play (as `startGame` does). */
   const enterOnlineGame = useCallback(async () => {
     const v = await worker.view();
+    // (Left meanwhile, or the host could not begin it after all.)
+    const net = netRef.current;
+    if (!net || (net.role === 'guest' && !net.session.playing)) return;
     setGame(v);
     lastTurn.current = null;
-    stopCinematics();
+    forgetGame();
     setHandover(null);
     setEndSeen(false);
     setSelected(null);
@@ -4059,7 +4320,6 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     setSummary(null);
     setOpening(null);
     setTutorial(null);
-    earnedThisGame.current = [];
     setPolitical(false);
     setNetProblem(null);
     viewRef.current?.stopFlight?.();
@@ -4071,23 +4331,49 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     flash(t('mp.n.started'));
   }, [worker, flash]);
 
-  const leaveOnline = useCallback(() => {
-    netRef.current?.session.close();
-    netRef.current = null;
-    setNetRole(null);
-    setLobby(null);
-    setTurnStatus(null);
-    setNetProblem(null);
+  /**
+   * Leaves the online game, if there is one; to the others it is as if this page were closed.
+   * Whoever gives the game worker another game waits for the answer first (null: nothing to wait
+   * for). Before, a campaign loaded in the middle of an online game was played on by that game,
+   * turn after turn, and autosaved.
+   */
+  const leaveOnline = useCallback((): Promise<unknown> | null => {
+    // (Goes up without a game too: one that is still being opened or joined comes too late now.)
+    netRun.current++;
+    const net = netRef.current;
+    if (net) {
+      retryRef.current?.stop();
+      net.session.close();
+      netStill.current = net.session.idle();
+      netRef.current = null;
+      lineLost.current = false;
+      setNetRole(null);
+      setLobby(null);
+      setTurnStatus(null);
+      setNetProblem(null);
+    }
+    return netStill.current;
   }, []);
 
   // The session's hooks reach the newest functions through a ref.
-  const netHooksRef = useRef<Hooks<CommandResult, ResolveResult>>({});
+  const netHooksRef = useRef<Hooks<ResolveResult>>({});
+  /** The online game being entered (the host's loading picture waits for it). */
+  const entering = useRef<Promise<void> | null>(null);
   netHooksRef.current = {
     lobby: (l) => setLobby(l),
-    started: () => void enterOnlineGame(),
-    applied: (r) => {
-      if (!r.ok) return;
-      setGame(r.view);
+    started: () => {
+      // (The host waits behind a picture already: `netBegin`.)
+      const guest = netRef.current?.role === 'guest';
+      entering.current = guest ? behindPicture(enterOnlineGame) : enterOnlineGame();
+    },
+    // Speed pass 5: once for all the orders that others gave in the last moment (net/session.ts).
+    refresh: async () => {
+      const v = await worker.viewSince(gameRef.current?.revision ?? -1);
+      if (v) {
+        // (At once, not with the next drawing: a new turn is told from what the page knows now.)
+        gameRef.current = v;
+        setGame(v);
+      }
       // Owner request (22 December 2026): another player's proposal, answer or war shows at once:
       // a card for a new offer, and an open Diplomacy window brought up to date.
       void checkOffers();
@@ -4109,25 +4395,46 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         return;
       }
       if (n.kind === 'lost') {
-        void reconnectRef.current();
+        lineLost.current = true;
+        setNetProblem(t('mp.n.reconnecting'));
+        retryRef.current?.start();
+        return;
+      }
+      // Speed pass 5: the line may be dead. It is opened anew, and the player hears of it only if
+      // that does not work at the first try.
+      if (n.kind === 'silent') return retryRef.current?.start();
+      if (n.kind === 'cancelled') {
+        setTurnStatus(null);
+        setPolitical(true);
+        setScreen('choose');
+        setNetProblem(t('mp.n.cancelled'));
         return;
       }
       if (n.kind === 'hostLeft') setNetProblem(t('mp.n.hostLeft'));
-      if (n.kind === 'hostBack') setNetProblem(null);
+      // (`resynced`: a whole game that could not be read was told of, and the next one is there.)
+      if (n.kind === 'hostBack' || n.kind === 'resynced') setNetProblem(null);
       flash(t(`mp.n.${n.kind}`, 'name' in n ? { name: n.name } : {}));
     },
   };
-  const netHooks: Hooks<CommandResult, ResolveResult> = useMemo(
-    () => ({
-      lobby: (l) => netHooksRef.current.lobby?.(l),
-      started: () => netHooksRef.current.started?.(),
-      applied: (r, by) => netHooksRef.current.applied?.(r, by),
-      status: (st) => netHooksRef.current.status?.(st),
-      resolved: (r) => netHooksRef.current.resolved?.(r),
-      notice: (n) => netHooksRef.current.notice?.(n),
-      succeed: (plan) => netHooksRef.current.succeed?.(plan),
-    }),
-    [],
+  /** The hooks for a session about to begin. They fall silent when its game is left. */
+  const netHooks = useCallback((): Hooks<ResolveResult> => {
+    const run = netRun.current;
+    const now = (): Hooks<ResolveResult> => (run === netRun.current ? netHooksRef.current : {});
+    return {
+      lobby: (l) => now().lobby?.(l),
+      started: () => now().started?.(),
+      refresh: () => now().refresh?.(),
+      status: (st) => now().status?.(st),
+      resolved: (r) => now().resolved?.(r),
+      notice: (n) => now().notice?.(n),
+      succeed: (plan) => now().succeed?.(plan),
+    };
+  }, []);
+
+  // Speed pass 5: a window or panel just opened shows what others have ordered up to now.
+  useEffect(
+    () => netRef.current?.session.refresh(),
+    [dialog, selected, armySel, fleetSel, agentSel],
   );
 
   /**
@@ -4141,7 +4448,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (!net || net.role !== 'guest' || !url) return;
     let link;
     try {
-      link = await connect(url, net.code, 'host', plan.key);
+      link = await connect(url, net.code, 'host', plan.key, TAKE_OVER_MS);
     } catch {
       // Another player took over first (or the host came back): this laptop stays a guest.
       return;
@@ -4154,7 +4461,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     const session = new HostSession<CommandResult, ResolveResult>({
       link,
       engine: workerEngine(worker),
-      hooks: netHooks,
+      hooks: netHooks(),
       version: __GAME_VERSION__,
       clock: browserClock,
       hostName: mpName,
@@ -4172,62 +4479,88 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       takeover: plan,
     });
     netRef.current = { role: 'host', session, code: net.code, key: plan.key };
+    // (A try to open the old line may still be under way. It says nothing about this one: were it
+    // to end after this line is lost too, that would count as found, and nobody would open it.)
+    retryRef.current?.stop();
     net.session.close(true);
     setNetRole('host');
     setNetProblem(null);
-    await session.resume();
-    flash(t('mp.n.youHost'));
+    await session.resume(net.session.idle());
+    if (netRef.current?.session === session) flash(t('mp.n.youHost'));
   };
 
-  /** After a dropped connection: tries again a few times, then says so. */
-  const reconnectRef = useRef(async () => {});
-  reconnectRef.current = async () => {
+  /** After a dropped connection: one try to open it again; true when nothing is left to try. */
+  const reconnectRef = useRef(async (_failed: number) => true);
+  reconnectRef.current = async (failed: number) => {
     const net = netRef.current;
     const url = relayUrl();
-    if (!net || !url) return;
-    setNetProblem(t('mp.n.reconnecting'));
-    for (let attempt = 0; attempt < 10; attempt++) {
-      await new Promise((r) => setTimeout(r, 1500 + attempt * 1000));
-      if (netRef.current !== net) return;
-      try {
-        const link =
-          net.role === 'host'
-            ? await connect(url, net.code, 'host', net.key)
-            : await connect(url, net.code, 'guest');
-        net.session.relink(link);
-        setNetProblem(null);
+    if (!net || !url) return true;
+    const found = await openAgain(url, net, browserClock, failed);
+    if (netRef.current !== net) {
+      if (found && found !== 'fine') found.link.close();
+      return true;
+    }
+    if (!found) {
+      // The network is still down.
+      lineLost.current = true;
+      setNetProblem(t('mp.n.reconnecting'));
+      return false;
+    }
+    if (found !== 'fine' && net.role === 'host' && found.role === 'guest') {
+      // Owner request (24 December 2026): while this host was away another player took over;
+      // this laptop comes back as a guest, to its own seat (speed pass 5: with its own game, and
+      // is sent only what it has missed).
+      const playing = net.session.asGuest();
+      net.session.close();
+      const session = new GuestSession<CommandResult, ResolveResult>({
+        link: found.link,
+        engine: workerEngine(worker),
+        hooks: netHooks(),
+        version: __GAME_VERSION__,
+        name: mpName,
+        token: tokenFor(net.code, newSecret),
+        clock: browserClock,
+        ...(net.session.started ? { playing } : {}),
+      });
+      netRef.current = { role: 'guest', session, code: net.code };
+      setNetRole('guest');
+      setNetProblem(null);
+      flash(t('mp.n.nowGuest'));
+    } else {
+      if (found !== 'fine') net.session.relink(found.link);
+      if (lineLost.current) {
+        const hostAway = net.role === 'guest' && net.session.hostAway;
+        setNetProblem(hostAway ? t('mp.n.hostLeft') : null);
         flash(t('mp.n.reconnected'));
-        return;
-      } catch (e) {
-        // Owner request (24 December 2026): while this host was away another player took over;
-        // this laptop comes back as a guest, to its own seat.
-        if (net.role === 'host' && (e as Error).message === 'code in use') {
-          try {
-            const link = await connect(url, net.code, 'guest');
-            net.session.close();
-            const session = new GuestSession<CommandResult, ResolveResult>({
-              link,
-              engine: workerEngine(worker),
-              hooks: netHooks,
-              version: __GAME_VERSION__,
-              name: mpName,
-              token: tokenFor(net.code, newSecret),
-              clock: browserClock,
-            });
-            netRef.current = { role: 'guest', session, code: net.code };
-            setNetRole('guest');
-            setNetProblem(null);
-            flash(t('mp.n.nowGuest'));
-            return;
-          } catch {
-            // Try again below.
-          }
-        }
-        // The network is still down: try again.
       }
     }
-    setNetProblem(t('mp.n.lost'));
+    lineLost.current = false;
+    return true;
   };
+  /** The player has been told that the line is lost. */
+  const lineLost = useRef(false);
+  // Speed pass 5: the first try comes at once, the next after growing waits, for some minutes.
+  const retryRef = useRef<Retry | null>(null);
+  retryRef.current ??= new Retry({
+    clock: browserClock,
+    attempt: (failed) => reconnectRef.current(failed),
+    givenUp: () => setNetProblem(t('mp.n.lost')),
+  });
+  // The network is back, or the page is shown again: a lost line is tried at once, and one that may
+  // have died without a word (a laptop put to sleep) is looked at.
+  useEffect(() => {
+    const look = (e: Event) => {
+      if (e.type === 'visibilitychange' && document.hidden) return;
+      retryRef.current?.again();
+      netRef.current?.session.check();
+    };
+    window.addEventListener('online', look);
+    document.addEventListener('visibilitychange', look);
+    return () => {
+      window.removeEventListener('online', look);
+      document.removeEventListener('visibilitychange', look);
+    };
+  }, []);
 
   /** Opens a game for others to join: a new one, or the saved game just loaded (`resumed`). */
   const hostOnline = useCallback(
@@ -4239,6 +4572,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       setNetBusy(true);
       setNetProblem(null);
       try {
+        const run = netRun.current;
         const key = newSecret();
         let code = newGameCode();
         let link;
@@ -4254,10 +4588,12 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         }
         const seats = resumed ? await worker.seats() : null;
         const saved = resumed ? (await worker.view()).hotseat.session : null;
+        // (The player has given up waiting and opened a game of their own.)
+        if (run !== netRun.current) return link.close();
         const session = new HostSession<CommandResult, ResolveResult>({
           link,
           engine: workerEngine(worker),
-          hooks: netHooks,
+          hooks: netHooks(),
           version: __GAME_VERSION__,
           clock: browserClock,
           hostName: name,
@@ -4306,11 +4642,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       setNetBusy(true);
       setNetProblem(null);
       try {
+        const run = netRun.current;
         const link = await connect(url, code, 'guest');
+        if (run !== netRun.current) return link.close();
         const session = new GuestSession<CommandResult, ResolveResult>({
           link,
           engine: workerEngine(worker),
-          hooks: netHooks,
+          hooks: netHooks(),
           version: __GAME_VERSION__,
           name,
           token: tokenFor(code, newSecret),
@@ -4364,13 +4702,19 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const netBegin = useCallback(() => {
     const n = netRef.current;
     if (n?.role !== 'host') return;
-    void withLoading(() => n.session.start(), 800).catch((e: unknown) =>
-      setNetProblem(String((e as Error).message)),
-    );
+    void withLoading(async () => {
+      await n.session.start();
+      await entering.current;
+    }).catch((e: unknown) => {
+      // Speed pass 5: everyone is back in the lobby.
+      setLoading(null);
+      setNetProblem(t('mp.n.notBegun'));
+      console.error('multiplayer (start):', e);
+    });
   }, [withLoading]);
   // Leaving to the title ends the online session.
   useEffect(() => {
-    if (screen === 'title' && netRef.current) leaveOnline();
+    if (screen === 'title' && netRef.current) void leaveOnline();
   }, [screen, leaveOnline]);
 
   // The tour of the realm: the camera visits each place while its caption shows.
@@ -4383,7 +4727,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (cap) viewRef.current?.centerOn(cap.col, cap.row, 10);
   }, []);
   useEffect(() => {
-    if (screen !== 'tour' || !tour) return;
+    // (Not behind the loading picture: the player sees it from its first step.)
+    if (screen !== 'tour' || !tour || loading) return;
     const stop = tour.stops[tour.index];
     const tile = stop ? mapMeta.settlements[stop.settlement] : undefined;
     if (tile)
@@ -4399,8 +4744,33 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       else endTour();
     }, 10_000);
     return () => window.clearTimeout(id);
-  }, [screen, tour, endTour]);
+  }, [screen, tour, endTour, loading]);
   const inGame = screen === 'game';
+
+  // The card of a finished wonder comes after the turn's alarms and the camera's visits.
+  const momentDue = !cine && !visits.length && !alarmed && !handover && inGame;
+  const moment = momentDue && moments[0] && monumentById.has(moments[0]) ? moments[0] : null;
+
+  // Speed pass 5: what now lies over the map, which draws fewer pictures behind a window's veil and
+  // none under the hand-over card. Side panels and the town window leave it free to use. (The loading
+  // picture counts as a veil: what arrives meanwhile is to reach the graphics chip behind it.)
+  const mapCover: MapCover =
+    handover && inGame
+      ? 'all'
+      : loading ||
+          dialog ||
+          battle ||
+          report ||
+          problem ||
+          recover ||
+          (game?.outcome && !endSeen && inGame) ||
+          moment
+        ? 'veil'
+        : 'no';
+  // (A layout effect: the map is drawn anew before the page is painted without the card.)
+  useLayoutEffect(() => {
+    if (mapReady) viewRef.current?.setCovered?.(mapCover);
+  }, [mapCover, mapReady]);
 
   // Multiplayer: the time left this turn, online (the host's clock) or on one computer.
   const localLimit =
@@ -4409,9 +4779,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [localStart, setLocalStart] = useState<number | null>(null);
   const waitingHandover = handover !== null;
   useEffect(() => {
-    // Each player's clock starts when they take the computer (after the hand-over screen).
-    setLocalStart(localLimit && inGame && !waitingHandover ? Date.now() : null);
-  }, [localKey, localLimit, inGame, waitingHandover]);
+    // Each player's clock starts when they take the computer (after the hand-over screen), and the
+    // first one's when the game can be seen (speed pass 5: it is there behind the loading picture).
+    setLocalStart(localLimit && inGame && !waitingHandover && !loading ? Date.now() : null);
+  }, [localKey, localLimit, inGame, waitingHandover, loading]);
   const timeUpFor = useRef('');
   const localTimeUp = () => {
     if (localStart === null || timeUpFor.current === localKey) return;
@@ -4447,8 +4818,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   /** The year, the rulers and the player's keys, which parts read behind their props' back. */
   const drawnFrom = useMemo(() => ({ game, keyMap }), [game, keyMap]);
 
+  // (Speed pass 5: the game is there behind a loading picture before it can be seen. None of its
+  // buttons can be reached with the keyboard until then.)
   const page = (
-    <div className="app">
+    <div className="app" inert={loading !== null}>
       <div className="mapHost" ref={hostRef} />
       {rallyFlag && (
         <div className="rallyFlag" ref={rallyFlagRef} key={rallyFlag.key} data-testid="rally-flag">
@@ -4462,7 +4835,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         <TitleScreen
           continueLabel={continueInfo}
           onTutorial={startTutorial}
-          onContinue={() => void withLoading(() => doLoad(AUTOSAVE), 1500)}
+          onContinue={() => void withLoading(() => doLoad(AUTOSAVE))}
           onNew={() => {
             setHotseatChoice(false);
             setChoice(null);
@@ -4580,7 +4953,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onBack={() => {
             setPolitical(false);
             if (netRef.current) {
-              leaveOnline();
+              void leaveOnline();
               setScreen('mp');
             } else setScreen(hotseatChoice ? 'mp' : 'title');
           }}
@@ -4618,7 +4991,6 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onSkip={skipCinematic}
         />
       )}
-      {loading && <LoadingVignette v={loading} message={t('front.loading')} />}
       {game && inGame && (
         <TopBar
           game={game}
@@ -4703,10 +5075,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           msLeft={turnStatus.s.msLeft}
           at={turnStatus.at}
           waiting={turnStatus.s.players[game.hotseat.seat ?? -1]?.ended === true}
+          problem={netProblem}
         />
       )}
       {inGame && !handover && game && !netRole && localLimit > 0 && (
         <ClockBar
+          // (Another one for each start: this one has waited behind the loading picture, and would
+          // reckon from when it first looked at the time.)
+          key={localStart ?? 0}
           players={[]}
           msLeft={localStart === null ? null : localLimit * 1000}
           at={localStart ?? 0}
@@ -4727,7 +5103,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           }}
         />
       )}
-      {game?.outcome && !endSeen && inGame && (
+      {game?.outcome && !endSeen && inGame && !handover && (
         <EndScreen
           outcome={game.outcome}
           me={game.playerFactionId}
@@ -4952,15 +5328,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onClose={() => setDialog(null)}
         />
       )}
-      {moments[0] &&
-        !cine &&
-        !visits.length &&
-        !alarmed &&
-        !handover &&
-        inGame &&
-        monumentById.get(moments[0]) && (
-          <WonderMoment key={moments[0]} w={momentView(moments[0])} onClose={closeMoment} />
-        )}
+      {moment && <WonderMoment key={moment} w={momentView(moment)} onClose={closeMoment} />}
       {dialog === 'ambitions' && ambitions && (
         <AmbitionsWindow v={ambitions} onClose={() => setDialog(null)} />
       )}
@@ -5048,7 +5416,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             const good = recover.good;
             setRecover(null);
             if (good)
-              void doLoad(good.row.slot, good.label, good.row).then(() =>
+              void behindPicture(() => doLoad(good.row.slot, good.label, good.row)).then(() =>
                 flash(t('status.recovered', { name: good.label })),
               );
           }}
@@ -5185,10 +5553,12 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         <LoadDialog
           slots={slots}
           onLoad={(row, label) =>
-            void doLoad(row.slot, row.slot === AUTOSAVE ? row.slot : label, row)
+            void behindPicture(() =>
+              doLoad(row.slot, row.slot === AUTOSAVE ? row.slot : label, row),
+            )
           }
           onDelete={(row) => void doDelete(row)}
-          onImport={(f) => void doImport(f)}
+          onImport={(f) => void behindPicture(() => doImport(f))}
           onCancel={() => setDialog(null)}
         />
       )}
@@ -5206,12 +5576,20 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             setTutorial(null);
             setScreen('game');
             setPolitical(false);
-            void startGame(seed, pacing, factionId, difficulty, campaign, others, historicalMaps);
+            const begin = () =>
+              startGame(seed, pacing, factionId, difficulty, campaign, others, historicalMaps);
+            // (Where this window lies over a game, that game has been seen already.)
+            void (gameShown ? begin() : behindPicture(begin));
           }}
           onCancel={() => setDialog(null)}
         />
       )}
     </div>
   );
-  return <DrawnFrom value={drawnFrom}>{page}</DrawnFrom>;
+  return (
+    <DrawnFrom value={drawnFrom}>
+      {page}
+      {loading && <LoadingVignette v={loading} message={t('front.loading')} />}
+    </DrawnFrom>
+  );
 }

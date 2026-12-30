@@ -134,13 +134,17 @@ const fromUnknown = (v: unknown, where: CaughtError['where']): CaughtError => {
   return { message: String(v), stack: '', where };
 };
 
-/** Catches errors in the page and in the game worker (as soon as the page starts). */
-export function catchErrors(worker?: Worker): void {
+/** Catches errors in the page (as soon as it starts). */
+export function catchErrors(): void {
   window.addEventListener('error', (ev) => {
     if (ev.error || ev.message) reportError(fromUnknown(ev.error ?? ev.message, 'page'));
   });
   window.addEventListener('unhandledrejection', (ev) =>
     reportError(fromUnknown(ev.reason, 'page')),
   );
-  worker?.addEventListener('error', (ev) => reportError(fromUnknown(ev.message, 'worker')));
+}
+
+/** Catches errors in the game worker (as soon as it is made). */
+export function catchWorkerErrors(worker: Worker): void {
+  worker.addEventListener('error', (ev) => reportError(fromUnknown(ev.message, 'worker')));
 }

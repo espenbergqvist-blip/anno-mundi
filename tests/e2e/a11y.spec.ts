@@ -100,6 +100,7 @@ test('every control on the main screens has an accessible name', async ({ page }
   failures.push(...(await unnamed(page, 'game')));
 
   // The town window.
+  await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
   await page.evaluate(() =>
     (window as unknown as { __anno: { centerOn(id: string): void } }).__anno.centerOn(
       'constantinople',

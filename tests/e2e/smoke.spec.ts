@@ -145,7 +145,8 @@ test('save, reload the page, load: state hash matches', async ({ page }) => {
   await page.getByTestId('save-confirm').click();
   await expect(page.getByTestId('status')).toContainText('Saved to “e2e”');
 
-  await page.reload();
+  // (`ready` opens the page anew. A reload just before it was cut off while it loaded, and Safari's
+  // engine and Firefox report the scripts that they had to give up.)
   await ready(page);
   await page.getByRole('button', { name: 'Load' }).click();
   await page.getByTestId('load-e2e').click();

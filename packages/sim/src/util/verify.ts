@@ -68,17 +68,28 @@ export function forgetDerived(record: object, keep?: ReadonlySet<object>): void 
 }
 
 /**
- * Speed pass 3: copies made by `replacedOne` (sortedIds.ts), with the record each was copied
- * from and the one entry replaced. Dropped with the record's lookups when it is edited in place.
+ * Speed pass 3: copies made by `replacedOne` or `replacedSome` (sortedIds.ts), with the record each
+ * was copied from and the entries replaced. Dropped with the record's lookups when it is edited in
+ * place.
  */
-const changes = new WeakMap<object, { from: object; id: string }>();
+const changes = new WeakMap<object, { from: object; ids: readonly string[] }>();
 
-export function noteChange(copy: object, from: object, id: string): void {
-  if (!changes.has(copy)) changes.set(copy, { from, id });
+/** How many such copies back a lookup is looked for (`rememberedIndex` in indexes.ts). */
+export const CARRY_BACK = 8;
+
+export function noteChange(copy: object, from: object, ids: readonly string[]): void {
+  if (changes.has(copy)) return;
+  changes.set(copy, { from, ids });
+  // Speed pass 5: a note keeps the record it points to in memory, and that record's own note the
+  // one before: every copy of a turn lived until the turn was over. Beyond the reach of a lookup
+  // the chain is cut.
+  let back: object | undefined = from;
+  for (let i = 0; back && i < CARRY_BACK; i++) back = changes.get(back)?.from;
+  if (back) changes.delete(back);
 }
 
-/** The record `copy` was made from by `replacedOne`, and the entry that was replaced. */
-export function changeOf(copy: object): { from: object; id: string } | undefined {
+/** The record `copy` was made from by `replacedOne` or `replacedSome`, and the entries replaced. */
+export function changeOf(copy: object): { from: object; ids: readonly string[] } | undefined {
   return changes.get(copy);
 }
 

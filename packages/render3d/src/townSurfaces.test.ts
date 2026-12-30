@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { S, surfaceFor, LAYERS } from './townSurfaces.ts';
+import { S, surfaceFor } from './surfaces.ts';
+import { LAYERS } from './townSurfaces.ts';
 
 describe('town surfaces', () => {
   it('reads palette colours as the surfaces they stand for', () => {

@@ -11,8 +11,9 @@ import { effect } from '../economy/formulas.ts';
 import type { GameState, SettlementState } from '../state.ts';
 import { leadershipOf } from '../characters/posts.ts';
 import { activeSanctionedWarAgainst } from '../religion/holyWar.ts';
-import { sortedIds, stableIds } from '../util/sortedIds.ts';
-import { armiesByTile } from '../indexes.ts';
+import { replacedOne, sameKeysAs, sortedIds, stableIds } from '../util/sortedIds.ts';
+import { armiesByTile, withEntry } from '../indexes.ts';
+import type { CommandBatch } from '../commands.ts';
 import { alliesOf } from '../diplomacy/relations.ts';
 import {
   resolveBattle,
@@ -561,9 +562,11 @@ function capture(
         }
       : {}),
   };
-  const factions = { ...state.factions };
-  const fs = factions[army.owner]!;
-  factions[army.owner] = { ...fs, treasury: fs.treasury + coin };
+  const fs = state.factions[army.owner]!;
+  const factions = sameKeysAs(
+    { ...state.factions, [army.owner]: { ...fs, treasury: fs.treasury + coin } },
+    state.factions,
+  );
   const culture = world.settlements[settlementId]?.culture ?? '';
   const sackMemory = sack
     ? [
@@ -583,7 +586,13 @@ function capture(
       ...state,
       factions,
       sackMemory,
-      settlements: { ...state.settlements, [settlementId]: settled },
+      // (Speed pass 5: the copy says which town changed, so the lists of every other realm's towns
+      // stay the ones they were, and with them what those realms' monuments give.)
+      settlements: replacedOne(
+        { ...state.settlements, [settlementId]: settled },
+        state.settlements,
+        settlementId,
+      ),
       armies: { ...state.armies, [armyId]: { ...army, tile } },
     }),
     events: [
@@ -957,6 +966,12 @@ export function applyCombatCommand(
   siege: SiegeRules,
   state: GameState,
   cmd: CombatCommand,
+  /**
+   * The caller's batch (see CommandBatch). Speed pass 5: the one town a siege, a sally or a failed
+   * storm leaves changed is written into the batch's own copy of the towns: the last thing done to
+   * it, when nothing here looks at the towns as they were any more. The armies are always copied.
+   */
+  batch?: CommandBatch,
 ): Applied {
   const rules = world.battle;
   if (cmd.type === 'AttackArmy') {
@@ -992,15 +1007,12 @@ export function applyCombatCommand(
       const st = s.settlements[relieved]!;
       s = {
         ...s,
-        settlements: {
-          ...s.settlements,
-          [relieved]: {
-            ...st,
-            garrison: st.garrison
-              .map((g, i) => ({ ...g, men: Math.max(0, g.men - (gLosses[i] ?? 0)) }))
-              .filter((g) => g.men > 0),
-          },
-        },
+        settlements: withEntry(s.settlements, relieved, {
+          ...st,
+          garrison: st.garrison
+            .map((g, i) => ({ ...g, men: Math.max(0, g.men - (gLosses[i] ?? 0)) }))
+            .filter((g) => g.men > 0),
+        }),
       };
     }
     // The winners stay where they are (the attacking army has spent its move); the beaten armies
@@ -1050,7 +1062,7 @@ export function applyCombatCommand(
         if (s.settlements[sid]!.siege?.armyId === loser.id)
           s = {
             ...s,
-            settlements: { ...s.settlements, [sid]: { ...s.settlements[sid]!, siege: null } },
+            settlements: withEntry(s.settlements, sid, { ...s.settlements[sid]!, siege: null }),
           };
       }
     }
@@ -1112,13 +1124,8 @@ export function applyCombatCommand(
         outcome = 'retreat';
       }
     } else s.armies[besieger.id] = { ...besieger, units: newB };
-    s = {
-      ...s,
-      settlements: {
-        ...s.settlements,
-        [cmd.settlementId]: { ...st, garrison: newG, siege: gWon ? null : st.siege },
-      },
-    };
+    const after = { ...st, garrison: newG, siege: gWon ? null : st.siege };
+    s = { ...s, settlements: withEntry(s.settlements, cmd.settlementId, after, batch) };
     return {
       state: s,
       events: [
@@ -1154,21 +1161,15 @@ export function applyCombatCommand(
         st.siege.armyId === army.id || (st.siege.joined ?? []).includes(army.id)
           ? (st.siege.joined ?? [])
           : [...(st.siege.joined ?? []), army.id];
+      const besieged: SettlementState = {
+        ...st,
+        siege: { ...st.siege, joined, fresh: freshWith(st.siege, state.meta.turn, army.id) },
+      };
       return {
         state: {
           ...state,
-          settlements: {
-            ...state.settlements,
-            [cmd.settlementId]: {
-              ...st,
-              siege: {
-                ...st.siege,
-                joined,
-                fresh: freshWith(st.siege, state.meta.turn, army.id),
-              },
-            },
-          },
-          armies: { ...state.armies, [army.id]: { ...army, movement: 0 } },
+          settlements: withEntry(state.settlements, cmd.settlementId, besieged, batch),
+          armies: withEntry(state.armies, army.id, { ...army, movement: 0 }),
         },
         events:
           joined.length > (st.siege.joined ?? []).length
@@ -1197,8 +1198,8 @@ export function applyCombatCommand(
     return {
       state: {
         ...state,
-        settlements: { ...state.settlements, [cmd.settlementId]: settled },
-        armies: { ...state.armies, [army.id]: { ...army, movement: 0 } },
+        settlements: withEntry(state.settlements, cmd.settlementId, settled, batch),
+        armies: withEntry(state.armies, army.id, { ...army, movement: 0 }),
       },
       events: [
         { type: 'SiegeBegun', settlementId: cmd.settlementId, by: army.owner, owner: st.owner },
@@ -1267,13 +1268,8 @@ export function applyCombatCommand(
     else s.armies[insideArmy.id] = { ...insideArmy, units: newI };
   }
   if (aWon && newA.length) {
-    s = {
-      ...s,
-      settlements: {
-        ...s.settlements,
-        [cmd.settlementId]: { ...s.settlements[cmd.settlementId]!, garrison: [] },
-      },
-    };
+    // (Speed pass 5: the garrison is gone in the captured town's new record; it used to be taken
+    // out in a copy of all the towns of its own first.)
     const cap = capture(world, siege, s, cmd.settlementId, army.id, cmd.onCapture);
     return {
       state: cap.state,
@@ -1297,18 +1293,13 @@ export function applyCombatCommand(
   }
   // Phase 17b (N9): a beaten storming army may break; if it does, the siege ends with it.
   const beaten = newA.length ? afterDefeat(world, s, army, newA) : null;
-  s = {
-    ...s,
-    settlements: {
-      ...s.settlements,
-      [cmd.settlementId]: {
-        ...s.settlements[cmd.settlementId]!,
-        garrison: newG,
-        // A storm uses up the change of mind (Phase 17a, M6): no second storm this turn.
-        siege: beaten && st.siege ? withoutFresh(st.siege) : null,
-      },
-    },
+  const held: SettlementState = {
+    ...st,
+    garrison: newG,
+    // A storm uses up the change of mind (Phase 17a, M6): no second storm this turn.
+    siege: beaten && st.siege ? withoutFresh(st.siege) : null,
   };
+  s = { ...s, settlements: withEntry(s.settlements, cmd.settlementId, held, batch) };
   if (!beaten) delete s.armies[army.id];
   else {
     const spot = retreatTile(world, s, { ...army, units: beaten.units }, tile);
@@ -1349,6 +1340,33 @@ export function applyCombatCommand(
 export function resolveSieges(world: World, siege: SiegeRules, state: GameState): Applied {
   const events: CombatEvent[] = [];
   let s = state;
+  // Speed pass 5: one working copy of the towns for all the sieges (each one copied all 1,516
+  // towns once or twice), written into in place. Later sieges read it, so they see what earlier
+  // ones changed. A surrender leaves a state of its own: the next change copies that one.
+  let towns: Record<string, SettlementState> | null = null;
+  const setTown = (sid: string, town: SettlementState) => {
+    if (!towns) {
+      towns = sameKeysAs({ ...s.settlements }, s.settlements);
+      s = { ...s, settlements: towns };
+    }
+    towns[sid] = town;
+  };
+  // The armies by the tile they stand on, listed once; a surrender moves armies, so it is dropped
+  // then. (Listed here with `sortedIds`: the turn hands in its working army list, which a
+  // remembered lookup would seal.)
+  let standing: Map<number, string[]> | null = null;
+  const armiesOn = (tile: number): readonly string[] => {
+    if (!standing) {
+      standing = new Map();
+      for (const id of sortedIds(s.armies)) {
+        const at = s.armies[id]!.tile;
+        const list = standing.get(at);
+        if (list) list.push(id);
+        else standing.set(at, [id]);
+      }
+    }
+    return standing.get(tile) ?? [];
+  };
   for (const sid of stableIds(state.settlements)) {
     const st = s.settlements[sid]!;
     if (!st.siege) continue;
@@ -1364,24 +1382,11 @@ export function resolveSieges(world: World, siege: SiegeRules, state: GameState)
       );
     };
     const joined = (st.siege.joined ?? []).filter(still);
-    if (!still(st.siege.armyId) && joined.length) {
+    let cur = st.siege;
+    if (!still(cur.armyId) && joined.length) {
       const [lead, ...rest] = joined;
-      s = {
-        ...s,
-        settlements: {
-          ...s.settlements,
-          [sid]: {
-            ...st,
-            siege: { ...st.siege, armyId: lead!, by: s.armies[lead!]!.owner, joined: rest },
-          },
-        },
-      };
-    } else if (joined.length !== (st.siege.joined ?? []).length)
-      s = {
-        ...s,
-        settlements: { ...s.settlements, [sid]: { ...st, siege: { ...st.siege, joined } } },
-      };
-    const cur = s.settlements[sid]!.siege!;
+      cur = { ...cur, armyId: lead!, by: s.armies[lead!]!.owner, joined: rest };
+    } else if (joined.length !== (cur.joined ?? []).length) cur = { ...cur, joined };
     const army = s.armies[cur.armyId];
     if (
       !army ||
@@ -1390,18 +1395,14 @@ export function resolveSieges(world: World, siege: SiegeRules, state: GameState)
       army.owner !== cur.by ||
       !isHostile(s, army.owner, st.owner)
     ) {
-      s = { ...s, settlements: { ...s.settlements, [sid]: { ...st, siege: null } } };
+      setTown(sid, { ...st, siege: null });
       events.push({ type: 'SiegeLifted', settlementId: sid, by: cur.by });
       continue;
     }
     const force = [army, ...(cur.joined ?? []).map((id) => s.armies[id]!).filter(Boolean)];
     const equipment = cur.equipment + siegeWorksPerTurn(world, siege, force);
     // Phase 17b (N4): the garrison and any of the owner's armies sheltering inside share the stores.
-    // A plain scan (`sortedIds`): the turn hands in its working army list, which a cached index
-    // would seal.
-    const inside = sortedIds(s.armies).filter(
-      (id) => s.armies[id]!.tile === tile && s.armies[id]!.owner === st.owner,
-    );
+    const inside = armiesOn(tile).filter((id) => s.armies[id]!.owner === st.owner);
     let garrison = st.garrison;
     let suppliesLeft = cur.suppliesLeft;
     let hunger = cur.hunger ?? 0;
@@ -1424,18 +1425,12 @@ export function resolveSieges(world: World, siege: SiegeRules, state: GameState)
         armies = { ...armies, [id]: { ...armies[id]!, units: starve(armies[id]!.units) } };
       events.push({ type: 'Starvation', settlementId: sid, owner: st.owner, lost, hunger });
     }
-    s = {
-      ...s,
-      armies,
-      settlements: {
-        ...s.settlements,
-        [sid]: {
-          ...st,
-          garrison,
-          siege: { ...cur, equipment, suppliesLeft, ...(hunger ? { hunger } : {}) },
-        },
-      },
-    };
+    setTown(sid, {
+      ...st,
+      garrison,
+      siege: { ...cur, equipment, suppliesLeft, ...(hunger ? { hunger } : {}) },
+    });
+    if (armies !== s.armies) s = { ...s, armies };
     if (hunger >= siege.surrenderAfterTurns) {
       // A besieger whose dynasty has died out has no realm to take the town for (`destroyFaction`):
       // the first allied army in the siege does, or else the siege ends.
@@ -1443,13 +1438,14 @@ export function resolveSieges(world: World, siege: SiegeRules, state: GameState)
         (id) => s.factions[s.armies[id]!.owner],
       );
       if (taker === undefined) {
-        const free = { ...s.settlements[sid]!, siege: null };
-        s = { ...s, settlements: { ...s.settlements, [sid]: free } };
+        setTown(sid, { ...s.settlements[sid]!, siege: null });
         events.push({ type: 'SiegeLifted', settlementId: sid, by: cur.by });
         continue;
       }
       const done = surrender(world, siege, s, sid, taker, inside);
       s = done.state;
+      towns = null;
+      standing = null;
       events.push(...done.events);
     }
   }

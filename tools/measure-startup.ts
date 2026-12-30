@@ -3,8 +3,9 @@
  * title screen appears, served from dist/ (run `npm run build` first). Five cold starts (a new
  * browser profile: nothing stored) and five warm starts (the same profile again: the offline
  * store is filled). Reports, in ms from navigation with the median: the first picture drawn (the
- * loading screen), the title screen drawn, and the title ready (the page answers again: the 3D
- * map is built just after the title appears). Target: title under 2 s on the owner's Mac.
+ * loading screen), the title screen drawn, the title ready (the page answers again), and the map
+ * begins to show behind it (speed pass 5: it is built in steps after the title has been painted).
+ * Target: title under 2 s on the owner's Mac.
  *   --runs 5 · --slow-net (cold starts over a throttled 20 Mbit/s line) · --engine firefox|webkit
  */
 import { chromium, firefox, webkit, type Browser, type Page } from '@playwright/test';
@@ -29,40 +30,52 @@ const browser: Browser = await launcher.launch(
   engine === 'chromium' ? { args: ['--enable-gpu', '--ignore-gpu-blocklist'] } : {},
 );
 
-type Times = { first: number; title: number; ready: number };
+type Times = { first: number; title: number; ready: number; map: number };
 
 /**
- * In the page: the time (from navigation) at which the loading picture and the title screen were
- * first drawn, i.e. the frame after they entered the page.
+ * In the page: the time (from navigation) at which the loading picture, the title screen and the
+ * map were first drawn, i.e. the frame after they entered the page (or the map began to show).
  */
 const WATCH_STARTUP = `(() => {
   window.__startup = {};
-  const seen = (id, key) => {
-    if (window.__startup[key] === undefined && document.querySelector('[data-testid="' + id + '"]')) {
+  const seen = (what, key) => {
+    if (window.__startup[key] === undefined && document.querySelector(what)) {
       window.__startup[key] = -1;
       requestAnimationFrame(() => (window.__startup[key] = performance.now()));
     }
   };
   new MutationObserver(() => {
-    seen('loading', 'first');
-    seen('title-screen', 'first');
-    seen('title-screen', 'title');
-  }).observe(document, { childList: true, subtree: true });
+    seen('[data-testid="loading"]', 'first');
+    seen('[data-testid="title-screen"]', 'first');
+    seen('[data-testid="title-screen"]', 'title');
+    seen('.mapHost[data-map]', 'map');
+  }).observe(document, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['data-map'],
+  });
 })();`;
 
 async function once(page: Page): Promise<Times> {
   const t0 = Date.now();
   await page.goto('http://localhost:4175/', { waitUntil: 'commit' });
   await page.getByTestId('title-screen').waitFor({ timeout: 60_000 });
-  // "Ready": the page answers again (the 3D map is built right after the title is drawn).
+  // "Ready": the page answers again.
   const ready = Date.now() - t0;
-  await page.waitForFunction(
-    () => ((window as unknown as { __startup: { title?: number } }).__startup.title ?? -1) > 0,
-  );
+  await page.waitForFunction(() => {
+    const t = (window as unknown as { __startup: { title?: number; map?: number } }).__startup;
+    return (t.title ?? -1) > 0 && (t.map ?? -1) > 0;
+  });
   const t = await page.evaluate(
     () => (window as unknown as { __startup: Record<string, number> }).__startup,
   );
-  return { first: Math.round(t['first']!), title: Math.round(t['title']!), ready };
+  return {
+    first: Math.round(t['first']!),
+    title: Math.round(t['title']!),
+    ready,
+    map: Math.round(t['map']!),
+  };
 }
 
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
@@ -92,12 +105,18 @@ for (let i = 0; i < runs; i++) {
   warm.push(await once(page));
   await ctx.close();
 }
+const NAMES = {
+  first: 'first picture',
+  title: 'title shown',
+  ready: 'title ready',
+  map: 'map begins to show',
+};
 const line = (name: string, xs: Times[]) =>
   `${name}: ` +
-  (['first', 'title', 'ready'] as const)
+  (['first', 'title', 'ready', 'map'] as const)
     .map(
       (k) =>
-        `${{ first: 'first picture', title: 'title shown', ready: 'title ready' }[k]} ${xs.map((x) => x[k]).join('/')} ms (median ${median(xs.map((x) => x[k]))})`,
+        `${NAMES[k]} ${xs.map((x) => x[k]).join('/')} ms (median ${median(xs.map((x) => x[k]))})`,
     )
     .join(', ');
 console.log(`${engine}${slowNet ? ', 20 Mbit/s' : ''}, ${runs} runs`);

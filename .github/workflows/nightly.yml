@@ -7,12 +7,19 @@ name: Nightly long runs
 # by hand from the Actions tab, and by Claude after large changes.
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: What to run
+        type: choice
+        options: [everything, browsers]
+        default: everything
 
 permissions:
   contents: read
 
 jobs:
   longrun:
+    if: inputs.only != 'browsers'
     runs-on: ubuntu-latest
     # Phase 9: the world has about 4× the settlements; whole-world runs take longer.
     timeout-minutes: 180
@@ -66,6 +73,7 @@ jobs:
   # Phase 7 (brief §10): 20 whole-world runs of 200 years at one turn per year, and 5 runs to 1360
   # for gunpowder; then one job checks the balance criteria over all of them.
   phase7:
+    if: inputs.only != 'browsers'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
@@ -89,7 +97,7 @@ jobs:
           retention-days: 30
   phase7-check:
     needs: phase7
-    if: always()
+    if: always() && inputs.only != 'browsers'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -106,6 +114,7 @@ jobs:
 
   # Phase 17b (N2, N3): win rates of standard match-ups before and after the troop matchups.
   battle-balance:
+    if: inputs.only != 'browsers'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

@@ -6,9 +6,11 @@
  * Made entirely here. Land rises steadily while rivers cut into it (the "stream power" law of
  * landscape evolution, solved downstream to upstream as Braun and Willett describe), so valleys
  * branch and ridges run between them as in real ranges. A fixed seed: the same every time.
- * Output: packages/render3d/assets/terrain/mountains.bin, SIZE × SIZE × 2 bytes: first all the
- * heights (0 lowest, 255 highest), then all the ravines (0 none, 255 a deep stream bed).
+ * Output: packages/render3d/assets/terrain/mountains.bin.gz (packed since speed pass 5), SIZE × SIZE
+ * × 2 bytes: first all the heights (0 lowest, 255 highest), then all the ravines (0 none, 255 a deep
+ * stream bed).
  */
+import { gzipSync } from 'fflate';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './lib/loadData.ts';
@@ -192,7 +194,8 @@ for (let i = 0; i < N; i++) {
   out[i] = Math.round(((s[i]! - lo) / (hi - lo)) * 255);
   out[N + i] = Math.round(255 * Math.min(1, Math.max(0, Math.log2(area[i]!) - 3) / 9));
 }
-writeFileSync(join(ROOT, 'packages/render3d/assets/terrain/mountains.bin'), out);
+const gz = gzipSync(out, { level: 9, mtime: 0 });
+writeFileSync(join(ROOT, 'packages/render3d/assets/terrain/mountains.bin.gz'), gz);
 console.log(
-  `[mountains] ${SIZE}×${SIZE}, mean ${((mean - lo) / (hi - lo)).toFixed(3)}, ${(out.length / 1024).toFixed(0)} KB`,
+  `[mountains] ${SIZE}×${SIZE}, mean ${((mean - lo) / (hi - lo)).toFixed(3)}, ${(gz.length / 1024).toFixed(0)} KB compressed`,
 );

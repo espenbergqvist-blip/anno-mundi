@@ -12,7 +12,8 @@ import { boxBlur, type HeightField } from './heights.ts';
 /** Slope exaggeration for the light only (the mesh keeps its own heights). */
 const SHADE_EXAGGERATION = 2.6;
 
-export function makeReliefTexture(f: HeightField): THREE.DataTexture {
+/** Made in steps, between which the page can paint and answer clicks (speed pass 5). */
+export function* reliefSteps(f: HeightField): Generator<void, THREE.DataTexture> {
   const { w, h } = f;
   // Land heights only (the sea floor would shade the coasts).
   const land = new Float32Array(w * h);
@@ -20,11 +21,13 @@ export function makeReliefTexture(f: HeightField): THREE.DataTexture {
   const from = f.form?.land ?? f.y!;
   for (let i = 0; i < land.length; i++) land[i] = Math.max(0, from[i]!);
   const near = boxBlur(land, w, h, 2);
+  yield;
   const wide = boxBlur(land, w, h, 7);
+  yield;
   const data = new Uint8Array(w * h * 4);
   const at = (x: number, y: number) => land[Math.min(h - 1, Math.max(0, y)) * w + ((x + w) % w)]!;
   const step = 1 / f.per; // world units between samples
-  for (let y = 0; y < h; y++)
+  const shade = (y: number) => {
     for (let x = 0; x < w; x++) {
       const i = y * w + x;
       const dx = ((at(x + 1, y) - at(x - 1, y)) / (2 * step)) * SHADE_EXAGGERATION;
@@ -37,6 +40,11 @@ export function makeReliefTexture(f: HeightField): THREE.DataTexture {
       data[i * 4 + 2] = Math.round(255 * Math.max(0.35, 1 - hollow));
       data[i * 4 + 3] = f.form?.amp[i] ?? 0;
     }
+  };
+  for (let y = 0; y < h; y++) {
+    shade(y);
+    if (y % 128 === 127) yield;
+  }
   const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;

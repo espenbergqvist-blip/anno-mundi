@@ -19,10 +19,57 @@ function collectErrors(page: Page): string[] {
   return errors;
 }
 
+/** Speed pass 5: a page's lines to the relay: what came in on them, and a network that fails. */
+interface Net {
+  cut: boolean;
+  got: string[];
+  lines: WebSocket[];
+}
+/** The kinds of messages that have come in since the last `forget`. */
+const came = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __net: Net }).__net.got.join(' '));
+const forget = (page: Page) =>
+  page.evaluate(() => {
+    (window as unknown as { __net: Net }).__net.got.length = 0;
+  });
+/** The network is gone: every line closes, and no other can be opened. */
+const cut = (page: Page) =>
+  page.evaluate(() => {
+    const net = (window as unknown as { __net: Net }).__net;
+    net.cut = true;
+    for (const ws of net.lines) ws.close();
+  });
+/** The network is back, and the browser says so. */
+const mend = (page: Page) =>
+  page.evaluate(() => {
+    (window as unknown as { __net: Net }).__net.cut = false;
+    window.dispatchEvent(new Event('online'));
+  });
+
 async function newPage(browser: Browser): Promise<Page> {
   const ctx = await browser.newContext();
+  await ctx.addInitScript(() => {
+    const net: Net = { cut: false, got: [], lines: [] };
+    const Native = window.WebSocket;
+    class Watched extends Native {
+      constructor(url: string | URL) {
+        if (net.cut) throw new Error('no network');
+        super(url);
+        net.lines.push(this);
+        this.addEventListener('message', (m) => {
+          const e = JSON.parse(String(m.data)) as { t: string; data?: { k: string } };
+          net.got.push(e.t === 'data' ? e.data!.k : e.t);
+        });
+      }
+    }
+    Object.assign(window, { WebSocket: Watched, __net: net });
+  });
   return ctx.newPage();
 }
+
+/** The test hooks come with the map, which a busy machine may still be building. */
+const mapThere = (page: Page) =>
+  page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
 
 const sharedHash = (page: Page) =>
   page.evaluate(() =>
@@ -82,6 +129,7 @@ test('three players host, join and play an online game in step', async ({ browse
     await expect(p.getByTestId('faction')).toContainText(realms[i]!, { timeout: 60_000 });
     await expect(p.getByTestId('mp-bar')).toBeVisible();
     await expect(p.getByTestId('mp-clock')).toBeVisible();
+    await mapThere(p);
   }
   await expect(host.getByTestId('mp-player-1')).toHaveAttribute('data-state', 'playing');
 
@@ -127,7 +175,49 @@ test('three players host, join and play an online game in step', async ({ browse
 
   // The three games are the same.
   await expect.poll(async () => new Set(await Promise.all(all.map(sharedHash))).size).toBe(1);
-  expect(errors.filter((e) => !/favicon|ResizeObserver/.test(e))).toEqual([]);
+  const sound = () => errors.filter((e) => !/favicon|ResizeObserver/.test(e));
+  expect(sound()).toEqual([]);
+
+  // Speed pass 5: Cid's network fails while Bea gives an order. Once it is back he has at once
+  // what he missed, and is not sent the whole game.
+  const inStep = () =>
+    expect.poll(async () => new Set(await Promise.all(all.map(sharedHash))).size).toBe(1);
+  await forget(cid);
+  await cut(cid);
+  await expect(host.getByTestId('mp-player-2')).toHaveAttribute('data-state', 'away');
+  // (He is told, for as long as it lasts.)
+  await expect(cid.getByTestId('mp-bar')).toContainText('Connection lost. Reconnecting…');
+  const missed = await bea.evaluate(() =>
+    (window as unknown as { __anno: { send(c: unknown): Promise<unknown> } }).__anno.send({
+      type: 'SetPolicy',
+      factionId: 'fatimids',
+      settlementId: null,
+      policy: 'grow',
+    }),
+  );
+  expect(missed).not.toBe(null);
+  await mend(cid);
+  await expect.poll(() => came(cid)).toMatch(/seq.* fit/);
+  await expect(host.getByTestId('mp-player-2')).toHaveAttribute('data-state', 'playing');
+  await inStep();
+  expect(await came(cid)).not.toContain('snap');
+  await expect(cid.getByTestId('mp-bar-problem')).toHaveCount(0);
+  // The same for the host: the others wait, and then only say where they stand.
+  for (const p of [bea, cid]) await forget(p);
+  await cut(host);
+  for (const p of [bea, cid]) await expect.poll(() => came(p)).toContain('hostLeft');
+  // Having ended the turn, the host reads that the line is lost, not that the others are awaited.
+  await host.getByTestId('end-turn').click();
+  await expect(host.getByTestId('mp-player-0')).toHaveAttribute('data-state', 'done');
+  await expect(host.getByTestId('mp-bar')).toContainText('Connection lost. Reconnecting…');
+  await expect(host.getByTestId('mp-waiting-others')).toHaveCount(0);
+  await mend(host);
+  for (const p of [bea, cid]) await expect.poll(() => came(p)).toMatch(/hostBack.* fit/);
+  await expect(host.getByTestId('mp-waiting-others')).toBeVisible();
+  for (const p of all) await expect(p.getByTestId('mp-bar-problem')).toHaveCount(0);
+  await inStep();
+  for (const p of [bea, cid]) expect(await came(p)).not.toContain('snap');
+  expect(sound()).toEqual([]);
 
   // Owner request (24 December 2026): the host closes the game; after a short wait Bea (first in
   // seat order) takes over, and Bea and Cid play on while the computer leads the host's realm.
@@ -193,6 +283,54 @@ test('two players on one computer: realms greyed, a turn clock', async ({ page }
   await expect.poll(coin).toBe(venice + 300);
 });
 
+/** Speed pass 5: the lobby can be used before the map is built. */
+test('a guest whose map is not there when the host begins waits behind the loading picture', async ({
+  browser,
+}) => {
+  test.setTimeout(240_000);
+  const host = await newPage(browser);
+  const guest = await newPage(browser);
+  const errors = [...collectErrors(host), ...collectErrors(guest)];
+  await host.goto(BASE);
+  await host.getByTestId('title-multiplayer').click({ timeout: 60_000 });
+  await host.getByTestId('mp-host').click();
+  await host.getByTestId('mp-host-name').fill('Ada');
+  await host.getByTestId('mp-host-go').click();
+  const code = (await host.getByTestId('mp-invite-code').textContent({ timeout: 30_000 }))!.trim();
+  let bringMap = () => {};
+  const gate = new Promise<void>((go) => (bringMap = go));
+  await guest.route(/\/assets\/mapView-[^/]+\.js$/, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await guest.goto(`${BASE}&join=${code}`);
+  await guest.getByTestId('mp-name').fill('Bea', { timeout: 60_000 });
+  await guest.getByTestId('mp-join-go').click();
+  await expect(guest.getByTestId('mp-lobby')).toBeVisible({ timeout: 30_000 });
+  await host.getByTestId('realm-byzantium').click();
+  await expect(guest.getByTestId('realm-byzantium')).toBeDisabled();
+  await guest.getByTestId('realm-fatimids').click();
+  await expect(host.getByTestId('chooser-start')).toBeEnabled();
+  await host.getByTestId('chooser-start').click();
+  const loading = guest.getByTestId('loading');
+  await expect(guest.getByTestId('faction')).toContainText('Fatimid', { timeout: 60_000 });
+  await expect(guest.locator('.mapHost canvas')).toHaveCount(0);
+  await guest.waitForTimeout(700);
+  await expect(loading).toBeVisible();
+  bringMap();
+  await expect(loading).toHaveCount(0, { timeout: 60_000 });
+  await expect(guest.locator('.mapHost')).toHaveAttribute('data-map', 'now');
+  // Both are in the same game.
+  await mapThere(host);
+  await expect.poll(async () => (await sharedHash(guest)) === (await sharedHash(host))).toBe(true);
+  await expect(host.getByTestId('loading')).toHaveCount(0);
+  await guest.getByTestId('end-turn').click();
+  await host.getByTestId('end-turn').click();
+  for (const p of [host, guest])
+    await expect(p.getByTestId('turn')).toContainText('Turn 1', { timeout: 60_000 });
+  expect(errors).toEqual([]);
+});
+
 /** Phase 18d: a holy war online. One player calls it, one marches, one declines; all games agree. */
 test('three players answer one holy war, each for their own realm', async ({ browser }) => {
   test.setTimeout(420_000);
@@ -232,6 +370,7 @@ test('three players answer one holy war, each for their own realm', async ({ bro
   const all = [host, bea, cid];
   for (const p of all) await expect(p.getByTestId('mp-bar')).toBeVisible({ timeout: 60_000 });
   await expect(cid.getByTestId('faction')).toContainText('Bulgaria', { timeout: 60_000 });
+  for (const p of all) await mapThere(p);
 
   await send(host, {
     type: 'FaithRuling',
@@ -272,4 +411,149 @@ test('three players answer one holy war, each for their own realm', async ({ bro
   await expect.poll(async () => new Set(await Promise.all(all.map(sharedHash))).size).toBe(1);
   expect(errors.filter((e) => !/favicon|ResizeObserver/.test(e))).toEqual([]);
   await Promise.all(all.map((p) => p.context().close()));
+});
+
+/**
+ * Speed pass 5: a player opens a game of their own in the middle of an online game. The online game
+ * used to go on underneath and play it: its turns ended in the player's own campaign, were
+ * autosaved there, and its orders were refused. Now the player has left the online game, and to the
+ * others it is as if they had closed the page.
+ */
+test('who opens a game of their own leaves the online game', async ({ browser }) => {
+  test.setTimeout(420_000);
+  const send = (page: Page, cmd: unknown) =>
+    page.evaluate(
+      (c) =>
+        (window as unknown as { __anno: { send(x: unknown): Promise<unknown> } }).__anno.send(c),
+      cmd,
+    );
+  const bea = await newPage(browser);
+  const errors = collectErrors(bea);
+  // Bea's own campaign, saved twice; one of the two saves is damaged, as a failing disk might.
+  await bea.goto(`${BASE}&notitle=1`);
+  await expect(bea.getByTestId('scenario-select')).toHaveValue('regional_slice');
+  await bea.getByTestId('faction-venice').check();
+  await bea.getByTestId('seed').fill('11');
+  await bea.getByTestId('start-game').click();
+  await expect(bea.getByTestId('status')).toContainText('11', { timeout: 60_000 });
+  await bea.getByTestId('end-turn').click();
+  await expect(bea.getByTestId('turn')).toContainText('Turn 1', { timeout: 60_000 });
+  for (const name of ['Mine', 'Broken']) {
+    await bea.getByRole('button', { name: 'Save', exact: true }).click();
+    await bea.getByTestId('save-name').fill(name);
+    await bea.getByTestId('save-confirm').click();
+    await expect(bea.getByTestId('status')).toContainText(name);
+  }
+  await bea.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        const req = indexedDB.open('anno-mundi');
+        req.onsuccess = () => {
+          const store = req.result.transaction('saves', 'readwrite').objectStore('saves');
+          const get = store.get('Broken');
+          get.onsuccess = () => {
+            const bytes = new Uint8Array(get.result.bytes as Uint8Array);
+            bytes.fill(0, 20, 60);
+            store.put({ ...get.result, bytes }).onsuccess = () => done();
+          };
+        };
+      }),
+  );
+
+  const ada = await newPage(browser);
+  errors.push(...collectErrors(ada));
+  await ada.goto(BASE);
+  await ada.getByTestId('title-multiplayer').click({ timeout: 60_000 });
+  await ada.getByTestId('mp-host').click();
+  await ada.getByTestId('mp-host-name').fill('Ada');
+  await ada.getByTestId('mp-host-go').click();
+  const code = (await ada.getByTestId('mp-invite-code').textContent({ timeout: 30_000 }))!.trim();
+  await ada.getByTestId('realm-byzantium').click();
+  const join = async () => {
+    await bea.goto(`${BASE}&join=${code}`);
+    await expect(bea.getByTestId('mp-code')).toHaveValue(code, { timeout: 90_000 });
+    await bea.getByTestId('mp-name').fill('Bea');
+    await bea.getByTestId('mp-join-go').click();
+  };
+  await join();
+  await bea.getByTestId('realm-fatimids').click();
+  await expect(ada.getByTestId('mp-seats')).toContainText('Fatimid');
+  await ada.getByTestId('chooser-start').click();
+  for (const p of [ada, bea]) {
+    await expect(p.getByTestId('mp-bar')).toBeVisible({ timeout: 60_000 });
+    await mapThere(p);
+  }
+  const atAda = ada.getByTestId('mp-player-1');
+
+  // The damaged save cannot be opened: the online game goes on.
+  await bea.getByRole('button', { name: 'Load', exact: true }).click();
+  await bea.getByTestId('load-Broken').click();
+  await expect(bea.getByTestId('recover-text')).toContainText('could not be read');
+  await bea.keyboard.press('Escape');
+  await expect(bea.getByTestId('recover-text')).toHaveCount(0);
+  await expect(bea.getByTestId('mp-bar')).toBeVisible();
+  await expect(atAda).toHaveAttribute('data-state', 'playing');
+  await bea.getByTestId('end-turn').click();
+  await expect(atAda).toHaveAttribute('data-state', 'done');
+
+  // Her own campaign, opened at the very moment in which the online turn is worked out.
+  await bea.getByRole('button', { name: 'Load', exact: true }).click();
+  await expect(bea.getByTestId('load-Mine')).toBeVisible();
+  await Promise.all([ada.getByTestId('end-turn').click(), bea.getByTestId('load-Mine').click()]);
+  await expect(bea.getByTestId('status')).toContainText(
+    'You have left the online game. Loaded “Mine”',
+    { timeout: 60_000 },
+  );
+  // (The fingerprint of the game that was saved.)
+  const mine = /State hash matches: (\w+)/.exec(
+    (await bea.getByTestId('status').textContent()) ?? '',
+  )?.[1];
+  await expect(bea.getByTestId('faction')).toContainText('Venice');
+  await expect(bea.getByTestId('mp-bar')).toHaveCount(0);
+  await expect(atAda).toHaveAttribute('data-state', 'away');
+  await expect(ada.getByTestId('turn')).toContainText('Turn 1', { timeout: 60_000 });
+  // Ada plays on alone. Nothing of that reaches Bea's campaign.
+  await ada.getByTestId('end-turn').click();
+  await expect(ada.getByTestId('turn')).toContainText('Turn 2', { timeout: 60_000 });
+  await bea.waitForTimeout(1500);
+  await expect(bea.getByTestId('turn')).toContainText('Turn 1');
+  expect(await sharedHash(bea)).toBe(mine);
+  // It is hers alone: an order is carried out, and the turn waits for nobody.
+  const given = await send(bea, {
+    type: 'SetPolicy',
+    factionId: 'venice',
+    settlementId: null,
+    policy: 'grow',
+  });
+  expect(given).not.toBe(null);
+  await bea.getByTestId('end-turn').click();
+  await expect(bea.getByTestId('turn')).toContainText('Turn 2', { timeout: 60_000 });
+
+  // The invitation still leads back to her seat.
+  await join();
+  await expect(bea.getByTestId('faction')).toContainText('Fatimid', { timeout: 60_000 });
+  await expect(atAda).toHaveAttribute('data-state', 'playing');
+  await mapThere(bea);
+  await expect.poll(async () => (await sharedHash(bea)) === (await sharedHash(ada))).toBe(true);
+
+  // The host leaves in the same way, with a new game. Bea takes over, as when a page is closed.
+  await ada.getByRole('button', { name: 'New game', exact: true }).click();
+  await ada.getByTestId('seed').fill('12');
+  await ada.getByTestId('start-game').click();
+  await expect(ada.getByTestId('status')).toContainText('You have left the online game.', {
+    timeout: 60_000,
+  });
+  await expect(ada.getByTestId('status')).toContainText('seed 12');
+  await expect(ada.getByTestId('mp-bar')).toHaveCount(0);
+  const hers = await sharedHash(ada);
+  await expect(bea.getByTestId('mp-player-0')).toHaveAttribute('data-state', 'away', {
+    timeout: 60_000,
+  });
+  await expect(bea.getByTestId('mp-bar-problem')).toHaveCount(0);
+  await bea.getByTestId('end-turn').click();
+  await expect(bea.getByTestId('turn')).toContainText('Turn 3', { timeout: 60_000 });
+  await expect(ada.getByTestId('turn')).toContainText('Turn 0');
+  expect(await sharedHash(ada)).toBe(hers);
+  expect(errors.filter((e) => !/favicon|ResizeObserver/.test(e))).toEqual([]);
+  await Promise.all([ada, bea].map((p) => p.context().close()));
 });

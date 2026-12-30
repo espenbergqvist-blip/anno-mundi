@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import type { Marker, SettlementLook } from '@anno/render';
 import regional from '../../../data/cultures/regional.json';
-import { sackRuin, settlementModel } from './settlements.ts';
+import { sackRuin } from './settlements.ts';
+import { settlementModel } from './settlementModel.ts';
 import type { HeightField } from './heights.ts';
 
 // A flat plain, 40 by 40 tiles, two samples per tile.

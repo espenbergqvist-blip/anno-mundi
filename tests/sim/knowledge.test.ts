@@ -7,6 +7,7 @@ import {
   playTurn,
 } from '@anno/ai';
 import {
+  applyCommands,
   contactsOf,
   decodeBits,
   fireWorldEvent,
@@ -21,6 +22,7 @@ import {
   newGame,
   shareKnowledge,
   sortedIds,
+  validateCommand,
   type GameState,
 } from '@anno/sim';
 import { loadWorld } from '../../tools/lib/world.ts';
@@ -157,6 +159,75 @@ describe('starting maps of the known world', { timeout: 300_000 }, () => {
     expect(contactsOf(world, s, 'leon')).not.toContain('song');
     const traded = shareKnowledge(world, s, 'leon', 'song');
     expect(knowsTile(world, traded, 'leon', world.settlementTile['kaifeng']!)).toBe(true);
+  });
+
+  /**
+   * Speed pass 5: whom a realm reaches is remembered by the register of towns, but what it knows of
+   * the world counts too. Here nothing happens to any town in between. Córdoba's harbours reach
+   * Denmark, but neither has heard of the other; the dukes of Aquitaine know both.
+   */
+  describe('contact follows what a realm knows at once, with the same towns', () => {
+    /** The same game with nothing remembered of its towns: every answer is worked out afresh. */
+    const fresh = (st: GameState): GameState => ({ ...st, settlements: { ...st.settlements } });
+    const everyone = (st: GameState) =>
+      sortedIds(st.factions).map((f) => `${f}: ${contactsOf(world, st, f).join(' ')}`);
+    const pays = (from: string) => ({ kind: 'payment' as const, from, amount: 300, years: 0 });
+
+    /** `from` trades maps with `to` and pays for it. */
+    const trade = (st: GameState, from: string, to: string): GameState => {
+      const r = applyCommands(world, st, [
+        {
+          type: 'ProposeDeal',
+          factionId: from,
+          target: to,
+          items: [{ kind: 'mapInfo' }, pays(from)],
+        },
+      ]);
+      expect(r.events.map((e) => e.type)).toEqual(['DealAccepted']);
+      expect(r.state.settlements).toBe(st.settlements);
+      return r.state;
+    };
+    const mayDeal = (st: GameState, from: string, to: string) =>
+      validateCommand(world, st, {
+        type: 'ProposeDeal',
+        factionId: from,
+        target: to,
+        items: [pays(from)],
+      });
+
+    const meets = (st: GameState, from: string, to: string) => {
+      expect(contactsOf(world, st, 'cordoba')).not.toContain('denmark');
+      expect(mayDeal(st, 'cordoba', 'denmark')).toBe('you have no contact with that realm');
+      expect(everyone(st)).toEqual(everyone(fresh(st)));
+      const after = trade(st, from, to);
+      expect(contactsOf(world, after, 'cordoba')).toContain('denmark');
+      expect(contactsOf(world, after, 'denmark')).toContain('cordoba');
+      expect(mayDeal(after, 'cordoba', 'denmark')).toBeNull();
+      expect(everyone(after)).toEqual(everyone(fresh(after)));
+      // The game as it was before the trade still gets its own answer, and then the later one.
+      expect(contactsOf(world, st, 'cordoba')).not.toContain('denmark');
+      expect(contactsOf(world, after, 'cordoba')).toContain('denmark');
+    };
+
+    it('for a player who trades maps', () => {
+      meets(start(true, 'cordoba'), 'cordoba', 'aquitaine');
+    });
+
+    it('for a computer realm, as a player’s partner and among its own kind', () => {
+      meets(start(true, 'aquitaine'), 'aquitaine', 'cordoba');
+      meets(start(true), 'cordoba', 'aquitaine');
+    });
+
+    it('for a realm whose own people have seen the land', () => {
+      const army = Object.values(s.armies)[0]!;
+      const tile = world.settlementTile['roskilde']!;
+      const scout = { ...army, id: 'army_scout', owner: 'cordoba', tile };
+      const st = { ...s, armies: { ...s.armies, army_scout: scout } };
+      expect(contactsOf(world, st, 'cordoba')).not.toContain('denmark');
+      const seen = learnFromSight(world, st);
+      expect(contactsOf(world, seen, 'cordoba')).toContain('denmark');
+      expect(everyone(seen)).toEqual(everyone(fresh(seen)));
+    });
   });
 
   it('keeps the computer to towns it knows, and replays exactly', () => {

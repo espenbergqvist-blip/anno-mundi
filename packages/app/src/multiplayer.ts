@@ -104,7 +104,13 @@ export function workerEngine(
         );
     },
     command: (cmd: Command, playerId: string) => worker.command(cmd, playerId),
-    resolve: (away) => worker.resolveOnline(away),
+    follow: (cmd, playerId) => worker.follow(cmd, playerId),
+    async resolve(away) {
+      const result = await worker.resolveOnline(away);
+      const { turn, hotseat } = result.view;
+      return { result, turn, orders: 0, players: hotseat.players };
+    },
+    prepare: (away) => worker.prepareOnline(away),
     snapshot: () => worker.snapshot(__GAME_VERSION__),
     async restore(bytes, seat) {
       const r = await worker.restore(bytes, seat);
@@ -113,8 +119,9 @@ export function workerEngine(
     async setSeat(seat) {
       await worker.setSeat(seat);
     },
-    hash: () => worker.sharedHash(),
-    players: async () => (await worker.seats()).players,
-    turn: async () => (await worker.seats()).turn,
+    table: () => worker.seats(),
+    hash: () => worker.turnHash(),
+    standing: () => worker.standing(),
+    missing: (at) => worker.missing(at),
   };
 }

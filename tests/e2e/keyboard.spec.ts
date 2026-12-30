@@ -197,3 +197,35 @@ test('an army can be picked and marched with the keyboard', async ({ page }) => 
   await expect(army).not.toContainText('100%', { timeout: 15_000 });
   expect(errors).toEqual([]);
 });
+
+test('a key pressed behind the loading picture is no order', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/?scenario=regional_slice');
+  await page.getByTestId('title-new').click();
+  await page.getByTestId('realm-byzantium').click();
+  await page.getByTestId('chooser-tour').uncheck();
+  // The key of "End turn" goes down in every picture in which the loading picture is there.
+  const pressed = page.evaluate(
+    () =>
+      new Promise<number>((done) => {
+        let n = 0;
+        const look = () => {
+          const there = !!document.querySelector('[data-testid="loading"]');
+          if (there) {
+            n++;
+            window.dispatchEvent(new KeyboardEvent('keydown', { key: 't', bubbles: true }));
+          } else if (n) return done(n);
+          requestAnimationFrame(look);
+        };
+        look();
+      }),
+  );
+  await page.getByTestId('chooser-start').click();
+  expect(await pressed).toBeGreaterThan(0);
+  await expect(page.getByTestId('turn')).toContainText('Turn 0');
+  // Afterwards it is one again.
+  await page.waitForTimeout(500);
+  await expect(page.getByTestId('turn')).toContainText('Turn 0');
+  await page.keyboard.press('t');
+  await expect(page.getByTestId('turn')).toContainText('Turn 1', { timeout: 30_000 });
+});

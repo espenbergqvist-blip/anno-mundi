@@ -33,7 +33,7 @@ import {
   agentUpkeepYear,
   applyAgentCommand,
   isAgentCommand,
-  enrolAgent,
+  enrolAgents,
   resolveAgents,
   type AgentKind,
 } from './agents/agents.ts';
@@ -47,6 +47,7 @@ import {
   newCommandBatch,
   type CommandBatch,
   isCombatCommand,
+  plainForm,
   validateCommand,
 } from './commands.ts';
 import { applyCombatCommand, resolveSieges } from './military/combat.ts';
@@ -56,11 +57,12 @@ import {
   garrisonUpkeepYear,
   realmSizeUpkeep,
   grownPopulation,
-  orderBreakdown,
+  orderTotal,
   perTurn,
   revoltChanceBp,
   soldiersInTown,
   townRevoltChanceBp,
+  townSqualorBp,
   riotChanceBp,
   settlementIncomeYear,
   effect,
@@ -90,7 +92,8 @@ import {
 import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
 import type { GameState } from './state.ts';
-import { forgetIndexes } from './util/verify.ts';
+import { withEntry } from './indexes.ts';
+import { forgetIndexes, verifyingCaches } from './util/verify.ts';
 import { compareIds, keysWith, sameKeysAs, sortedIds, stableIds } from './util/sortedIds.ts';
 import { runSteps, type Steps } from './util/steps.ts';
 import { cultureKinship } from './culture.ts';
@@ -136,24 +139,33 @@ export function applyCommandsStep(
   commands: readonly Command[],
   /**
    * The caller's own batch, to carry on over several calls: only for a caller that alone holds
-   * the states in between (a turn in progress, a planner trying its orders one by one).
+   * the states in between (a turn in progress, a planner trying its orders one by one; see
+   * `CommandBatch`).
    */
   batch: CommandBatch = newCommandBatch(),
+  /** The computer's own planners made these orders: most need no form check (see `plainForm`). */
+  made = false,
 ): { state: GameState; events: GameEvent[]; ended: Set<string> } {
   const events: GameEvent[] = [];
   const ended = new Set<string>();
   let s = state;
   for (const raw of commands) {
-    const parsed = CommandSchema.safeParse(raw);
-    if (!parsed.success) {
-      events.push({
-        type: 'CommandRejected',
-        commandType: String((raw as { type?: unknown }).type),
-        reason: 'malformed',
-      });
-      continue;
+    const plain = made && plainForm(raw);
+    let cmd = raw;
+    if (!plain || verifyingCaches()) {
+      const parsed = CommandSchema.safeParse(raw);
+      if (!parsed.success) {
+        if (plain) throw new Error(`a planner made a malformed order: ${JSON.stringify(raw)}`);
+        events.push({
+          type: 'CommandRejected',
+          commandType: String((raw as { type?: unknown }).type),
+          reason: 'malformed',
+        });
+        continue;
+      }
+      cmd = parsed.data;
     }
-    const cmd = parsed.data;
+    const was = s;
     const reason = validateCommand(world, s, cmd);
     if (reason !== null) {
       events.push({ type: 'CommandRejected', commandType: cmd.type, reason });
@@ -242,7 +254,7 @@ export function applyCommandsStep(
       events.push(...r.events);
     } else if (isCombatCommand(cmd)) {
       const before = s.armies;
-      const r = applyCombatCommand(world, world.siege, s, cmd);
+      const r = applyCombatCommand(world, world.siege, s, cmd, batch);
       s = r.state;
       // Fighting ends any standing march order of the armies involved.
       const involved = 'armyId' in cmd ? [cmd.armyId] : [];
@@ -251,7 +263,7 @@ export function applyCommandsStep(
         if (s.armies[id]?.plan) {
           const { plan: _drop, ...rest } = s.armies[id]!;
           void _drop;
-          s = { ...s, armies: { ...s.armies, [id]: rest } };
+          s = { ...s, armies: withEntry(s.armies, id, rest) };
         }
       const captured = r.events.find((e) => e.type === 'SettlementCaptured');
       const how =
@@ -299,7 +311,7 @@ export function applyCommandsStep(
         }
       }
       events.push(...r.events, ...extra);
-    } else if (isPostCommand(cmd)) s = applyPostCommand(world, s, cmd);
+    } else if (isPostCommand(cmd)) s = applyPostCommand(world, s, cmd, batch);
     else if (isAgentCommand(cmd)) {
       const r = applyAgentCommand(world, s, cmd, batch);
       s = r.state;
@@ -321,6 +333,13 @@ export function applyCommandsStep(
         }
       }
     } else s = applyCommand(world, s, cmd, batch);
+    // Speed pass 5: a register that is another one after this order was made by it (a captured
+    // town's, a town won for a faith, the realms after a payment). Nobody else has seen it, so the
+    // batch's later orders may write into it; the next realm's first order used to copy the towns
+    // and the realms again.
+    if (s.settlements !== was.settlements) batch.own.add(s.settlements);
+    if (s.factions !== was.factions) batch.own.add(s.factions);
+    if (s.agents !== was.agents) batch.own.add(s.agents);
   }
   return { state: s, events, ended };
 }
@@ -344,9 +363,11 @@ export class TurnInProgress {
    * One batch for the whole turn: the copies the turn's economy orders make are the turn's own
    * until `finish`, so one realm's orders can write into the copy the realm before it made.
    * (Whoever is shown `state` in between, a planner deciding its orders, only reads it, and is
-   * done before the next `apply`.)
+   * done before the next `apply`. Speed pass 5: a planner that tries its orders one by one may be
+   * handed this batch and write into the turn's own records too, because the state it arrives at
+   * is the one the turn goes on from, through `take`: it must not throw a tried order away.)
    */
-  private readonly batch = newCommandBatch();
+  readonly batch = newCommandBatch();
 
   constructor(world: World, start: GameState) {
     this.world = world;
@@ -354,9 +375,12 @@ export class TurnInProgress {
     this.state = start;
   }
 
-  /** Validates and applies commands on the current state, in order. */
-  apply(commands: readonly Command[]): void {
-    const r = applyCommandsStep(this.world, this.state, commands, this.batch);
+  /**
+   * Validates and applies commands on the current state, in order. (`made`: the computer's own
+   * planners made them, see `applyCommandsStep`.)
+   */
+  apply(commands: readonly Command[], made = false): void {
+    const r = applyCommandsStep(this.world, this.state, commands, this.batch, made);
     this.take(commands, r.state, r.events);
     for (const id of r.ended) this.ended.add(id);
   }
@@ -473,7 +497,7 @@ export function* resolveTurnSteps(
   // 1. Public order, riots and revolts.
   for (const id of ids) {
     const st = settlements[id]!;
-    st.order = orderBreakdown(world, settlements, factions, id).total;
+    st.order = orderTotal(world, settlements, factions, id);
     st.rioting = false;
     if (st.owner === 'independent') continue;
     const [riot, r1] = rollBp(rng, riotChanceBp(r, st.order));
@@ -693,7 +717,7 @@ export function* resolveTurnSteps(
   // Ships are launched into the harbour's fleet after the settlements are settled (Phase 6b).
   const launched: [string, string][] = [];
   // Owner request (27 December 2026): agents train here too, beside the soldiers.
-  const enrolled: { owner: string; sid: string; kind: AgentKind }[] = [];
+  const enrolled: { owner: string; settlementId: string; kind: AgentKind }[] = [];
   // Owner request (Phase 17c-3): land troops trained in a town with a rally point march there.
   const rallied: { sid: string; unit: string; event: number }[] = [];
   for (const id of ids) {
@@ -713,7 +737,7 @@ export function* resolveTurnSteps(
         continue;
       }
       if (item.agent) {
-        enrolled.push({ owner: st.owner, sid: id, kind: item.agent });
+        enrolled.push({ owner: st.owner, settlementId: id, kind: item.agent });
         continue;
       }
       const unit = world.units[item.unit];
@@ -969,8 +993,7 @@ export function* resolveTurnSteps(
 
   yield;
   // Order shown to players reflects the new state.
-  for (const id of ids)
-    settlements[id]!.order = orderBreakdown(world, settlements, factions, id).total;
+  for (const id of ids) settlements[id]!.order = orderTotal(world, settlements, factions, id);
 
   yield;
   // 7. Calendar; on a new calendar year, family life (ageing, deaths, marriages, births, succession).
@@ -1001,14 +1024,13 @@ export function* resolveTurnSteps(
       const st = life.settlements[id]!;
       const gov = st.governor ? life.characters[st.governor] : undefined;
       if (gov && gov.deathYear === null && gov.faction === st.owner) {
-        const ob = orderBreakdown(world, life.settlements, life.factions, id);
         const vars = {
           age: year - gov.birthYear,
           'governor.order': st.order,
           'governor.taxRate': st.taxRate,
           'governor.rioting': st.rioting ? 1 : 0,
           'governor.built': st.builtThisYear,
-          'governor.squalor': ob.squalor,
+          'governor.squalor': townSqualorBp(world, st),
           'governor.faithMatch':
             (st.religion[religionOf(world, life, st.owner) ?? ''] ?? 0) >= 5000 ? 1 : 0,
         };
@@ -1056,12 +1078,13 @@ export function* resolveTurnSteps(
   yield;
   // Fleets (Phase 6b): new ships put to sea, fleets regain movement, harbours are blockaded.
   for (const [sid, unit] of launched) after = launchShip(world, after, sid, unit);
-  for (const a of enrolled) {
-    if (!after.factions[a.owner]) continue;
-    const r = enrolAgent(world, after, a.owner, a.sid, a.kind);
-    after = r.state;
-    events.push(...r.events);
-  }
+  const joining = enrolAgents(
+    world,
+    after,
+    enrolled.filter((a) => after.factions[a.owner]),
+  );
+  after = joining.state;
+  events.push(...joining.events);
   const fleetTurn = fleetUpkeep(world, after);
   after = fleetTurn.state;
   events.push(...fleetTurn.events);

@@ -13,8 +13,9 @@ import type { BattleRecord } from '../military/combat.ts';
 import { bodyguardUnit } from '../economy/eligibility.ts';
 import type { RngState } from '../rng.ts';
 import type { ArmyState, GameState } from '../state.ts';
-import { replacedOne, sortedIds, stableIds } from '../util/sortedIds.ts';
-import { postsOf, withPeople } from '../indexes.ts';
+import { sortedIds, stableIds } from '../util/sortedIds.ts';
+import type { CommandBatch } from '../commands.ts';
+import { postsOf, withEntry, withPeople } from '../indexes.ts';
 import { ageOf, isAlive, isEligible, lawOf, type LifeEvent } from './life.ts';
 import type { CharacterState } from './state.ts';
 import { effectSum, effectiveAttrs, runTriggers, type TraitEvent } from './traits.ts';
@@ -293,7 +294,13 @@ export function validatePostCommand(
   }
 }
 
-export function applyPostCommand(world: World, state: GameState, cmd: PostCommand): GameState {
+export function applyPostCommand(
+  world: World,
+  state: GameState,
+  cmd: PostCommand,
+  /** The caller's batch (see CommandBatch): a governor is written into its own copy of the towns. */
+  batch?: CommandBatch,
+): GameState {
   switch (cmd.type) {
     case 'TakeTheField': {
       const c = state.characters[cmd.characterId]!;
@@ -302,24 +309,16 @@ export function applyPostCommand(world: World, state: GameState, cmd: PostComman
     case 'AssignGeneral':
       return {
         ...state,
-        armies: replacedOne(
-          {
-            ...state.armies,
-            [cmd.armyId]: { ...state.armies[cmd.armyId]!, general: cmd.characterId },
-          },
-          state.armies,
-          cmd.armyId,
-        ),
+        armies: withEntry(state.armies, cmd.armyId, {
+          ...state.armies[cmd.armyId]!,
+          general: cmd.characterId,
+        }),
       };
     case 'AssignGovernor': {
       // (Speed pass 4: a copy for each town changed, so that what is known of the others stays.)
       let settlements = state.settlements;
       const change = (sid: string, to: Partial<GameState['settlements'][string]>) => {
-        settlements = replacedOne(
-          { ...settlements, [sid]: { ...settlements[sid]!, ...to } },
-          settlements,
-          sid,
-        );
+        settlements = withEntry(settlements, sid, { ...settlements[sid]!, ...to }, batch);
       };
       // A governor holds one settlement at a time.
       if (cmd.characterId)
@@ -331,7 +330,8 @@ export function applyPostCommand(world: World, state: GameState, cmd: PostComman
         governor: cmd.characterId,
         governorBonus: c ? governorBonusOf(world, c) : null,
       });
-      return { ...state, settlements };
+      // (Written into the batch's own record: the state holds the change already.)
+      return settlements === state.settlements ? state : { ...state, settlements };
     }
     case 'DesignateHeir':
       return {

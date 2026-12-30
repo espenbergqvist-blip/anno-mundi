@@ -63,6 +63,7 @@ for (const uiPct of [75, 200]) {
       expect(await overflow(page.getByTestId(id)), id).toEqual(NONE);
 
     // The town window fits below the bar and scrolls inside.
+    await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
     await page.evaluate(() =>
       (window as unknown as { __anno: { centerOn(id: string): void } }).__anno.centerOn(
         'constantinople',

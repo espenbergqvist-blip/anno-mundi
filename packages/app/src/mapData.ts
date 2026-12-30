@@ -4,7 +4,7 @@ import type { MapInput } from '@anno/render';
 import tilesUrl from '../../../data/map/tiles.bin.gz?url';
 import reliefUrl from '../../../data/map/relief.bin.gz?url';
 import coastUrl from '../../render3d/assets/terrain/coast.bin.gz?url';
-import mountainsUrl from '../../render3d/assets/terrain/mountains.bin?url';
+import mountainsUrl from '../../render3d/assets/terrain/mountains.bin.gz?url';
 import { balanceNumber, mapMeta } from './staticData.ts';
 
 /**
@@ -67,10 +67,14 @@ async function loadBytes(url: string, what: string): Promise<Uint8Array> {
 
 /** Loaded once, on first use (Phase 10; the shoreline and mountains since Phase 18a). */
 export function loadLandShape(): Promise<LandShape> {
-  shapePromise ??= Promise.all([
-    loadBytes(reliefUrl, 'relief data'),
-    loadBytes(coastUrl, 'coast data'),
-    loadBytes(mountainsUrl, 'mountain data'),
-  ]).then(([relief, coast, mountains]) => ({ relief, coast, mountains }));
+  if (!shapePromise) {
+    shapePromise = Promise.all([
+      loadBytes(reliefUrl, 'relief data'),
+      loadBytes(coastUrl, 'coast data'),
+      loadBytes(mountainsUrl, 'mountain data'),
+    ]).then(([relief, coast, mountains]) => ({ relief, coast, mountains }));
+    // What failed is asked for again when the 3D map is chosen the next time.
+    shapePromise.catch(() => (shapePromise = null));
+  }
   return shapePromise;
 }

@@ -174,6 +174,34 @@ describe('starving a town out (N4)', () => {
     expect(taken.state.armies['siege']!.tile).toBe(T(129));
   });
 
+  it('what later sieges change in the same turn is kept when an earlier one ends like that', () => {
+    const s0 = besieged({ suppliesLeft: 3, equipment: 0 });
+    const at = world.settlementTile['cc']!;
+    const cc = s0.settlements['cc']!;
+    const s: GameState = {
+      ...s0,
+      armies: { ...s0.armies, lost: army('lost', { owner: 'independent', tile: at - 1 }) },
+      settlements: {
+        ...s0.settlements,
+        cc: {
+          ...cc,
+          owner: 'beta',
+          siege: {
+            armyId: 'lost',
+            by: 'independent',
+            suppliesLeft: 0,
+            equipment: 0,
+            hunger: world.siege.surrenderAfterTurns - 1,
+          },
+        },
+      },
+    };
+    const r = resolveSieges(world, world.siege, s);
+    expect(r.state.settlements['cc']!.siege).toBeNull();
+    expect(r.state.settlements['cc']!.owner).toBe('beta');
+    expect(r.state.settlements['dd']!.siege).toMatchObject({ suppliesLeft: 2, equipment: 2 });
+  });
+
   it('hungry defenders fight with less heart', () => {
     const fed = battleInputs(world, world.siege, besieged({ equipment: 5 }), storm)!;
     const hungry = battleInputs(world, world.siege, besieged({ equipment: 5, hunger: 3 }), storm)!;

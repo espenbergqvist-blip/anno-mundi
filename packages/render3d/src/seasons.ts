@@ -92,6 +92,10 @@ export class Blend {
     this.to = target;
     this.start = now;
   }
+  /** Straight to where it is going (speed pass 5: nobody is looking on). */
+  finish(now: number): void {
+    if (this.started) this.set(this.to, now, true);
+  }
   /** Moves the value on; returns true while it is still moving. */
   step(now: number): boolean {
     if (!this.started) return false;

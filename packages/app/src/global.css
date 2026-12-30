@@ -1,13 +1,16 @@
-/* Phase 11: openly licensed typefaces (SIL OFL 1.1), served from public/fonts. */
+/*
+ * Phase 11: openly licensed typefaces (SIL OFL 1.1). Speed pass 5: packed as WOFF2 from the .ttf
+ * files beside them by tools/pack-fonts.ts.
+ */
 @font-face {
   font-family: 'Cinzel Decorative';
-  src: url('./fonts/CinzelDecorative-Bold.ttf') format('truetype');
+  src: url('./fonts/CinzelDecorative-Bold.woff2') format('woff2');
   font-weight: 700;
   font-display: swap;
 }
 @font-face {
   font-family: 'Alegreya';
-  src: url('./fonts/Alegreya.ttf') format('truetype');
+  src: url('./fonts/Alegreya.woff2') format('woff2');
   font-weight: 400 900;
   font-display: swap;
 }
@@ -17,13 +20,13 @@
  */
 @font-face {
   font-family: 'Atkinson Hyperlegible';
-  src: url('./fonts/AtkinsonHyperlegible-Regular.ttf') format('truetype');
+  src: url('./fonts/AtkinsonHyperlegible-Regular.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: 'Atkinson Hyperlegible';
-  src: url('./fonts/AtkinsonHyperlegible-Bold.ttf') format('truetype');
+  src: url('./fonts/AtkinsonHyperlegible-Bold.woff2') format('woff2');
   font-weight: 700;
   font-display: swap;
 }
@@ -34,18 +37,66 @@ body,
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: #10243f;
+  /* Speed pass 5: the dark ground of the loading pictures and of the title. */
+  background: #120d08;
+}
+/*
+ * The picture shown while the world loads comes in softly after a moment. When the game's files are
+ * stored the title is there sooner, and the picture would only flicker.
+ */
+.opening {
+  animation: opening 0.6s ease-in 0.25s both;
+}
+@keyframes opening {
+  from {
+    opacity: 0;
+  }
 }
 .app {
   position: relative;
   width: 100%;
   height: 100%;
+  background: #10243f;
   /* Phase 12b: controls without a face of their own use the book face (or the readable one). */
   font-family: var(--book);
 }
 .mapHost {
   position: absolute;
   inset: 0;
+}
+/*
+ * Speed pass 5: the title shows before the map is built, on a dark ground; then the map comes in
+ * softly behind it (or at once: App sets data-map).
+ */
+.mapHost:not([data-map]) {
+  background: #120d08;
+}
+.mapHost > * {
+  opacity: 0;
+}
+.mapHost[data-map] > * {
+  opacity: 1;
+}
+.mapHost[data-map='softly'] {
+  /* (The dark ground stays until the map covers it.) */
+  transition: background 0s 0.9s;
+}
+.mapHost[data-map='softly'] > * {
+  transition: opacity 0.9s ease-out;
+}
+.mapHost[data-map='now'],
+.mapHost[data-map='now'] > * {
+  /* (Said outright: a soft coming-in that has begun would go on, with the picture gone from in front.) */
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening {
+    animation-duration: 1ms;
+  }
+  .mapHost[data-map='softly'],
+  .mapHost[data-map='softly'] > * {
+    transition: none;
+  }
 }
 .splash {
   position: absolute;
@@ -58,8 +109,10 @@ body,
   font-size: 20px;
 }
 
-/* Interface size (Phase 8 settings): every panel and window scales; the map does not. */
-.app > :not(.mapHost):not(.rallyFlag) {
+/* Interface size (Phase 8 settings): every panel and window scales; the map does not. (The loading
+   picture stands beside the page, not in it: what lies behind it is out of reach meanwhile.) */
+.app > :not(.mapHost):not(.rallyFlag),
+.app + * {
   zoom: var(--ui-scale, 1);
 }
 /* Owner request (Phase 17c-3): the flag where a town's rally point was just set; the pole's foot

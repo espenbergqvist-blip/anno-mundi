@@ -144,7 +144,8 @@ void main() {
     ground: 0 | 1 | 2,
     on: boolean,
   ): void {
-    const dt = this.last < 0 ? 0 : Math.min(0.1, now - this.last);
+    const gone = this.last < 0 ? 0 : now - this.last;
+    const dt = Math.min(0.1, gone);
     this.last = now;
     this.clock.value += dt;
     const near = on ? 1 - Math.min(1, Math.max(0, (dist - 26) / 16)) : 0;
@@ -152,7 +153,9 @@ void main() {
     this.mesh.visible = near > 0.01;
     this.at.value.set(at.x, at.y, at.z);
     this.span.value = Math.min(60, Math.max(9, dist * 1.7));
-    const k = Math.min(1, dt * 1.2);
+    // (By the whole time gone by: after a rest without pictures, such as under the hand-over card,
+    // the last player's snow does not fall on over the next one's land.)
+    const k = Math.min(1, gone * 1.2);
     this.snow.value += ((ground === 2 ? 1 : 0) - this.snow.value) * k;
     this.rain.visible = this.snow.value < 0.98;
     this.flakes.visible = this.snow.value > 0.02;

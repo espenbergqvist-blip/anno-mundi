@@ -21,7 +21,8 @@ import { settlementsOf } from '../indexes.ts';
 import { warKeyOf } from '../military/war.ts';
 import { deriveRng, nextInt, rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds, stableIds } from '../util/sortedIds.ts';
+import { sameKeysAs, sortedIds, stableIds } from '../util/sortedIds.ts';
+import { remembered, sameList } from '../util/verify.ts';
 import {
   faithOf,
   follows,
@@ -41,6 +42,7 @@ import {
   type FaithPolicy,
   type Movement,
   type MovementAnswer,
+  type RealmFaith,
   type Rival,
 } from './faithState.ts';
 import { applyHolyChoice, holyChoiceProblem, shiftPrestige, type HolyChoice } from './holyWar.ts';
@@ -572,6 +574,22 @@ export const policyTo = (s: GameState, f: string, faith: string): FaithPolicy =>
   s.faith?.realms[f]?.policies[faith] ?? 'tolerated';
 export const policyIndex = (p: FaithPolicy) => FAITH_POLICIES.indexOf(p);
 
+const ruledFaiths = new WeakMap<RealmFaith, readonly string[]>();
+
+/**
+ * The faiths a realm has a policy towards or once pressed, in id order (shared and frozen). Speed
+ * pass 5: listed once for the realm; it was sorted anew for every one of its towns, at every
+ * religious order.
+ */
+export const faithsUnderPolicy = (rf: RealmFaith): readonly string[] =>
+  remembered(
+    ruledFaiths,
+    rf,
+    () => Object.freeze(sortedIds({ ...rf.policies, ...rf.wronged })),
+    sameList,
+    'faiths under a policy',
+  );
+
 /** Faiths of a town whose people live under a policy other than plain toleration, or remember one. */
 export function policyParts(
   world: World,
@@ -581,10 +599,12 @@ export function policyParts(
   const st = s.settlements[town]!;
   const rf = s.faith?.realms[st.owner];
   if (!rf) return [];
+  const faiths = faithsUnderPolicy(rf);
+  if (!faiths.length) return [];
   const crown = religionOf(world, s, st.owner);
   const years = turnsForYears(world.faith.wrongYears, s.meta.pacing);
   const out = [];
-  for (const faith of sortedIds({ ...rf.policies, ...rf.wronged })) {
+  for (const faith of faiths) {
     const share = st.religion[faith] ?? 0;
     if (!share || faith === crown) continue;
     const left = Math.max(0, (rf.wronged[faith] ?? 0) - s.meta.turn);
@@ -817,10 +837,10 @@ export function convertCrown(world: World, s0: GameState, f: string, to: string)
   const home = world.factions[f]!.religion;
   let s: GameState = {
     ...s0,
-    factions: {
-      ...s0.factions,
-      [f]: { ...fs, standing: 0, ...(to === home ? {} : { religion: to }) },
-    },
+    factions: sameKeysAs(
+      { ...s0.factions, [f]: { ...fs, standing: 0, ...(to === home ? {} : { religion: to }) } },
+      s0.factions,
+    ),
   };
   const { [to]: _policy, ...policies } = realmFaith(s, f).policies;
   void _policy;
@@ -870,7 +890,10 @@ export function applyFaithRuling(
   const fs = s0.factions[f]!;
   let s: GameState = {
     ...s0,
-    factions: { ...s0.factions, [f]: { ...fs, treasury: fs.treasury - cost } },
+    factions: sameKeysAs(
+      { ...s0.factions, [f]: { ...fs, treasury: fs.treasury - cost } },
+      s0.factions,
+    ),
   };
   const rng = deriveRng(
     s.rng,
