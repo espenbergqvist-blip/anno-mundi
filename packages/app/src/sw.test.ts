@@ -70,6 +70,11 @@ function browser(home: string) {
       b.room -= more;
       files.set(key(u), body);
     },
+    keys: async () => [...files.keys()],
+    delete: async (u: string) => {
+      b.room += files.get(u)?.length ?? 0;
+      return files.delete(u);
+    },
   });
   const caches = {
     open: async (name: string) => {
@@ -84,10 +89,9 @@ function browser(home: string) {
       }
       return undefined;
     },
-    delete: async (name: string) => {
-      for (const body of b.stores.get(name)?.values() ?? []) b.room += body.length;
-      return b.stores.delete(name);
-    },
+    // (In Chromium the room of a store that is taken away as a whole comes back only when the worker
+    // that has it open ends, up to half a minute later.)
+    delete: async (name: string) => b.stores.delete(name),
   };
   function fetch(req: { url: string; signal?: AbortSignal | null }): Promise<Response> {
     const name = `./${at(req).href.slice(home.length)}`;

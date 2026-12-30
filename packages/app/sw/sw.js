@@ -62,8 +62,12 @@ async function store() {
     const ends = await Promise.allSettled(files.map(keep));
     const failed = ends.find((end) => end.status === 'rejected');
     if (!failed) continue;
-    // Without room for the rest, what is stored so far would only take it from the saves.
-    if (noRoom && !whole) await caches.delete(CACHE);
+    // Without room for the rest, what is stored so far would only take it from the saves. (File by
+    // file: a store that is taken away as a whole counts until this worker has ended.)
+    if (noRoom && !whole) {
+      for (const stored of await cache.keys()) await cache.delete(stored);
+      await caches.delete(CACHE);
+    }
     throw noRoom ?? failed.reason;
   }
 }
