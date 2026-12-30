@@ -36,7 +36,7 @@ Numbers 1, 4, 5, 6, 9, 13, 15, 17, 18, 19, 20, 21, 24, 26, 27 and the rest of 10
 
 ## F. Opening the game (2 min)
 15. Close the tab, open the page again and watch. The title comes first, on a dark ground, and the map fades in behind it a moment later.
-16. Reload the page and click **Continue** at once, before the map is there. A loading picture shows until the map has drawn your game; then you see your towns, borders and armies complete. Nothing pops up afterwards.
+16. Reload the page and click **Continue** at once, before the map is there. A loading picture shows until the map has drawn your game; then you see your towns, borders and armies complete. Nothing pops up afterwards. It is the same with **Load a saved game** and **Play the tutorial**, clicked at once after a reload.
 
 ## G. The map at rest (2 min)
 17. Do not touch anything for five seconds. Water, smoke and caravans go on moving, a little less smoothly. Move the map: it is fully smooth at once.
