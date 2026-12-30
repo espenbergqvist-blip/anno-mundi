@@ -3,8 +3,10 @@
  * the keys that move it, and what goes on when nothing touches it.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import v8 from 'node:v8';
+import vm from 'node:vm';
 import type * as T from 'three';
-import type { ArmyMarker, MapViewOptions } from '@anno/render';
+import type { ArmyMarker, MapViewOptions, Marker } from '@anno/render';
 import * as page from './testing/page.ts';
 
 const scenes = vi.hoisted(() => [] as unknown[]);
@@ -85,6 +87,33 @@ describe('what a 3D map holds', () => {
     expect(small.listeners('pointerdown')).toBe(0);
     for (const kind of ['keydown', 'keyup', 'blur']) expect(page.win.listeners(kind)).toBe(0);
     expect(host.children).toEqual([]);
+  });
+
+  it('is forgotten then, although the shapes that all maps share know its place on the chip', async () => {
+    v8.setFlagsFromString('--expose_gc');
+    const collect = vm.runInNewContext('gc') as () => void;
+    // (What it puts off by some seconds would hold it as long.)
+    const later = setTimeout;
+    vi.stubGlobal('setTimeout', (f: () => void, ms = 0) => (ms > 1000 ? 0 : later(f, ms)));
+    const left: WeakRef<object>[] = [];
+    const openAndPutAway = async () => {
+      const map = await open();
+      const tiles = [28, 29, 30].map((col) => ({ col, row: 22 }));
+      map.setPathPreview({ tiles, reachable: 2, attack: false });
+      await page.goOn(1);
+      for (const s of scenes.splice(0)) left.push(new WeakRef(s as object));
+      map.destroy();
+    };
+    await openAndPutAway();
+    await openAndPutAway();
+    // (A browser holds neither a worker that has ended nor a canvas taken off the page.)
+    page.newPage(vi.stubGlobal);
+    for (let i = 0; i < 3; i++) {
+      await page.settle();
+      collect();
+    }
+    expect(left.length).toBeGreaterThan(1);
+    expect(left.filter((s) => s.deref()).length).toBe(0);
   });
 
   it('but the file of the towns is kept for the next map, which the website may no longer have', async () => {

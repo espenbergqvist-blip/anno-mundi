@@ -19,8 +19,9 @@ export class Element {
 
   constructor(readonly tagName: string) {}
   setAttribute(): void {}
-  addEventListener(kind: string, f: Heard): void {
+  addEventListener(kind: string, f: Heard, how: { signal?: AbortSignal } = {}): void {
     this.heard.set(kind, (this.heard.get(kind) ?? new Set()).add(f));
+    how.signal?.addEventListener('abort', () => this.removeEventListener(kind, f));
   }
   removeEventListener(kind: string, f: Heard): void {
     this.heard.get(kind)?.delete(f);

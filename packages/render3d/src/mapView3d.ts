@@ -886,8 +886,15 @@ async function buildMapView3D(
     ground: THREE.Vector3 | null;
   } | null = null;
   const keys = new HeldKeys();
-  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-  canvas.addEventListener('pointerdown', (e) => {
+  /** Listens to the canvas for as long as there is this map (see `destroy`). */
+  const gone = new AbortController();
+  const listen = <K extends keyof HTMLElementEventMap>(
+    kind: K,
+    f: (e: HTMLElementEventMap[K]) => void,
+    how: AddEventListenerOptions = {},
+  ) => canvas.addEventListener(kind, f, { ...how, signal: gone.signal });
+  listen('contextmenu', (e) => e.preventDefault());
+  listen('pointerdown', (e) => {
     canvas.focus();
     cancelFlight();
     const r = canvas.getBoundingClientRect();
@@ -904,7 +911,7 @@ async function buildMapView3D(
     };
     canvas.setPointerCapture(e.pointerId);
   });
-  canvas.addEventListener('pointermove', (e) => {
+  listen('pointermove', (e) => {
     const r = canvas.getBoundingClientRect();
     const x = e.clientX - r.left;
     const y = e.clientY - r.top;
@@ -930,7 +937,7 @@ async function buildMapView3D(
     }
     pendingHover = { x, y };
   });
-  canvas.addEventListener('pointerup', (e) => {
+  listen('pointerup', (e) => {
     const r = canvas.getBoundingClientRect();
     const x = e.clientX - r.left;
     const y = e.clientY - r.top;
@@ -942,13 +949,13 @@ async function buildMapView3D(
     if (opts.onClick) opts.onClick(hit);
     else if (e.button === 0) opts.onSelect?.(hit.kind === 'settlement' ? hit.id : null);
   });
-  canvas.addEventListener('pointerleave', () => {
+  listen('pointerleave', () => {
     pendingHover = null;
     // (Coming back to the same square counts as a new one.)
     lastHoverKey = '';
     opts.onHover?.(null);
   });
-  canvas.addEventListener(
+  listen(
     'wheel',
     (e) => {
       e.preventDefault();
@@ -999,7 +1006,7 @@ async function buildMapView3D(
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('blur', onBlur);
   for (const hand of ['pointerdown', 'pointermove', 'pointerup', 'wheel'] as const)
-    canvas.addEventListener(hand, () => rhythm.touch(), { passive: true });
+    listen(hand, () => rhythm.touch(), { passive: true });
   let pendingHover: { x: number; y: number } | null = null;
   let lastHoverKey = '';
 
@@ -1144,8 +1151,8 @@ async function buildMapView3D(
     for (const [, o] of markerObjs) towns.drop(o);
     dirty = true;
   };
-  canvas.addEventListener('webglcontextlost', onLost);
-  canvas.addEventListener('webglcontextrestored', () => rhythm.call());
+  canvas.addEventListener('webglcontextlost', onLost, { signal: gone.signal });
+  canvas.addEventListener('webglcontextrestored', () => rhythm.call(), { signal: gone.signal });
   /** Shows famous buildings as they stood in the year now shown. */
   function restage(before: number): void {
     const now = debugYear ?? year;
@@ -2584,7 +2591,7 @@ async function buildMapView3D(
       // and its place on the graphics chip for good (as shapes that all maps share still would).
       minimap?.removeEventListener('pointerdown', minimapDown);
       minimap = null;
-      canvas.removeEventListener('webglcontextlost', onLost);
+      gone.abort();
       post.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
