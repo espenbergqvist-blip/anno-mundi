@@ -20,7 +20,11 @@ interface Anno {
   screenPositionOf(id: string): Point | null;
   screenPositionOfArmy(id: string): Point | null;
   screenPositionOfTile(col: number, row: number): Point;
-  view: { centerOn(col: number, row: number, ppt?: number): void; debugPath(): number };
+  view: {
+    centerOn(col: number, row: number, ppt?: number): void;
+    getCamera(): { cx: number };
+    debugPath(): number;
+  };
 }
 const { world, data } = loadWorld('regional_slice');
 const home = world.settlementTile[TOWN]!;
@@ -62,12 +66,19 @@ async function open(page: Page, save: Buffer): Promise<string[]> {
   });
   await expect(page.getByTestId('status')).toContainText('Loaded', { timeout: 60_000 });
   await page.waitForFunction(() => Boolean((window as unknown as { __anno?: Anno }).__anno));
-  // (An opened game shows its capital: the test looks where it wants to only after that.)
-  await page.waitForTimeout(1_000);
-  await page.evaluate(() =>
-    (window as unknown as { __anno: Anno }).__anno.view.centerOn(829, 122, 30),
-  );
-  await page.waitForTimeout(800);
+  // (An opened game shows its capital, behind the loading picture. On a slow machine that takes
+  // seconds: until the map stays where the test looks, no place on it is worth measuring.)
+  await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 60_000 });
+  await expect(async () => {
+    await page.evaluate(() =>
+      (window as unknown as { __anno: Anno }).__anno.view.centerOn(829, 122, 30),
+    );
+    await page.waitForTimeout(700);
+    const cx = await page.evaluate(
+      () => (window as unknown as { __anno: Anno }).__anno.view.getCamera().cx,
+    );
+    expect(Math.abs(cx - 829)).toBeLessThan(1);
+  }).toPass({ timeout: 60_000 });
   return errors;
 }
 const tile = (page: Page, col: number, row: number) =>
