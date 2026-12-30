@@ -473,6 +473,106 @@ describe('walks on the 3D map', () => {
   });
 });
 
+describe('whatever is ordered while armies walk', () => {
+  /** The same numbers every time. */
+  const dice = (seed: number) => {
+    let x = seed;
+    return (n: number) => {
+      x = (Math.imul(x, 1103515245) + 12345) >>> 0;
+      return Math.floor((x / 2 ** 32) * n);
+    };
+  };
+
+  it('in the end each stands where a map just opened shows it, and nobody else is there', async () => {
+    const map = await open();
+    const { cols } = page.smallWorld();
+    const look = { tier: 6, castle: false, capital: true } as NonNullable<Marker['look']>;
+    const town = { row: 24, label: 'T', color: '#a33', major: true, look };
+    map.setMarkers([
+      { id: 's', col: 30, ...town },
+      { id: 't', col: 2, ...town, look: { ...look, tier: 2 } },
+    ]);
+    const roll = dice(7);
+    for (let game = 0; game < 6; game++) {
+      const armies = new Map<string, ArmyMarker>();
+      let made = 0;
+      const place = () => ({ col: (cols + roll(40) - 5) % cols, row: 18 + roll(12) });
+      const recruit = (at = place()) => {
+        const id = `a${made++}`;
+        const a = { id, ...at, color: '#a33', units: 1 + roll(9), spent: false };
+        armies.set(id, roll(4) ? a : { ...a, fleet: true });
+        return id;
+      };
+      for (let i = 0; i < 5; i++) recruit(roll(3) ? undefined : { col: 30, row: 24 });
+      const wander = (from: { col: number; row: number }) => {
+        const trail = [{ col: from.col, row: from.row }];
+        for (let i = 1 + roll(7); i > 0; i--) {
+          const { col, row } = trail.at(-1)!;
+          trail.push({ col: (col + cols + roll(3) - 1) % cols, row: row + roll(3) - 1 });
+        }
+        return trail;
+      };
+      map.forgetWalks!();
+      map.setArmies([...armies.values()]);
+      await page.goOn(0.1);
+      for (let step = 0; step < 14; step++) {
+        const trails = new Map<string, ArmyMarker['trail']>();
+        const ghosts: ArmyMarker[] = [];
+        const some = [...armies.values()][roll(armies.size)];
+        const walk = (a: ArmyMarker) => {
+          const trail = wander(a);
+          armies.set(a.id, { ...a, ...trail.at(-1)! });
+          trails.set(a.id, trail);
+        };
+        const what = roll(8);
+        if (what === 0) for (const a of [...armies.values()]) walk(a);
+        else if (what === 1 && some) armies.set(some.id, { ...some, units: some.units + 1 });
+        else if (what === 2 && some) armies.delete(some.id);
+        else if (what === 3 && some) {
+          const trail = wander(some);
+          armies.delete(some.id);
+          ghosts.push({ ...some, ...trail.at(-1)!, trail, ghost: true });
+        } else if (what === 4) {
+          const id = recruit({ col: 30, row: 24 });
+          walk({ ...armies.get(id)!, fleet: false });
+          const out = { ...armies.get(id)!, trail: trails.get(id)!, setOut: true };
+          if (roll(2)) {
+            armies.delete(id);
+            ghosts.push({ ...out, ghost: true });
+          } else armies.set(id, { ...armies.get(id)!, setOut: true });
+        } else if (what === 5 && some) armies.set(some.id, { ...some, ...place() });
+        else if (some) walk(some);
+        const list = [
+          ...[...armies.values()].map((a) => ({
+            ...a,
+            ...(trails.has(a.id) ? { trail: trails.get(a.id)! } : {}),
+          })),
+          ...ghosts,
+        ];
+        map.setArmies(list);
+        // (Now and then the game tells the same once more, in other colours.)
+        if (!roll(4)) map.setArmies(list.map((a) => ({ ...a, color: '#3a3' })));
+        for (const [id, a] of armies) armies.set(id, { ...a, setOut: undefined });
+        await page.goOn(roll(4) * 0.4);
+      }
+      await page.goOn(5);
+      const places = () =>
+        map
+          .debugArmies()
+          .map(({ id, x, z }) => `${id} ${(((x % cols) + cols) % cols).toFixed(3)} ${z.toFixed(3)}`)
+          .sort();
+      const walked = places();
+      expect(map.debugMarches()).toBe(0);
+      map.setArmies([]);
+      expect(places()).toEqual([]);
+      map.forgetWalks!();
+      map.setArmies([...armies.values()]);
+      expect(walked).toEqual(places());
+    }
+    map.destroy();
+  });
+});
+
 describe('the pointer over the 3D map', () => {
   it('is told what a click there would be', async () => {
     let hover: MapHover | null = null;
