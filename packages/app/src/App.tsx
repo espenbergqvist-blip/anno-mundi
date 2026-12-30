@@ -4348,6 +4348,9 @@ export function App({
       takeover: plan,
     });
     netRef.current = { role: 'host', session, code: net.code, key: plan.key };
+    // (A try to open the old line may still be under way. It says nothing about this one: were it
+    // to end after this line is lost too, that would count as found, and nobody would open it.)
+    retryRef.current?.stop();
     net.session.close(true);
     setNetRole('host');
     setNetProblem(null);

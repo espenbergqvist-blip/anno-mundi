@@ -44,7 +44,13 @@ const players = [
 ];
 /** A game that has a turn and nothing else. */
 function game(turn = 7) {
-  const g = { turn, slow: Promise.resolve() as Promise<unknown>, fallen: [] as number[] };
+  const g = {
+    turn,
+    slow: Promise.resolve() as Promise<unknown>,
+    fallen: [] as number[],
+    /** Whether other players' orders can be carried out here. */
+    fits: true,
+  };
   const table = () => ({
     turn: g.turn,
     orders: 0,
@@ -55,7 +61,7 @@ function game(turn = 7) {
     command: async () => ({ ok: true }),
     async follow() {
       await g.slow;
-      return { ok: true, now: false };
+      return g.fits ? { ok: true, now: false } : { ok: false, reason: 'does not fit' };
     },
     resolve: async () => ({ ...table(), turn: ++g.turn, result: null }),
     prepare: async () => {},
@@ -190,6 +196,49 @@ describe('a guest', () => {
     // (The player has opened a game of their own meanwhile.)
     a.g.turn = 400;
     expect(await ask(6, 'h6')).toEqual([0]);
+    a.session.close();
+  });
+
+  it('says that it has ended the turn after the orders given before, however busy it is', async () => {
+    const a = guest();
+    a.data(snap(0, 1));
+    await tick();
+    // Another player's order is still being carried out here.
+    let letGo = () => {};
+    a.g.slow = new Promise<void>((done) => (letGo = done));
+    const cmd = { type: 'SetTaxRate', factionId: 'fatimids', settlementId: 'x', rate: 1 } as const;
+    a.data({ k: 'seq', turn: 7, i: 1, player: 'p3', n: 0, cmd: { ...cmd, factionId: 'bulgaria' } });
+    a.said.length = 0;
+    void a.session.submit(cmd);
+    a.session.endTurn();
+    letGo();
+    await tick();
+    // (The other way round the host might work the turn out before it hears of the order.)
+    expect(a.kinds()).toEqual(['cmd', 'end']);
+    // An End turn that was still waiting when the host sent another game is not one of that game.
+    a.g.slow = new Promise<void>((done) => (letGo = done));
+    a.said.length = 0;
+    a.data(snap(0, 1));
+    a.session.endTurn();
+    letGo();
+    await tick();
+    expect(a.kinds()).not.toContain('end');
+    a.session.close();
+  });
+
+  it('can end the turn also while the host has to send it the game again and again', async () => {
+    const a = guest();
+    a.data(snap(0, 1));
+    await tick();
+    a.g.fits = false;
+    const cmd = { type: 'SetTaxRate', factionId: 'bulgaria', settlementId: 'x', rate: 1 } as const;
+    a.data({ k: 'seq', turn: 7, i: 1, player: 'p3', n: 0, cmd });
+    await tick();
+    expect(a.said.at(-1)).toMatchObject({ k: 'at', turn: -1 });
+    a.session.endTurn();
+    await tick();
+    // (Otherwise all would wait for this player for good; with the next turn it is set right.)
+    expect(a.said.at(-1)).toEqual({ k: 'end', turn: 7 });
     a.session.close();
   });
 

@@ -1447,7 +1447,8 @@ export class GuestSession<C extends { ok: boolean }, R> {
   /** How many orders of this turn have been applied here. */
   private have = 0;
   private players: Table['players'] = [];
-  private ended = false;
+  /** Goes up with every turn that begins here, also that of a game sent by the host. */
+  private begun = 0;
   /** The turn whose end this player has given, as long as this game is the one it was given in. */
   private endedAt = -1;
   /** What this laptop's game has gone through. */
@@ -1463,6 +1464,8 @@ export class GuestSession<C extends { ok: boolean }, R> {
   private left = false;
   /** When this laptop last said where it stands, while the host's answer is still to come. */
   private askedAt: number | null = null;
+  /** The host on this line has not said yet that this is the very game they play (see `fit`). */
+  private unsure = false;
   private readonly o: GuestOptions<C, R>;
   /** Owner request (24 December 2026): the host's last word on how to carry the game on. */
   private heirs: { key: string; host: number; seats: HeirSeat[] } | null = null;
@@ -1533,6 +1536,7 @@ export class GuestSession<C extends { ok: boolean }, R> {
     });
     // In the queue: whatever has come in before is applied first.
     this.askedAt = this.o.clock.now();
+    this.unsure = true;
     this.step(() => this.sayWhere());
   }
 
@@ -1578,11 +1582,17 @@ export class GuestSession<C extends { ok: boolean }, R> {
 
   endTurn(): void {
     if (!this.inGame) return;
-    this.ended = true;
-    const turn = this.turnNo;
-    this.endedAt = turn;
-    // (As long as the host has not said that this is the game they play, it waits: see `fit`.)
-    if (this.askedAt === null) this.send({ k: 'end', turn });
+    const { turnNo: turn, begun } = this;
+    // In the queue, behind the orders given before it: were the host to hear of the end first, it
+    // might work the turn out without them.
+    this.step(async () => {
+      if (this.begun !== begun) return;
+      this.endedAt = turn;
+      // (As long as this may be another game than the host's, it waits. But not when only an order
+      // is missing here, or did not fit: else a laptop that is sent the game again and again would
+      // keep everyone in this turn, and the next one sets it right.)
+      if (!this.unsure) this.send({ k: 'end', turn });
+    });
     // Speed pass 5: with this player the last one is done, so the host's word to work the turn out
     // is on its way. This laptop begins at once; it shows nothing before that word.
     const last = this.lastStatus;
@@ -1613,9 +1623,10 @@ export class GuestSession<C extends { ok: boolean }, R> {
     this.turnNo = t.turn;
     this.have = t.orders;
     this.players = t.players;
-    this.ended = false;
+    this.begun++;
     this.endedAt = -1;
     this.askedAt = null;
+    this.unsure = false;
     this.inGame = true;
   }
 
@@ -1737,7 +1748,6 @@ export class GuestSession<C extends { ok: boolean }, R> {
         this.step(async () => {
           this.inGame = false;
           this.turnNo = -1;
-          this.ended = false;
           this.lastStatus = null;
           this.heirs = null;
           this.screen.stop();
@@ -1757,6 +1767,7 @@ export class GuestSession<C extends { ok: boolean }, R> {
           const r = await this.o.engine.restore(game.bytes, m.seat);
           if (!r.ok) {
             this.askedAt = null;
+            this.unsure = false;
             this.o.hooks.notice?.({ kind: 'refused', reason: r.reason });
             return;
           }
@@ -1780,6 +1791,7 @@ export class GuestSession<C extends { ok: boolean }, R> {
       case 'fit':
         this.step(async () => {
           this.askedAt = null;
+          this.unsure = false;
           // (The word that this player has ended the turn may have been lost with the line, or
           // meant for a host who is gone. It counts for this game only, so it is not said before.)
           if (this.endedAt === this.turnNo) this.send({ k: 'end', turn: this.turnNo });
@@ -1803,8 +1815,6 @@ export class GuestSession<C extends { ok: boolean }, R> {
           // A status from before this laptop's last resolve is out of date.
           if (m.status.turn < this.turnNo) return;
           this.lastStatus = m.status;
-          const mine = m.status.players[this.seat ?? -1];
-          this.ended = mine?.ended ?? false;
           // (It may have waited behind a whole game: the clock has gone on meanwhile.)
           const { msLeft: left } = m.status;
           const msLeft = left && Math.max(0, left - (this.o.clock.now() - came));
