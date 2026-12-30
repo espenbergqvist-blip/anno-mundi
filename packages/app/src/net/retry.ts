@@ -19,8 +19,8 @@ export const RETRY_WAITS_MS: readonly number[] = [
 
 export interface RetryOptions {
   clock: Clock;
-  /** One try; true when there is nothing left to try. */
-  attempt: () => Promise<boolean>;
+  /** One try, after so many that have failed; true when there is nothing left to try. */
+  attempt: (failed: number) => Promise<boolean>;
   /** Every try has failed (it goes on when `again` is called). */
   givenUp: () => void;
 }
@@ -74,7 +74,7 @@ export class Retry {
     this.timer = null;
     this.busy = true;
     this.hurry = false;
-    const done = await this.o.attempt().catch(() => false);
+    const done = await this.o.attempt(this.step).catch(() => false);
     this.busy = false;
     if (this.state !== 'trying') return;
     if (done && run === this.run) {

@@ -9,6 +9,8 @@ function line() {
     clock,
     open: false,
     tries: [] as number[],
+    /** How many had failed before each try, as it was told. */
+    failed: [] as number[],
     givenUp: 0,
     /** Set: the next try hangs until it is let go. */
     hang: null as Promise<void> | null,
@@ -16,8 +18,9 @@ function line() {
   };
   l.retry = new Retry({
     clock,
-    attempt: async () => {
+    attempt: async (failed) => {
       l.tries.push(clock.now());
+      l.failed.push(failed);
       if (l.hang) await l.hang;
       return l.open;
     },
@@ -62,6 +65,7 @@ describe('opening a lost line again (speed pass 5)', () => {
     expect(l.tries.at(-1)).toBe(20_000);
     await l.clock.advance(1000); // and the waits are short again
     expect(l.tries.at(-1)).toBe(21_000);
+    expect(l.failed).toEqual([0, 1, 2, 3, 4, 0, 1]);
     await l.clock.advance(900_000);
     expect(l.givenUp).toBe(1);
     const n = l.tries.length;

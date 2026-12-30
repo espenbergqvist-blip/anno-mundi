@@ -10,7 +10,8 @@
  * Speed pass 5 (December 2026): every order says which turn it is for and which place it has in
  * it, so a laptop knows when it has missed one. A player whose line dropped says where they stand
  * and is sent only what they missed. The laptops ask each other for a sign of life, so a line that
- * has died without a word is noticed (see LIFE).
+ * has died without a word is noticed (see LIFE). A host whose own game is behind a guest's goes on
+ * with the guest's (see Past).
  *
  * Display and connection only: no rule lives here. The clock is the host's, never the rules'.
  */
@@ -106,6 +107,8 @@ export type Notice =
   | { kind: 'hostLeft' | 'hostBack' | 'resynced' | 'lost' | 'silent' }
   /** The host could not begin the game after all: back to the lobby. */
   | { kind: 'cancelled' }
+  /** This laptop is the host, and goes on with the game of a player who had got further. */
+  | { kind: 'caughtUp' }
   | { kind: 'refused'; reason: string };
 
 export interface Hooks<R> {
@@ -145,8 +148,14 @@ const PART_CHARS = 100_000;
 const ORDER_WAIT_MS = 20_000;
 /** Speed pass 5: the page is drawn once for all orders other players gave within this time. */
 const SHOW_AFTER_MS = 250;
-/** Speed pass 5: how long one try to open a line may take. */
-export const TRY_MS = 5_000;
+/**
+ * Speed pass 5: how long one try to open a line may take, by how many have failed before it: soon
+ * given up at first, for a network half awake never answers, and later long enough for a very slow
+ * one (a line needs several ways there and back to open).
+ */
+export const TRY_MS: readonly number[] = [5_000, 5_000, 10_000, 20_000];
+/** The same for a guest who takes the game over: there is one try, and nobody to wait for. */
+export const TAKE_OVER_MS = 20_000;
 
 /**
  * Speed pass 5: signs of life. A line can die without being closed (a laptop put to sleep, a
@@ -157,9 +166,21 @@ export const TRY_MS = 5_000;
  * one a minute), but not its messages. A guest who hears nothing asks the host in turn, and after
  * one unanswered question more than the host allows opens their line anew. A host with nobody to
  * ask looks at the line from its other end after as long (`openAgain`). `answer`: how long a
- * question out of turn may wait, when the page is shown again or the network comes back.
+ * question out of turn may wait, when the page is shown again or the network comes back. `patient`:
+ * how many questions a guest leaves unanswered who waits for the whole game: those of the others
+ * go out before it on the host's one line, and a new line would only add another at the end.
  */
-export const LIFE = { ask: 15_000, misses: 3, answer: 5_000 } as const;
+export const LIFE = { ask: 15_000, misses: 3, answer: 5_000, patient: 16 } as const;
+
+/**
+ * Speed pass 5: the fingerprints of the turns that a laptop's game has gone through, the last ones.
+ * They tell whether one game goes on from another. A laptop may become the host with a game that
+ * the others have played on from (it was away while another was the host, or takes over without
+ * having heard the last): it asks for theirs instead of setting everyone back to its own. But two
+ * games that have gone different ways are never mixed up: then the host's goes on, as ever.
+ */
+export type Past = Map<number, string>;
+const PAST_TURNS = 60;
 
 type G2H =
   | { k: 'hello'; name: string; token: string; version: string }
@@ -170,8 +191,19 @@ type G2H =
   | { k: 'cmd'; n: number; turn: number; cmd: unknown }
   | { k: 'end'; turn: number }
   | { k: 'hash'; turn: number; hash: string }
+  /** Answers `give`: the whole game (`of` 0: this laptop's does not go on from the host's). */
+  | Parcel
   | { k: 'ping' }
   | { k: 'pong' };
+
+/** A part of a whole game; the first brings its past with it. */
+interface Parcel {
+  k: 'snap';
+  i: number;
+  of: number;
+  part: string;
+  past?: [number, string][];
+}
 
 type H2G =
   | { k: 'lobby'; lobby: LobbyState }
@@ -179,7 +211,9 @@ type H2G =
   | { k: 'start'; start: StartConfig; seat: number }
   /** The start has failed on the host's laptop: there is no game. */
   | { k: 'cancel' }
-  | { k: 'snap'; seat: number; i: number; of: number; part: string }
+  | (Parcel & { seat: number })
+  /** This guest's game is further on: does it go on from the host's, which begins `turn` so? */
+  | { k: 'give'; turn: number; start: string }
   /** The order in place `i` (from 1) of `turn`; `cmd` null: it could not be read. */
   | { k: 'seq'; turn: number; i: number; player: string; n: number; cmd: Command | null }
   /** Answers `at`: this laptop's game is the host's, and nothing is missing any more. */
@@ -211,6 +245,8 @@ export interface Succession {
   seats: HeirSeat[];
   /** The seat of the guest taking over. */
   mySeat: number;
+  /** What their game has gone through (never sent). */
+  past?: Past;
 }
 
 /**
@@ -253,11 +289,62 @@ function readG2H(d: unknown): G2H | null {
       return int(d['turn']) && str(d['hash'], 64)
         ? { k: 'hash', turn: d['turn'], hash: d['hash'] }
         : null;
+    case 'snap':
+      return int(d['i']) &&
+        int(d['of']) &&
+        d['i'] >= 0 &&
+        d['i'] < Math.max(1, d['of']) &&
+        d['of'] < 1000 &&
+        str(d['part'], PART_CHARS)
+        ? { k: 'snap', i: d['i'], of: d['of'], part: d['part'], past: readPast(d['past']) }
+        : null;
     case 'ping':
     case 'pong':
       return { k: d['k'] };
     default:
       return null;
+  }
+}
+
+/** The past that comes with a whole game (without one, nothing is known of it). */
+function readPast(d: unknown): [number, string][] {
+  const list: unknown[] = Array.isArray(d) ? d : [];
+  return list.filter((x): x is [number, string] => Array.isArray(x) && int(x[0]) && str(x[1], 64));
+}
+
+/** A whole game in parts. */
+function parcel(text: string, past: Past): Parcel[] {
+  const of = Math.max(1, Math.ceil(text.length / PART_CHARS));
+  return Array.from({ length: of }, (_, i) => ({
+    k: 'snap',
+    i,
+    of,
+    part: text.slice(i * PART_CHARS, (i + 1) * PART_CHARS),
+    ...(i === 0 ? { past: [...past].slice(-PAST_TURNS) } : {}),
+  }));
+}
+
+/** Gathers the parts of a whole game; the game once all of them are there. */
+class Parts {
+  private list: string[] = [];
+  private past: Past = new Map();
+  /** Some have come, and more are on their way. */
+  get some(): boolean {
+    return this.list.length > 0;
+  }
+  clear(): void {
+    this.list = [];
+  }
+  add(m: Parcel): { bytes: Uint8Array; past: Past } | null {
+    if (m.i === 0) {
+      this.list = [];
+      this.past = new Map(readPast(m.past));
+    }
+    this.list[m.i] = m.part;
+    if (this.list.filter((x) => x !== undefined).length < m.of) return null;
+    const bytes = fromBase64(this.list.join(''));
+    this.list = [];
+    return { bytes, past: this.past };
   }
 }
 
@@ -401,8 +488,8 @@ class Line {
     this.link = null;
   }
 
-  /** Asks for a sign of life now (`ask`), and says so if nothing at all is heard in time. */
-  check(ask: () => void): void {
+  /** Asks for a sign of life now (`ask`), and says so if nothing at all is heard in `wait` ms. */
+  check(ask: () => void, wait: number = LIFE.answer): void {
     if (!this.open) return;
     this.cancel();
     const { link, heard } = this;
@@ -412,9 +499,23 @@ class Line {
       this.timer = null;
       if (!this.open || this.link !== link || this.heard !== heard) return;
       // (The page itself stood still: what came in meanwhile has not been read yet.)
-      if (this.clock.now() - asked > 2 * LIFE.answer) this.check(ask);
+      if (this.clock.now() - asked > 2 * wait) this.check(ask, wait);
       else this.on.silent();
-    }, LIFE.answer);
+    }, wait);
+  }
+
+  /**
+   * Asks for a sign of life, twice at most, and tells whether anything at all has been heard.
+   * (Before a line that may well work is given up: nothing is said about it, see `check`.)
+   */
+  async answers(ask: () => void): Promise<boolean> {
+    const { link, heard } = this;
+    const same = () => this.open && this.link === link;
+    for (let i = 0; i < 2 && same() && this.heard === heard; i++) {
+      ask();
+      await new Promise<void>((done) => this.clock.later(done, LIFE.answer));
+    }
+    return same() && this.heard !== heard;
   }
 
   private cancel(): void {
@@ -488,7 +589,7 @@ export class HostSession<C extends { ok: boolean }, R> {
   private readonly screen: Screen;
   private readonly line: Line;
   /** Fingerprints after each resolved turn (and the start), by turn. */
-  private readonly hashes = new Map<number, string>();
+  private hashes: Past = new Map();
   /** Those of guests quicker than this laptop, kept until it has its own (speed pass 5). */
   private readonly early = new Map<number, { conn: string; hash: string }[]>();
   private turnNo = 0;
@@ -515,8 +616,18 @@ export class HostSession<C extends { ok: boolean }, R> {
   private sent = 0;
   /** This laptop's own line has been opened anew since a guest was last heard. */
   private tried = false;
-  /** The lines of guests counted as gone because they were silent: they may be heard again. */
-  private readonly lost = new Set<string>();
+  /**
+   * The lines of guests counted as gone because they were silent, with the seats they had: they may
+   * be heard again. `asked`: when they were last asked who they are.
+   */
+  private readonly lost = new Map<string, { seat: Seat; asked: number | null }>();
+  /**
+   * The guest who has been asked for their game, which is further on than this one, and what has
+   * come of it. Until it is here nobody is told anything of the older game (`ready` is false).
+   */
+  private asked: { conn: string; parts: Parts; rounds: number } | null = null;
+  /** The lines whose games do not go on from this one, or never came: they are sent this one. */
+  private readonly inVain = new Set<string>();
 
   constructor(o: HostOptions<C, R>) {
     this.o = { ...o };
@@ -545,6 +656,7 @@ export class HostSession<C extends { ok: boolean }, R> {
         behind: 0,
       }));
       this.phase = 'playing';
+      if (t.past) this.hashes = t.past;
     } else if (o.resumed) {
       this.seats = o.resumed.map((p) => ({
         name: p.name ?? '',
@@ -601,7 +713,11 @@ export class HostSession<C extends { ok: boolean }, R> {
    * others could not follow, and one of them may be taking the game over.
    */
   private apart(): void {
-    if (this.phase === 'playing') for (const s of this.present()) s.behind = LIFE.misses;
+    if (this.phase !== 'playing') return;
+    for (const s of this.present()) s.behind = LIFE.misses;
+    // (Everyone says anew where they stand when it is back.)
+    if (this.asked) this.ready = true;
+    this.asked = null;
   }
 
   /** The seats of the guests who are here. */
@@ -617,6 +733,11 @@ export class HostSession<C extends { ok: boolean }, R> {
 
   get started(): boolean {
     return this.phase === 'playing';
+  }
+
+  /** What this laptop has when it goes on as a guest, another player being the host now. */
+  asGuest(): NonNullable<GuestOptions<C, R>['playing']> {
+    return { seat: this.mySeat ?? 0, after: this.idle(), past: this.hashes };
   }
 
   /** Queues a step on the game (none is begun once the session is closed). */
@@ -711,6 +832,8 @@ export class HostSession<C extends { ok: boolean }, R> {
         if (this.resumed) {
           await engine.setSeat(me);
           this.take(await engine.table());
+          // (First that it has begun: the last of them hears nothing more for some time.)
+          this.sendLobby();
           for (const [i, s] of this.seats.entries())
             if (s.conn && s.conn !== 'host') await this.sendGame(s.conn, i);
         } else {
@@ -830,7 +953,9 @@ export class HostSession<C extends { ok: boolean }, R> {
       // Owner request (22 December 2026): a player who has ended their turn may still give orders
       // until the turn is worked out; an order that arrives after that is refused, not carried
       // into the next turn.
-      if (this.turnNo !== turn) return { ok: false, reason: TURN_OVER } as unknown as C;
+      // (Nor does one count that is given while the others' newer game is on its way here.)
+      if (this.turnNo !== turn || !this.ready)
+        return { ok: false, reason: TURN_OVER } as unknown as C;
       const player = this.playerId(me!);
       const r = await this.o.engine.command(cmd, player);
       if (r.ok) this.sequence(player, 0, cmd);
@@ -907,8 +1032,10 @@ export class HostSession<C extends { ok: boolean }, R> {
   private maybeResolve(): void {
     if (!this.ready || this.closed || this.phase !== 'playing' || this.resolving) return;
     const done = this.seats.every((s) => this.hasEnded(s) || s.conn === null);
-    // A game in which every player's realm has fallen stays where it is.
-    const live = this.seats.some((s) => s.realm !== null);
+    // A game in which every player's realm has fallen stays where it is. So does one that only
+    // players watch whose realms have fallen (speed pass 5): the turns would run on by themselves,
+    // one after another, and those who still play would come back to a game played without them.
+    const live = this.seats.some((s) => s.realm !== null && s.conn !== null);
     if (done && live && !this.present().some((s) => s.behind > 0)) void this.resolve();
   }
 
@@ -919,7 +1046,7 @@ export class HostSession<C extends { ok: boolean }, R> {
     this.deadline = null;
     try {
       await this.queue.run(async () => {
-        if (this.closed) return;
+        if (this.closed || !this.ready) return;
         // Sent from the queue, so every order applied here before the turn ends reaches the
         // guests before the word to resolve it.
         const away = this.seats.filter((s) => s.conn === null && s.realm).map((s) => s.realm!);
@@ -961,15 +1088,7 @@ export class HostSession<C extends { ok: boolean }, R> {
       since: [],
     };
     const { text, orders, since } = this.packed;
-    const of = Math.max(1, Math.ceil(text.length / PART_CHARS));
-    for (let i = 0; i < of; i++)
-      this.send(to, {
-        k: 'snap',
-        seat,
-        i,
-        of,
-        part: text.slice(i * PART_CHARS, (i + 1) * PART_CHARS),
-      });
+    for (const part of parcel(text, this.hashes)) this.send(to, { ...part, seat });
     this.sendOrders(to, orders, since);
   }
 
@@ -986,27 +1105,70 @@ export class HostSession<C extends { ok: boolean }, R> {
   private async welcome(conn: string, at: Standing): Promise<void> {
     const i = this.seatOf(conn);
     if (i < 0 || !this.ready) return;
+    if (at.turn > this.turnNo && !this.inVain.has(conn)) return this.askForGame(conn);
     const missed = at.turn === this.turnNo ? await this.o.engine.missing(at) : null;
+    const s = this.seats[i]!;
     if (missed) {
       this.sendOrders(conn, at.orders, missed);
       this.send(conn, { k: 'fit' });
-    } else await this.sendGame(conn, i);
+    } else {
+      await this.sendGame(conn, i);
+      // What they have ended was another game than this one. (Not so when they only have none, the
+      // page loaded anew.)
+      if (at.turn >= 0) s.endedTurn = Math.min(s.endedTurn, this.turnNo - 1);
+    }
     this.send(conn, { k: 'status', status: this.status() });
-    this.seats[i]!.behind = 0;
+    s.behind = 0;
     this.maybeResolve();
+  }
+
+  /** A guest's game is further on than this one: the game goes on from theirs (see Past). */
+  private async askForGame(conn: string): Promise<void> {
+    this.ready = false;
+    this.asked = { conn, parts: new Parts(), rounds: 0 };
+    this.send(conn, { k: 'give', turn: this.turnNo, start: await this.o.engine.hash() });
+  }
+
+  /** Goes on with the game a guest was asked for (in the queue), or with this one after all. */
+  private async goOn(conn: string, game: { bytes: Uint8Array; past: Past } | null): Promise<void> {
+    if (this.asked?.conn !== conn) return;
+    this.asked = null;
+    const { engine } = this.o;
+    const r = game && (await engine.restore(game.bytes, this.mySeat ?? 0).catch(() => null));
+    if (game && r?.ok) {
+      this.hashes = game.past;
+      this.take(await engine.table());
+      this.note();
+      await this.screen.changed(true);
+      this.o.hooks.notice?.({ kind: 'caughtUp' });
+    } else this.inVain.add(conn);
+    this.ready = true;
+    // Nobody was answered meanwhile: they say once more where they stand.
+    for (const s of this.present()) {
+      s.behind = LIFE.misses;
+      this.send(s.conn!, { k: 'who' });
+    }
+    if (r?.ok) this.beginTurn();
+    else this.afterChange();
   }
 
   private seatOf(conn: string): number {
     return this.seats.findIndex((s) => s.conn === conn);
   }
 
-  /** A guest's line has closed, or they have been silent for long. */
-  private gone(conn: string): void {
+  /**
+   * A guest's line has closed, or they have been `silent` for long. In the lobby of a new game the
+   * silent one keeps the realm they have chosen until their line has closed: they may only have put
+   * the tablet down. (If the host begins, the computer leads it until they are back.)
+   */
+  private gone(conn: string, silent = false): void {
     this.waiting.delete(conn);
+    if (this.asked?.conn === conn) this.step(() => this.goOn(conn, null));
     const i = this.seatOf(conn);
     if (i < 0) return;
     const s = this.seats[i]!;
-    if (this.phase === 'lobby' && !this.resumed) this.seats.splice(i, 1);
+    if (this.phase === 'lobby' && !this.resumed && !(silent && s.realm !== null))
+      this.seats.splice(i, 1);
     else s.conn = null;
     this.o.hooks.notice?.({ kind: 'left', name: s.name });
     this.sendLobby();
@@ -1025,6 +1187,8 @@ export class HostSession<C extends { ok: boolean }, R> {
     }
     for (const s of here) if (s.behind > 0) s.behind--;
     this.maybeResolve();
+    const { asked } = this;
+    if (asked && ++asked.rounds > LIFE.misses) this.step(() => this.goOn(asked.conn, null));
     // A line still busy with a whole game is slow, not dead: a question would only wait behind it.
     const { left, sent } = this.line.out();
     const busy = left > 0 && sent > this.sent;
@@ -1039,8 +1203,8 @@ export class HostSession<C extends { ok: boolean }, R> {
       return this.reopen();
     }
     for (const s of gone) {
-      this.lost.add(s.conn!);
-      this.gone(s.conn!);
+      this.lost.set(s.conn!, { seat: s, asked: null });
+      this.gone(s.conn!, true);
     }
     for (const s of here) s.silent++;
     this.broadcast({ k: 'ping' });
@@ -1067,7 +1231,15 @@ export class HostSession<C extends { ok: boolean }, R> {
 
   private onRelay(e: RelayEvent): void {
     if (e.t === 'left') {
+      const { seat } = this.lost.get(e.id) ?? {};
       this.lost.delete(e.id);
+      this.inVain.delete(e.id);
+      // The seat that a silent player kept in the lobby (see `gone`) is free now.
+      if (seat?.conn === null && this.phase === 'lobby' && !this.resumed) {
+        const i = this.seats.indexOf(seat);
+        if (i >= 0) this.seats.splice(i, 1);
+        this.sendLobby();
+      }
       return this.gone(e.id);
     }
     if (e.t !== 'from') return;
@@ -1078,7 +1250,15 @@ export class HostSession<C extends { ok: boolean }, R> {
     if (i >= 0) this.seats[i]!.silent = 0;
     if (m.k === 'hello') return this.hello(e.from, m);
     // Someone taken for gone who is here after all: they say hello, and have their seat again.
-    if (this.lost.has(e.from)) return this.send(e.from, { k: 'who' });
+    // (Asked once in a while, not for every message that has piled up: they would be sent the whole
+    // game as often.)
+    const lost = this.lost.get(e.from);
+    if (lost) {
+      const now = this.o.clock.now();
+      if (lost.asked !== null && now - lost.asked < LIFE.ask) return;
+      lost.asked = now;
+      return this.send(e.from, { k: 'who' });
+    }
     if (m.k === 'ping') return this.send(e.from, { k: 'pong' });
     if (m.k === 'claim') return this.claimFor(e.from, m.seat);
     if (i < 0) return;
@@ -1096,7 +1276,7 @@ export class HostSession<C extends { ok: boolean }, R> {
           if (this.phase !== 'playing') return;
           // The order names its turn: it is refused when that is over (see submit), and not when
           // the guest's laptop was only quicker to begin the next one.
-          if (this.turnNo !== m.turn)
+          if (this.turnNo !== m.turn || !this.ready)
             return this.send(e.from, { k: 'rej', n: m.n, reason: TURN_OVER });
           const player = this.playerId(i);
           const r = await this.o.engine.follow(cmd, player);
@@ -1108,6 +1288,9 @@ export class HostSession<C extends { ok: boolean }, R> {
       }
       case 'end':
         if (this.phase !== 'playing') return;
+        // (A later turn than this one: only from a laptop quicker to make the game or to work the
+        // turn out. Otherwise it was ended in a game that is not this one.)
+        if (m.turn > this.turnNo && this.ready && !this.resolving) return;
         seat.endedTurn = Math.max(seat.endedTurn, m.turn);
         this.afterChange();
         return;
@@ -1117,6 +1300,14 @@ export class HostSession<C extends { ok: boolean }, R> {
       case 'at':
         if (this.phase === 'playing') this.step(() => this.welcome(e.from, m));
         return;
+      case 'snap': {
+        const { asked } = this;
+        if (asked?.conn !== e.from) return;
+        asked.rounds = 0;
+        const game = asked.parts.add(m);
+        if (!m.of || game) this.step(() => this.goOn(e.from, m.of ? game : null));
+        return;
+      }
     }
   }
 
@@ -1221,9 +1412,9 @@ export interface GuestOptions<C extends { ok: boolean }, R> {
   successionMs?: { wait: number; step: number };
   /**
    * Speed pass 5: this laptop was the host until another player took over, and has the game
-   * already, in `seat`. `after`: what it still had to do as the host.
+   * already, in `seat`. `after`: what it still had to do as the host. (See `HostSession.asGuest`.)
    */
-  playing?: { seat: number; after: Promise<unknown> };
+  playing?: { seat: number; after: Promise<unknown>; past?: Past };
 }
 
 export class GuestSession<C extends { ok: boolean }, R> {
@@ -1236,12 +1427,16 @@ export class GuestSession<C extends { ok: boolean }, R> {
   private have = 0;
   private players: Table['players'] = [];
   private ended = false;
+  /** The turn whose end this player has given, as long as this game is the one it was given in. */
+  private endedAt = -1;
+  /** What this laptop's game has gone through. */
+  private past: Past = new Map();
   private n = 0;
   private readonly queue: Queue;
   private readonly screen: Screen;
   private readonly line: Line;
   private readonly waitingOrders = new Map<number, { done: (r: C) => void; timer: unknown }>();
-  private parts: string[] = [];
+  private readonly parts = new Parts();
   private inGame = false;
   /** The player has left: nothing that still waits in the queue is done any more. */
   private left = false;
@@ -1270,6 +1465,7 @@ export class GuestSession<C extends { ok: boolean }, R> {
     const { playing } = o;
     if (playing) {
       this.seat = playing.seat;
+      if (playing.past) this.past = playing.past;
       this.step(async () => {
         await playing.after;
         this.take(await this.o.engine.table());
@@ -1287,6 +1483,8 @@ export class GuestSession<C extends { ok: boolean }, R> {
   /** After a dropped connection: carries on with a new one. */
   relink(link: Link): void {
     this.failOrders('connection lost');
+    // (The rest of a whole game that was coming in on the old line will not come on this one.)
+    this.parts.clear();
     this.line.take(link);
     this.introduce();
   }
@@ -1294,6 +1492,11 @@ export class GuestSession<C extends { ok: boolean }, R> {
   /** The relay takes no more lines ("game full"): this laptop's own dead one may be among them. */
   letGo(): void {
     this.line.drop();
+  }
+
+  /** Whether the line works after all: asks the host, and waits for some time for any word. */
+  answered(): Promise<boolean> {
+    return this.line.answers(() => this.send({ k: 'ping' }));
   }
 
   /**
@@ -1308,11 +1511,8 @@ export class GuestSession<C extends { ok: boolean }, R> {
       version: this.o.version,
     });
     // In the queue: whatever has come in before is applied first.
-    this.step(async () => {
-      await this.sayWhere();
-      // (The word that this player has ended the turn may have been lost with the line.)
-      if (this.ended) this.send({ k: 'end', turn: this.turnNo });
-    });
+    this.askedAt = this.o.clock.now();
+    this.step(() => this.sayWhere());
   }
 
   private send(m: G2H): void {
@@ -1346,7 +1546,12 @@ export class GuestSession<C extends { ok: boolean }, R> {
         this.check();
       }, ORDER_WAIT_MS);
       this.waitingOrders.set(n, { done, timer });
-      this.send({ k: 'cmd', n, turn: this.turnNo, cmd });
+      // In the queue, behind the word of where this laptop stands: were the host to hear of the
+      // order first, it would come back among those that were missed, and be taken for another's.
+      const turn = this.turnNo;
+      this.step(async () => {
+        if (this.waitingOrders.has(n)) this.send({ k: 'cmd', n, turn, cmd });
+      });
     });
   }
 
@@ -1354,7 +1559,9 @@ export class GuestSession<C extends { ok: boolean }, R> {
     if (!this.inGame) return;
     this.ended = true;
     const turn = this.turnNo;
-    this.send({ k: 'end', turn });
+    this.endedAt = turn;
+    // (As long as the host has not said that this is the game they play, it waits: see `fit`.)
+    if (this.askedAt === null) this.send({ k: 'end', turn });
     // Speed pass 5: with this player the last one is done, so the host's word to work the turn out
     // is on its way. This laptop begins at once; it shows nothing before that word.
     const last = this.lastStatus;
@@ -1386,19 +1593,23 @@ export class GuestSession<C extends { ok: boolean }, R> {
     this.have = t.orders;
     this.players = t.players;
     this.ended = false;
+    this.endedAt = -1;
     this.askedAt = null;
     this.inGame = true;
   }
 
   /**
    * Sends the host the fingerprint of the turn that has just begun. (Asked for in the queue, before
-   * any order of the new turn; see `HostSession.note`.)
+   * any order of the new turn; see `HostSession.note`.) `tell` false: it is the host's own game.
    */
-  private note(): void {
-    const turn = this.turnNo;
+  private note(tell = true): void {
+    const { past, turnNo: turn } = this;
     this.o.engine
       .hash()
-      .then((hash) => this.send({ k: 'hash', turn, hash }))
+      .then((hash) => {
+        past.set(turn, hash);
+        if (tell) this.send({ k: 'hash', turn, hash });
+      })
       .catch((e: unknown) => console.error('multiplayer (guest):', e));
   }
 
@@ -1406,6 +1617,22 @@ export class GuestSession<C extends { ok: boolean }, R> {
   private async sayWhere(at?: Standing): Promise<void> {
     this.askedAt = this.o.clock.now();
     this.send({ k: 'at', ...(at ?? (this.inGame ? await this.o.engine.standing() : NOWHERE)) });
+  }
+
+  /**
+   * The host's game is behind this one: sends this one if it goes on from the host's (in the queue).
+   * (And only if the laptop still has the game of this table, for everyone will play it.)
+   */
+  private async give(m: Extract<H2G, { k: 'give' }>): Promise<void> {
+    const t = this.inGame && this.past.get(m.turn) === m.start && (await this.o.engine.table());
+    const own =
+      t &&
+      t.turn === this.turnNo &&
+      t.players.length === this.players.length &&
+      t.players.every((p, i) => p.id === this.players[i]!.id);
+    if (!own) return this.send({ k: 'snap', i: 0, of: 0, part: '' });
+    const text = toBase64(await this.o.engine.snapshot());
+    for (const part of parcel(text, this.past)) this.send(part);
   }
 
   /**
@@ -1501,21 +1728,20 @@ export class GuestSession<C extends { ok: boolean }, R> {
         return;
       case 'snap': {
         this.send({ k: 'pong' });
-        if (m.i === 0) this.parts = [];
-        this.parts[m.i] = m.part;
-        if (this.parts.filter((x) => x !== undefined).length < m.of) return;
-        const bytes = fromBase64(this.parts.join(''));
-        this.parts = [];
+        const game = this.parts.add(m);
+        if (!game) return;
         this.seat = m.seat;
         this.step(async () => {
           const first = !this.inGame;
-          const r = await this.o.engine.restore(bytes, m.seat);
+          const r = await this.o.engine.restore(game.bytes, m.seat);
           if (!r.ok) {
             this.askedAt = null;
             this.o.hooks.notice?.({ kind: 'refused', reason: r.reason });
             return;
           }
           this.take(await this.o.engine.table());
+          this.past = game.past;
+          this.note(false);
           if (first) this.o.hooks.started?.();
           else {
             await this.screen.changed(true);
@@ -1527,9 +1753,15 @@ export class GuestSession<C extends { ok: boolean }, R> {
       case 'seq':
         this.step(() => this.follow(m));
         return;
+      case 'give':
+        this.step(() => this.give(m));
+        return;
       case 'fit':
         this.step(async () => {
           this.askedAt = null;
+          // (The word that this player has ended the turn may have been lost with the line, or
+          // meant for a host who is gone. It counts for this game only, so it is not said before.)
+          if (this.endedAt === this.turnNo) this.send({ k: 'end', turn: this.turnNo });
         });
         return;
       case 'rej': {
@@ -1544,16 +1776,21 @@ export class GuestSession<C extends { ok: boolean }, R> {
         if (typeof m.key === 'string' && Array.isArray(m.seats))
           this.heirs = { key: m.key, host: int(m.host) ? m.host : -1, seats: m.seats };
         return;
-      case 'status':
+      case 'status': {
+        const came = this.o.clock.now();
         this.step(async () => {
           // A status from before this laptop's last resolve is out of date.
           if (m.status.turn < this.turnNo) return;
           this.lastStatus = m.status;
           const mine = m.status.players[this.seat ?? -1];
           this.ended = mine?.ended ?? false;
-          this.o.hooks.status?.(m.status);
+          // (It may have waited behind a whole game: the clock has gone on meanwhile.)
+          const { msLeft: left } = m.status;
+          const msLeft = left && Math.max(0, left - (this.o.clock.now() - came));
+          this.o.hooks.status?.({ ...m.status, msLeft });
         });
         return;
+      }
       case 'resolve':
         this.step(async () => {
           if (!this.inGame || m.turn < this.turnNo) return;
@@ -1573,14 +1810,21 @@ export class GuestSession<C extends { ok: boolean }, R> {
     this.rounds = this.o.clock.later(() => this.round(), LIFE.ask);
     if (!this.line.open) return;
     const quiet = this.line.quietRounds();
-    if (quiet > LIFE.misses) this.o.hooks.notice?.({ kind: 'silent' });
+    const most = this.awaited ? LIFE.patient : LIFE.misses;
+    if (quiet > most) this.o.hooks.notice?.({ kind: 'silent' });
     else if (quiet) this.send({ k: 'ping' });
+  }
+
+  /** The game has begun, and this laptop still waits for the host to send it (see `patient`). */
+  private get awaited(): boolean {
+    return !this.inGame && this.seat !== null && this.lobby?.started === true;
   }
 
   /** The page is shown again, or the network is back: does the line still work? */
   check(): void {
-    // (While the whole game comes in, its parts tell.)
-    if (!this.parts.length) this.line.check(() => this.send({ k: 'ping' }));
+    // (While the whole game comes in, its parts tell. Before that the answer may be long in coming.)
+    const wait = this.awaited ? LIFE.misses * LIFE.ask : LIFE.answer;
+    if (!this.parts.some) this.line.check(() => this.send({ k: 'ping' }), wait);
   }
 
   /**
@@ -1589,7 +1833,8 @@ export class GuestSession<C extends { ok: boolean }, R> {
    */
   succession(): Succession | null {
     if (!this.heirs || !this.inGame || this.seat === null) return null;
-    return { key: this.heirs.key, seats: this.heirs.seats, mySeat: this.seat };
+    const { key, seats } = this.heirs;
+    return { key, seats, mySeat: this.seat, past: this.past };
   }
 
   /**
@@ -1605,7 +1850,11 @@ export class GuestSession<C extends { ok: boolean }, R> {
     const seats = this.lastStatus
       ? this.lastStatus.players.filter((p) => p.here).map((p) => p.seat)
       : (this.heirs?.seats.map((_, i) => i) ?? []);
-    const rank = seats.filter((i) => i !== this.heirs?.host).indexOf(this.seat ?? -1);
+    const heirs = seats.filter((i) => i !== this.heirs?.host);
+    // Speed pass 5: who has come back and had no answer from the host may have missed the last
+    // orders, or whole turns: they wait until all the others have had their turn.
+    const last = this.askedAt !== null && heirs.length > 1 ? heirs.length : 0;
+    const rank = last + Math.max(0, heirs.indexOf(this.seat ?? -1));
     const ms = this.o.successionMs ?? SUCCESSION_MS;
     this.successionTimer = this.o.clock.later(
       () => {
@@ -1616,7 +1865,7 @@ export class GuestSession<C extends { ok: boolean }, R> {
           if (plan) this.o.hooks.succeed?.(plan);
         });
       },
-      ms.wait + Math.max(0, rank) * ms.step,
+      ms.wait + rank * ms.step,
     );
   }
 

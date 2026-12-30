@@ -18,16 +18,18 @@ export type Room<C extends { ok: boolean }, R> = { code: string } & (
 );
 
 /**
- * The new line, and what this laptop is on it; `fine` if a host's line works after all; null if it
- * has to be tried again later.
+ * The new line, and what this laptop is on it; `fine` if the old line works after all; null if it
+ * has to be tried again later. `failed`: how many tries have failed before this one (see TRY_MS).
  */
 export async function openAgain<C extends { ok: boolean }, R>(
   url: string,
   room: Room<C, R>,
   clock: Clock,
+  failed = 0,
 ): Promise<{ link: Link & { id: string }; role: 'host' | 'guest' } | 'fine' | null> {
+  const limit = TRY_MS[Math.min(failed, TRY_MS.length - 1)];
   const open = (role: 'host' | 'guest', key?: string) =>
-    connect(url, room.code, role, key, TRY_MS).catch((e: Error) => e.message);
+    connect(url, room.code, role, key, limit).catch((e: Error) => e.message);
   if (room.role === 'host') {
     const link = await open('host', room.key);
     if (typeof link !== 'string') return { link, role: 'host' };
@@ -36,7 +38,13 @@ export async function openAgain<C extends { ok: boolean }, R>(
   const heard = room.role === 'host' ? room.session.heard : 0;
   const link = await open('guest');
   if (typeof link === 'string') {
-    if (link === 'game full' && room.role === 'guest') room.session.letGo();
+    if (link === 'game full' && room.role === 'guest') {
+      // The relay takes no more lines, and this laptop's own may be one of them. It is looked at
+      // once more: if it works after all and only the host was slow to answer, the host would hear
+      // that this player has left, and the turn could end without them.
+      if (await room.session.answered()) return 'fine';
+      room.session.letGo();
+    }
     return null;
   }
   if (room.role === 'guest') return { link, role: 'guest' };

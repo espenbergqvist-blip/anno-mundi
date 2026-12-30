@@ -222,7 +222,7 @@ import {
   type Notice,
   type Succession,
   type TurnStatus,
-  TRY_MS,
+  TAKE_OVER_MS,
   TURN_OVER,
 } from './net/session.ts';
 import { cleanCode, connect, isGameCode, newGameCode, newSecret } from './net/link.ts';
@@ -4317,7 +4317,7 @@ export function App({
     if (!net || net.role !== 'guest' || !url) return;
     let link;
     try {
-      link = await connect(url, net.code, 'host', plan.key, TRY_MS);
+      link = await connect(url, net.code, 'host', plan.key, TAKE_OVER_MS);
     } catch {
       // Another player took over first (or the host came back): this laptop stays a guest.
       return;
@@ -4356,12 +4356,12 @@ export function App({
   };
 
   /** After a dropped connection: one try to open it again; true when nothing is left to try. */
-  const reconnectRef = useRef(async () => true);
-  reconnectRef.current = async () => {
+  const reconnectRef = useRef(async (_failed: number) => true);
+  reconnectRef.current = async (failed: number) => {
     const net = netRef.current;
     const url = relayUrl();
     if (!net || !url) return true;
-    const found = await openAgain(url, net, browserClock);
+    const found = await openAgain(url, net, browserClock, failed);
     if (netRef.current !== net) {
       if (found && found !== 'fine') found.link.close();
       return true;
@@ -4376,7 +4376,7 @@ export function App({
       // Owner request (24 December 2026): while this host was away another player took over;
       // this laptop comes back as a guest, to its own seat (speed pass 5: with its own game, and
       // is sent only what it has missed).
-      const playing = { seat: net.session.mySeat ?? 0, after: net.session.idle() };
+      const playing = net.session.asGuest();
       net.session.close();
       const session = new GuestSession<CommandResult, ResolveResult>({
         link: found.link,
@@ -4409,7 +4409,7 @@ export function App({
   const retryRef = useRef<Retry | null>(null);
   retryRef.current ??= new Retry({
     clock: browserClock,
-    attempt: () => reconnectRef.current(),
+    attempt: (failed) => reconnectRef.current(failed),
     givenUp: () => setNetProblem(t('mp.n.lost')),
   });
   // The network is back, or the page is shown again: a lost line is tried at once, and one that may
