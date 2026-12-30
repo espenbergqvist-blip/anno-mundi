@@ -302,6 +302,23 @@ test.describe('while the map is on its way', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the quickest click on the tutorial gets the tutorial’s own game', async ({ page }) => {
+    // Pressed in the very moment in which it comes into the page.
+    await page.addInitScript(() => {
+      new MutationObserver((_, watch) => {
+        const button = document.querySelector<HTMLElement>('[data-testid="title-tutorial"]');
+        if (!button) return;
+        watch.disconnect();
+        button.click();
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await page.goto('/?scenario=regional_slice');
+    await expect(page.getByTestId('tutorial')).toContainText('turn 1 of 5', { timeout: 30_000 });
+    await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 30_000 });
+    // (The world behind the title has a seed of its own, and must not come after it.)
+    await expect(page.getByTestId('status')).toContainText('seed 1000)');
+  });
+
   test('a save from the list waits behind the picture too, also one of the other world', async ({
     page,
   }) => {

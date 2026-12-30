@@ -1191,8 +1191,10 @@ export function App({
       title = false,
     ) => {
       // (From the title or the choice of a realm the map may still be on its flight, which rises
-      // high above the land. A game begun in the middle of another keeps the player's own zoom.)
-      const ppt = gameShownRef.current ? undefined : REALM_PPT;
+      // high above the land: the game opens where that flight ends, the tutorial near enough for the
+      // names of the towns. A game begun in the middle of another keeps the player's own zoom.)
+      const near = seed === TUTORIAL_SEED ? 10 : REALM_PPT;
+      const ppt = gameShownRef.current ? undefined : near;
       setGame(
         await worker.newGame(
           seed,
@@ -1771,8 +1773,10 @@ export function App({
   }, [game, gameShown, mapReady, map, riverTracks]);
 
   // First game on page load (the New game dialog opens over it to choose a faction), or the
-  // save that brought us here from the other scenario.
-  useEffect(() => {
+  // save that brought us here from the other scenario. (Speed pass 5: a layout effect. It has to be
+  // asked for before anything on the page can be clicked, or a game asked for by the very first
+  // click, the tutorial's, would be replaced by it.)
+  useLayoutEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('tutorial') !== null) {
       history.replaceState(null, '', `?scenario=${scenario.id}`);
