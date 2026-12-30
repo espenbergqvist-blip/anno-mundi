@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite';
 import { gameDataFiles } from './gameDataPlugin.ts';
@@ -57,10 +58,12 @@ function licences(): Plugin {
  */
 function serviceWorker(): Plugin {
   let outDir = '';
+  let base = '';
   return {
     name: 'anno-service-worker',
     apply: 'build',
     configResolved(c) {
+      ({ base } = c);
       outDir = c.build.outDir;
     },
     writeBundle() {
@@ -84,6 +87,14 @@ function serviceWorker(): Plugin {
         .replace('__VERSION__', gameVersion())
         .replace('__SHELL__', JSON.stringify(['./', ...files]));
       writeFileSync(join(outDir, 'sw.js'), src);
+      // Speed pass 5: a browser stores a version only with the page that belongs to it (`isOwnPage` in
+      // sw.js). If the page named a file that is not in the list, no player would ever get this version
+      // or a later one: such a build must not go out.
+      const page = readFileSync(join(outDir, 'index.html'), 'utf8');
+      const location = new URL(`${base}sw.js`, 'https://site.invalid/').href;
+      const self = { location, addEventListener() {} };
+      if (!runInNewContext(`${src};isOwnPage(page)`, { URL, self, page }))
+        throw new Error('index.html names a file under assets/ that sw.js does not store');
     },
   };
 }
