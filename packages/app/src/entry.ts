@@ -43,9 +43,9 @@ loadGameData(false)
     // The same words as for a map that cannot be loaded (main.tsx), which need none of the game's
     // texts: those are in the script that could not start.
     console.error(e);
-    startServiceWorkerSoon();
     const splash = document.createElement('div');
     splash.className = 'splash';
     splash.textContent = (DATA_FILES?.failed ?? '{reason}').replace('{reason}', reason(e));
     document.getElementById('root')!.replaceChildren(splash);
+    startServiceWorkerSoon();
   });

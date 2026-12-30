@@ -39,12 +39,12 @@ export function start(
   const failed = (e: unknown): void => {
     over = true;
     console.error(e);
-    startServiceWorkerSoon();
     root.render(
       <div className="splash">
         {t('app.loadFailed', { reason: e instanceof Error ? e.message : String(e) })}
       </div>,
     );
+    startServiceWorkerSoon();
   };
   void workerFailed.then(failed);
 
