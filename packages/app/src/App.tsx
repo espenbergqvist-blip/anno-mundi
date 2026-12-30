@@ -965,6 +965,10 @@ export function App({
   const [hotseatChoice, setHotseatChoice] = useState(false);
   // Multiplayer online (19 December 2026).
   const netRef = useRef<Net | null>(null);
+  /** Goes up when the online game is left: what it still says after that is not heard. */
+  const netRun = useRef(0);
+  /** Done once nothing of the online game left last is on its way to the game worker any more. */
+  const netStill = useRef<Promise<unknown> | null>(null);
   const [netRole, setNetRole] = useState<'host' | 'guest' | null>(null);
   const [netCode, setNetCode] = useState('');
   const [lobby, setLobby] = useState<LobbyView | null>(null);
@@ -1074,6 +1078,8 @@ export function App({
     playerNo: number;
     summary: { title: string; lines: SummaryLineView[]; reports: BattleReportView[] } | null;
   } | null>(null);
+  const handoverRef = useRef(false);
+  handoverRef.current = handover !== null;
   /** Phase 14b: the camera's stops still to come at the start of a turn, and those shown so far. */
   const cineQueue = useRef<CineStop[]>([]);
   const cineShown = useRef(0);
@@ -1097,19 +1103,37 @@ export function App({
   const stopCinematics = useCallback(() => {
     dropStops();
     wondersTold.current.clear();
-    // (Its cards and notices too: a war of the last game stood over the next one. And towns with
-    // other owners than in the last game are no news.)
+    // (Its cards and notices too: a war of the last game stood over the next one.)
     setWarAlerts([]);
     setAttacks([]);
     setFallen([]);
     setNotices([]);
     setFlashes({});
-    prevOwners.current = null;
-    prevBesieged.current = [];
+    setOfferAlerts([]);
+    setMoments([]);
   }, [dropStops]);
   useEffect(() => {
     if (screen !== 'game') stopCinematics();
   }, [screen, stopCinematics]);
+  /**
+   * Another game comes in (a new one, a save, an online one): what the page has noted about the
+   * last one says nothing about this one. Every way in calls this, and nothing else does: when the
+   * owners of the towns were forgotten with each change of the screen, the first turn after the
+   * tour of the realm had no news.
+   */
+  const forgetGame = useCallback(() => {
+    stopCinematics();
+    // (Towns with other owners than in the last game are no news.)
+    prevOwners.current = null;
+    prevBesieged.current = [];
+    // (The numbers of offers, armies, fleets and agents start again in every game.)
+    seenOffers.current.clear();
+    struckRef.current = {};
+    lastLosses.current = {};
+    setFleetSel(null);
+    setAgentSel(null);
+    setStoryLater([]);
+  }, [stopCinematics]);
   const lastTurn = useRef<{
     events: GameEvent[];
     labels: EventLabels;
@@ -1171,6 +1195,10 @@ export function App({
       /** The world shown behind the title screen. */
       title = false,
     ) => {
+      const online = netRef.current !== null;
+      const left = leaveOnline();
+      // (None on page load: the first game is asked for at once, before anything else.)
+      if (left) await left;
       setGame(
         await worker.newGame(
           seed,
@@ -1184,13 +1212,13 @@ export function App({
         ),
       );
       lastTurn.current = null;
-      stopCinematics();
+      forgetGame();
       setHandover(null);
       setEndSeen(false);
       setSelected(null);
       setArmySel(null);
       setSummary(null);
-      flash(t('status.newGame', { seed }));
+      flash((online ? `${t('mp.n.youLeft')} ` : '') + t('status.newGame', { seed }));
       const cap = factionId
         ? mapMeta.settlements[factionById.get(factionId)?.capital ?? '']
         : undefined;
@@ -1223,6 +1251,8 @@ export function App({
       stopped: () => cancelled,
       maxFps: Number(new URLSearchParams(window.location.search).get('maxfps')) || 0,
       cameraKey: (e: KeyboardEvent): CameraKey | null => {
+        // (Behind the hand-over card a key does nothing. But one let go there is let go.)
+        if (handoverRef.current && e.type === 'keydown') return null;
         const a = actionForKey(keyMapRef.current, keyFromEvent(e));
         return a && (CAMERA_ACTIONS as readonly string[]).includes(a) ? (a as CameraKey) : null;
       },
@@ -2251,7 +2281,10 @@ export function App({
     async (cmd: Command): Promise<GameEvent[] | null> => {
       // Online, the order goes through the host, which puts it in everyone's sequence.
       const net = netRef.current;
+      const run = netRun.current;
       const r = net ? await net.session.submit(cmd) : await worker.command(cmd);
+      // (That online game has been left meanwhile: the answer says nothing about this one.)
+      if (net && run !== netRun.current) return null;
       if (r.ok) {
         noteLosses(lastLosses.current, r.events);
         gameRef.current = r.view;
@@ -3311,6 +3344,17 @@ export function App({
       failKey: string,
       ready = false,
     ): Promise<string | null> => {
+      const online = netRef.current !== null;
+      if (online) {
+        // A save that cannot be read is no reason to leave the online game.
+        const seen = await worker.verifySave(bytes);
+        if (!seen.ok) {
+          setDialog(null);
+          if (failKey) flash(t(failKey, { reason: seen.reason }));
+          return seen.reason;
+        }
+      }
+      await leaveOnline();
       const text = ready ? null : await browserUnpack(bytes).catch(() => null);
       const r = await (text
         ? worker.load(Comlink.transfer(text, [text.buffer]), true)
@@ -3336,7 +3380,9 @@ export function App({
       }
       setGame(r.view);
       lastTurn.current = null;
-      stopCinematics();
+      forgetGame();
+      setHandover(null);
+      setEndSeen(false);
       setSelected(null);
       setArmySel(null);
       setSummary(null);
@@ -3356,15 +3402,16 @@ export function App({
         : undefined;
       if (cap) viewRef.current?.centerOn(cap.col, cap.row, 10);
       flash(
-        t(r.migratedFrom ? 'status.loadedMigrated' : 'status.loaded', {
-          slot: label,
-          hash: r.hash,
-          from: r.migratedFrom ?? 0,
-        }),
+        (online ? `${t('mp.n.youLeft')} ` : '') +
+          t(r.migratedFrom ? 'status.loadedMigrated' : 'status.loaded', {
+            slot: label,
+            hash: r.hash,
+            from: r.migratedFrom ?? 0,
+          }),
       );
       return null;
     },
-    [worker, flash, stopCinematics],
+    [worker, flash, forgetGame],
   );
 
   // Phase 16a: the install offer and a waiting new version.
@@ -3629,7 +3676,8 @@ export function App({
   keyHandler.current = (e: KeyboardEvent) => {
     // (Speed pass 5: a loading picture stays until the map has drawn the game. The game behind it
     // is there already, and must not take an impatient key for an order.)
-    if (screenRef.current !== 'game' || loading) return;
+    // (Nor behind the hand-over card: it would be the next player's, who has seen nothing yet.)
+    if (screenRef.current !== 'game' || loading || handover) return;
     // Phase 12b: Escape closes an open tooltip card before anything else.
     if (e.key === 'Escape' && closeTopTip()) return;
     // Review Q18: Escape closes the Idle list too, once nothing is selected.
@@ -4205,7 +4253,7 @@ export function App({
     if (!net || (net.role === 'guest' && !net.session.playing)) return;
     setGame(v);
     lastTurn.current = null;
-    stopCinematics();
+    forgetGame();
     setHandover(null);
     setEndSeen(false);
     setSelected(null);
@@ -4225,14 +4273,28 @@ export function App({
     flash(t('mp.n.started'));
   }, [worker, flash]);
 
-  const leaveOnline = useCallback(() => {
-    retryRef.current?.stop();
-    netRef.current?.session.close();
-    netRef.current = null;
-    setNetRole(null);
-    setLobby(null);
-    setTurnStatus(null);
-    setNetProblem(null);
+  /**
+   * Leaves the online game, if there is one; to the others it is as if this page were closed.
+   * Whoever gives the game worker another game waits for the answer first (null: nothing to wait
+   * for). Before, a campaign loaded in the middle of an online game was played on by that game,
+   * turn after turn, and autosaved.
+   */
+  const leaveOnline = useCallback((): Promise<unknown> | null => {
+    // (Goes up without a game too: one that is still being opened or joined comes too late now.)
+    netRun.current++;
+    const net = netRef.current;
+    if (net) {
+      retryRef.current?.stop();
+      net.session.close();
+      netStill.current = net.session.idle();
+      netRef.current = null;
+      lineLost.current = false;
+      setNetRole(null);
+      setLobby(null);
+      setTurnStatus(null);
+      setNetProblem(null);
+    }
+    return netStill.current;
   }, []);
 
   // The session's hooks reach the newest functions through a ref.
@@ -4289,22 +4351,25 @@ export function App({
         return;
       }
       if (n.kind === 'hostLeft') setNetProblem(t('mp.n.hostLeft'));
-      if (n.kind === 'hostBack') setNetProblem(null);
+      // (`resynced`: a whole game that could not be read was told of, and the next one is there.)
+      if (n.kind === 'hostBack' || n.kind === 'resynced') setNetProblem(null);
       flash(t(`mp.n.${n.kind}`, 'name' in n ? { name: n.name } : {}));
     },
   };
-  const netHooks: Hooks<ResolveResult> = useMemo(
-    () => ({
-      lobby: (l) => netHooksRef.current.lobby?.(l),
-      started: () => netHooksRef.current.started?.(),
-      refresh: () => netHooksRef.current.refresh?.(),
-      status: (st) => netHooksRef.current.status?.(st),
-      resolved: (r) => netHooksRef.current.resolved?.(r),
-      notice: (n) => netHooksRef.current.notice?.(n),
-      succeed: (plan) => netHooksRef.current.succeed?.(plan),
-    }),
-    [],
-  );
+  /** The hooks for a session about to begin. They fall silent when its game is left. */
+  const netHooks = useCallback((): Hooks<ResolveResult> => {
+    const run = netRun.current;
+    const now = (): Hooks<ResolveResult> => (run === netRun.current ? netHooksRef.current : {});
+    return {
+      lobby: (l) => now().lobby?.(l),
+      started: () => now().started?.(),
+      refresh: () => now().refresh?.(),
+      status: (st) => now().status?.(st),
+      resolved: (r) => now().resolved?.(r),
+      notice: (n) => now().notice?.(n),
+      succeed: (plan) => now().succeed?.(plan),
+    };
+  }, []);
 
   // Speed pass 5: a window or panel just opened shows what others have ordered up to now.
   useEffect(
@@ -4336,7 +4401,7 @@ export function App({
     const session = new HostSession<CommandResult, ResolveResult>({
       link,
       engine: workerEngine(worker),
-      hooks: netHooks,
+      hooks: netHooks(),
       version: __GAME_VERSION__,
       clock: browserClock,
       hostName: mpName,
@@ -4358,7 +4423,7 @@ export function App({
     setNetRole('host');
     setNetProblem(null);
     await session.resume(net.session.idle());
-    flash(t('mp.n.youHost'));
+    if (netRef.current?.session === session) flash(t('mp.n.youHost'));
   };
 
   /** After a dropped connection: one try to open it again; true when nothing is left to try. */
@@ -4387,7 +4452,7 @@ export function App({
       const session = new GuestSession<CommandResult, ResolveResult>({
         link: found.link,
         engine: workerEngine(worker),
-        hooks: netHooks,
+        hooks: netHooks(),
         version: __GAME_VERSION__,
         name: mpName,
         token: tokenFor(net.code, newSecret),
@@ -4444,6 +4509,7 @@ export function App({
       setNetBusy(true);
       setNetProblem(null);
       try {
+        const run = netRun.current;
         const key = newSecret();
         let code = newGameCode();
         let link;
@@ -4459,10 +4525,12 @@ export function App({
         }
         const seats = resumed ? await worker.seats() : null;
         const saved = resumed ? (await worker.view()).hotseat.session : null;
+        // (The player has given up waiting and opened a game of their own.)
+        if (run !== netRun.current) return link.close();
         const session = new HostSession<CommandResult, ResolveResult>({
           link,
           engine: workerEngine(worker),
-          hooks: netHooks,
+          hooks: netHooks(),
           version: __GAME_VERSION__,
           clock: browserClock,
           hostName: name,
@@ -4511,11 +4579,13 @@ export function App({
       setNetBusy(true);
       setNetProblem(null);
       try {
+        const run = netRun.current;
         const link = await connect(url, code, 'guest');
+        if (run !== netRun.current) return link.close();
         const session = new GuestSession<CommandResult, ResolveResult>({
           link,
           engine: workerEngine(worker),
-          hooks: netHooks,
+          hooks: netHooks(),
           version: __GAME_VERSION__,
           name,
           token: tokenFor(code, newSecret),
@@ -4581,7 +4651,7 @@ export function App({
   }, [withLoading]);
   // Leaving to the title ends the online session.
   useEffect(() => {
-    if (screen === 'title' && netRef.current) leaveOnline();
+    if (screen === 'title' && netRef.current) void leaveOnline();
   }, [screen, leaveOnline]);
 
   // The tour of the realm: the camera visits each place while its caption shows.
@@ -4817,7 +4887,7 @@ export function App({
           onBack={() => {
             setPolitical(false);
             if (netRef.current) {
-              leaveOnline();
+              void leaveOnline();
               setScreen('mp');
             } else setScreen(hotseatChoice ? 'mp' : 'title');
           }}
@@ -4940,6 +5010,7 @@ export function App({
           msLeft={turnStatus.s.msLeft}
           at={turnStatus.at}
           waiting={turnStatus.s.players[game.hotseat.seat ?? -1]?.ended === true}
+          problem={netProblem}
         />
       )}
       {inGame && !handover && game && !netRole && localLimit > 0 && (
@@ -4964,7 +5035,7 @@ export function App({
           }}
         />
       )}
-      {game?.outcome && !endSeen && inGame && (
+      {game?.outcome && !endSeen && inGame && !handover && (
         <EndScreen
           outcome={game.outcome}
           me={game.playerFactionId}

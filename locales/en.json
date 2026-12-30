@@ -2454,6 +2454,7 @@
   "mp.n.joined": "{name} has joined.",
   "mp.n.left": "{name} has left. The computer plays their realm until they return.",
   "mp.n.back": "{name} is back.",
+  "mp.n.youLeft": "You have left the online game.",
   "mp.n.hostLeft": "The host has left. If they are not back in about 20 seconds, another player takes over as host and the game goes on.",
   "mp.n.hostBack": "There is a host again: the game goes on.",
   "mp.n.youHost": "The host left, so you are now the host. The game goes on from your game; the computer plays the old host's realm until they come back.",

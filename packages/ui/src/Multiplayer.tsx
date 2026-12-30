@@ -341,6 +341,8 @@ export interface PlayersBarProps {
   secondsLeft: number | null;
   /** Online: the player has ended their turn and waits for the others. */
   waiting: boolean;
+  /** Online: what is wrong with the connection, for as long as it is (instead of `waiting`). */
+  problem?: string | null | undefined;
 }
 
 export function clockText(sec: number): string {
@@ -350,7 +352,12 @@ export function clockText(sec: number): string {
 
 export function PlayersBar(p: PlayersBarProps) {
   return (
-    <div className={mp.bar} role="status" aria-label={t('mp.barLabel')} data-testid="mp-bar">
+    <div
+      className={p.problem ? `${mp.bar} ${mp.barProblem}` : mp.bar}
+      role="status"
+      aria-label={t('mp.barLabel')}
+      data-testid="mp-bar"
+    >
       {p.players.length > 0 && (
         <ul>
           {p.players.map((x, i) => (
@@ -382,7 +389,13 @@ export function PlayersBar(p: PlayersBarProps) {
           ⏳ {clockText(p.secondsLeft)}
         </span>
       )}
-      {p.waiting && <span data-testid="mp-waiting-others">{t('mp.waitingOthers')}</span>}
+      {p.problem ? (
+        <span className={mp.clockLow} data-testid="mp-bar-problem">
+          {p.problem}
+        </span>
+      ) : (
+        p.waiting && <span data-testid="mp-waiting-others">{t('mp.waitingOthers')}</span>
+      )}
     </div>
   );
 }
