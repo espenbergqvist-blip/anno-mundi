@@ -116,6 +116,12 @@
   font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
+/* What is wrong with the connection may take a line of its own. */
+.barProblem {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 2px;
+}
 .bar ul {
   display: flex;
   gap: 10px;

@@ -4345,7 +4345,8 @@ export function App({
         return;
       }
       if (n.kind === 'hostLeft') setNetProblem(t('mp.n.hostLeft'));
-      if (n.kind === 'hostBack') setNetProblem(null);
+      // (`resynced`: a whole game that could not be read was told of, and the next one is there.)
+      if (n.kind === 'hostBack' || n.kind === 'resynced') setNetProblem(null);
       flash(t(`mp.n.${n.kind}`, 'name' in n ? { name: n.name } : {}));
     },
   };
@@ -5003,6 +5004,7 @@ export function App({
           msLeft={turnStatus.s.msLeft}
           at={turnStatus.at}
           waiting={turnStatus.s.players[game.hotseat.seat ?? -1]?.ended === true}
+          problem={netProblem}
         />
       )}
       {inGame && !handover && game && !netRole && localLimit > 0 && (

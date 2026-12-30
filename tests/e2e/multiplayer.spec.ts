@@ -185,6 +185,8 @@ test('three players host, join and play an online game in step', async ({ browse
   await forget(cid);
   await cut(cid);
   await expect(host.getByTestId('mp-player-2')).toHaveAttribute('data-state', 'away');
+  // (He is told, for as long as it lasts.)
+  await expect(cid.getByTestId('mp-bar')).toContainText('Connection lost. Reconnecting…');
   const missed = await bea.evaluate(() =>
     (window as unknown as { __anno: { send(c: unknown): Promise<unknown> } }).__anno.send({
       type: 'SetPolicy',
@@ -199,12 +201,20 @@ test('three players host, join and play an online game in step', async ({ browse
   await expect(host.getByTestId('mp-player-2')).toHaveAttribute('data-state', 'playing');
   await inStep();
   expect(await came(cid)).not.toContain('snap');
+  await expect(cid.getByTestId('mp-bar-problem')).toHaveCount(0);
   // The same for the host: the others wait, and then only say where they stand.
   for (const p of [bea, cid]) await forget(p);
   await cut(host);
   for (const p of [bea, cid]) await expect.poll(() => came(p)).toContain('hostLeft');
+  // Having ended the turn, the host reads that the line is lost, not that the others are awaited.
+  await host.getByTestId('end-turn').click();
+  await expect(host.getByTestId('mp-player-0')).toHaveAttribute('data-state', 'done');
+  await expect(host.getByTestId('mp-bar')).toContainText('Connection lost. Reconnecting…');
+  await expect(host.getByTestId('mp-waiting-others')).toHaveCount(0);
   await mend(host);
   for (const p of [bea, cid]) await expect.poll(() => came(p)).toMatch(/hostBack.* fit/);
+  await expect(host.getByTestId('mp-waiting-others')).toBeVisible();
+  for (const p of all) await expect(p.getByTestId('mp-bar-problem')).toHaveCount(0);
   await inStep();
   for (const p of [bea, cid]) expect(await came(p)).not.toContain('snap');
   expect(sound()).toEqual([]);
@@ -491,6 +501,7 @@ test('who opens a game of their own leaves the online game', async ({ browser })
   await expect(bea.getByTestId('mp-player-0')).toHaveAttribute('data-state', 'away', {
     timeout: 60_000,
   });
+  await expect(bea.getByTestId('mp-bar-problem')).toHaveCount(0);
   await bea.getByTestId('end-turn').click();
   await expect(bea.getByTestId('turn')).toContainText('Turn 3', { timeout: 60_000 });
   await expect(ada.getByTestId('turn')).toContainText('Turn 0');
