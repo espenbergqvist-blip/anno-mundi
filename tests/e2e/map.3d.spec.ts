@@ -8,6 +8,8 @@ type Hooks = {
   view: {
     getCamera(): { cx: number; ppt: number };
     centerOn(c: number, r: number, ppt?: number): void;
+    flyTo(stops: object[], opts: object): void;
+    flying(): boolean;
     debugMarches(): number;
     debugAgents(): { id: string; x: number; z: number; walking: boolean }[];
   };
@@ -226,4 +228,61 @@ test('the 3D map: political view, trade routes, cinematics, graphics levels, the
   await page.getByTestId('settings-done').click();
   await expect.poll(() => anno(page)).toBe(true);
   expect(errors).toEqual([]);
+});
+
+/** Speed pass 5: the camera when a game opens from the title. */
+test('the 3D map: a game opens at its capital, near and at rest, whatever flight was on', async ({
+  page,
+}) => {
+  test.setTimeout(400_000);
+  await page.goto('/?scenario=regional_slice');
+  await expect.poll(() => anno(page), { timeout: 60_000 }).toBe(true);
+  const camera = () =>
+    page.evaluate(() => {
+      const { view } = (window as unknown as { __anno: Hooks }).__anno;
+      return { ppt: Math.round(view.getCamera().ppt * 10) / 10, flying: view.flying() };
+    });
+  expect((await camera()).flying).toBe(true);
+  await page.getByTestId('title-new').click();
+  await page.getByTestId('chooser-tour').uncheck();
+  // The game is begun while the camera is still on its way to the realm just chosen, high up.
+  await page.evaluate(() => {
+    const go = () => {
+      const begin = document.querySelector<HTMLButtonElement>('[data-testid="chooser-start"]');
+      if (begin && !begin.disabled) begin.click();
+      else requestAnimationFrame(go);
+    };
+    document.querySelector<HTMLButtonElement>('[data-testid="realm-cordoba"]')!.click();
+    go();
+  });
+  await expect(page.getByTestId('faction')).toContainText('Córdoba', { timeout: 60_000 });
+  await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 60_000 });
+  expect(await camera()).toEqual({ ppt: 8, flying: false });
+
+  // A save loaded from the title ends the title's flight, even one that begins in that very moment
+  // (as it once could, when the map was ready just as the save came).
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.locator('#slot-name').fill('Kept');
+  await page.getByTestId('save-confirm').click();
+  await expect(page.getByTestId('status')).toContainText('Saved');
+  await page.goto('/?scenario=regional_slice');
+  await expect.poll(() => anno(page), { timeout: 60_000 }).toBe(true);
+  await page.evaluate(() => {
+    const { view } = (window as unknown as { __anno: Hooks }).__anno;
+    const centerOn = view.centerOn;
+    view.centerOn = (...at) => {
+      centerOn(...at);
+      view.centerOn = centerOn;
+      const round = [
+        { col: 100, row: 100, ppt: 7 },
+        { col: 900, row: 120, ppt: 7 },
+      ];
+      view.flyTo(round, { sec: 16, loop: true, locked: true });
+    };
+  });
+  await page.getByTestId('title-load').click();
+  await page.getByTestId('load-Kept').click();
+  await expect(page.getByTestId('faction')).toContainText('Córdoba', { timeout: 60_000 });
+  await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 60_000 });
+  await expect.poll(camera).toEqual({ ppt: 10, flying: false });
 });
