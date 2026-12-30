@@ -82,6 +82,7 @@ function browser(home: string) {
       return store(b.stores.get(name)!);
     },
     keys: async () => [...b.stores.keys()],
+    has: async (name: string) => b.stores.has(name),
     match: async (u: string | { url: string }) => {
       for (const files of b.stores.values()) {
         const had = await store(files).match(u);
@@ -236,6 +237,25 @@ describe('an update that cannot be stored', () => {
     b.asked = [];
     await b.install(two);
     expect(b.asked.filter((u) => u.includes('/assets/'))).toEqual(['./assets/main-two.js']);
+  });
+
+  it('because another one takes over meanwhile and clears it away', async () => {
+    // Version two waits when version three is published. "Reload now" lets two in while three is
+    // still on its way, and a version that takes over clears every store but its own: three went on
+    // storing into nothing, counted as stored, and did not open without a network.
+    const [b, three] = [await updating(), version('three')];
+    await b.install(two);
+    b.site = { ...three.files };
+    const refused = expect(b.install(three)).rejects.toThrow('cleared away');
+    await b.takeOver(two);
+    await refused;
+    b.site = {}; // (offline)
+    expect(await b.open(two)).toEqual({ build: 'two', missing: [] });
+    b.site = { ...three.files };
+    await b.install(three);
+    await b.takeOver(three);
+    b.site = {};
+    expect(await b.open(three)).toEqual({ build: 'three', missing: [] });
   });
 
   it('leaves the version that runs alone, even when both have the same number', async () => {

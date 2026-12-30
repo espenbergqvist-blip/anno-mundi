@@ -70,6 +70,9 @@ async function store() {
     }
     throw noRoom ?? failed.reason;
   }
+  // The version that waited may have taken over meanwhile, and that clears every store but its own.
+  // Nothing has failed then, and yet nothing is stored: the next visit does it.
+  if (!(await caches.has(CACHE))) throw new Error('the store has been cleared away');
 }
 
 self.addEventListener('install', (event) => {
