@@ -1244,10 +1244,16 @@ export function App({
         map.flagBits.riverSouth,
       );
       if (want3d) {
-        const r3 = await import('@anno/render3d').catch((err: unknown) => {
+        /** What the player is told when it has to be the 2D map after all. */
+        let why = t('settings.no3d');
+        const broken = (err: unknown) => {
           console.error('3D map failed', err);
+          why = t('settings.failed3d', {
+            reason: err instanceof Error ? err.message : String(err),
+          });
           return null;
-        });
+        };
+        const r3 = await import('@anno/render3d').catch(broken);
         if (r3?.isWebGL2Available()) {
           try {
             const shape = await loadLandShape();
@@ -1264,11 +1270,11 @@ export function App({
             // (The other kind of map has been chosen meanwhile.)
             if (cancelled) throw err;
             // Never leave the player without a map: fall back to 2D and say why.
-            console.error('3D map failed', err);
+            broken(err);
             host.replaceChildren();
           }
         }
-        flash(t('settings.no3d'));
+        flash(why);
       }
       // Speed pass 5: a script of its own (it brings a large library that the 3D map has no use for).
       const { createMapView } = await import('@anno/render/map2d');

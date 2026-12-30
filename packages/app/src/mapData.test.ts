@@ -1,0 +1,25 @@
+/** Speed pass 5: a file of the 3D map that could not be had once. */
+import { afterEach, expect, it, vi } from 'vitest';
+import { loadLandShape } from './mapData.ts';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+it('the shape of the land is loaded once, and asked for again when that has failed', async () => {
+  let down = true;
+  const asked: string[] = [];
+  vi.stubGlobal('fetch', async (url: string) => {
+    asked.push(url);
+    if (down && url.includes('coast')) throw new TypeError('Failed to fetch');
+    return new Response(new Uint8Array([1, 2, 3]));
+  });
+  await expect(loadLandShape()).rejects.toThrow('Failed to fetch');
+  // The line is there again, and the player chooses the 3D map in the settings.
+  down = false;
+  const shape = await loadLandShape();
+  expect([shape.relief.length, shape.coast.length, shape.mountains.length]).toEqual([3, 3, 3]);
+  expect(asked).toHaveLength(6);
+  expect(await loadLandShape()).toBe(shape);
+  expect(asked).toHaveLength(6);
+});

@@ -72,48 +72,68 @@ export interface StoredUpdate {
  * nothing is lost by the reload. Its files are all stored, so this takes a moment only.
  * Speed pass 5: says when this version may start instead. It used to start at once, with a map that
  * the reload threw away again and often had to wait for.
+ * `late` is called when the newer version takes over only after this one has started: another tab
+ * has switched to it, or whatever held it up has ended.
  */
 export function useStoredUpdate(
   workers: Pick<ServiceWorkerContainer, 'controller' | 'getRegistration' | 'addEventListener'>,
   reload: () => void,
+  late: (next: ServiceWorker) => void = () => {},
 ): StoredUpdate {
   const update: StoredUpdate = { found: false, start: Promise.resolve() };
   if (!workers.controller) return update;
-  const ask = async () => {
-    const next = (await workers.getRegistration())?.waiting;
-    if (!next) return;
-    update.found = true;
-    await new Promise<void>((start) => {
-      const limit = setTimeout(start, STAND_BACK_MS);
+  update.start = new Promise((settle) => {
+    let started = false;
+    const start = () => {
+      started = true;
+      clearTimeout(limit);
+      settle();
+    };
+    // (The limit counts from here: a browser that never says whether there is a newer version must
+    // not keep the game from starting.)
+    const limit = setTimeout(start, STAND_BACK_MS);
+    const ask = async () => {
+      const next = (await workers.getRegistration())?.waiting;
+      if (!next || started) return start();
+      update.found = true;
       workers.addEventListener(
         'controllerchange',
         () => {
           clearTimeout(limit);
-          reload();
+          if (started) late(next);
+          else reload();
         },
         { once: true },
       );
       // The only answer there is: it stays back, another tab is open (sw/sw.js).
       const answer = new MessageChannel();
       answer.port1.onmessage = () => {
-        clearTimeout(limit);
         answer.port1.close();
         start();
       };
       next.postMessage('skipWaitingIfAlone', [answer.port2]);
-    });
-  };
-  // (A browser that will not say simply starts the game.)
-  update.start = ask().catch(() => {});
+    };
+    // (A browser that will not say simply starts the game.)
+    ask().catch(start);
+  });
   return update;
 }
 
 /** Called first of all. Returns whether, and when, this version is to start (useStoredUpdate). */
 export function registerPwa(): StoredUpdate {
-  const update =
-    import.meta.env.PROD && navigator.serviceWorker
-      ? useStoredUpdate(navigator.serviceWorker, () => window.location.reload())
-      : { found: false, start: Promise.resolve() };
+  const workers = import.meta.env.PROD ? navigator.serviceWorker : undefined;
+  const reload = () => window.location.reload();
+  const update = workers
+    ? useStoredUpdate(workers, reload, (next) => {
+        // While this version is still loading nothing can be lost, but what it has yet to ask for
+        // has gone with its store: the newer one starts instead.
+        if (!mapStands) return reload();
+        // Speed pass 5: the page used to reload here as well, in the middle of a game. Now the
+        // player is told, as in a tab that was open before the newer version came.
+        waiting = next;
+        notify();
+      })
+    : { found: false, start: Promise.resolve() };
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     installPrompt = e as InstallPrompt;
@@ -123,25 +143,39 @@ export function registerPwa(): StoredUpdate {
     installPrompt = null;
     notify();
   });
-  // Store the game for offline play a few seconds after the page has loaded, or as soon as a
-  // map is on screen, whichever comes first. Never during the first start.
-  const later = () => window.setTimeout(startServiceWorker, START_DELAY_MS);
-  if (document.readyState === 'complete') later();
-  else window.addEventListener('load', later, { once: true });
+  // Whoever has the game stored looks for a newer version a few seconds after the page has loaded,
+  // or as soon as a map is on screen, whichever comes first. A first visit stores it only when the
+  // map is there (or cannot come): the store asks for every file of the game at once, and the title
+  // and the map would share a slow line with it. (Speed pass 5: the page's first script is small,
+  // so the page has "loaded" before anything large has even been asked for.)
+  if (!workers?.controller) return update;
+  if (document.readyState === 'complete') startServiceWorkerSoon();
+  else window.addEventListener('load', startServiceWorkerSoon, { once: true });
   return update;
 }
 
 /** How long after the page has loaded the offline store starts (presentation timing only). */
 const START_DELAY_MS = 4000;
+/** Also called when the map cannot come: then nothing is in the way of the offline store. */
+export function startServiceWorkerSoon(): void {
+  window.setTimeout(register, START_DELAY_MS);
+}
 
-let started = false;
+/** There is a map: a game may be under way on this page. */
+let mapStands = false;
 /**
- * Starts the offline store. Called once the world has loaded, so storing the game for offline
- * play does not compete with the first start for the network.
+ * Starts the offline store. Called once the map stands, so storing the game for offline play does
+ * not compete with the first start for the network.
  */
 export function startServiceWorker(): void {
-  if (started || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
-  started = true;
+  mapStands = true;
+  register();
+}
+
+let registered = false;
+function register(): void {
+  if (registered || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  registered = true;
   void navigator.serviceWorker.register('./sw.js').then((reg) =>
     watchForUpdate(reg, navigator.serviceWorker, (next) => {
       waiting = next;
