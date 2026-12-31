@@ -506,7 +506,11 @@ export function* realmNames(
       if (i > 0 && (n < PIECE_TILES * 2 || n < list[0]!.tiles.length * PIECE_SHARE)) break;
       const key = `${id}|${name.full}|${name.short ?? ''}|${piece.key}`;
       let fit = cache.get(key);
-      if (fit === undefined) fit = yield* fitRealmName(id, name, piece, advance);
+      if (fit === undefined) {
+        fit = yield* fitRealmName(id, name, piece, advance);
+        // (At once: should this work be begun anew before it is done, nothing is fitted twice.)
+        cache.set(key, fit);
+      }
       used.set(key, fit);
       if (fit && (i === 0 || fit.size >= PIECE_SIZE)) out.push(fit);
     }

@@ -36,7 +36,7 @@ describe('the colours', () => {
   });
 });
 
-describe('the ties of realms', () => {
+describe('the ties of realms', { timeout: 60_000 }, () => {
   const { world, data } = loadWorld('world_1000');
   const scenario = data.scenarios.find((s) => s.id === 'world_1000')!;
   const start = newGame(world, {

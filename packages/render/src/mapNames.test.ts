@@ -118,6 +118,21 @@ describe('names of realms (owner request, 31 December 2026)', () => {
     expect(after[1]).not.toBe(before[1]);
     expect(cache.size).toBe(2);
   });
+
+  it('fits no name twice when the work is begun anew before it is done', () => {
+    const cache: FitCache = new Map();
+    const map = mapOf([1, 10, 10, 50, 14], [2, 60, 10, 30, 14]);
+    const realms = { realmOf: [null, 'a', 'b'], names: NAMES };
+    // (Broken off at the second realm's name.)
+    const broken = (ch: string) => {
+      if (ch === 'B') throw new Error('broken off');
+      return advance(ch);
+    };
+    expect(() => atOnce(realmNames(map, realms, null, broken, cache))).toThrow('broken off');
+    const [kept] = cache.values();
+    expect(kept?.id).toBe('a');
+    expect(lay(map, realms.realmOf, null, cache)[0]).toBe(kept);
+  });
 });
 
 describe('names of places', () => {

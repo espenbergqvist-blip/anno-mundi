@@ -19,6 +19,20 @@ const VEIL_MS = 1000 / 15;
 /** A picture may come this much early (screen timings are uneven). */
 const SLACK_MS = 2;
 
+/** What is worked out between pictures gets at least this long in each, and never longer (ms). */
+const LEAST_MS = 3;
+const MOST_MS = 250;
+
+/**
+ * How long a picture may spend on work that is spread over several (borders, names): a share of the
+ * time that a picture takes on this computer. Counted in real time, however long: where the browser
+ * draws without a graphics chip a picture can take two seconds, and a few milliseconds in each would
+ * leave the map without its names for minutes.
+ */
+export function workTime(pictureMs: number, share: number): number {
+  return Math.min(MOST_MS, Math.max(LEAST_MS, pictureMs * share));
+}
+
 export class Rhythm {
   /** What lies over the map now. */
   covered: MapCover = 'no';

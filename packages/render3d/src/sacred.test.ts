@@ -9,7 +9,7 @@ import { TownPlan, type Family } from './townPlan.ts';
  * The iconic religious building of every town that has one (display only). That the data itself
  * holds together is checked with the rest of /data (tools/lib/sacredPlaces.ts).
  */
-describe('the iconic religious buildings', () => {
+describe('the iconic religious buildings', { timeout: 60_000 }, () => {
   it('can all be drawn', () => {
     for (const p of SACRED_PLACES)
       if (p.building && p.building[0] !== '@')

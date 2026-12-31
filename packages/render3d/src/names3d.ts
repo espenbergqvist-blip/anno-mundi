@@ -215,6 +215,11 @@ export class MapNames {
     this.meshes[1]!.position.x = near + (tx - near > cols / 2 ? cols : -cols);
   }
 
+  /** No names are on the map yet: the player waits for them. */
+  get missing(): boolean {
+    return this.meshes.length === 0;
+  }
+
   /** Works on new names until `until`; true when they have just been put on the map. */
   step(until: number): boolean {
     if (!this.busy) return false;

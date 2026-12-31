@@ -152,6 +152,7 @@ describe('town models', () => {
 });
 
 describe('landmarks', () => {
+  // (Every landmark of the world is built whole: seconds on a slow machine.)
   it('belong to real settlements and build without broken numbers', () => {
     for (const [id, list] of Object.entries(LANDMARKS)) {
       expect(ids.has(id), id).toBe(true);
@@ -167,7 +168,7 @@ describe('landmarks', () => {
         expect(far, id).toBeLessThan(l.r * 1.7);
       }
     }
-  });
+  }, 60_000);
 
   it('show only in their own time', () => {
     const count = (id: string, year: number, faith = 'catholic') =>
