@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Rhythm, wakeOnCalls } from './rhythm.ts';
+import { Rhythm, wakeOnCalls, workTime } from './rhythm.ts';
 import { between, chip, simulate } from './testing/screen.ts';
 
 /** Refreshes of a screen from `from` to `to`; the times at which a picture was drawn. */
@@ -211,5 +211,32 @@ describe('waking the map at every call (speed pass 5)', () => {
     expect(view.addedLater()).toBe(2);
     expect(woken).toBe(3);
     expect(view.name).toBe('map');
+  });
+});
+
+describe('work that is spread over pictures', () => {
+  /** Real time until `workMs` of work is done, on a computer whose pictures take `pictureMs`. */
+  const doneAfter = (workMs: number, pictureMs: number, share: number): number => {
+    let ms = 0;
+    for (let left = workMs; left > 0;) {
+      const part = Math.min(left, workTime(pictureMs, share));
+      left -= part;
+      ms += pictureMs + part;
+    }
+    return ms;
+  };
+
+  it('is ready within seconds however slowly the map is drawn', () => {
+    // GitHub's machines without a graphics chip: two seconds a picture. With 15 ms in each, the
+    // names (0.8 s of work there) took 107 s to come.
+    expect(doneAfter(800, 2000, 0.3)).toBeLessThan(10_000);
+    expect(doneAfter(800, 300, 0.3)).toBeLessThan(5_000);
+    expect(doneAfter(200, 1000 / 60, 0.3)).toBeLessThan(1_000);
+  });
+
+  it('takes little from a quick computer, and never holds the page for long', () => {
+    expect(workTime(1000 / 60, 0.15)).toBe(3);
+    expect(workTime(1000 / 120, 0.25)).toBe(3);
+    expect(workTime(60_000, 0.3)).toBe(250);
   });
 });

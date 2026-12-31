@@ -48,7 +48,7 @@ import { siegeCamp, siegeStage } from './siegeCamp.ts';
 import { Precipitation, setSquallScale } from './weatherFx.ts';
 import { townMood } from './townMood.ts';
 import { makePost } from './post.ts';
-import { Rhythm, wakeOnCalls } from './rhythm.ts';
+import { Rhythm, wakeOnCalls, workTime } from './rhythm.ts';
 import { Sharpness } from './sharpness.ts';
 import { makeSky } from './sky.ts';
 import { swayTime, wholeWorldBall } from './geometry.ts';
@@ -1547,6 +1547,8 @@ async function buildMapView3D(
   let worst = 0;
   let statStart = performance.now();
   let lastMinimap = 0;
+  /** How long the last picture spent on work that is spread over pictures (ms). */
+  let workedMs = 0;
   let lastShadows = 0;
   /** Roads were being worked out in the last picture: there may be more to do. */
   let roadsBusy = false;
@@ -1660,7 +1662,22 @@ async function buildMapView3D(
     const since = now - last;
     last = now;
     // (After a rest the keys move the map on from now, not from the last picture.)
-    const dt = Math.min(0.1, (rhythm.steady ? since : gap) / 1000);
+    const passed = rhythm.steady ? since : gap;
+    const dt = Math.min(0.1, passed / 1000);
+    // What a picture takes without such work of its own, or each would make the next one longer.
+    const pictureMs = Math.max(0, passed - workedMs);
+    workedMs = 0;
+    /** Does work that is spread over pictures, for its share of the time. */
+    const spread = <T>(
+      work: (until: number) => T,
+      share: number,
+      ms = settling.covered ? COVERED_MS : workTime(pictureMs, share),
+    ): T => {
+      const from = performance.now();
+      const done = work(from + ms);
+      workedMs += performance.now() - from;
+      return done;
+    };
     // Pictures left out on purpose say nothing about the computer, nor do those that are built in
     // big pieces behind a loading picture.
     if (rhythm.steady) worst = Math.max(worst, since);
@@ -1748,9 +1765,12 @@ async function buildMapView3D(
     if (roadNews?.drawn) dirty = true;
     if (borderWork) {
       // (More of a slow computer's long pictures, or its borders would lag seconds behind.)
-      const until = performance.now() + (settling.covered ? COVERED_MS : Math.max(3, dt * 250));
-      let step = borderWork.next();
-      while (!step.done && performance.now() < until) step = borderWork.next();
+      const work = borderWork;
+      const step = spread((until) => {
+        let s = work.next();
+        while (!s.done && performance.now() < until) s = work.next();
+        return s;
+      }, 0.25);
       if (step.done) {
         borderWork = null;
         showBorders(step.value);
@@ -1761,10 +1781,11 @@ async function buildMapView3D(
     if (
       names.busy &&
       !borderWork &&
-      names.step(performance.now() + (settling.covered ? COVERED_MS : Math.max(3, dt * 150)))
+      spread((until) => names.step(until), names.missing ? 0.3 : 0.15)
     )
       dirty = true;
-    if (tradeLines.work(performance.now() + Math.max(3, dt * 250))) dirty = true;
+    // (These are not waited for behind a loading picture.)
+    if (spread((until) => tradeLines.work(until), 0.25, workTime(pictureMs, 0.25))) dirty = true;
     if (trafficStale && now - trafficBuilt > 700) {
       trafficBuilt = now;
       rebuildTraffic();

@@ -82,6 +82,8 @@ export function createNames2d(
 ) {
   const container = new Container();
   const fits: FitCache = new Map();
+  /** The typeface that the fits were measured in. */
+  let fitsFor = '';
   let realms: RealmNames | null = null;
   let places: readonly PlaceLabel[] = [];
   /** Undefined until the map has been told what is known: nothing is named before that. */
@@ -106,7 +108,8 @@ export function createNames2d(
     const f = pageFonts();
     await fontsReady(f);
     if (mine !== turn) return;
-    if (fonts?.display !== f.display) fits.clear();
+    if (fitsFor !== f.display) fits.clear();
+    fitsFor = f.display;
     const { inSteps } = pacer(() => mine !== turn);
     const adv = advances(f);
     const names = await inSteps(realmNames(map, realms, sight, adv, fits));
