@@ -31,7 +31,8 @@ import {
   paintUnknown,
   UNCHARTED_RGB,
 } from './minimap.ts';
-import type { PlaceLabel, RealmNames } from './mapNames.ts';
+import type { PlacedName, PlaceLabel, RealmNames } from './mapNames.ts';
+import { createNames2d } from './names2d.ts';
 import { createChartLayer } from './chartLayer.ts';
 import {
   NO_SNOW_LEVELS,
@@ -115,6 +116,8 @@ export interface MapView {
   debugPath?(): number;
   /** Tests: how often each layer of the 2D map has been laid out. */
   debugLayouts?(): Readonly<Record<string, number>>;
+  /** Tests: the names of realms and places now on the map. */
+  debugNames?(): readonly PlacedName[];
   /** Agents on the map (Phase 4). */
   setAgents(agents: readonly AgentMarker[]): void;
   setSelectedAgent(id: string | null): void;
@@ -251,6 +254,7 @@ const LAYERS = [
   'snow',
   'shoals',
   'fog',
+  'names',
   'alerts',
   'towns',
   'route',
@@ -315,6 +319,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   const fogLayer = new Container();
   /** Owner request (6 December 2026): never-known ground as an old chart (chartLayer.ts). */
   const chart = createChartLayer(map.cols, map.rows);
+  /** Owner request (31 December 2026): the names of realms and places (names2d.ts). */
+  const names = createNames2d(map, () => redo('names'));
   /** Sieges and fresh captures, drawn over the city dots and animated (owner request, Phase 7). */
   const alertLayer = ownGroup();
   worldGroup.addChild(
@@ -324,6 +330,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     causewayLayer,
     fogLayer,
     chart.container,
+    names.container,
     alertLayer,
     markerLayer,
     routeLayer,
@@ -944,6 +951,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     snow: layoutSnow,
     shoals: layoutCauseways,
     fog: layoutFog,
+    names: (range) => names.layout(range, originX, cam.ppt),
     alerts: layoutAlerts,
     towns: layoutMarkers,
     route: layoutPath,
@@ -1728,6 +1736,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     },
     debugPath: () => path?.tiles.length ?? 0,
     debugLayouts: () => laidOut,
+    debugNames: () => names.placed(),
     setAgents(list) {
       if (agentsTold && sameData(agentsTold, list)) return;
       agentsTold = list;
@@ -1761,6 +1770,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         minimapUnknown = paintUnknown(vis, map.cols, map.rows);
         remixMinimap();
         chart.setFog(vis);
+        names.setSight(vis);
       }
       if (vis && vis.length === map.cols * map.rows) {
         const c = document.createElement('canvas');
@@ -1797,6 +1807,12 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       snowGroup.alpha = colors ? POLITICAL_SNOW_ALPHA : 1;
       // (Speed pass 5: the same colours again, as after every order with the faith map open.)
       if (tints.tell(colors ? packTint(colors, patterns) : null)) redo('tint');
+    },
+    setNames(realms, places) {
+      names.set(realms, places);
+    },
+    setNamesShown(on) {
+      names.setOn(on);
     },
     setGraphics(level) {
       const gl = (app.renderer as unknown as { gl?: WebGL2RenderingContext }).gl;
@@ -1940,6 +1956,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       view.attachMinimap(null);
       if (warming) window.cancelIdleCallback(warming);
       chart.destroy();
+      names.destroy();
       app.destroy(true, { children: true });
       for (const t of textures.values()) t.destroy(true);
       for (const c of dotContexts.values()) c.destroy();

@@ -4,7 +4,7 @@
  * names are drawn in one go. Made in the browser from the game's own typefaces.
  */
 import * as THREE from 'three';
-import type { NameStyle } from '@anno/render';
+import { advances, drawLetter, type NameFonts, type NameStyle } from '@anno/render';
 
 /** The size the letters are drawn at in the sheet (px per em). */
 const EM = 60;
@@ -32,34 +32,6 @@ export interface Letters {
   of(ch: string, style: NameStyle): Letter | undefined;
 }
 
-export interface NameFonts {
-  display: string;
-  book: string;
-}
-
-/** The typefaces of the page (Settings: a readable font may stand in for both). */
-export function pageFonts(): NameFonts {
-  const css = getComputedStyle(document.documentElement);
-  return {
-    display: css.getPropertyValue('--display').trim() || 'Georgia, serif',
-    book: css.getPropertyValue('--book').trim() || 'Georgia, serif',
-  };
-}
-
-const fontOf = (style: NameStyle, f: NameFonts, px: number) =>
-  style === 'realm'
-    ? `700 ${px}px ${f.display}`
-    : `${style === 'water' ? 'italic 500' : '600'} ${px}px ${f.book}`;
-
-/** Waits for the typefaces (a browser fetches them only when something is written in them). */
-export async function fontsReady(f: NameFonts): Promise<void> {
-  await Promise.all(
-    (['realm', 'water', 'land'] as const).map((s) =>
-      document.fonts.load(fontOf(s, f, 20), 'Aé').catch(() => []),
-    ),
-  );
-}
-
 let pen: CanvasRenderingContext2D | null = null;
 function penFor(w: number, h: number): CanvasRenderingContext2D {
   pen ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
@@ -70,35 +42,6 @@ function penFor(w: number, h: number): CanvasRenderingContext2D {
   return pen;
 }
 
-/**
- * A letter and the marks to be set on it: the display face has no "ẹ" or "ồ", but it has "e" and
- * "ô"; the marks then come from the book face, so the word keeps one kind of letter.
- */
-export function letterAndMarks(ch: string): [string, string] {
-  const parts = [...ch.normalize('NFD')];
-  const marks: string[] = [];
-  const whole = () => parts.join('').normalize('NFC');
-  while (parts.length > 1 && ([...whole()].length > 1 || /[\u1e00-\u1eff]/.test(whole())))
-    marks.unshift(parts.pop()!);
-  return [whole(), marks.join('')];
-}
-
-/** The width of each letter in ems. */
-export function advances(f: NameFonts): (ch: string, style: NameStyle) => number {
-  const known = new Map<string, number>();
-  return (ch, style) => {
-    const key = `${style}${ch}`;
-    let w = known.get(key);
-    if (w === undefined) {
-      const c = penFor(1, 1);
-      c.font = fontOf(style, f, 100);
-      w = c.measureText(style === 'realm' ? letterAndMarks(ch)[0] : ch).width / 100;
-      known.set(key, w);
-    }
-    return w;
-  };
-}
-
 /** Squared distance to the nearest zero of a row (Felzenszwalb and Huttenlocher). */
 function nearest(f: Float64Array, n: number, out: Float64Array, v: Int32Array, z: Float64Array) {
   let k = 0;
@@ -106,7 +49,7 @@ function nearest(f: Float64Array, n: number, out: Float64Array, v: Int32Array, z
   z[0] = -Infinity;
   z[1] = Infinity;
   for (let q = 1; q < n; q++) {
-    let s = 0;
+    let s: number;
     do {
       const r = v[k]!;
       s = (f[q]! - f[r]! + q * q - r * r) / (2 * (q - r));
@@ -176,20 +119,7 @@ export function* lettersSteps(
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, c.w, cellH);
     ctx.fillStyle = '#000';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.font = fontOf(c.style, f, EM);
-    const [letter, marks] = c.style === 'realm' ? letterAndMarks(c.ch) : [c.ch, ''];
-    const wide = adv(c.ch, c.style) * EM;
-    ctx.fillText(letter, (c.w - wide) / 2, base);
-    // (Over "ô" a second mark goes higher; one below stands under the line.)
-    for (const m of marks) {
-      ctx.font = `700 ${EM}px Alegreya, Georgia, serif`;
-      const under = m === '\u0323';
-      const up = under ? 0 : letter.normalize('NFD').length > 1 ? 0.38 : 0.24;
-      ctx.textAlign = 'center';
-      ctx.fillText(`\u00a0${m}`, c.w / 2 + 0.05 * EM, base - up * EM);
-    }
+    drawLetter(ctx, c.ch, c.style, f, EM, c.w / 2, base);
     const alpha = ctx.getImageData(0, 0, c.w, cellH).data;
     const n = c.w * cellH;
     const outer = new Float64Array(n);

@@ -2001,7 +2001,7 @@ async function buildMapView3D(
     },
     /** Tests and pictures: the names now written on the map. */
     debugNames() {
-      return names.placed;
+      return names.group.visible ? names.placed : [];
     },
     /** Tests: how many trade routes are drawn. */
     debugTrade() {

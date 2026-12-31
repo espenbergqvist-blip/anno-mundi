@@ -478,6 +478,8 @@ export function* fitRealmName(
 
 /** Other pieces of a realm's land get its name too when they are as large as this. */
 const PIECE_TILES = 70;
+/** Fewer tiles than this are a dot on the map, which has its town's name. */
+const SPECK = 6;
 const PIECE_SHARE = 0.12;
 const PIECE_SIZE = 0.75;
 
@@ -500,6 +502,7 @@ export function* realmNames(
     if (!name) continue;
     for (const [i, piece] of list.entries()) {
       const n = piece.tiles.length;
+      if (n < SPECK * 2) break;
       if (i > 0 && (n < PIECE_TILES * 2 || n < list[0]!.tiles.length * PIECE_SHARE)) break;
       const key = `${id}|${name.full}|${name.short ?? ''}|${piece.key}`;
       let fit = cache.get(key);

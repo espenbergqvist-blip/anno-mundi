@@ -2,7 +2,7 @@
  * npx tsx tools/name-shots.ts [--out dir] [--only a,b] [--port n] [--realm id] [--map 2d] —
  * pictures of the names on the map (owner request, 31 December 2026) in the real game, watched by
  * an observer who knows the whole world, or played as one realm (`--realm`), who does not. Run
- * `npm run build` first. Prints how long the names took and how the map ran.
+ * `npm run build` first.
  */
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
@@ -43,6 +43,8 @@ const SHOTS: [string, number, number, number, boolean?, number?][] = [
   ['country_japan', 136, 36, 18],
   ['country_mexico', -98, 19, 16],
   ['country_turned', 20, 45, 16, false, 0.6],
+  ['country_vietnam', 105, 19, 20],
+  ['country_ife', 5, 7.5, 30],
   ['near_rhine', 7.6, 49.6, 42],
   ['near_nile', 31.2, 28.5, 42],
   ['near_alps', 9.5, 46.4, 42],

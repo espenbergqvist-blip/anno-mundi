@@ -27,6 +27,16 @@ export function sameUnknown(a: Uint8Array, b: Uint8Array): boolean {
   return true;
 }
 
+/**
+ * Whether ground that was known is so no longer: another player looks at the map now. (Within one
+ * player's game what is known only grows.)
+ */
+export function forgets(before: Uint8Array | null, now: Uint8Array | null): boolean {
+  if (!now) return false;
+  for (let i = 0; i < now.length; i++) if (now[i] === 2 && before?.[i] !== 2) return true;
+  return false;
+}
+
 /** Whether both lists hold the same flat records (every field equal) in the same order. */
 export function sameRows<T extends object>(a: readonly T[], b: readonly T[]): boolean {
   if (a === b) return true;

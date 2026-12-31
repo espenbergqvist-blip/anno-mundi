@@ -5,6 +5,7 @@ import {
   CinematicsFileSchema,
   AchievementsFileSchema,
   RealmCardFileSchema,
+  RealmShortNameFileSchema,
   VignetteFileSchema,
   MONUMENT_REGIONS,
   parseCondition,
@@ -923,6 +924,19 @@ export function presentationProblems(data: GameData, summary: string[]): string[
   }
   for (const f of [...playable].sort())
     if (!seen.has(f)) problems.push(`realm_cards: no card for playable realm ${f}`);
+  // The names on the map (owner request, 31 December 2026): short forms of real realms, once each.
+  const shortFile = join(dir, 'realm_short_names.json');
+  const shorts = existsSync(shortFile) ? parseFile(shortFile, RealmShortNameFileSchema) : [];
+  const fullNames = new Map(data.factions.map((f) => [f.id, f.name]));
+  const shortened = new Set<string>();
+  for (const { realm, short } of shorts) {
+    if (shortened.has(realm)) problems.push(`realm_short_names: ${realm} has two short names`);
+    shortened.add(realm);
+    const full = fullNames.get(realm);
+    if (full === undefined) problems.push(`realm_short_names: ${realm} is not a realm`);
+    else if (short.length > full.length)
+      problems.push(`realm_short_names: ${short} is longer than ${full}`);
+  }
   const vigFile = join(dir, 'vignettes.json');
   const vigs = existsSync(vigFile) ? parseFile(vigFile, VignetteFileSchema) : [];
   const ids = new Set<string>();

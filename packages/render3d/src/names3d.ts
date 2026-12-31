@@ -6,13 +6,18 @@
  */
 import * as THREE from 'three';
 import {
+  advances,
+  fontsReady,
+  forgets,
   isWater,
   lettersOf,
+  pageFonts,
   placeNames,
   realmNames,
   type FitCache,
   type NearRiver,
   type MapInput,
+  type NameFonts,
   type PlacedName,
   type PlaceLabel,
   type RealmNames,
@@ -20,14 +25,7 @@ import {
 import { groundAt, type HeightField } from './heights.ts';
 import { paperMix } from './clouds.ts';
 import { wholeWorldBall } from './geometry.ts';
-import {
-  advances,
-  fontsReady,
-  lettersSteps,
-  pageFonts,
-  type Letters,
-  type NameFonts,
-} from './nameLetters.ts';
+import { lettersSteps, type Letters } from './nameLetters.ts';
 
 /** Pixels per tile, for what shows at this zoom. */
 const uPpt = { value: 10 };
@@ -114,7 +112,8 @@ export class MapNames {
   private meshes: THREE.Mesh[] = [];
   private realms: RealmNames | null = null;
   private places: readonly PlaceLabel[] = [];
-  private sight: Uint8Array | null = null;
+  /** Undefined until the map has been told what is known: nothing is named before that. */
+  private sight: Uint8Array | null | undefined;
   private fonts: NameFonts | null = null;
   private fontKey = '';
   private letters: Letters | null = null;
@@ -135,7 +134,12 @@ export class MapNames {
 
   /** There is something to be worked out (and the letters for it are there). */
   get busy(): boolean {
-    return this.on && this.fonts !== null && (this.stale || this.work !== null);
+    return (
+      this.on &&
+      this.fonts !== null &&
+      this.sight !== undefined &&
+      (this.stale || this.work !== null)
+    );
   }
 
   private renew(): void {
@@ -164,11 +168,11 @@ export class MapNames {
 
   /** What is known of the world (2 = never known), when that has changed. */
   setSight(sight: Uint8Array | null): void {
-    const before = this.sight;
+    const before = this.sight ?? null;
     this.sight = sight;
     // Less is known than before: another player looks at the map. Nothing of the last one's world
     // may stay, not even until the new names are ready.
-    if (sight && (!before || before.some((v, i) => v !== 2 && sight[i] === 2))) this.clear();
+    if (forgets(before, sight)) this.clear();
     this.renew();
   }
 
@@ -226,9 +230,9 @@ export class MapNames {
   private *steps(): Generator<void, void, void> {
     const realms = this.realms;
     const fonts = this.fonts;
-    if (!realms || !fonts) return;
-    const adv = advances(fonts);
     const sight = this.sight;
+    if (!realms || !fonts || sight === undefined) return;
+    const adv = advances(fonts);
     const names = yield* realmNames(this.map, realms, sight, adv, this.fits);
     const all = [
       ...names,
