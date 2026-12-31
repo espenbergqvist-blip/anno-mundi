@@ -10,37 +10,19 @@
  * - place: `c` the heart of the town, `n` `se` … that side of it, `o` outside it (`on`, `osw` …), `h` its shore.
  * - building: a text for sacredKits.ts, `@` one made by hand (sacredHand.ts), `=` the model of a wonder.
  * - wonder: `@` the building is that wonder, `<` it stood on its ground before.
- * - faiths: it stands only in a town of these (letters below), where it came with a change of faith.
+ * - faiths: it stands only in a town of these (letters below), where it came with a conquest by another great
+ *   faith. Buildings of a community that lived there anyway, or of a town that was won over, just keep their years.
  *
  * Sources and how far each year was checked: docs/mockups/mapnames/monuments_1.json to _3.json. The
  * sides of town and the forms are model knowledge [U].
  */
 export const FAITHS: Readonly<Record<string, readonly string[]>> = {
-  'L': [
-    'latin_christianity'
-  ],
-  'O': [
-    'eastern_orthodox',
-    'miaphysite',
-    'church_of_the_east'
-  ],
-  'M': [
-    'sunni_islam',
-    'shia_islam',
-    'ibadi_islam'
-  ],
-  'H': [
-    'hinduism',
-    'jainism'
-  ],
-  'B': [
-    'buddhism',
-    'chinese_religion',
-    'shinto_buddhist'
-  ],
-  'Z': [
-    'zoroastrianism'
-  ]
+  L: ['latin_christianity'],
+  O: ['eastern_orthodox', 'miaphysite', 'church_of_the_east'],
+  M: ['sunni_islam', 'shia_islam', 'ibadi_islam'],
+  H: ['hinduism', 'jainism'],
+  B: ['buddhism', 'chinese_religion', 'shinto_buddhist'],
+  Z: ['zoroastrianism'],
 };
 
 /** Europe. */
@@ -107,9 +89,9 @@ regensburg|700-1319|c|ch L12 W5.6 H3.6 w2h17 ^slate
 regensburg|1320-|c|ch L15 g W7 H6.6 rose w2f12 ^slate
 pavia|1155-|c|ch L11 W6.4 t front xo13 #sand
 pavia|1497-|on|ch L13 t xo21 row1 clo #rust ^tile
-polotsk|1066-|c|do W6.4 H5 n5 str #red||O
-smolensk|1150-|c|do W6 H5.4 #white +hill1.6||O
-smolensk|1194-|w|do W3.4 H6 porch #red||O
+polotsk|1066-|c|do W6.4 H5 n5 str #red
+smolensk|1150-|c|do W6 H5.4 #white +hill1.6
+smolensk|1194-|w|do W3.4 H6 porch #red
 orleans|1000-|c|ch L16 two t w2f17 ^slate
 laon|1230-|c|ch L17 g t rose w2o19/28 t2o21/26 xf12 ^slate +hill2.4
 london|604-1086|c|ch L12 H3.6 w1h17
@@ -124,10 +106,10 @@ lund|1145-|c|ch L14 H4.4 t w2h21 #stone ^lead
 santiago|900-1121|c|ch L10 H3.6 w1h17 #sand|<santiago_cathedral
 santiago|1122-|c|=santiago_cathedral
 nidaros|1031-1089|c|tb S130|<nidaros_cathedral
-nidaros|1090-1299|c|ch L13 t xh18 #stone ^slate|<nidaros_cathedral|L
-nidaros|1300-|c|=nidaros_cathedral||L
-sigtuna|1150-|c|ch L8 W4 H3.4 xh15/80 w1h14 #stone||L
-skara|1150-|c|ch L11 H4 w2h17 #stone ^slate||L
+nidaros|1090-1299|c|ch L13 t xh18 #stone ^slate|<nidaros_cathedral
+nidaros|1300-|c|=nidaros_cathedral
+sigtuna|1150-|c|ch L8 W4 H3.4 xh15/80 w1h14 #stone
+skara|1150-|c|ch L11 H4 w2h17 #stone ^slate
 esztergom|1010-|c|ch L14 aps3 w2h20 +hill2
 krakow|1000-1363|c|ch L11 two w2h18 #pale +hill2
 krakow|1364-|c|ch L12 g rose W6.4 s1n24 e2h17 #brick +hill2
@@ -221,37 +203,37 @@ chandax|961-|c|do W4.6 H3.4 #sand *tile
 cherson|600-1399|h|ch L12 W6 H3.4 #white
 korchev|757-|c|do W4 H3.6 str #red *lead
 veszprem|1001-|c|ch L11 w2h18 #stone +rock2.6
-gyor|1100-|c|ch L11 w1h20 e2h12 #cream
+gyor|1050-|c|ch L11 w1h20 e2h12 #cream
 pecs|1064-|nw|ch L13 w2h22/26 e2h22/26 #white
 nitra|1100-|c|ch L9 w1h18 #cream +hill2.4 +wall1.4
 bratislava|1452-|w|ch L12 W7 hall w1n26 #stone ^tile
-csanad|1030-|c|ch L10 w2h15 #cream||L
-gyulafehervar|1100-|c|ch L13 t aps3 s1h22/36 #pale||L
+csanad|1030-|c|ch L10 w2h15 #cream
+gyulafehervar|1100-|c|ch L13 t aps3 s1h22/36 #pale
 chernihiv|1040-|c|do W6.4 H4.6 n5 #white bell7
 pereiaslav|1089-|c|do W5.4 H4.4 #red porch
 volodymyr|1160-|c|do W5.4 H5 #brick *gold
 turov|1150-|c|do W4.8 H4 #red
-peremyshl|1020-|c|ro r2 h3 k60 #stone ^wood +hill2||L
-rostov|1231-|c|do W5.4 H5.4 n5 #white onion||O
-murom|1096-|h|do W4 H4 #white +wall1.2||O
-ladoga|1200-|c|do W3.6 H5 #white onion||O
-pskov|1199-1366|c|do W5 H4.6 #stone||O
-pskov|1367-|c|do W5 H7 #white n3 onion||O
-pskov|1156-|w|do W4.2 H2.4 #white *wood||O
-tarbatu|1300-|c|ch L16 W7 g w2h19 #rust +hill1.8||L
-turku|1300-|c|ch L14 W6.8 hall w1h20 #rust||L
+peremyshl|1020-|c|ro r2 h3 k60 #stone ^wood +hill2
+rostov|1231-|c|do W5.4 H5.4 n5 #white onion
+murom|1096-|h|do W4 H4 #white +wall1.2
+ladoga|1200-|c|do W3.6 H5 #white onion
+pskov|1199-1366|c|do W5 H4.6 #stone
+pskov|1367-|c|do W5 H7 #white n3 onion
+pskov|1156-|w|do W4.2 H2.4 #white *wood
+tarbatu|1300-|c|ch L16 W7 g w2h19 #rust +hill1.8
+turku|1300-|c|ch L14 W6.8 hall w1h20 #rust
 ribe|1134-|c|ch L14 t s1f29/44 dom10 #sand *lead
 aarhus|1300-|c|ch L20 W6 H5 t w1s20 #rust ^lead
 odense|1300-|c|ch L14 g W6.4 #rust ^tile s1h13
 roskilde|1280-|c|ch L16 H5.4 t w2h16 #rust
-visby|1225-|c|ch L12 W6.6 hall w1k25/44 e2k23/22 #pale ^tile||L
-vasteras|1271-|c|ch L13 w1s24 #rust||L
-giske|1150-|c|ch L6 W3 H2.6 #white ^wood||L
-alrekstad|1180-|c|ch L11 w2h21 #stone ^slate||L
-tonsberg|1100-|c|ch L8 #stone xh17 +hill2.6||L
-hamar|1200-|c|ch L12 t xh20 #stone ^slate||L
-bjarkoy|1250-|c|tb||L
-tinganes|1300-|os|@roofless||L
+visby|1225-|c|ch L12 W6.6 hall w1k25/44 e2k23/22 #pale ^tile
+vasteras|1271-|c|ch L13 w1s24 #rust
+giske|1150-|c|ch L6 W3 H2.6 #white ^wood
+alrekstad|1180-|c|ch L11 w2h21 #stone ^slate
+tonsberg|1100-|c|ch L8 #stone xh17 +hill2.6
+hamar|1200-|c|ch L12 t xh20 #stone ^slate
+bjarkoy|1250-|c|tb
+tinganes|1300-|os|@roofless
 norwich|1145-|c|ch L20 W5.6 t xn26 ^lead clo
 lincoln|1092-1310|c|ch L15 front w2h18 #pale +hill2|<lincoln_cathedral
 lincoln|1311-|c|=lincoln_cathedral
@@ -271,8 +253,8 @@ st_andrews|1130-|ne|ch L5 W2.8 H3.4 w1f34/90 #stone
 st_andrews|1318-|c|ch L22 W5.8 t xf14 w2n15/18 #sand ^slate clo
 edinburgh|1124-|c|ch L10 W6.6 t xf19 #dark ^slate
 forres|900-|oe|sl h7 #red
-thurso|1125-|h|ch L6 W3 H2.6 s1h22/50 #stone ^slate||L
-birsay|1100-|h|ch L5.4 W2.8 H2 #stone ^thatch||L
+thurso|1125-|h|ch L6 W3 H2.6 s1h22/50 #stone ^slate
+birsay|1100-|h|ch L5.4 W2.8 H2 #stone ^thatch
 st_davids|1200-|c|ch L14 t xf17 #rose ^slate
 llanbadarn|1257-|c|ch L9 t xh21/70 #stone ^slate
 cork|700-1199|c|ir h8
@@ -303,7 +285,7 @@ hildesheim|1020-|c|ch L12 w1h17/90 dom8 #sand *gold
 goslar|1051-|c|ch L12 t w2o19 xo15 #stone ^slate
 merseburg|1021-|c|ch L12 two t w2n20/20 e2n20/20 #stone ^slate
 meissen|1410-|c|ch L13 W6.6 hall s1n20 #dark ^tile +hill2.2
-bautzen|1221-|c|ch L12 W7 hall s1h25 #stone ^tile||L
+bautzen|1221-|c|ch L12 W7 hall s1h25 #stone ^tile
 erfurt|1154-|c|ch L10 W6 g t2n26/30 xn24/30 #sand ^slate +hill1.8 +stair
 fulda|819-|c|ch L17 W6 two t w2h15 #cream
 wurzburg|1075-|c|ch L16 two t w2k21/24 e2k21/24 #cream
@@ -320,14 +302,14 @@ trento|1309-|c|ch L13 t rose s1h20 xo14 #rose
 poznan|968-|c|ch L12 w2h19 #stone
 wroclaw|1272-|c|ch L15 W7 g w2h20 #rust ^tile
 glogow|1120-|c|ch L10 w1h19 #rust
-kolobrzeg|1321-|c|ch L14 W8 hall w1h19/110 #rust||L
-gdansk|1361-|c|ch L17 W9 H5.6 hall t w1b20/50 e2n15/16 #rust||L
+kolobrzeg|1321-|c|ch L14 W8 hall w1h19/110 #rust
+gdansk|1361-|c|ch L17 W9 H5.6 hall t w1b20/50 e2n15/16 #rust
 plock|1144-|c|ch L12 t dom10 w2h18 #pale *lead +hill1.8
 sandomierz|1360-|c|ch L11 W6 g #rust xn14/30 +hill1.6
 arkona|-1168|c|@arkona
-brandenburg|1200-|c|ch L14 s1h19 #rust||L
-starigard|1160-|c|ch L10 w1h17 #rust||L
-ratzeburg|1220-|c|ch L12 t w1h18/70 #rust||L
+brandenburg|1200-|c|ch L14 s1h19 #rust
+starigard|1160-|c|ch L10 w1h17 #rust
+ratzeburg|1220-|c|ch L12 t w1h18/70 #rust
 plzen|1000-|c|ro r1.8 h2.8 k70 #white ^wood +hill1.8
 olomouc|1131-|c|ch L12 w2h20 t #cream +hill1.8
 reims|1000-1274|c|ch L13 two w2h16
@@ -385,7 +367,7 @@ oviedo|802-|c|ch L9 H3.4 s1h22/40 #sand
 lugo|1273-|c|ch L12 t w2f14 #stone
 braga|1089-|c|ch L12 w2f17/36 #stone
 porto|1200-|c|ch L12 rose bat w2f20/40 #stone +hill1.6
-coimbra|1210-|c|=se_velha_coimbra||L
+coimbra|1210-|c|=se_velha_coimbra
 huesca|900-1299|c|mo W11 D11 H2.6 R7 d0 #brick mq8@fr
 huesca|1300-|c|ch L11 g s1f21/40 #sand||L
 lleida|1278-|c|ch L12 t xo15 clo co32/30 #sand +hill2.6||L
@@ -413,8 +395,8 @@ constantinople|1470-|w|ot W11 H5 court mt10@ff||M
 const ME = `
 jerusalem|691-|c|@rock
 jerusalem|335-1008|w|@sepulchre1
-jerusalem|1048-1148|w|ro r2.6 h3 k60 ring #sand *lead||O
-jerusalem|1149-|w|@sepulchre3||L
+jerusalem|1048-1148|w|ro r2.6 h3 k60 ring #sand *lead
+jerusalem|1149-|w|@sepulchre3
 medina|707-1278|c|@medina
 medina|1279-|c|@medinaDome
 baghdad|766-1258|c|@mansur
@@ -460,10 +442,10 @@ sebasteia|1271-|c|to w6 T60 arch #sand *blue mr11@ff||M
 melitene|1224-|c|mo W11 D10 H2.6 d1 P4.6 #brick *turquoise mr8@bl||M
 sinope|1267-|c|mo W12 D9 H2.8 d3 #stone||M
 tarsus|700-|c|ch L12 W6 #sand
-theodosiopolis|1270-|c|to w6 T60 arch #stone *brick mr12@ff||M
+theodosiopolis|1271-|c|to w6 T60 arch #stone *brick mr12@ff||M
 prusa|1399-|c|ot W10 H4 d4 #cream mt11@fr mt11@fl||M
 prusa|1421-|e|to w4.4 oct #turquoise *lead +hill1.4||M
-van|921-|h|do W3.6 H4 cone #rust *rust||L
+van|921-|h|do W3.6 H4 cone #rust *rust
 kars|942-|c|do W4.2 H4 cone #dark *dark
 lori|991-|on|do W4.4 H4.4 cone porch #stone *stone +wall1
 kapan|911-|ow|do W3.4 H3.6 cone #stone *stone +hill1.8
@@ -500,6 +482,7 @@ yazd|1365-|c|mo W12 D11 H2.8 d1 P9 #blue *turquoise mg7@fl
 kerman|1349-|c|mo W12 D12 H2.6 d0 P7 #brick *blue
 bam|900-|c|mo W9 D9 H2.2 d0 #mud mr5@fr
 kashan|1074-|c|mo W10 D10 H2.4 d1 P4.6 #mud mg9@l
+qazvin|807-1115|c|mo W10 D11 H2.4 #mud
 qazvin|1116-|c|mo W12 D14 H2.6 d1 iwan #brick
 zanjan|1313-|ose|=soltaniyeh_dome
 ardabil|1345-|c|tt r1.8 h6.4 dome #turquoise *turquoise
@@ -535,7 +518,7 @@ ghadames|1258-|c|mo W7 D7 H2.2 d0 #white mq6@fr
 awjila|1150-|c|@awjila
 wadi_natrun|360-|ow|=saint_macarius
 ashmunayn|440-|c|@columns
-isna|1081-|c|mo W7 D7 H2 d1 #mud mq9@l||M
+isna|1081-|e|mo W7 D7 H2 d1 #mud mq9@l
 kharga|400-|on|to w2.2 T80 row5 #mud *mud
 gabes|700-|os|to w3 #white *white yard
 sfax|849-|c|mo W11 D12 H2.4 d1 #sand ms9@f
@@ -553,10 +536,10 @@ taza|1142-|c|mo W9 D11 H2.4 R7 d1 #ochre ^greenTile mq8@bl
 sale|1196-|n|mo W11 D11 H2.4 R7 d0 P3.4 #ochre ^greenTile mq9@fl
 ceuta|1000-|c|mo W10 D10 H2.2 R7 d0 #cream mq8@f
 koumbisaleh|900-|c|mo W8 D8 H2 d0 #stone mq5@f
-gao|1325-1494|c|mu W10 D7 h5.6||M
-jenne|1240-|c|=djenne_mosque||M
-tiraqqa|1327-|c|=djinguereber||M
-kilwa|1000-1319|c|mo W6 D5 H2 d0 #white
+gao|1325-1494|c|mu W10 D7 h5.6
+jenne|1240-|c|=djenne_mosque
+tiraqqa|1327-|c|=djinguereber
+kilwa|1170-1319|c|mo W6 D5 H2 d0 #white
 kilwa|1320-|c|=kilwa_great_mosque
 mogadishu|1269-|c|=fakhr_al_din
 soba|900-|c|ch L10 W6.4 #red ^wood
@@ -569,12 +552,12 @@ ghazali|700-1299|c|ch L8 W5 H3 #stone ^mud +wall1.4
 debre_damo|600-|c|@damo
 hayq|1248-|h|rh r2.6 h2.6 #mud +grove
 walata|1200-|c|mu W8 D6 h4.4 #red
-katsina|1420-|c|mu W7 D6 h9||M
-kano|1470-|c|mu W9 D7 h6.4 n2 side||M
-unguja_ukuu|1107-|os|mo W5.4 D4.6 H1.8 d0 #white||M
-malindi|1450-|os|mo W6 D5 H1.8 d0 #cream mr3@r||M
+katsina|1450-|c|mu W7 D6 h9
+kano|1470-|c|mu W9 D7 h6.4 n2 side
+unguja_ukuu|1107-|os|mo W5.4 D4.6 H1.8 d0 #white
+malindi|1450-|os|mo W6 D5 H1.8 d0 #cream mr3@r
 wassu|927-|o|rg r3 n12 h1.8 two #rust
-mbanza_kongo|1491-|c|ch L6 W3.4 H2.6 #white ^thatch||L
+mbanza_kongo|1491-|c|ch L6 W3.4 H2.6 #white ^thatch
 maydh|1200-|ow|to w3.2 #white *white
 bukhara|1127-|c|=kalyan_minaret
 samarkand|1100-|one|to w2 T110 row5 #brick *turquoise
@@ -621,7 +604,7 @@ kannauj|800-1017|c|na h9 p1 n3 #sand
 kannauj|1406-|c|mo W12 D11 H2.6 d1 #sand||M
 thanjavur|900-1009|c|@smallShiva|<brihadisvara
 thanjavur|1010-|c|=brihadisvara
-nagapattinam|1006-|h|pf w5 h1.6 #brick +wall1.4 +min6||B
+nagapattinam|1006-|h|pf w5 h1.6 #brick +wall1.4 +min6
 manyakheta|900-|c|de h5 #stone
 kalyani|1050-|c|de h6.4 #dark
 banavasi|900-|c|de h5 #stone +wall1
@@ -633,7 +616,7 @@ varanasi|1230-|c|na h8 p1 #red
 dhara|1034-|c|de h4 low #sand
 ujjain|-1233|c|na h11 p1 mini #red +tank4
 ujjain|1234-|c|na h6 p1 #red +tank4
-anahilapataka|1100-|n|na h5 p1 n3 #sand +tank7
+anahilapataka|1120-|n|na h5 p1 n3 #sand +tank7
 somnath|960-1025|c|na h12 p1 #sand
 somnath|1040-1298|c|na h14 p2 mini #sand +wall1.2
 somnath|1308-1394|c|na h9 p1 #sand
@@ -742,9 +725,9 @@ thiruvalla|-|c|ke w5.4 mast one
 kollam|850-|h|ch L6 W3.6 H2.4 #white ^tile
 kayal|900-|h|mo W8 D7 H2 d0 #white
 kottar|-|c|ke w5 sq ^thatch
-ezhimala|1124-|s|ke w5 one sq||M
+ezhimala|1124-|s|ke w5 one sq
 panthalayini|-|h|tj w5 n2 ^thatch
-polonnaruwa|1070-|c|@vatadage
+polonnaruwa|1187-|c|@vatadage
 mantai|-|c|vi h5 #sand +wall1
 jaffna|1248-|c|vi h5 #sand +wall1 +gate3.6||H
 gokanna|-|h|vi h6.4 #sand +rock2.4 +wall1
@@ -770,7 +753,7 @@ dighavapi|-|c|st r5 n1 #brick
 honnavar|-|h|de h3 #stone
 barkur|1100-|c|ja w4.4 #stone
 bhatkal|1484-|c|@slab
-navsari|1142-|c|@fire||Z
+navsari|1419-|e|@fire
 yasodharapura|1150-|os|=angkor_wat
 lopburi|1200-|c|=prang_sam_yot
 phimai|1110-|c|kh h9.4 n1 #pale
@@ -799,14 +782,14 @@ lamphun|1100-|c|@chedi
 nakhon|1250-|c|st r3.8 bell n1 #white gold ring12
 vesali|-|n|tj w5 n3 ^wood +hill1.2
 tagaung|-|c|st r2.4 bell n2 #brick
-kyaukse|-|c|st r2 bell n2 #gold +hill2.6
+kyaukse|1060-|c|st r2 bell n2 #gold +hill2.6
 salin|-|c|st r2.6 bell n3 #white gold
 pyay|500-|os|st r2 col #brick
 pyay|-|c|st r2.6 bell n2 #gold +hill2
 halin|-|c|st r2.6 n1 #brick
 muttama|-|c|st r2 bell n2 #gold +hill2.2
 thandwe|-|c|st r1.8 bell n1 #gold +hill2.4
-khelang|1000-|o|st r2.2 bell n2 #copper +hill1.6 +wall1
+khelang|1449-|o|st r2.2 bell n2 #copper +hill1.6 +wall1
 phrae|1340-|o|=cho_hae
 yonok|950-|c|st r1.5 bell n3 #cream gold +hill2
 muangsua|-|c|st r1.3 bell n1 #white +hill3.4
@@ -821,16 +804,16 @@ muaratakus|1050-|c|@maligai
 dharmasraya|1286-|c|pf w6 h1.4 n2 #brick
 minangkabau|1350-|c|tj w4 n1 up3
 tuban|1450-|c|tj w6.4 n3||M
-hujunggaluh|1450-|n|tj w6.6 n2||M
+hujunggaluh|1421-|n|tj w6.6 n2||M
 blambangan|-|c|cd h6 #brick
 bergota|750-|o|cd h4.6 n3 #dark +hill2.4
 galuh|750-|c|cd h4.6 #stone
 banten|900-|o|cv w7
 santubong|-|o|pf w4 h1.2 #stone
-amuntai|-|c|cd h4.4 #brick
+amuntai|1387-|c|cd h4.4 #brick
 kutai|400-|c|pf w5 h0.8 up5
-ambon|1414-|o|tj w4 n2||M
-sulu|1380-|h|tj w4 n1 ^wood||M
+ambon|1414-|o|tj w4 n2
+sulu|1380-|h|tj w4 n1 ^wood
 butuan|-|h|rh r1.6 h1.6
 varanasi|-|h|gh w15
 varanasi|-|n|na h8 p1 #sand
@@ -855,11 +838,11 @@ shangjing|1000-|n|pa dense h10 n13 #brick
 kaegyong|1067-|s|ha w9 d4 dbl court
 hoalu|995-|c|@pillar
 luoyang|69-|e|pa sq dense h11 #brick
-changan|1392-|w|ha w6.4 d3.4 court min ^turquoise||M
+changan|1392-|w|ha w6.4 d3.4 court min ^turquoise
 changan|704-|se|=wild_goose_pagoda
 chengdu|640-|e|ha w9 d4 b2 court
-quanzhou|1010-|e|mo W6 D7 H2.6 d1 P4 #dark||M
-yangzhou|1275-|c|ha w6 d3 court min||M
+quanzhou|1010-|e|mo W6 D7 H2.6 d1 P4 #dark
+yangzhou|1275-|e|ha w6 d3 court min
 yangzhou|460-|nw|ha w6 d3 court +hill1.6
 jiangning|945-|one|pa dense h6 n5 w3 #pale ^pale
 jiangning|1428-|os|=porcelain_tower
@@ -879,14 +862,14 @@ gyeongju|774-|ose|=bulguksa
 dazaifu|746-|e|ha w6.4 d3 #wood
 dazaifu|919-|ne|sn S120 #lacquer bridge
 heiankyo|1053-|os|=phoenix_hall
-heiankyo|1397-|nw|ha n3 w4 d3.4 h5.4 #gold ^wood +tank5
+heiankyo|1399-|nw|ha n3 w4 d3.4 h5.4 #gold ^wood +tank5
 daila|1049-|w|@onePillar
 daila|1070-|s|ha w6 d3 b1 court ^tile
 ganzhou|1098-|c|ha w11 d5 dbl b1 #wood
 liangzhou|1094-|c|pa h9 n5 sq #brick hall
 xiazhou|1050-|c|pa h11 n11 #brick e116
 urasoe|1265-|n|ha w5 d2.6 ^greyTile
-tyr|1413-|c|ha w4 d2.2 +rock2.6||B
+tyr|1413-|c|ha w4 d2.2 +rock2.6
 cangzhou|953-|se|ha w6 d3 b2
 qingzhou|580-|o|cv w12
 dengzhou|1061-|h|ha n2 w5 d3 h5 +rock2.6
@@ -926,8 +909,8 @@ yingzhou|1056-|c|=fogong_pagoda
 shuozhou|1143-|e|ha w10 d5 b2 #wood
 jinzhou|1057-|c|pa dense h13 n13 w4.6 #brick hall
 xianzhou|1050-|c|pa dense h10 n13 w3.8 #brick
-zhongjing_xi|1098-|s|pa dense h15 n13 w7 #cream e116||B
-huanglong|1030-|w|pa dense h9.6 n13 w3.6 #brick||B
+zhongjing_xi|1098-|s|pa dense h15 n13 w7 #cream e116
+huanglong|1030-|w|pa dense h9.6 n13 w3.6 #brick
 lingzhou|1040-|ow|=western_xia_tombs
 xinghua|1165-|s|pa h8 n5 w3.8 #stone ^stone
 zhangzhou|736-|s|ha w7 d3.4 court ^tile
@@ -1071,4 +1054,6 @@ yap|-|h|pf w8 h0.8 n2 hut
 cahokia|-1099|c|mb w14 h4 n2|<monks_mound
 `;
 
-export const SACRED_PLACES: readonly string[] = [EU, ME, SA, EA, AM].flatMap((t) => t.trim().split('\n'));
+export const SACRED_PLACES: readonly string[] = [EU, ME, SA, EA, AM].flatMap((t) =>
+  t.trim().split('\n'),
+);

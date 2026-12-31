@@ -58,7 +58,11 @@
    "from": 1048,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Church_of_the_Holy_Sepulchre"
+   }
   },
   {
    "settlement": "jerusalem",
@@ -97,7 +101,11 @@
    "from": null,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Kaaba"
+   }
   },
   {
    "settlement": "medina",
@@ -116,7 +124,11 @@
    "from": null,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Prophet's_Mosque"
+   }
   },
   {
    "settlement": "medina",
@@ -154,7 +166,11 @@
    "from": null,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_al-Mansur"
+   }
   },
   {
    "settlement": "baghdad",
@@ -173,7 +189,10 @@
    "from": null,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "baghdad",
@@ -192,7 +211,10 @@
    "from": 1233,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "rayy",
@@ -211,7 +233,10 @@
    "from": 1140,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "ani",
@@ -273,7 +298,11 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Church_of_Cassian"
+   }
   },
   {
    "settlement": "antioch",
@@ -291,7 +320,11 @@
    "from": 638,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Habib-i_Nejjar_Mosque"
+   }
   },
   {
    "settlement": "trebizond",
@@ -309,7 +342,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "trebizond",
@@ -368,7 +404,10 @@
    "from": null,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "isfahan",
@@ -426,7 +465,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "aleppo",
@@ -445,7 +487,11 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Aleppo"
+   }
   },
   {
    "settlement": "aleppo",
@@ -482,7 +528,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "mosul",
@@ -558,7 +607,11 @@
    "from": 1003,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Bagrati_Cathedral"
+   }
   },
   {
    "settlement": "kutaisi",
@@ -577,7 +630,11 @@
    "from": 1130,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Gelati_Monastery"
+   }
   },
   {
    "settlement": "aden",
@@ -595,7 +652,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "mayyafariqin",
@@ -613,7 +673,10 @@
    "from": 1157,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "amid",
@@ -688,7 +751,11 @@
    "from": 629,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Jawatha_Mosque"
+   }
   },
   {
    "settlement": "zabid",
@@ -708,7 +775,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "nishapur",
@@ -727,7 +797,10 @@
    "from": null,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "merv",
@@ -746,7 +819,11 @@
    "from": 1157,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Tomb_of_Ahmad_Sanjar"
+   }
   },
   {
    "settlement": "tyre",
@@ -764,7 +841,11 @@
    "from": 1129,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Tyre,_Lebanon"
+   }
   },
   {
    "settlement": "hamadan",
@@ -782,7 +863,11 @@
    "from": 1200,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Alaviyan_Dome"
+   }
   },
   {
    "settlement": "tabriz",
@@ -800,7 +885,11 @@
    "from": 1322,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Arg_of_Tabriz"
+   }
   },
   {
    "settlement": "tabriz",
@@ -838,7 +927,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "ancyra",
@@ -856,7 +948,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "caesarea_cappadocia",
@@ -949,7 +1044,11 @@
    "from": 1224,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Malatya"
+   }
   },
   {
    "settlement": "sinope",
@@ -968,7 +1067,11 @@
    "from": 1267,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Alaaddin_Mosque,_Sinop"
+   }
   },
   {
    "settlement": "tarsus",
@@ -986,7 +1089,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "theodosiopolis",
@@ -1002,10 +1108,15 @@
    "faiths": null,
    "wonder": null,
    "note": "Second half of 13th century.",
-   "from": 1270,
+   "from": 1271,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "yearBeforeSecondCheck": 1270,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/%C3%87ifte_Minareli_Medrese"
+   }
   },
   {
    "settlement": "prusa",
@@ -1081,7 +1192,11 @@
    "from": 942,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Cathedral_of_Kars"
+   }
   },
   {
    "settlement": "lori",
@@ -1119,7 +1234,10 @@
    "from": null,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "kapan",
@@ -1174,7 +1292,11 @@
    "from": 1079,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Muhammad_Mosque"
+   }
   },
   {
    "settlement": "telavi",
@@ -1192,7 +1314,11 @@
    "from": 1010,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Alaverdi_Monastery"
+   }
   },
   {
    "settlement": "hims",
@@ -1211,7 +1337,11 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_al-Nuri,_Homs"
+   }
   },
   {
    "settlement": "hama",
@@ -1230,7 +1360,11 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Hama"
+   }
   },
   {
    "settlement": "tripoli_sham",
@@ -1267,7 +1401,11 @@
    "from": 1150,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Al-Omari_Grand_Mosque"
+   }
   },
   {
    "settlement": "acre",
@@ -1285,7 +1423,10 @@
    "from": 1130,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "ascalon",
@@ -1303,7 +1444,10 @@
    "from": 1098,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "tiberias",
@@ -1321,7 +1465,10 @@
    "from": 1205,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "bosra",
@@ -1340,7 +1487,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "raqqa",
@@ -1377,7 +1527,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "nisibin",
@@ -1395,7 +1548,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "sinjar",
@@ -1413,7 +1569,11 @@
    "from": 1201,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Sinjar"
+   }
   },
   {
    "settlement": "jazirat_ibn_umar",
@@ -1450,7 +1610,11 @@
    "from": 1409,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Hasankeyf"
+   }
   },
   {
    "settlement": "bitlis",
@@ -1470,7 +1634,10 @@
    "from": 1150,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "akhlat",
@@ -1489,7 +1656,10 @@
    "from": 1280,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "samarra",
@@ -1526,7 +1696,11 @@
    "from": 944,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Al-Askari_Shrine"
+   }
   },
   {
    "settlement": "arbil",
@@ -1544,7 +1718,10 @@
    "from": 1232,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "kufa",
@@ -1562,7 +1739,11 @@
    "from": null,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Kufa"
+   }
   },
   {
    "settlement": "kufa",
@@ -1581,7 +1762,11 @@
    "from": 977,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Imam_Ali_Shrine"
+   }
   },
   {
    "settlement": "wasit",
@@ -1599,7 +1784,10 @@
    "from": 703,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "tustar",
@@ -1618,7 +1806,11 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Jameh_Mosque_of_Shushtar"
+   }
   },
   {
    "settlement": "kazerun",
@@ -1636,7 +1828,11 @@
    "from": 1035,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Abu_Ishaq_of_Kazerun"
+   }
   },
   {
    "settlement": "siraf",
@@ -1675,7 +1871,10 @@
    "from": null,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "yazd",
@@ -1732,7 +1931,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "kashan",
@@ -1751,7 +1953,11 @@
    "from": 1074,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Jameh_Mosque_of_Kashan"
+   }
   },
   {
    "settlement": "qom",
@@ -1769,7 +1975,10 @@
    "from": null,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "qazvin",
@@ -1787,7 +1996,10 @@
    "from": 1116,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "zanjan",
@@ -1806,7 +2018,11 @@
    "from": 1313,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Dome_of_Soltaniyeh"
+   }
   },
   {
    "settlement": "ardabil",
@@ -1824,7 +2040,11 @@
    "from": 1345,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Sheikh_Safi_al-Din_Kh%C4%81neg%C4%81h_and_Shrine_Ensemble"
+   }
   },
   {
    "settlement": "maragha",
@@ -1860,7 +2080,10 @@
    "from": 1180,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "damghan",
@@ -1879,7 +2102,11 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Tarikhaneh"
+   }
   },
   {
    "settlement": "tus",
@@ -1897,7 +2124,11 @@
    "from": null,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Imam_Reza_Shrine"
+   }
   },
   {
    "settlement": "tus",
@@ -1917,7 +2148,11 @@
    "from": 1150,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Imam_Reza_Shrine"
+   }
   },
   {
    "settlement": "sarakhs",
@@ -1935,7 +2170,10 @@
    "from": 1356,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "bayhaq",
@@ -1953,7 +2191,11 @@
    "from": 1112,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Khosrogerd_Minaret"
+   }
   },
   {
    "settlement": "qain",
@@ -1971,7 +2213,10 @@
    "from": 1394,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "taif",
@@ -1989,7 +2234,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "awal",
@@ -2007,7 +2255,11 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Khamis_Mosque"
+   }
   },
   {
    "settlement": "nizwa",
@@ -2025,7 +2277,10 @@
    "from": null,
    "townInLandmarksTs": true,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "sanaa",
@@ -2044,7 +2299,11 @@
    "from": 715,
    "townInLandmarksTs": false,
    "region": "middle_east",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Sanaa"
+   }
   },
   {
    "settlement": "saada",
@@ -2121,7 +2380,11 @@
    "from": 836,
    "townInLandmarksTs": true,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Kairouan"
+   }
   },
   {
    "settlement": "cairo",
@@ -2199,7 +2462,10 @@
    "from": null,
    "townInLandmarksTs": true,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "aswan",
@@ -2218,7 +2484,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "mahdia",
@@ -2276,7 +2545,11 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Al-Naqah_Mosque"
+   }
   },
   {
    "settlement": "sijilmasa",
@@ -2294,7 +2567,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "tlemcen",
@@ -2314,7 +2590,11 @@
    "from": 1136,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Tlemcen"
+   }
   },
   {
    "settlement": "tlemcen",
@@ -2332,7 +2612,10 @@
    "from": 1336,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "constantine",
@@ -2351,7 +2634,11 @@
    "from": 1136,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Constantine"
+   }
   },
   {
    "settlement": "damietta",
@@ -2390,7 +2677,10 @@
    "from": 1083,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "qus",
@@ -2410,7 +2700,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "ghadames",
@@ -2447,7 +2740,11 @@
    "from": 1150,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Atiq_Mosque,_Awjila"
+   }
   },
   {
    "settlement": "wadi_natrun",
@@ -2467,7 +2764,11 @@
    "from": 360,
    "townInLandmarksTs": true,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Monastery_of_Saint_Macarius_the_Great"
+   }
   },
   {
    "settlement": "ashmunayn",
@@ -2485,7 +2786,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "isna",
@@ -2503,7 +2807,11 @@
    "from": 1081,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Esna"
+   }
   },
   {
    "settlement": "kharga",
@@ -2521,7 +2829,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "gabes",
@@ -2539,7 +2850,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "sfax",
@@ -2596,7 +2910,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "gafsa",
@@ -2614,7 +2931,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "beja",
@@ -2632,7 +2952,10 @@
    "from": 944,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "jerba",
@@ -2650,7 +2973,11 @@
    "from": null,
    "townInLandmarksTs": true,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/El_Ghriba_Synagogue"
+   }
   },
   {
    "settlement": "buna",
@@ -2687,7 +3014,11 @@
    "from": 686,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Sidi_Okba_Mosque"
+   }
   },
   {
    "settlement": "algiers",
@@ -2724,7 +3055,11 @@
    "from": 1298,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Grand_Mosque_of_Oujda"
+   }
   },
   {
    "settlement": "meknes",
@@ -2743,7 +3078,11 @@
    "from": 1200,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Grand_Mosque_of_Meknes"
+   }
   },
   {
    "settlement": "taza",
@@ -2781,7 +3120,11 @@
    "from": 1196,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Sal%C3%A9"
+   }
   },
   {
    "settlement": "ceuta",
@@ -2802,7 +3145,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "north_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "koumbisaleh",
@@ -2820,7 +3166,10 @@
    "from": null,
    "townInLandmarksTs": true,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "gao",
@@ -2838,7 +3187,11 @@
    "from": 1325,
    "townInLandmarksTs": true,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Gao"
+   }
   },
   {
    "settlement": "gao",
@@ -2877,7 +3230,11 @@
    "from": 1240,
    "townInLandmarksTs": true,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Djenn%C3%A9"
+   }
   },
   {
    "settlement": "tiraqqa",
@@ -2896,7 +3253,11 @@
    "from": 1327,
    "townInLandmarksTs": false,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Djinguereber_Mosque"
+   }
   },
   {
    "settlement": "olddongola",
@@ -2916,7 +3277,10 @@
    "from": 900,
    "townInLandmarksTs": true,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "kilwa",
@@ -2931,10 +3295,16 @@
    "faiths": null,
    "wonder": null,
    "note": null,
-   "from": null,
+   "from": 1170,
    "townInLandmarksTs": true,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "yearBeforeSecondCheck": null,
+   "secondCheckNote": "article: oldest part 1131-1170",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Kilwa"
+   }
   },
   {
    "settlement": "kilwa",
@@ -2952,7 +3322,11 @@
    "from": 1320,
    "townInLandmarksTs": true,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Kilwa"
+   }
   },
   {
    "settlement": "mogadishu",
@@ -2990,7 +3364,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "faras",
@@ -3008,7 +3385,10 @@
    "from": 707,
    "townInLandmarksTs": false,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "kubar",
@@ -3045,7 +3425,10 @@
    "from": null,
    "townInLandmarksTs": true,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "aksum",
@@ -3063,7 +3446,10 @@
    "from": 400,
    "townInLandmarksTs": true,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "zeila",
@@ -3081,7 +3467,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "qasr_ibrim",
@@ -3101,7 +3490,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "sai",
@@ -3121,7 +3513,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "ghazali",
@@ -3158,7 +3553,11 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Debre_Dammo"
+   }
   },
   {
    "settlement": "hayq",
@@ -3176,7 +3575,11 @@
    "from": 1248,
    "townInLandmarksTs": false,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Istifanos_Monastery"
+   }
   },
   {
    "settlement": "walata",
@@ -3194,7 +3597,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "katsina",
@@ -3209,10 +3615,16 @@
    "faiths": null,
    "wonder": null,
    "note": "Early 15th century; 1493 also given.",
-   "from": 1420,
+   "from": 1450,
    "townInLandmarksTs": false,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "yearBeforeSecondCheck": 1420,
+   "secondCheckNote": "article: 15th century, reign of Muhammadu Korau 1445-1495",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Gobarau_Minaret"
+   }
   },
   {
    "settlement": "kano",
@@ -3230,7 +3642,11 @@
    "from": 1470,
    "townInLandmarksTs": false,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Kano"
+   }
   },
   {
    "settlement": "unguja_ukuu",
@@ -3266,7 +3682,10 @@
    "from": 1450,
    "townInLandmarksTs": false,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "ife",
@@ -3286,7 +3705,10 @@
    "from": null,
    "townInLandmarksTs": true,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "nri",
@@ -3304,7 +3726,10 @@
    "from": null,
    "townInLandmarksTs": true,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "wassu",
@@ -3340,7 +3765,10 @@
    "from": 1200,
    "townInLandmarksTs": true,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "great_zimbabwe",
@@ -3359,7 +3787,10 @@
    "from": 1200,
    "townInLandmarksTs": true,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "mbanza_kongo",
@@ -3379,7 +3810,11 @@
    "from": 1491,
    "townInLandmarksTs": false,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Cathedral_of_the_Holy_Saviour_of_Congo"
+   }
   },
   {
    "settlement": "maydh",
@@ -3397,7 +3832,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "sub_saharan_africa",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "bukhara",
@@ -3453,7 +3891,11 @@
    "from": 1100,
    "townInLandmarksTs": true,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Shah-i-Zinda"
+   }
   },
   {
    "settlement": "samarkand",
@@ -3491,7 +3933,11 @@
    "from": 1404,
    "townInLandmarksTs": true,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Gur-e-Amir"
+   }
   },
   {
    "settlement": "balasagun",
@@ -3509,7 +3955,11 @@
    "from": 1050,
    "townInLandmarksTs": false,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Burana_Tower"
+   }
   },
   {
    "settlement": "qocho",
@@ -3529,7 +3979,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "beshbaliq",
@@ -3549,7 +4002,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "khotan",
@@ -3569,7 +4025,11 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Rawak_Stupa"
+   }
   },
   {
    "settlement": "kashgar",
@@ -3606,7 +4066,11 @@
    "from": 1330,
    "townInLandmarksTs": false,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Kutlug_Timur_Minaret"
+   }
   },
   {
    "settlement": "balkh",
@@ -3624,7 +4088,10 @@
    "from": 850,
    "townInLandmarksTs": false,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "balkh",
@@ -3643,7 +4110,12 @@
    "from": 1463,
    "townInLandmarksTs": false,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheckNote": "the article on the Green Mosque gives 1421; the later year is kept",
+   "secondCheck": {
+    "result": "conflict",
+    "page": "https://en.wikipedia.org/wiki/Green_Mosque,_Balkh"
+   }
   },
   {
    "settlement": "herat",
@@ -3680,7 +4152,11 @@
    "from": 1438,
    "townInLandmarksTs": false,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Gawhar_Shad_Mausoleum"
+   }
   },
   {
    "settlement": "tholing",
@@ -3717,7 +4193,11 @@
    "from": 647,
    "townInLandmarksTs": true,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Jokhang"
+   }
   },
   {
    "settlement": "dunhuang",
@@ -3754,7 +4234,10 @@
    "from": 1090,
    "townInLandmarksTs": false,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "chaghaniyan",
@@ -3790,7 +4273,10 @@
    "from": 1020,
    "townInLandmarksTs": false,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "kesh",
@@ -3827,7 +4313,10 @@
    "from": 1350,
    "townInLandmarksTs": false,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "taraz",
@@ -3845,7 +4334,11 @@
    "from": 1150,
    "townInLandmarksTs": false,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Aisha_Bibi"
+   }
   },
   {
    "settlement": "otrar",
@@ -3863,7 +4356,11 @@
    "from": 1350,
    "townInLandmarksTs": false,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Arystan_Bab_Mausoleum"
+   }
   },
   {
    "settlement": "uzgend",
@@ -3882,7 +4379,11 @@
    "from": 1152,
    "townInLandmarksTs": false,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/%C3%96zg%C3%B6n"
+   }
   },
   {
    "settlement": "osh",
@@ -3900,7 +4401,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "sawran",
@@ -3974,7 +4478,11 @@
    "from": 1194,
    "townInLandmarksTs": false,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Minaret_of_Jam"
+   }
   },
   {
    "settlement": "zaranj",
@@ -3992,7 +4500,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "kucha",
@@ -4012,7 +4523,10 @@
    "from": null,
    "townInLandmarksTs": false,
    "region": "central_asia",
-   "provenance": "estimated"
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "purang",
@@ -4121,5 +4635,28 @@
    "settlement": "lhasa",
    "correction": "Jokhang 647/652: fine."
   }
- ]
+ ],
+ "secondCheck": "Made 2026-12-31 for every entry whose year was not yet checked, against the English Wikipedia article fetched as text (or a search result where `how` says so). result: year = the year (within one) stands in the article; campaign = only the century, reign or building period agrees; conflict = the source disagrees, see secondCheckNote; unverified = no page found that dates it: model knowledge - needs verification [U].",
+ "drawnBeyondTheResearch": {
+  "provenance": "estimated: model knowledge - needs verification [U], except where the year is that of a wonder in data/monuments or of an entry beside it",
+  "lines": [
+   "antioch|1269-|c|mo W9 D9 H2.2 #sand mo6@fr",
+   "attaleia|1230-|e|tt r1.2 h10 rib k90 #rust *rust",
+   "hims|1100-|c|mo W14 D9 H2.6 d0 #stone mq9@fr",
+   "hama|1400-|c|mo W12 D11 H2.4 d5 #sand mq10@fr mo10@bl",
+   "raqqa|1165-|c|mo W13 D12 H2.6 d0 P4 #brick mr10@r",
+   "qazvin|807-1115|c|mo W10 D11 H2.4 #mud",
+   "damghan|1026-|c|mo W9 D9 H2.4 d0 R5 #mud ^mud mg11@l",
+   "tus|1418-|c|mo W12 D12 H2.8 d1 P6 #brick *turquoise mr9@pp",
+   "taif|1195-|c|mo W8 D7 H2.2 #white mo6@fr",
+   "awal|1100-|c|mo W7 D6 H2 d0 #sand mr7@ff",
+   "tlemcen|1236-|c|mo W12 D12 H2.4 R9 d1 #cream mq9@f",
+   "tozeur|1194-|s|mo W8 D8 H2.2 d1 #ochre mq7@fr",
+   "algiers|1324-|h|mo W13 D11 H2.2 R11 d0 #white mq9@fr",
+   "walata|1200-|c|mu W8 D6 h4.4 #red",
+   "maydh|1200-|ow|to w3.2 #white *white",
+   "ani|994-|se|do W3 H3.4 cone #red *red",
+   "sebasteia|1229-|oe|=divrigi_mosque_hospital||M"
+  ]
+ }
 }

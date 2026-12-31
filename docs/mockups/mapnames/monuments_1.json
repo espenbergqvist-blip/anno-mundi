@@ -165,7 +165,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": true,
    "U": true,
-   "note": "page says turned into a mosque in the 9th century"
+   "note": "page says turned into a mosque in the 9th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Palermo_Cathedral"
+   }
   },
   {
    "settlement": "palermo",
@@ -181,7 +185,11 @@
    "source": "https://en.wikipedia.org/wiki/Palermo_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": true,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Palermo_Cathedral"
+   }
   },
   {
    "settlement": "palermo",
@@ -279,7 +287,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": true,
    "U": true,
-   "note": "founding century uncertain (4th-6th); taken down from about 1163"
+   "note": "founding century uncertain (4th-6th); taken down from about 1163",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Cathedral_of_Saint_%C3%89tienne,_Paris"
+   }
   },
   {
    "settlement": "paris",
@@ -363,7 +375,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "founding date from late sources"
+   "note": "founding date from late sources",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Old_Minster,_Winchester"
+   }
   },
   {
    "settlement": "winchester",
@@ -410,7 +426,10 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "church not confirmed by the page"
+   "note": "church not confirmed by the page",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "gniezno",
@@ -427,7 +446,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "Romanesque rebuilding consecrated 1064; gothic from 1342 onwards"
+   "note": "Romanesque rebuilding consecrated 1064; gothic from 1342 onwards",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Gniezno_Cathedral"
+   }
   },
   {
    "settlement": "kyiv",
@@ -492,7 +515,11 @@
    "source": "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Sophia%2C_Novgorod",
    "yearChecked": false,
    "town_has_landmarks_entry": true,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Sophia,_Novgorod"
+   }
   },
   {
    "settlement": "novgorod",
@@ -525,7 +552,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": true,
    "U": true,
-   "note": "begun 1119"
+   "note": "begun 1119",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Yuriev_Monastery"
+   }
   },
   {
    "settlement": "ohrid",
@@ -543,7 +574,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": true,
    "U": true,
-   "note": "main part 11th century"
+   "note": "main part 11th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Church_of_Saint_Sophia,_Ohrid"
+   }
   },
   {
    "settlement": "ohrid",
@@ -558,7 +593,11 @@
    "source": "https://en.wikipedia.org/wiki/Church_of_Saints_Clement_and_Panteleimon",
    "yearChecked": false,
    "town_has_landmarks_entry": true,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Church_of_Saints_Clement_and_Panteleimon"
+   }
   },
   {
    "settlement": "thessaloniki",
@@ -591,7 +630,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": true,
    "U": true,
-   "note": "converted late 4th century"
+   "note": "converted late 4th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Arch_of_Galerius_and_Rotunda"
+   }
   },
   {
    "settlement": "athens",
@@ -609,7 +652,11 @@
    "town_has_landmarks_entry": true,
    "U": true,
    "wonder": "parthenon",
-   "note": "converted late 6th century"
+   "note": "converted late 6th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Parthenon"
+   }
   },
   {
    "settlement": "athens",
@@ -626,7 +673,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": true,
    "U": true,
-   "wonder": "parthenon"
+   "wonder": "parthenon",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Parthenon"
+   }
   },
   {
    "settlement": "athens",
@@ -644,7 +695,11 @@
    "town_has_landmarks_entry": true,
    "U": true,
    "wonder": "parthenon",
-   "note": "town surrendered 1458; conversion shortly after"
+   "note": "town surrendered 1458; conversion shortly after",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Parthenon"
+   }
   },
   {
    "settlement": "bari",
@@ -677,7 +732,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": true,
    "U": true,
-   "note": "built from about 1025-1035; rebuilt, consecrated 1292"
+   "note": "built from about 1025-1035; rebuilt, consecrated 1292",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Bari_Cathedral"
+   }
   },
   {
    "settlement": "skopje",
@@ -723,7 +782,11 @@
    "source": "https://en.wikipedia.org/wiki/Saint_Sophia_Church%2C_Sofia",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Saint_Sophia_Church,_Sofia"
+   }
   },
   {
    "settlement": "sredets",
@@ -738,7 +801,11 @@
    "source": "https://en.wikipedia.org/wiki/Church_of_Saint_George%2C_Sofia",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Church_of_Saint_George,_Sofia"
+   }
   },
   {
    "settlement": "sredets",
@@ -754,7 +821,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "late 10th or early 11th century"
+   "note": "late 10th or early 11th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Boyana_Church"
+   }
   },
   {
    "settlement": "zara",
@@ -770,7 +841,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "completed in the 9th century"
+   "note": "completed in the 9th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Church_of_St._Donatus"
+   }
   },
   {
    "settlement": "zara",
@@ -819,7 +894,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": true,
    "U": true,
-   "note": "page: about 1205, some say 1180"
+   "note": "page: about 1205, some say 1180",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Synagogue_of_Santa_Mar%C3%ADa_la_Blanca"
+   }
   },
   {
    "settlement": "toledo",
@@ -837,7 +916,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": true,
    "U": true,
-   "note": "begun 1226, vaults finished 1493"
+   "note": "begun 1226, vaults finished 1493",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Toledo_Cathedral"
+   }
   },
   {
    "settlement": "seville",
@@ -951,7 +1034,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": true,
    "U": true,
-   "note": "burned 1248"
+   "note": "burned 1248",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Cologne_Cathedral"
+   }
   },
   {
    "settlement": "cologne",
@@ -1014,7 +1101,10 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "burned 1207"
+   "note": "burned 1207",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "magdeburg",
@@ -1060,7 +1150,11 @@
    "source": "https://en.wikipedia.org/wiki/San_Michele_Maggiore%2C_Pavia",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/San_Michele_Maggiore,_Pavia"
+   }
   },
   {
    "settlement": "pavia",
@@ -1120,7 +1214,10 @@
    "source": "https://en.wikipedia.org/wiki/Smolensk",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "orleans",
@@ -1137,7 +1234,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "rebuilt gothic from 1278 after collapses"
+   "note": "rebuilt gothic from 1278 after collapses",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Orl%C3%A9ans_Cathedral"
+   }
   },
   {
    "settlement": "laon",
@@ -1266,7 +1367,11 @@
    "town_has_landmarks_entry": true,
    "U": true,
    "wonder": "nidaros_cathedral",
-   "note": "begun 1070"
+   "note": "begun 1070",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Nidaros_Cathedral"
+   }
   },
   {
    "settlement": "nidaros",
@@ -1299,7 +1404,11 @@
    "source": "https://en.wikipedia.org/wiki/Sigtuna",
    "yearChecked": false,
    "town_has_landmarks_entry": true,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Sigtuna"
+   }
   },
   {
    "settlement": "skara",
@@ -1315,7 +1424,11 @@
    "source": "https://en.wikipedia.org/wiki/Skara_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Skara_Cathedral"
+   }
   },
   {
    "settlement": "esztergom",
@@ -1377,7 +1490,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "choir consecrated 1385 (not confirmed on page)"
+   "note": "choir consecrated 1385 (not confirmed on page)",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/St._Vitus_Cathedral"
+   }
   },
   {
    "settlement": "prague",
@@ -1451,7 +1568,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "begun 1298; cloister completed 1448"
+   "note": "begun 1298; cloister completed 1448",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Barcelona_Cathedral"
+   }
   },
   {
    "settlement": "barcelona",
@@ -1482,7 +1603,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "completed early 14th century"
+   "note": "completed early 14th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Naples_Cathedral"
+   }
   },
   {
    "settlement": "scone",
@@ -1529,7 +1654,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "founded 1168"
+   "note": "founded 1168",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/St_Mary's_Cathedral,_Limerick"
+   }
   },
   {
    "settlement": "girona",
@@ -1545,7 +1674,11 @@
    "source": "https://en.wikipedia.org/wiki/Girona_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Girona_Cathedral"
+   }
   },
   {
    "settlement": "knin",
@@ -1561,7 +1694,11 @@
    "source": "https://en.wikipedia.org/wiki/Biskupija",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Biskupija"
+   }
   },
   {
    "settlement": "salerno",
@@ -1592,7 +1729,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "12th century"
+   "note": "12th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/St_Beuno's_Church,_Aberffraw"
+   }
   },
   {
    "settlement": "thingvellir",
@@ -1607,7 +1748,10 @@
    "source": "https://en.wikipedia.org/wiki/List_of_churches_in_Iceland",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "bolghar",
@@ -1624,7 +1768,10 @@
    "source": "https://en.wikipedia.org/wiki/Bolghar",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "bilar",
@@ -1640,7 +1787,10 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "10th century; town destroyed 1236"
+   "note": "10th century; town destroyed 1236",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "szekesfehervar",
@@ -1656,7 +1806,11 @@
    "source": "https://en.wikipedia.org/wiki/Basilica_of_the_Assumption_of_the_Blessed_Virgin_Mary%2C_Sz%C3%A9kesfeh%C3%A9rv%C3%A1r",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Basilica_of_the_Assumption_of_the_Blessed_Virgin_Mary,_Sz%C3%A9kesfeh%C3%A9rv%C3%A1r"
+   }
   },
   {
    "settlement": "milan",
@@ -1705,7 +1859,12 @@
    "town_has_landmarks_entry": false,
    "U": true,
    "wonder": "milan_cathedral",
-   "note": "begun 1386; high altar consecrated 1418 not confirmed on page"
+   "note": "begun 1386; high altar consecrated 1418 not confirmed on page",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://artsandculture.google.com/story/GAUR_IwjxcrtKA",
+    "how": "web search result, page not opened"
+   }
   },
   {
    "settlement": "verona",
@@ -1737,7 +1896,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "begun about 1100"
+   "note": "begun about 1100",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Old_Cathedral,_Brescia"
+   }
   },
   {
    "settlement": "turin",
@@ -1812,7 +1975,11 @@
    "source": "https://en.wikipedia.org/wiki/Santo_Stefano%2C_Bologna",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Santo_Stefano,_Bologna"
+   }
   },
   {
    "settlement": "bologna",
@@ -1889,7 +2056,11 @@
    "source": "https://en.wikipedia.org/wiki/Ancona_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Ancona_Cathedral"
+   }
   },
   {
    "settlement": "florence",
@@ -1987,7 +2158,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "second half of 12th century"
+   "note": "second half of 12th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Spoleto_Cathedral"
+   }
   },
   {
    "settlement": "gaeta",
@@ -2017,7 +2192,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "founded about 760"
+   "note": "founded about 760",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Santa_Sofia,_Benevento"
+   }
   },
   {
    "settlement": "benevento",
@@ -2064,7 +2243,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "built 12th-13th century"
+   "note": "built 12th-13th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Potenza_Cathedral"
+   }
   },
   {
    "settlement": "trani",
@@ -2096,7 +2279,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "10th-11th century"
+   "note": "10th-11th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Taranto_Cathedral"
+   }
   },
   {
    "settlement": "otranto",
@@ -2127,7 +2314,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "10th century"
+   "note": "10th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Oratory_of_San_Marco,_Rossano"
+   }
   },
   {
    "settlement": "catanzaro",
@@ -2158,7 +2349,11 @@
    "source": "https://en.wikipedia.org/wiki/Church_of_the_Santissima_Annunziata_dei_Catalani",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Church_of_the_Santissima_Annunziata_dei_Catalani"
+   }
   },
   {
    "settlement": "messina",
@@ -2189,7 +2384,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "7th century"
+   "note": "7th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Cathedral_of_Syracuse"
+   }
   },
   {
    "settlement": "syracuse",
@@ -2236,7 +2435,11 @@
    "town_has_landmarks_entry": false,
    "U": true,
    "wonder": "temple_of_concord",
-   "note": "converted 6th century"
+   "note": "converted 6th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Temple_of_Concordia,_Agrigento"
+   }
   },
   {
    "settlement": "agrigento",
@@ -2268,7 +2471,10 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "page: built in the 14th century"
+   "note": "page: built in the 14th century",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "cagliari",
@@ -2327,7 +2533,10 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "6th century"
+   "note": "6th century",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "mariana",
@@ -2358,7 +2567,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "turn of the 7th century"
+   "note": "turn of the 7th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Domnius"
+   }
   },
   {
    "settlement": "ragusa",
@@ -2373,7 +2586,11 @@
    "source": "https://en.wikipedia.org/wiki/Dubrovnik_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Dubrovnik_Cathedral"
+   }
   },
   {
    "settlement": "bar",
@@ -2389,7 +2606,10 @@
    "source": "https://en.wikipedia.org/wiki/Stari_Bar",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "senj",
@@ -2419,7 +2639,11 @@
    "source": "https://en.wikipedia.org/wiki/Church_of_the_Holy_Apostles_Peter_and_Paul%2C_Ras",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Church_of_the_Holy_Apostles_Peter_and_Paul,_Ras"
+   }
   },
   {
    "settlement": "ras",
@@ -2465,7 +2689,10 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "not confirmed"
+   "note": "not confirmed",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "kastoria",
@@ -2480,7 +2707,11 @@
    "source": "https://en.wikipedia.org/wiki/Panagia_Koumpelidiki",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Panagia_Koumpelidiki"
+   }
   },
   {
    "settlement": "preslav",
@@ -2557,7 +2788,10 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "not confirmed"
+   "note": "not confirmed",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "berroia",
@@ -2573,7 +2807,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "11th century"
+   "note": "11th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Old_Metropolis,_Veria"
+   }
   },
   {
    "settlement": "larissa",
@@ -2588,7 +2826,11 @@
    "source": "https://en.wikipedia.org/wiki/Basilica_of_St._Achillios",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Basilica_of_St._Achillios"
+   }
   },
   {
    "settlement": "thebes",
@@ -2605,7 +2847,10 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "year not confirmed on page"
+   "note": "year not confirmed on page",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "corinth",
@@ -2621,7 +2866,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "ruin, not in use; no medieval church confirmed"
+   "note": "ruin, not in use; no medieval church confirmed",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Corinth"
+   }
   },
   {
    "settlement": "patras",
@@ -2636,7 +2885,10 @@
    "source": "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Andrew%2C_Patras",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "monemvasia",
@@ -2679,7 +2931,10 @@
    "source": "https://en.wikipedia.org/wiki/Corfu_%28city%29",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "chandax",
@@ -2694,7 +2949,11 @@
    "source": "https://en.wikipedia.org/wiki/Saint_Titus_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Saint_Titus_Cathedral"
+   }
   },
   {
    "settlement": "cherson",
@@ -2710,7 +2969,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "town ruined late 14th century"
+   "note": "town ruined late 14th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Chersonesus"
+   }
   },
   {
    "settlement": "korchev",
@@ -2744,7 +3007,7 @@
   {
    "settlement": "gyor",
    "name": "Gyor Cathedral",
-   "from": 1100,
+   "from": 1050,
    "until": null,
    "faith": "latin_christianity",
    "side": "castle hill",
@@ -2755,7 +3018,13 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "early 11th century; destroyed by Mongols, rebuilt"
+   "note": "early 11th century; destroyed by Mongols, rebuilt",
+   "yearBeforeSecondCheck": 1100,
+   "secondCheckNote": "article: early 11th-century church",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Cathedral_Basilica_of_Gy%C5%91r"
+   }
   },
   {
    "settlement": "pecs",
@@ -2771,7 +3040,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "rebuilt after the fire of 1064"
+   "note": "rebuilt after the fire of 1064",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/P%C3%A9cs_Cathedral"
+   }
   },
   {
    "settlement": "nitra",
@@ -2786,7 +3059,11 @@
    "source": "https://en.wikipedia.org/wiki/Nitra_Castle",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Nitra_Castle"
+   }
   },
   {
    "settlement": "bratislava",
@@ -2816,7 +3093,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "diocese founded 1030"
+   "note": "diocese founded 1030",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Cenad"
+   }
   },
   {
    "settlement": "gyulafehervar",
@@ -2833,7 +3114,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "second cathedral from late 11th century; rebuilt 13th"
+   "note": "second cathedral from late 11th century; rebuilt 13th",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/St._Michael's_Cathedral,_Alba_Iulia"
+   }
   },
   {
    "settlement": "itil",
@@ -2849,7 +3134,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "town sacked 965"
+   "note": "town sacked 965",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Atil"
+   }
   },
   {
    "settlement": "chernihiv",
@@ -2866,7 +3155,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": true,
    "U": true,
-   "note": "begun before 1036"
+   "note": "begun before 1036",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Transfiguration_Cathedral,_Chernihiv"
+   }
   },
   {
    "settlement": "pereiaslav",
@@ -2881,7 +3174,10 @@
    "source": "https://en.wikipedia.org/wiki/Pereiaslav",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "volodymyr",
@@ -2912,7 +3208,10 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "not confirmed"
+   "note": "not confirmed",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "peremyshl",
@@ -2928,7 +3227,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "11th century"
+   "note": "11th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Przemy%C5%9Bl"
+   }
   },
   {
    "settlement": "rostov",
@@ -2945,7 +3248,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "not confirmed"
+   "note": "not confirmed",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Rostov_Veliky"
+   }
   },
   {
    "settlement": "murom",
@@ -2960,7 +3267,11 @@
    "source": "https://en.wikipedia.org/wiki/Murom",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Murom"
+   }
   },
   {
    "settlement": "ladoga",
@@ -2992,7 +3303,11 @@
    "source": "https://en.wikipedia.org/wiki/Trinity_Cathedral%2C_Pskov",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Trinity_Cathedral,_Pskov"
+   }
   },
   {
    "settlement": "pskov",
@@ -3023,7 +3338,11 @@
    "source": "https://en.wikipedia.org/wiki/Mirozhsky_Monastery",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Mirozhsky_Monastery"
+   }
   },
   {
    "settlement": "tarbatu",
@@ -3040,7 +3359,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "13th century; high choir about 1470"
+   "note": "13th century; high choir about 1470",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Tartu_Cathedral"
+   }
   },
   {
    "settlement": "turku",
@@ -3101,7 +3424,11 @@
    "source": "https://en.wikipedia.org/wiki/Jelling_stones",
    "yearChecked": false,
    "town_has_landmarks_entry": true,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Jelling_stones"
+   }
   },
   {
    "settlement": "odense",
@@ -3117,7 +3444,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "dedicated 1499 after about 200 years"
+   "note": "dedicated 1499 after about 200 years",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/St._Canute's_Cathedral"
+   }
   },
   {
    "settlement": "roskilde",
@@ -3205,7 +3536,10 @@
    "source": "https://en.wikipedia.org/wiki/T%C3%B8nsberg",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "hamar",
@@ -3236,7 +3570,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "13th century"
+   "note": "13th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Bjark%C3%B8y_Church"
+   }
   },
   {
    "settlement": "tinganes",
@@ -3283,7 +3621,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": true,
    "U": true,
-   "note": "quire rebuilt after the 1174 fire"
+   "note": "quire rebuilt after the 1174 fire",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Canterbury_Cathedral"
+   }
   },
   {
    "settlement": "norwich",
@@ -3361,7 +3703,11 @@
    "source": "https://en.wikipedia.org/wiki/Christ_Church_Cathedral%2C_Oxford",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Christ_Church_Cathedral,_Oxford"
+   }
   },
   {
    "settlement": "gloucester",
@@ -3405,7 +3751,11 @@
    "source": "https://en.wikipedia.org/wiki/Bath_Abbey",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Bath_Abbey"
+   }
   },
   {
    "settlement": "exeter",
@@ -3480,7 +3830,11 @@
    "source": "https://en.wikipedia.org/wiki/Govan_Old_Parish_Church",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Govan_Old_Parish_Church"
+   }
   },
   {
    "settlement": "peel",
@@ -3496,7 +3850,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "12th century or later"
+   "note": "12th century or later",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Peel_Cathedral"
+   }
   },
   {
    "settlement": "iona",
@@ -3527,7 +3885,11 @@
    "source": "https://en.wikipedia.org/wiki/St_Andrews_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/St_Andrews_Cathedral"
+   }
   },
   {
    "settlement": "st_andrews",
@@ -3573,7 +3935,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "800-900"
+   "note": "800-900",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Sueno's_Stone"
+   }
   },
   {
    "settlement": "thurso",
@@ -3603,7 +3969,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "12th century"
+   "note": "12th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Brough_of_Birsay"
+   }
   },
   {
    "settlement": "st_davids",
@@ -3620,7 +3990,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "begun 1181"
+   "note": "begun 1181",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/St_Davids_Cathedral"
+   }
   },
   {
    "settlement": "llanbadarn",
@@ -3649,7 +4023,11 @@
    "source": "https://en.wikipedia.org/wiki/Saint_Fin_Barre%27s_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Saint_Fin_Barre's_Cathedral"
+   }
   },
   {
    "settlement": "waterford",
@@ -3665,7 +4043,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "11th century"
+   "note": "11th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Christ_Church_Cathedral,_Waterford"
+   }
   },
   {
    "settlement": "kildare",
@@ -3682,7 +4064,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "built after 1223"
+   "note": "built after 1223",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Kildare_Cathedral"
+   }
   },
   {
    "settlement": "ferns",
@@ -3698,7 +4084,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "13th century"
+   "note": "13th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/St._Aidan's_Cathedral"
+   }
   },
   {
    "settlement": "kells",
@@ -3730,7 +4120,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": true,
    "U": true,
-   "note": "cathedral rebuilt 1268 (not confirmed)"
+   "note": "cathedral rebuilt 1268 (not confirmed)",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/St_Patrick's_Cathedral,_Armagh_(Church_of_Ireland)"
+   }
   },
   {
    "settlement": "downpatrick",
@@ -3745,7 +4139,11 @@
    "source": "https://en.wikipedia.org/wiki/Down_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Down_Cathedral"
+   }
   },
   {
    "settlement": "bruges",
@@ -3760,7 +4158,11 @@
    "source": "https://en.wikipedia.org/wiki/St._Donatian%27s_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/St._Donatian's_Cathedral"
+   }
   },
   {
    "settlement": "bruges",
@@ -3775,7 +4177,11 @@
    "source": "https://en.wikipedia.org/wiki/Church_of_Our_Lady%2C_Bruges",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Church_of_Our_Lady,_Bruges"
+   }
   },
   {
    "settlement": "ghent",
@@ -3806,7 +4212,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "13th century"
+   "note": "13th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Saint_Nicholas_Church,_Ghent"
+   }
   },
   {
    "settlement": "arras",
@@ -3836,7 +4246,11 @@
    "source": "https://en.wikipedia.org/wiki/Tournai_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Tournai_Cathedral"
+   }
   },
   {
    "settlement": "liege",
@@ -3853,7 +4267,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "rebuilt after 1185; major works to 1433"
+   "note": "rebuilt after 1185; major works to 1433",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Saint_Lambert's_Cathedral,_Li%C3%A8ge"
+   }
   },
   {
    "settlement": "utrecht",
@@ -3899,7 +4317,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "1156-1164"
+   "note": "1156-1164",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Vlaardingen"
+   }
   },
   {
    "settlement": "trier",
@@ -3944,7 +4366,10 @@
    "source": "https://en.wikipedia.org/wiki/Metz_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "verdun",
@@ -3976,7 +4401,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "burned 1041 and rebuilt"
+   "note": "burned 1041 and rebuilt",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Bremen_Cathedral"
+   }
   },
   {
    "settlement": "hamburg",
@@ -4093,7 +4522,11 @@
    "source": "https://en.wikipedia.org/wiki/Erfurt_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Erfurt_Cathedral"
+   }
   },
   {
    "settlement": "fulda",
@@ -4109,7 +4542,11 @@
    "source": "https://en.wikipedia.org/wiki/Fulda_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Fulda_Cathedral"
+   }
   },
   {
    "settlement": "wurzburg",
@@ -4159,7 +4596,11 @@
    "town_has_landmarks_entry": false,
    "U": true,
    "wonder": "strasbourg_minster",
-   "note": "nave completed 1275"
+   "note": "nave completed 1275",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Strasbourg_Cathedral"
+   }
   },
   {
    "settlement": "strasbourg",
@@ -4191,7 +4632,11 @@
    "source": "https://en.wikipedia.org/wiki/Konstanz_Minster",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Konstanz_Minster"
+   }
   },
   {
    "settlement": "augsburg",
@@ -4220,7 +4665,11 @@
    "source": "https://en.wikipedia.org/wiki/St._Stephen%27s_Cathedral%2C_Passau",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/St._Stephen's_Cathedral,_Passau"
+   }
   },
   {
    "settlement": "salzburg",
@@ -4267,7 +4716,11 @@
    "source": "https://en.wikipedia.org/wiki/Trento_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Trento_Cathedral"
+   }
   },
   {
    "settlement": "poznan",
@@ -4314,7 +4767,10 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "not confirmed"
+   "note": "not confirmed",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "kolobrzeg",
@@ -4345,7 +4801,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "begun 1343, completed 1502"
+   "note": "begun 1343, completed 1502",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/St._Mary's_Church,_Gda%C5%84sk"
+   }
   },
   {
    "settlement": "plock",
@@ -4407,7 +4867,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "begun 1165"
+   "note": "begun 1165",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/St._Peter_and_Paul_Cathedral,_Brandenburg"
+   }
   },
   {
    "settlement": "starigard",
@@ -4423,7 +4887,10 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "begun 1156"
+   "note": "begun 1156",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "ratzeburg",
@@ -4440,7 +4907,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "not confirmed"
+   "note": "not confirmed",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Ratzeburg"
+   }
   },
   {
    "settlement": "plzen",
@@ -4455,7 +4926,10 @@
    "source": "https://en.wikipedia.org/wiki/Star%C3%BD_Plzenec",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "olomouc",
@@ -4549,7 +5023,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "begun 1208"
+   "note": "begun 1208",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Troyes_Cathedral"
+   }
   },
   {
    "settlement": "dijon",
@@ -4581,7 +5059,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": true,
    "U": true,
-   "note": "begun 1089; dedication 1130 not confirmed on page"
+   "note": "begun 1089; dedication 1130 not confirmed on page",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Cluny_Abbey"
+   }
   },
   {
    "settlement": "bourges",
@@ -4615,7 +5097,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": true,
    "U": true,
-   "note": "rebuilt after fire of 994"
+   "note": "rebuilt after fire of 994",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Basilica_of_Saint_Martin,_Tours"
+   }
   },
   {
    "settlement": "angers",
@@ -4630,7 +5116,10 @@
    "source": "https://en.wikipedia.org/wiki/Angers_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "le_mans",
@@ -4675,7 +5164,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "stands outside the town"
+   "note": "stands outside the town",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Mont-Saint-Michel_Abbey"
+   }
   },
   {
    "settlement": "avranches",
@@ -4690,7 +5183,11 @@
    "source": "https://en.wikipedia.org/wiki/Avranches_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Avranches_Cathedral"
+   }
   },
   {
    "settlement": "rennes",
@@ -4707,7 +5204,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "12th century"
+   "note": "12th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Rennes_Cathedral"
+   }
   },
   {
    "settlement": "nantes",
@@ -4724,7 +5225,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "gothic begun 1434"
+   "note": "gothic begun 1434",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Nantes_Cathedral"
+   }
   },
   {
    "settlement": "vannes",
@@ -4769,7 +5274,11 @@
    "source": "https://en.wikipedia.org/wiki/Poitiers_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Poitiers_Cathedral"
+   }
   },
   {
    "settlement": "limoges",
@@ -4785,7 +5294,11 @@
    "source": "https://en.wikipedia.org/wiki/Abbey_of_Saint_Martial%2C_Limoges",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Abbey_of_Saint_Martial,_Limoges"
+   }
   },
   {
    "settlement": "saintes",
@@ -4802,7 +5315,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "not confirmed"
+   "note": "not confirmed",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Saintes,_Charente-Maritime"
+   }
   },
   {
    "settlement": "clermont",
@@ -4819,7 +5336,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "11th-12th century"
+   "note": "11th-12th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Basilica_of_Notre-Dame_du_Port"
+   }
   },
   {
    "settlement": "bordeaux",
@@ -4850,7 +5371,10 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "present one begun 1489"
+   "note": "present one begun 1489",
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "dax",
@@ -4867,7 +5391,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "late 13th century"
+   "note": "late 13th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Dax_Cathedral"
+   }
   },
   {
    "settlement": "toulouse",
@@ -4884,7 +5412,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "altar consecrated 1096"
+   "note": "altar consecrated 1096",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Basilica_of_Saint-Sernin,_Toulouse"
+   }
   },
   {
    "settlement": "albi",
@@ -4930,7 +5462,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "begun 1272"
+   "note": "begun 1272",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Narbonne_Cathedral"
+   }
   },
   {
    "settlement": "carcassonne",
@@ -4947,7 +5483,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "materials blessed 1096"
+   "note": "materials blessed 1096",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Basilica_of_Saints_Nazarius_and_Celsus"
+   }
   },
   {
    "settlement": "lausanne",
@@ -4978,7 +5518,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "built 1160-1288"
+   "note": "built 1160-1288",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/St._Pierre_Cathedral"
+   }
   },
   {
    "settlement": "basel",
@@ -5009,7 +5553,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "altar consecrated 1050"
+   "note": "altar consecrated 1050",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Besan%C3%A7on_Cathedral"
+   }
   },
   {
    "settlement": "lyon",
@@ -5039,7 +5587,11 @@
    "source": "https://en.wikipedia.org/wiki/Grenoble_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Grenoble_Cathedral"
+   }
   },
   {
    "settlement": "arles",
@@ -5055,7 +5607,11 @@
    "source": "https://en.wikipedia.org/wiki/Church_of_St._Trophime%2C_Arles",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Church_of_St._Trophime,_Arles"
+   }
   },
   {
    "settlement": "marseille",
@@ -5085,7 +5641,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "12th century"
+   "note": "12th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Marseille_Cathedral"
+   }
   },
   {
    "settlement": "nice",
@@ -5144,7 +5704,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "built 1116-1182"
+   "note": "built 1116-1182",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/La_Seu_d'Urgell_Cathedral"
+   }
   },
   {
    "settlement": "jaca",
@@ -5175,7 +5739,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "founded 1052"
+   "note": "founded 1052",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Santa_Mar%C3%ADa_la_Real_of_N%C3%A1jera"
+   }
   },
   {
    "settlement": "burgos",
@@ -5251,7 +5819,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "begun 12th century"
+   "note": "begun 12th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Porto_Cathedral"
+   }
   },
   {
    "settlement": "coimbra",
@@ -5268,7 +5840,11 @@
    "town_has_landmarks_entry": false,
    "U": true,
    "wonder": "se_velha_coimbra",
-   "note": "finished early 13th century"
+   "note": "finished early 13th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Old_Cathedral_of_Coimbra"
+   }
   },
   {
    "settlement": "huesca",
@@ -5284,7 +5860,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "mosque before 1096 (sunni_islam)"
+   "note": "mosque before 1096 (sunni_islam)",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Huesca_Cathedral"
+   }
   },
   {
    "settlement": "huesca",
@@ -5301,7 +5881,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "begun late 13th century"
+   "note": "begun late 13th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Huesca_Cathedral"
+   }
   },
   {
    "settlement": "lleida",
@@ -5331,7 +5915,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "gothic begun 1347"
+   "note": "gothic begun 1347",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Tortosa_Cathedral"
+   }
   },
   {
    "settlement": "madrid",
@@ -5346,7 +5934,11 @@
    "source": "https://en.wikipedia.org/wiki/Almudena_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Almudena_Cathedral"
+   }
   },
   {
    "settlement": "badajoz",
@@ -5378,7 +5970,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "built from 1147"
+   "note": "built from 1147",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Lisbon_Cathedral"
+   }
   },
   {
    "settlement": "silves",
@@ -5393,7 +5989,11 @@
    "source": "https://en.wikipedia.org/wiki/Silves_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Silves_Cathedral"
+   }
   },
   {
    "settlement": "malaga",
@@ -5410,7 +6010,11 @@
    "yearChecked": false,
    "town_has_landmarks_entry": false,
    "U": true,
-   "note": "great mosque before 1487 (sunni_islam)"
+   "note": "great mosque before 1487 (sunni_islam)",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/M%C3%A1laga_Cathedral"
+   }
   },
   {
    "settlement": "granada",
@@ -5426,7 +6030,10 @@
    "source": "https://en.wikipedia.org/wiki/Granada_Mosque",
    "yearChecked": false,
    "town_has_landmarks_entry": true,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "settlement": "jaen",
@@ -5457,7 +6064,11 @@
    "source": "https://en.wikipedia.org/wiki/Almer%C3%ADa",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Almer%C3%ADa"
+   }
   },
   {
    "settlement": "murcia",
@@ -5472,7 +6083,11 @@
    "source": "https://en.wikipedia.org/wiki/Murcia_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Murcia_Cathedral"
+   }
   },
   {
    "settlement": "murcia",
@@ -5502,7 +6117,11 @@
    "source": "https://en.wikipedia.org/wiki/Palma_Cathedral",
    "yearChecked": false,
    "town_has_landmarks_entry": false,
-   "U": true
+   "U": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Palma_Cathedral"
+   }
   },
   {
    "settlement": "mayurqa",
@@ -5717,5 +6336,33 @@
   "arkona: temple must end in 1168 (now ends only with a change of faith).",
   "cluny: 1130 kept, not confirmed on the page; Cluny III begun 1089.",
   "seville: no entry drawn; Almohad mosque 1182, cathedral in it 1248, gothic eastern half 1467."
- ]
+ ],
+ "secondCheck": "Made 2026-12-31 for every entry whose year was not yet checked, against the English Wikipedia article fetched as text (or a search result where `how` says so). result: year = the year (within one) stands in the article; campaign = only the century, reign or building period agrees; conflict = the source disagrees, see secondCheckNote; unverified = no page found that dates it: model knowledge - needs verification [U].",
+ "drawnBeyondTheResearch": {
+  "provenance": "estimated: model knowledge - needs verification [U], except where the year is that of a wonder in data/monuments or of an entry beside it",
+  "lines": [
+   "paris|600-1181|c|ch L12 H3.8 w1f18|<notre_dame",
+   "paris|1250-|c|=notre_dame",
+   "gniezno|1342-|c|ch L14 g w2h21 #brick",
+   "regensburg|700-1319|c|ch L12 W5.6 H3.6 w2h17 ^slate",
+   "london|604-1086|c|ch L12 H3.6 w1h17",
+   "london|1087-1239|c|ch L17 t w2f13 xh13 ^lead",
+   "santiago|900-1121|c|ch L10 H3.6 w1h17 #sand|<santiago_cathedral",
+   "nidaros|1031-1089|c|tb S130|<nidaros_cathedral",
+   "krakow|1000-1363|c|ch L11 two w2h18 #pale +hill2",
+   "parma|1196-|ne|ro r2 h5.6 s8 k14 #rose",
+   "florence|1000-1379|c|ch L10 cf22 #cream|<florence_dome",
+   "strasbourg|1100-1274|c|ch L14 two t w2h14 #red|<strasbourg_minster",
+   "reims|1000-1274|c|ch L13 two w2h16",
+   "chartres|1000-1219|c|ch L15 H4.4 w2h18 ^slate|<chartres_cathedral",
+   "cluny|1000-1129|c|ch L12 t xh18 w2h14",
+   "tours|900-1013|c|ch L10 w1h18",
+   "burgos|1000-1259|c|ch L11 w2h16 #cream",
+   "huesca|900-1299|c|mo W11 D11 H2.6 R7 d0 #brick mq8@fr",
+   "malaga|900-1486~|c|mo W13 D12 H2.6 R9 d0 #cream mq9@f",
+   "jaen|900-1245~|c|mo W11 D11 H2.6 R7 d0 #sand mq8@fl",
+   "murcia|900-1265~|c|mo W12 D11 H2.5 R7 d0 #sand mq8@fl",
+   "palermo|1143-|w|=cappella_palatina||L"
+  ]
+ }
 }

@@ -123,7 +123,11 @@
    "source": "https://en.wikipedia.org/wiki/Multan_Sun_Temple",
    "note": "Destroyer and year disputed (Ismailis c. 985 or Mahmud c. 1010); end year [U]",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Multan_Sun_Temple"
+   }
   },
   {
    "region": "south_asia",
@@ -178,7 +182,10 @@
    "source": null,
    "note": "Raid of 1018; extent of destruction unclear",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -235,7 +242,10 @@
    "source": null,
    "note": "3rd century; neglected after 993 [U]",
    "wonder": "jetavana",
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -253,7 +263,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -290,7 +303,11 @@
    "source": "https://en.wikipedia.org/wiki/Meenakshi_Temple",
    "note": "Pandya gopurams from about 1216-1238; sacked 1310-11, shrines survived, outer towers pulled down; rebuilt later in the 14th century. Tall painted towers are 16th-17th century and must not be shown",
    "wonder": "meenakshi",
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Meenakshi_Temple"
+   }
   },
   {
    "region": "south_asia",
@@ -325,7 +342,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -342,7 +362,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -360,7 +383,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -378,7 +404,12 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheckNote": "the article gives 1644 for the present mosque",
+   "secondCheck": {
+    "result": "conflict",
+    "page": "https://en.wikipedia.org/wiki/Bharuch"
+   }
   },
   {
    "region": "south_asia",
@@ -450,7 +481,11 @@
    "source": "https://en.wikipedia.org/wiki/Bhojshala",
    "note": "11th century; the year 1034 from one source; rebuilt as mosque late 1300s",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Bhojshala"
+   }
   },
   {
    "region": "south_asia",
@@ -474,7 +509,7 @@
    "region": "south_asia",
    "settlement": "anahilapataka",
    "name": "Sahasralinga and Solanki temples",
-   "from": null,
+   "from": 1120,
    "until": null,
    "faith": "hinduism",
    "side": "N",
@@ -485,7 +520,14 @@
    "source": null,
    "note": "Rani ki Vav (wonder) is a stepwell, 11th century; not a house of worship",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "yearBeforeSecondCheck": null,
+   "secondCheckNote": "early 12th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Sahasralinga_Tank",
+    "how": "web search result, page not opened"
+   }
   },
   {
    "region": "south_asia",
@@ -521,7 +563,11 @@
    "source": "https://en.wikipedia.org/wiki/Somanath",
    "note": "Rebuilt between 1026 and 1042; Kumarapala's richer rebuild 1169",
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Somnath_Temple"
+   }
   },
   {
    "region": "south_asia",
@@ -590,7 +636,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -608,7 +657,11 @@
    "source": "https://www.wikipedia.org/wiki/Data_Darbar",
    "note": "Saint died c. 1072-1077; the present building is modern [U]",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Data_Darbar"
+   }
   },
   {
    "region": "south_asia",
@@ -626,7 +679,11 @@
    "source": "https://en.wikipedia.org/wiki/Martand_Sun_Temple",
    "note": "Destroyed under Sikandar (r. 1389-1413); exact year [U]",
    "wonder": "martand",
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Martand_Sun_Temple"
+   }
   },
   {
    "region": "south_asia",
@@ -679,7 +736,10 @@
    "source": "https://en.wikipedia.com/wiki/Banbhore",
    "note": "Identification of Banbhore with Debal disputed",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -696,7 +756,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -713,7 +776,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -731,7 +797,11 @@
    "source": "https://en.wikipedia.org/wiki/Cheraman_Juma_Masjid",
    "note": "Traditional date 629 is legendary",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Cheraman_Juma_Mosque"
+   }
   },
   {
    "region": "south_asia",
@@ -749,7 +819,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -768,7 +841,11 @@
    "source": null,
    "note": null,
    "wonder": "swayambhu",
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Swayambhunath"
+   }
   },
   {
    "region": "south_asia",
@@ -785,7 +862,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -802,7 +882,11 @@
    "source": null,
    "note": "Sacked 1017; rebuilt c. 1150 [U]",
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Krishna_Janmasthan_Temple_Complex"
+   }
   },
   {
    "region": "south_asia",
@@ -820,7 +904,11 @@
    "source": null,
    "note": "Conversion 1153; present building 1658",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Mal%C3%A9_Friday_Mosque"
+   }
   },
   {
    "region": "south_asia",
@@ -839,7 +927,11 @@
    "source": "https://en.wikipedia.org/wiki/Tomb_of_Bibi_Jawindi",
    "note": "Date 1493 not confirmed by the search",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Tomb_of_Bibi_Jawindi"
+   }
   },
   {
    "region": "south_asia",
@@ -893,7 +985,12 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Mahmud_Ghaznavi_Mosque",
+    "how": "web search result, page not opened"
+   }
   },
   {
    "region": "south_asia",
@@ -910,7 +1007,10 @@
    "source": null,
    "note": "The known Sher Shahi mosque is 1540: do not show",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -927,7 +1027,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -944,7 +1047,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -961,7 +1067,13 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheckNote": "sources disagree between the 10th and the 14th century; drawn from 1300",
+   "secondCheck": {
+    "result": "conflict",
+    "page": "https://en.wikipedia.org/wiki/Imam_Ali-ul-Haq",
+    "how": "web search result, page not opened"
+   }
   },
   {
    "region": "south_asia",
@@ -978,7 +1090,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -995,7 +1110,10 @@
    "source": null,
    "note": "Plundered by Mahmud 1009; rebuilt",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1012,7 +1130,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1029,7 +1150,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1046,7 +1170,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Kargah_Buddha"
+   }
   },
   {
    "region": "south_asia",
@@ -1064,7 +1192,10 @@
    "source": null,
    "note": "Sacked c. 1014",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1101,7 +1232,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1119,7 +1253,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1136,7 +1273,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1153,7 +1293,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Agam_Kuan"
+   }
   },
   {
    "region": "south_asia",
@@ -1206,7 +1350,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1224,7 +1371,10 @@
    "source": "https://deoghar.nic.in/history/",
    "note": "Origin unknown; present tower work 1596, so show a smaller shrine",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1242,7 +1392,11 @@
    "source": null,
    "note": "8th century; decline 12th century [U]",
    "wonder": "somapura_mahavihara",
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Somapura_Mahavihara"
+   }
   },
   {
    "region": "south_asia",
@@ -1259,7 +1413,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1276,7 +1433,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1312,7 +1472,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1330,7 +1493,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1347,7 +1513,10 @@
    "source": null,
    "note": "Saint arrived 1303, died c. 1346",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1364,7 +1533,11 @@
    "source": null,
    "note": "Present beehive dome is 16th century: show an older stone shrine",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Kamakhya_Temple"
+   }
   },
   {
    "region": "south_asia",
@@ -1382,7 +1555,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1399,7 +1575,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1417,7 +1596,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Biraja_Temple"
+   }
   },
   {
    "region": "south_asia",
@@ -1454,7 +1637,11 @@
    "source": "https://en.wikipedia.org/wiki/Jagannath_Temple,_Puri",
    "note": "12th century; exact consecration year not confirmed [U]",
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Jagannath_Temple,_Puri"
+   }
   },
   {
    "region": "south_asia",
@@ -1490,7 +1677,10 @@
    "source": null,
    "note": "7th century",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1525,7 +1715,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Amarkantak"
+   }
   },
   {
    "region": "south_asia",
@@ -1542,7 +1736,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1579,7 +1776,10 @@
    "source": "https://www.WikiPedia.org/wiki/Sanchi",
    "note": "In use until about the 12th century; still standing afterwards as ruin, may stay",
    "wonder": "sanchi_stupa",
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1614,7 +1814,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1631,7 +1834,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Arthuna"
+   }
   },
   {
    "region": "south_asia",
@@ -1649,7 +1856,10 @@
    "source": null,
    "note": "Vijaya Stambha (wonder, victory tower) 1448 [U]",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1666,7 +1876,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1702,7 +1915,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1719,7 +1935,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Kiradu_temples"
+   }
   },
   {
    "region": "south_asia",
@@ -1736,7 +1956,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1753,7 +1976,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1805,7 +2031,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1824,7 +2053,10 @@
    "source": null,
    "note": "Present five-storey tower 15th-16th century [U]",
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1841,7 +2073,11 @@
    "source": "https://en.wikipedia.org/wiki/Architecture_of_Gujarat",
    "note": "Older temple; rebuilt 13th century [U]",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Bhadreshwar_Jain_Temple"
+   }
   },
   {
    "region": "south_asia",
@@ -1858,7 +2094,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1875,7 +2114,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1892,7 +2134,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Shiv_Mandir,_Ambarnath"
+   }
   },
   {
    "region": "south_asia",
@@ -1910,7 +2156,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1928,7 +2177,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -1947,7 +2199,11 @@
    "source": null,
    "note": "8th century",
    "wonder": "kailasa",
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Kailasa_Temple,_Ellora"
+   }
   },
   {
    "region": "south_asia",
@@ -1964,7 +2220,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2018,7 +2277,11 @@
    "source": "https://en.wikipedia.org/wiki/Kasivisvesvara_Temple,_Lakkundi",
    "note": "Brahma Jinalaya early 11th century (1007 [U])",
    "wonder": "brahma_jinalaya",
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Kasivisvesvara_Temple,_Lakkundi"
+   }
   },
   {
    "region": "south_asia",
@@ -2035,7 +2298,10 @@
    "source": null,
    "note": "Adil Shahi city buildings are mostly after 1500",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2052,7 +2318,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2069,7 +2338,10 @@
    "source": "https://www.wikipedia.org/wiki/Temples_of_Telangana",
    "note": "7th century (sources 6th-8th)",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2086,7 +2358,11 @@
    "source": "https://en.wikipedia.org/wiki/Mallikarjuna_Jyotirlinga",
    "note": "Old shrine; large halls Vijayanagara, late 14th century",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Mallikarjuna_Temple,_Srisailam"
+   }
   },
   {
    "region": "south_asia",
@@ -2103,7 +2379,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2120,7 +2399,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2174,7 +2456,12 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Group_of_temples_at_Talakadu,_Karnataka",
+    "how": "web search result, page not opened"
+   }
   },
   {
    "region": "south_asia",
@@ -2192,7 +2479,10 @@
    "source": null,
    "note": "981",
    "wonder": "gommateshwara",
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2209,7 +2499,12 @@
    "source": "https://www.Wikipedia.org/wiki/Kolaramma",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Kolaramma",
+    "how": "web search result, page not opened"
+   }
   },
   {
    "region": "south_asia",
@@ -2226,7 +2521,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2244,7 +2542,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2261,7 +2562,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2279,7 +2583,10 @@
    "source": null,
    "note": "Stupa revered into the 14th century [U]",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2313,7 +2620,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2330,7 +2640,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2347,7 +2660,11 @@
    "source": null,
    "note": "c. 700",
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Shore_Temple"
+   }
   },
   {
    "region": "south_asia",
@@ -2364,7 +2681,10 @@
    "source": null,
    "note": "Fort temple is 16th century: do not show",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2399,7 +2719,10 @@
    "source": null,
    "note": "Gopurams c. 1150-1250 [U]",
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2417,7 +2740,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2434,7 +2760,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2451,7 +2780,11 @@
    "source": null,
    "note": "Long corridors are 17th century",
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Ramanathaswamy_Temple"
+   }
   },
   {
    "region": "south_asia",
@@ -2488,7 +2821,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2506,7 +2842,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Sreevallabha_Temple"
+   }
   },
   {
    "region": "south_asia",
@@ -2523,7 +2863,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2540,7 +2883,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2557,7 +2903,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2591,13 +2940,16 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
    "settlement": "polonnaruwa",
    "name": "Vatadage and Rankot Vihara",
-   "from": 1070,
+   "from": 1187,
    "until": null,
    "faith": "buddhism",
    "side": "centre",
@@ -2609,7 +2961,13 @@
    "source": null,
    "note": "12th century buildings [U]",
    "wonder": "gal_vihara",
-   "inLandmarks": true
+   "inLandmarks": true,
+   "yearBeforeSecondCheck": 1070,
+   "secondCheckNote": "Rankoth Vehera is of Nissanka Malla, 1187-1196",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Rankoth_Vehera"
+   }
   },
   {
    "region": "south_asia",
@@ -2626,7 +2984,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2643,7 +3004,11 @@
    "source": null,
    "note": "Destroyed 1620s",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Nallur_Kandaswamy_temple"
+   }
   },
   {
    "region": "south_asia",
@@ -2694,7 +3059,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2711,7 +3079,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2728,7 +3099,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Maha_Saman_Devalaya"
+   }
   },
   {
    "region": "south_asia",
@@ -2745,7 +3120,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2762,7 +3140,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2797,7 +3178,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2814,7 +3198,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2831,7 +3218,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2849,7 +3239,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Harshat_Mata_Temple"
+   }
   },
   {
    "region": "south_asia",
@@ -2866,7 +3260,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2883,7 +3280,10 @@
    "source": null,
    "note": "8th century; settlement punaka is Pune",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2900,7 +3300,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Vithoba_Temple"
+   }
   },
   {
    "region": "south_asia",
@@ -2917,7 +3321,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2934,7 +3341,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2951,7 +3361,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2968,7 +3381,10 @@
    "source": null,
    "note": "Very tall gopuram date [U]",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -2985,7 +3401,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -3002,7 +3421,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -3019,7 +3441,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -3036,7 +3461,10 @@
    "source": "https://en.wikipedia.org/wiki/List_of_Vijayanagara_era_temples_in_Karnataka",
    "note": "Most Bhatkal temples are after 1540: do not show",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
@@ -3053,13 +3481,16 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "south_asia",
    "settlement": "navsari",
    "name": "Parsi fire temple",
-   "from": 1142,
+   "from": 1419,
    "until": null,
    "faith": "zoroastrianism",
    "side": "centre",
@@ -3070,7 +3501,13 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "yearBeforeSecondCheck": 1142,
+   "secondCheckNote": "the holy fire came to Navsari in 1419",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Atash_Behram"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3106,7 +3543,11 @@
    "source": "https://en.wikipedia.com/wiki/Ankor_Wat",
    "note": "Begun after 1113, essentially done c. 1150; Buddhist from late 12th century",
    "wonder": "angkor_wat",
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Angkor_Wat"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3140,7 +3581,11 @@
    "source": null,
    "note": "Late 12th-13th century",
    "wonder": "prang_sam_yot",
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Phra_Prang_Sam_Yot"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3158,7 +3603,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Phimai_Historical_Park"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3176,7 +3625,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Phanom_Rung_Historical_Park"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3193,7 +3646,11 @@
    "source": "https://heritagesciencejournal.springeropen.com/articles/10.1186/2050-7445-2-10",
    "note": "9th-12th century",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Preah_Vihear"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3210,7 +3667,11 @@
    "source": null,
    "note": null,
    "wonder": "vat_phou",
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Vat_Phou"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3244,7 +3705,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Sambor_Prei_Kuk"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3261,7 +3726,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3278,7 +3746,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3295,7 +3766,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Aek_Phnum_District"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3312,7 +3787,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3329,7 +3807,10 @@
    "source": "https://www.penang-traveltips.com/malaysia/kedah/candi-bukit-batu-pahat.htm",
    "note": "6th or 12th century",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3346,7 +3827,10 @@
    "source": "https://en.wikipedia.com/wiki/Candi_Muaro_Jambi",
    "note": "7th-12th century (one source 14th)",
    "wonder": "muaro_jambi",
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3363,7 +3847,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3380,7 +3867,12 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://vietnamnet.vn/en/travel/cham-towers-in-binh-dinh-province-624421.html",
+    "how": "web search result, page not opened"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3397,7 +3889,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3448,7 +3943,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Po_Klong_Garai"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3483,7 +3982,11 @@
    "source": null,
    "note": "11th century",
    "wonder": "gunung_kawi",
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Gunung_Kawi"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3535,7 +4038,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3552,7 +4058,11 @@
    "source": "https://en.wikipedia.org/wiki/Wat_Phra_That_Hariphunchai",
    "note": "Dates range 897-1157",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Wat_Phra_That_Hariphunchai"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3569,7 +4079,11 @@
    "source": null,
    "note": "13th century",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Wat_Phra_Mahathat"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3586,7 +4100,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3603,13 +4120,16 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
    "settlement": "kyaukse",
    "name": "Shwethalyaung hill pagoda",
-   "from": null,
+   "from": 1060,
    "until": null,
    "faith": "buddhism",
    "side": "hill",
@@ -3620,7 +4140,14 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "yearBeforeSecondCheck": null,
+   "secondCheckNote": "reign of Anawrahta, 1044-1077",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Shwethalyaung_Pagoda",
+    "how": "web search result, page not opened"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3637,7 +4164,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3671,7 +4201,10 @@
    "source": "https://en.wikipedia.com/wiki/Shwesandaw_Pagoda,_Pyay",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3688,7 +4221,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3705,7 +4241,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Shwemawdaw_Pagoda"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3722,7 +4262,11 @@
    "source": "https://en.wikipedia.org/wiki/Shwedagon_Pagoda",
    "note": "Chronicles first mention 1362",
    "wonder": "shwedagon",
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Shwedagon_Pagoda"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3774,7 +4318,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3791,13 +4338,16 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
    "settlement": "khelang",
    "name": "Wat Phra That Lampang Luang",
-   "from": null,
+   "from": 1449,
    "until": null,
    "faith": "buddhism",
    "side": "outside",
@@ -3808,7 +4358,13 @@
    "source": "https://www.Wikipedia.com/wiki/Wat_Phra_That_Lampang_Luang",
    "note": "11th-12th century foundation; chedi 1449/1496 [U]",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "yearBeforeSecondCheck": null,
+   "secondCheckNote": "article: founded in the 15th century; 1449 for the chedi is the earlier note",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Wat_Phra_That_Lampang_Luang"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3825,7 +4381,10 @@
    "source": null,
    "note": null,
    "wonder": "cho_hae",
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3842,7 +4401,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3859,7 +4421,10 @@
    "source": null,
    "note": "Xieng Thong is 1560: do not show",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3876,7 +4441,10 @@
    "source": null,
    "note": "Present That Luang 1566: do not show",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3910,7 +4478,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3927,7 +4498,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3944,7 +4518,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3961,7 +4538,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -3978,7 +4558,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -4029,7 +4612,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Padang_Roco_Inscription"
+   }
   },
   {
    "region": "southeast_asia",
@@ -4046,7 +4633,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -4098,13 +4688,16 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
    "settlement": "hujunggaluh",
    "name": "Ampel Mosque",
-   "from": 1450,
+   "from": 1421,
    "until": null,
    "faith": "sunni_islam",
    "side": "N",
@@ -4116,7 +4709,12 @@
    "source": null,
    "note": "15th century",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "yearBeforeSecondCheck": 1450,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Ampel_Mosque"
+   }
   },
   {
    "region": "southeast_asia",
@@ -4133,7 +4731,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -4150,7 +4751,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -4167,7 +4771,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Cangkuang"
+   }
   },
   {
    "region": "southeast_asia",
@@ -4184,7 +4792,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -4201,7 +4812,11 @@
    "source": null,
    "note": "16th century: do not show before 1500",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Bayan_Beleq_Mosque"
+   }
   },
   {
    "region": "southeast_asia",
@@ -4218,13 +4833,16 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
    "settlement": "amuntai",
    "name": "Candi Agung",
-   "from": null,
+   "from": 1387,
    "until": null,
    "faith": "hinduism",
    "side": "centre",
@@ -4235,7 +4853,14 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "yearBeforeSecondCheck": null,
+   "secondCheckNote": "tradition, 14th century",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Negara_Dipa",
+    "how": "web search result, page not opened"
+   }
   },
   {
    "region": "southeast_asia",
@@ -4252,7 +4877,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -4269,7 +4897,10 @@
    "source": null,
    "note": "Generally 17th century: show generic mosque before",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "southeast_asia",
@@ -4303,7 +4934,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Sheikh_Karimul_Makhdum_Mosque"
+   }
   },
   {
    "region": "southeast_asia",
@@ -4320,7 +4955,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -4372,7 +5010,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -4423,7 +5064,11 @@
    "source": null,
    "note": "326",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Lingyin_Temple"
+   }
   },
   {
    "region": "east_asia",
@@ -4457,7 +5102,11 @@
    "source": "https://www.gz.gov.cn/guangzhouinternational/visitors/whattosee/religiousvenues/buddhism/content/post_3012934.html",
    "note": "Rebuilt 1097",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Temple_of_the_Six_Banyan_Trees"
+   }
   },
   {
    "region": "east_asia",
@@ -4474,7 +5123,10 @@
    "source": "https://babelstone.co.uk/BabelDiary/2017/10/lindong-north-pagoda.html",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -4492,7 +5144,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -4510,7 +5165,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -4527,7 +5185,11 @@
    "source": "https://ae.trip.com/moments/yiyang-2289",
    "note": "Temple ancient; present pagoda 1175 [U]",
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/White_Horse_Temple"
+   }
   },
   {
    "region": "east_asia",
@@ -4562,7 +5224,11 @@
    "source": "https://en.wikipedia.org/wiki/Giant_Wild_Goose_Pagoda",
    "note": "Present form early 8th century (704 [U])",
    "wonder": "wild_goose_pagoda",
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Giant_Wild_Goose_Pagoda"
+   }
   },
   {
    "region": "east_asia",
@@ -4580,7 +5246,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Xi'an"
+   }
   },
   {
    "region": "east_asia",
@@ -4597,7 +5267,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Daci_Temple"
+   }
   },
   {
    "region": "east_asia",
@@ -4614,7 +5288,11 @@
    "source": "https://en.wikipedia.org/wiki/Kaiyuan_Temple_(Quanzhou)",
    "note": "1009, attribution in the search was muddled",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Qingjing_Mosque"
+   }
   },
   {
    "region": "east_asia",
@@ -4648,7 +5326,11 @@
    "source": null,
    "note": "Tradition only",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Crane_Mosque"
+   }
   },
   {
    "region": "east_asia",
@@ -4665,7 +5347,11 @@
    "source": "https://en.wikipedia.org/wiki/Daming_Temple",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Daming_Temple"
+   }
   },
   {
    "region": "east_asia",
@@ -4682,7 +5368,10 @@
    "source": "https://architecturasinica.org/place/000294a",
    "note": "Southern Tang rebuild",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -4734,7 +5423,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Lushan_Temple"
+   }
   },
   {
    "region": "east_asia",
@@ -4751,7 +5444,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -4768,7 +5464,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -4785,7 +5484,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -4853,7 +5555,11 @@
    "source": "https://english.beijing.gov.cn/beijinginfo/facts/religion/202008/t20200828_1993087.html",
    "note": "Traditional date",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Niujie_Mosque"
+   }
   },
   {
    "region": "east_asia",
@@ -4870,7 +5576,11 @@
    "source": "https://skyscraperpage.com/b5131",
    "note": "Listed c. 1000; often thought later",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/White_Pagoda_of_Liaoyang"
+   }
   },
   {
    "region": "east_asia",
@@ -4922,7 +5632,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -4957,7 +5670,11 @@
    "source": "https://www.worldhistory.org/Bulguksa_Temple/",
    "note": "Built 751-790",
    "wonder": "bulguksa",
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Bulguksa"
+   }
   },
   {
    "region": "east_asia",
@@ -4975,7 +5692,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Kanzeon-ji"
+   }
   },
   {
    "region": "east_asia",
@@ -5027,7 +5748,10 @@
    "source": null,
    "note": "Present one 1426; earlier ones before",
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5067,7 +5791,7 @@
    "region": "east_asia",
    "settlement": "heiankyo",
    "name": "Kinkaku-ji golden pavilion",
-   "from": 1397,
+   "from": 1399,
    "until": null,
    "faith": "shinto_buddhist",
    "side": "NW",
@@ -5078,7 +5802,13 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "yearBeforeSecondCheck": 1397,
+   "secondCheckNote": "villa bought in 1397, pavilion believed built 1399",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Kinkaku-ji"
+   }
   },
   {
    "region": "east_asia",
@@ -5095,7 +5825,11 @@
    "source": null,
    "note": "9th century; side pair 10th-11th",
    "wonder": "three_pagodas",
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Three_Pagodas"
+   }
   },
   {
    "region": "east_asia",
@@ -5164,7 +5898,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5181,7 +5918,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5232,7 +5972,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5266,7 +6009,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5283,7 +6029,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5300,7 +6049,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5317,7 +6069,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5334,7 +6089,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5351,7 +6109,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5402,7 +6163,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5419,7 +6183,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5453,7 +6220,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5470,7 +6240,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5487,7 +6260,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5504,7 +6280,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5555,7 +6334,11 @@
    "source": "https://en.wikipedia.org/wiki/Tianning_Temple_(Changzhou)",
    "note": "Tang; present tall pagoda is modern",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Tianning_Temple_(Changzhou)"
+   }
   },
   {
    "region": "east_asia",
@@ -5589,7 +6372,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5640,7 +6426,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Guangjiao_Temple"
+   }
   },
   {
    "region": "east_asia",
@@ -5657,7 +6447,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5691,7 +6484,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5709,7 +6505,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5726,7 +6525,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Nanhua_Temple"
+   }
   },
   {
    "region": "east_asia",
@@ -5743,7 +6546,11 @@
    "source": null,
    "note": "Not a religious building; unchanged wonder behaviour",
    "wonder": "yueyang_tower",
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Yueyang_Tower"
+   }
   },
   {
    "region": "east_asia",
@@ -5760,7 +6567,11 @@
    "source": null,
    "note": "Not a religious building",
    "wonder": "yellow_crane_tower",
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Yellow_Crane_Tower"
+   }
   },
   {
    "region": "east_asia",
@@ -5794,7 +6605,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Luzhou"
+   }
   },
   {
    "region": "east_asia",
@@ -5811,7 +6626,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5828,7 +6646,10 @@
    "source": "https://ipfs.aleph.im/ipfs/QmXoypizjW3WknFiJnKLwHCnL72vedxjQkDDP1mXWo6uco/wiki/Major_national_historical_and_cultural_sites_(Sichuan).html",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5845,7 +6666,10 @@
    "source": null,
    "note": "c. 1000 years old",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5862,7 +6686,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5896,7 +6723,10 @@
    "source": "https://au.trip.com/moments/poi-pujiu-temple-79616",
    "note": "Present tower 16th century [U]",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5913,7 +6743,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5931,7 +6764,10 @@
    "source": null,
    "note": "Do NOT keep the 1056 pagoda here: that is the Yingxian pagoda (yingzhou)",
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5965,7 +6801,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -5999,7 +6838,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6016,7 +6858,11 @@
    "source": "https://wiki.krisyotam.com/content/wikipedia_en_all_nopic_2026-03/Daming_Pagoda",
    "note": "Year [U]",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Daming_Pagoda"
+   }
   },
   {
    "region": "east_asia",
@@ -6033,7 +6879,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6050,7 +6899,11 @@
    "source": null,
    "note": null,
    "wonder": "western_xia_tombs",
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Western_Xia_mausoleums"
+   }
   },
   {
    "region": "east_asia",
@@ -6067,7 +6920,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6084,7 +6940,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6101,7 +6960,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6118,7 +6980,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6135,7 +7000,10 @@
    "source": "https://www.gokunming.com/en/blog/item/1959/untouched-history-xishuangbannas-manfeilong-stupas",
    "note": "1204",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6152,7 +7020,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6186,7 +7057,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6203,7 +7077,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6220,7 +7097,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6237,7 +7117,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6254,7 +7137,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6271,7 +7157,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6288,7 +7177,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6305,7 +7197,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6323,7 +7218,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6340,7 +7238,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6391,7 +7292,11 @@
    "source": "https://en.wikipedia.com/wiki/List_of_Buddhist_temples_in_South_Korea",
    "note": "c. 599",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Geumsansa"
+   }
   },
   {
    "region": "east_asia",
@@ -6425,7 +7330,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Muwisa"
+   }
   },
   {
    "region": "east_asia",
@@ -6442,7 +7351,10 @@
    "source": "https://en.wikipedia.com/wiki/List_of_Buddhist_temples_in_South_Korea",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6459,7 +7371,11 @@
    "source": "https://en.wikipedia.com/wiki/Beopjusa",
    "note": "Palsangjeon rebuilt after 1592; optional",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Beopjusa"
+   }
   },
   {
    "region": "east_asia",
@@ -6566,7 +7482,11 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Tamasaki_Shrine"
+   }
   },
   {
    "region": "east_asia",
@@ -6653,7 +7573,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Tsurugaoka_Hachimang%C5%AB"
+   }
   },
   {
    "region": "east_asia",
@@ -6690,7 +7614,11 @@
    "source": null,
    "note": "Very tall form until about 1248 [U]",
    "wonder": "izumo_taisha",
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Izumo-taisha"
+   }
   },
   {
    "region": "east_asia",
@@ -6708,7 +7636,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6725,7 +7656,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Rurik%C5%8D-ji"
+   }
   },
   {
    "region": "east_asia",
@@ -6742,7 +7677,11 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Yahiko_Shrine"
+   }
   },
   {
    "region": "east_asia",
@@ -6760,7 +7699,11 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Shirayama_Hime_Shrine"
+   }
   },
   {
    "region": "east_asia",
@@ -6777,7 +7720,10 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6794,7 +7740,11 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Watatsu_Shrine"
+   }
   },
   {
    "region": "east_asia",
@@ -6811,7 +7761,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6828,7 +7781,11 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Kono_Shrine"
+   }
   },
   {
    "region": "east_asia",
@@ -6845,7 +7802,11 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Izushi_Shrine"
+   }
   },
   {
    "region": "east_asia",
@@ -6862,7 +7823,11 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Ube_Shrine"
+   }
   },
   {
    "region": "east_asia",
@@ -6879,7 +7844,11 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Mononobe_Shrine"
+   }
   },
   {
    "region": "east_asia",
@@ -6896,7 +7865,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6913,7 +7885,11 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Kibitsuhiko_Shrine"
+   }
   },
   {
    "region": "east_asia",
@@ -6930,7 +7906,10 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -6947,7 +7926,11 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/%C5%8Casahiko_Shrine"
+   }
   },
   {
    "region": "east_asia",
@@ -6964,7 +7947,11 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/%C5%8Cyamazumi_Shrine"
+   }
   },
   {
    "region": "east_asia",
@@ -6981,7 +7968,11 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Tosa_Shrine"
+   }
   },
   {
    "region": "east_asia",
@@ -6998,7 +7989,10 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -7015,7 +8009,11 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Aso_Shrine"
+   }
   },
   {
    "region": "east_asia",
@@ -7032,7 +8030,10 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -7049,7 +8050,11 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Kagoshima_Shrine"
+   }
   },
   {
    "region": "east_asia",
@@ -7067,7 +8072,10 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -7084,7 +8092,11 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Watazumi_Shrine"
+   }
   },
   {
    "region": "east_asia",
@@ -7101,7 +8113,10 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -7118,7 +8133,11 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Toga_Shrine"
+   }
   },
   {
    "region": "east_asia",
@@ -7135,7 +8154,10 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -7152,7 +8174,11 @@
    "source": "https://en.wikipedia.org/wiki/Ichinomiya",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Nukisaki_Shrine"
+   }
   },
   {
    "region": "east_asia",
@@ -7169,7 +8195,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -7203,7 +8232,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "east_asia",
@@ -7220,7 +8252,10 @@
    "source": null,
    "note": "Dated record 1604: show only a generic shrine [U]",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7238,7 +8273,10 @@
    "source": "https://www.Wikipedia.org/wiki/List_of_Mesoamerican_pyramids",
    "note": "City fell c. 1200; stays as ruin",
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7257,7 +8295,11 @@
    "source": "https://Www.wikipedia.org/wiki/Chichen_Itza",
    "note": "Build year not found; Terminal Classic (before 1000 likely [U])",
    "wonder": "el_castillo",
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/El_Castillo,_Chichen_Itza"
+   }
   },
   {
    "region": "americas",
@@ -7292,7 +8334,11 @@
    "source": "https://www.worldhistory.org/article/1746/ten-great-native-american-mound-sites/",
    "note": "Site c. 600-1350; mound completion year [U]",
    "wonder": "monks_mound",
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Monks_Mound"
+   }
   },
   {
    "region": "americas",
@@ -7310,7 +8356,10 @@
    "source": null,
    "note": "Decline c. 1000; stays as ruin",
    "wonder": "gate_sun",
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7329,7 +8378,10 @@
    "source": "https://www.thecollector.com/must-see-marvels-of-inca-architecture/",
    "note": "Inca rebuild under Pachacuti [U]; before: small shrine",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7346,7 +8398,11 @@
    "source": "https://en.wikipedia.com/wiki/Mayan_Temples",
    "note": "c. 900",
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Pyramid_of_the_Magician"
+   }
   },
   {
    "region": "americas",
@@ -7363,7 +8419,10 @@
    "source": "https://Www.Wikipedia.org/wiki/List_of_Mesoamerican_pyramids",
    "note": "Preclassic",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7380,7 +8439,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Sican_culture"
+   }
   },
   {
    "region": "americas",
@@ -7449,7 +8512,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7467,7 +8533,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7501,7 +8570,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7518,7 +8590,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7535,7 +8610,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7552,7 +8630,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Ku%C3%A9lap"
+   }
   },
   {
    "region": "americas",
@@ -7569,7 +8651,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7586,7 +8671,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7603,7 +8691,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7620,7 +8711,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7637,7 +8731,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7654,7 +8751,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7671,7 +8771,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7740,7 +8843,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7774,7 +8880,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7792,7 +8901,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Cempoala"
+   }
   },
   {
    "region": "americas",
@@ -7809,7 +8922,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7826,7 +8942,11 @@
    "source": null,
    "note": null,
    "wonder": "mitla_columns",
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Mitla"
+   }
   },
   {
    "region": "americas",
@@ -7843,7 +8963,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Zaachila"
+   }
   },
   {
    "region": "americas",
@@ -7860,7 +8984,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7877,7 +9004,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7894,7 +9024,11 @@
    "source": "https://Www.Wikipedia.org/wiki/List_of_Mesoamerican_pyramids",
    "note": "500-900",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Nohoch_Mul"
+   }
   },
   {
    "region": "americas",
@@ -7911,7 +9045,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7928,7 +9065,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7945,7 +9085,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7962,7 +9105,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7979,7 +9125,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -7996,7 +9145,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -8031,7 +9183,11 @@
    "source": null,
    "note": "Bishop's seat (separate site, Igaliku)",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Gar%C3%B0ar,_Greenland"
+   }
   },
   {
    "region": "americas",
@@ -8048,7 +9204,10 @@
    "source": null,
    "note": "Settlement abandoned c. 1350",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -8065,7 +9224,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -8082,7 +9244,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -8099,7 +9264,10 @@
    "source": "https://antropologia.fcs.ucr.ac.cr/images/sampledata/documentos/TORREGGIANI-IRENE---2014-1.pdf",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -8116,7 +9284,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -8184,7 +9355,11 @@
    "source": "https://eprints.gla.ac.uk/113215/1/113215.pdf",
    "note": "Date disputed",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Serpent_Mound"
+   }
   },
   {
    "region": "americas",
@@ -8201,7 +9376,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -8218,7 +9396,10 @@
    "source": "https://en.wikipedia.com/wiki/List_of_Mississippian_sites",
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -8235,7 +9416,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Plum_Bayou_Mounds_Archeological_State_Park"
+   }
   },
   {
    "region": "americas",
@@ -8252,7 +9437,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -8269,7 +9457,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -8286,7 +9477,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -8303,7 +9497,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -8320,7 +9517,11 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Chimney_Rock_National_Monument"
+   }
   },
   {
    "region": "americas",
@@ -8337,7 +9538,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -8354,7 +9558,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -8371,7 +9578,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "americas",
@@ -8388,7 +9598,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "oceania",
@@ -8441,7 +9654,11 @@
    "source": "https://en.wikipedia.org/wiki/Taputapuatea_marae",
    "note": "Disputed; 14th-18th century building, tradition earlier",
    "wonder": "taputapuatea",
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Taputapuatea_marae"
+   }
   },
   {
    "region": "oceania",
@@ -8458,7 +9675,11 @@
    "source": null,
    "note": null,
    "wonder": "nan_madol",
-   "inLandmarks": true
+   "inLandmarks": true,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Nan_Madol"
+   }
   },
   {
    "region": "oceania",
@@ -8475,7 +9696,11 @@
    "source": null,
    "note": null,
    "wonder": "lelu",
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Lelu,_Federated_States_of_Micronesia"
+   }
   },
   {
    "region": "oceania",
@@ -8492,7 +9717,11 @@
    "source": "https://Www.wikipedia.org/wiki/Pulemelei_Mound",
    "note": "Date range [U]",
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Pulemelei_Mound"
+   }
   },
   {
    "region": "oceania",
@@ -8509,7 +9738,10 @@
    "source": "https://muse.jhu.edu/article/857944",
    "note": "Platforms after c. 1300; finest phase later [U]",
    "wonder": "ahu_nau_nau",
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "oceania",
@@ -8526,7 +9758,11 @@
    "source": null,
    "note": null,
    "wonder": "piilanihale",
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Kahanu_Garden"
+   }
   },
   {
    "region": "oceania",
@@ -8544,7 +9780,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "oceania",
@@ -8561,7 +9800,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "oceania",
@@ -8578,7 +9820,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "oceania",
@@ -8595,7 +9840,10 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   },
   {
    "region": "oceania",
@@ -8613,7 +9861,51 @@
    "source": null,
    "note": null,
    "wonder": null,
-   "inLandmarks": false
+   "inLandmarks": false,
+   "secondCheck": {
+    "result": "unverified"
+   }
   }
- ]
+ ],
+ "secondCheck": "Made 2026-12-31 for every entry whose year was not yet checked, against the English Wikipedia article fetched as text (or a search result where `how` says so). result: year = the year (within one) stands in the article; campaign = only the century, reign or building period agrees; conflict = the source disagrees, see secondCheckNote; unverified = no page found that dates it: model knowledge - needs verification [U].",
+ "drawnBeyondTheResearch": {
+  "provenance": "estimated: model knowledge - needs verification [U], except where the year is that of a wonder in data/monuments or of an entry beside it",
+  "lines": [
+   "thanjavur|900-1009|c|@smallShiva|<brihadisvara",
+   "kalyani|1050-|c|de h6.4 #dark",
+   "varanasi|1230-|c|na h8 p1 #red",
+   "ujjain|1234-|c|na h6 p1 #red +tank4",
+   "mathura|1150-|c|na h10 p1 #red",
+   "sialkot|1300-|c|to w3 #white *white",
+   "tamralipti|1100-|c|na h9 p1 #brick",
+   "bhubaneswar|800-1089|c|na h10 p1 #sand +wall1|<lingaraja",
+   "simhachalam|1000-1267|o|na h6 p1 #dark +hill3",
+   "chittor|1050-|c|na h8 p1 #sand",
+   "chittor|1300-|e|@kirti",
+   "bhadreshvar|1100-|h|ja w6.4 #white",
+   "lakkundi|1007-|c|=brahma_jinalaya",
+   "vijayapura|1050-|c|de h5 #dark",
+   "mangalore|1068-|n|ke w5 #red",
+   "tiruvannamalai|1300-|c|tc w11 h8 n2",
+   "srivilliputhur|1400-|c|tc w9 h6 n1 +gate10",
+   "barkur|1100-|c|ja w4.4 #stone",
+   "minangkabau|1350-|c|tj w4 n1 up3",
+   "khajuraho|1075-|s|na h7.6 p2 #sand",
+   "polonnaruwa|1186-|on|=gal_vihara",
+   "dazaifu|746-|e|ha w6.4 d3 #wood",
+   "xiazhou|1050-|c|pa h11 n11 #brick e116",
+   "huzhou|890-1149|n|pa h9 n5 w4 #cream",
+   "jinhua|1010-1317|c|ha w5 d3.4 dbl",
+   "yuzhou|1064-|c|ha w5.4 d3 court ^tile",
+   "xianzhou|1050-|c|pa dense h10 n13 w3.8 #brick",
+   "qingtang|1035-|c|gm w5.6 h3.8",
+   "sangju|802-1397|os|ha w6 d3 court +hill1.2|<haeinsa",
+   "aki|600-1167|h|sn S110 v2|<itsukushima_shrine",
+   "dewa|600-|o|sn deep +hill1.4",
+   "nagato|1370-|c|@fiveGables",
+   "killke|1200-1439|c|pf w5 h1.4 #stone hut",
+   "mitla|-1199|c|pf w6 h1.2 #pale hut",
+   "cahokia|-1099|c|mb w14 h4 n2|<monks_mound"
+  ]
+ }
 }
