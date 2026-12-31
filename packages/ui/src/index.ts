@@ -100,7 +100,15 @@ export { EventPicture } from './illustrations/EventPicture.tsx';
 export { eventPictureSvg } from './illustrations/illustration.ts';
 export type { EventPicture as EventPictureSpec } from './illustrations/settings.ts';
 export { TechWindow, type TechView } from './Tech.tsx';
-export { FaithLegend, type ReligionView } from './Religion.tsx';
+export { type ReligionView } from './Religion.tsx';
+export {
+  MAP_MODES,
+  MapKey,
+  MapNote,
+  type MapKeyRow,
+  type MapMode,
+  type MapNoteView,
+} from './MapViews.tsx';
 export {
   type RulingChoiceView,
   type RulingOrder,

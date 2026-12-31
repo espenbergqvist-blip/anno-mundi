@@ -50,6 +50,8 @@ export const ACTIONS = [
   { id: 'tiltDown', group: 'map', defaultKey: 'PageDown', label: 'keys.action.tiltDown' },
   { id: 'political', group: 'map', defaultKey: 'p', label: 'keys.political' },
   { id: 'faithMap', group: 'map', defaultKey: 'q', label: 'keys.faithMap' },
+  { id: 'relationsMap', group: 'map', defaultKey: '1', label: 'keys.relationsMap' },
+  { id: 'cultureMap', group: 'map', defaultKey: '2', label: 'keys.cultureMap' },
   { id: 'trade', group: 'map', defaultKey: 'r', label: 'keys.trade' },
   { id: 'endTurn', group: 'game', defaultKey: 't', label: 'keys.endTurn' },
   { id: 'save', group: 'game', defaultKey: 'v', label: 'keys.action.save' },
@@ -160,7 +162,8 @@ export function assignKey(
 
 /**
  * Validates a stored key map: unknown actions are dropped, missing or unusable keys take their
- * default, and if two actions would share a key the defaults come back whole.
+ * default, and if two actions would share a key the defaults come back whole. An action that is newer
+ * than the stored map takes a free digit where the player has given its default key away.
  */
 export function parseKeyMap(raw: unknown): KeyMap {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return DEFAULT_KEYMAP;
@@ -169,6 +172,11 @@ export function parseKeyMap(raw: unknown): KeyMap {
   for (const id of ACTION_IDS) {
     const k = v[id];
     out[id] = typeof k === 'string' && isAssignable(k) ? k : DEFAULT_KEYMAP[id];
+  }
+  for (const id of ['relationsMap', 'cultureMap'] as const) {
+    if (id in v || !ACTION_IDS.some((a) => a !== id && out[a] === out[id])) continue;
+    const free = [...'1234567890'].find((d) => !ACTION_IDS.some((a) => out[a] === d));
+    if (free) out[id] = free;
   }
   const used = new Set(Object.values(out));
   return used.size === ACTION_IDS.length ? out : DEFAULT_KEYMAP;

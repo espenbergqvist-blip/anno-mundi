@@ -42,6 +42,8 @@ const seasons: Record<string, { value: unknown }> = {
   uRegion: { value: null },
   uPalette: { value: null },
   uPolitical: { value: 0 },
+  uPoliticalLit: { value: 0 },
+  uPoliticalCover: { value: 0.55 },
   uGroundA: { value: null },
   uGroundMean: { value: Array.from({ length: 8 }, () => new THREE.Vector3(0.5, 0.5, 0.5)) },
   uGroundOn: { value: 0 },
@@ -170,7 +172,15 @@ if (vSurf < -2.5) {
   if (uPolitical > 0.0) {
     vec2 rg = texelFetch(uRegion, ivec2(int(mod(q.x, uCols)), int(q.y)), 0).rg;
     vec4 owner = texelFetch(uPalette, ivec2(int(rg.r * 255.0 + 0.5) + int(rg.g * 255.0 + 0.5) * 256, 0), 0);
-    c = mix(c, owner.rgb, owner.a * 0.55 * uPolitical);
+    c = mix(c, owner.rgb, owner.a * uPoliticalCover * uPolitical);
+  }
+  if (uPoliticalLit > 0.5) {
+    vec2 rg = texelFetch(uRegion, ivec2(int(mod(q.x, uCols)), int(q.y)), 0).rg;
+    vec2 gb = texelFetch(uPalette, ivec2(int(rg.r * 255.0 + 0.5) + int(rg.g * 255.0 + 0.5) * 256, 1), 0).gb;
+    float realm = floor(gb.x * 255.0 + 0.5) + floor(gb.y * 255.0 + 0.5) * 256.0;
+    // (As the land round it, see terrain.ts.)
+    if (abs(realm - uPoliticalLit) < 0.5)
+      c = mix(c, c * 1.3 + vec3(0.035, 0.032, 0.022), smoothstep(0.008, 0.025, px) * mix(0.55, 0.75, uPolitical));
   }
   diffuseColor.rgb = c;
 }`;
@@ -226,7 +236,7 @@ varying float vVeil;
 ${
   wonder
     ? `uniform sampler2D uRelief, uRegion, uPalette;
-uniform float uPolitical;
+uniform float uPolitical, uPoliticalLit, uPoliticalCover;
 uniform highp sampler2DArray uGroundA;
 uniform vec3 uGroundMean[8];
 uniform float uGroundOn;${LAND_GLSL}`

@@ -22,6 +22,7 @@ import {
   type GameState,
   type World,
   inContact,
+  knownRealms,
   type StoryEffect,
   capitalOf,
   memoriesOf,
@@ -144,6 +145,65 @@ export function relationsView(world: World, s: GameState, me: string | null) {
     rows,
   };
 }
+/**
+ * What one realm is to another on the map of relations: a treaty or a war, or without one what they
+ * think of us (`friendly`, `hostile`, from the same bounds as the colours in the Diplomacy window).
+ * `vassal`: it is our vassal; `overlord`: we are its vassal; `none`: no contact.
+ */
+export type Tie =
+  | 'own'
+  | 'alliance'
+  | 'vassal'
+  | 'overlord'
+  | 'peace'
+  | 'ceasefire'
+  | 'friendly'
+  | 'neutral'
+  | 'hostile'
+  | 'war'
+  | 'none';
+
+/**
+ * The ties of `from` with every realm that still holds a town, as `me` knows them. For another realm
+ * than one's own only wars and treaties are told, not who likes whom; and only of realms one is in
+ * contact with, as in the Diplomacy window (null otherwise). `me` null: an observer, who sees all.
+ */
+export function realmTies(world: World, s: GameState, me: string | null, from: string) {
+  if (!s.factions[from] || from === 'independent') return null;
+  if (me && from !== me && !inContact(world, s, me, from)) return null;
+  const known = me ? knownRealms(world, s, me) : null;
+  const ties: Record<string, { tie: Tie; attitude: number | null }> = {};
+  for (const f of sortedIds(s.factions)) {
+    if (f === 'independent' || !settlementsOf(s.settlements, f).length) continue;
+    if (known && !known.has(f)) continue;
+    if (f === from) {
+      ties[f] = { tie: 'own', attitude: null };
+      continue;
+    }
+    if (me && !inContact(world, s, me, f)) {
+      ties[f] = { tie: 'none', attitude: null };
+      continue;
+    }
+    const stance = stanceOf(s, from, f);
+    const theirs = from === me ? attitude(world, s, f, me).total : null;
+    const tie: Tie =
+      stance === 'overlordship'
+        ? relationOf(s, from, f).overlord === from
+          ? 'vassal'
+          : 'overlord'
+        : stance !== 'neutral'
+          ? stance
+          : theirs !== null && theirs >= 30
+            ? 'friendly'
+            : theirs !== null && theirs <= -30
+              ? 'hostile'
+              : 'neutral';
+    ties[f] = { tie, attitude: theirs };
+  }
+  return { me, from, ties };
+}
+export type RealmTies = NonNullable<ReturnType<typeof realmTies>>;
+
 const order = (st: string) =>
   ['war', 'alliance', 'overlordship', 'ceasefire', 'peace', 'neutral'].indexOf(st);
 

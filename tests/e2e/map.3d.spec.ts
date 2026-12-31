@@ -172,7 +172,7 @@ test('the 3D map: political view, trade routes, cinematics, graphics levels, the
     (window as unknown as { __anno: Hooks }).__anno.view.centerOn(830, 123, 40),
   );
   await page.keyboard.press('p');
-  await expect(page.getByTestId('political')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('map-menu')).toHaveAttribute('data-mode', 'political');
   await page.keyboard.press('p');
 
   // Town names sit on a plate in the owner's colour (Phase 10c).
@@ -184,11 +184,12 @@ test('the 3D map: political view, trade routes, cinematics, graphics levels, the
   });
   expect(plate).not.toBe('');
 
-  // Trade routes (Phase 10b): the R key and the top-bar button switch them on and off.
+  // Trade routes (Phase 10b): the R key and the Map button's list switch them on and off.
+  await page.getByTestId('map-menu').click();
   const trade = page.getByTestId('trade-button');
-  await expect(trade).toHaveAttribute('aria-pressed', 'false');
+  await expect(trade).toHaveAttribute('aria-checked', 'false');
   await page.keyboard.press('r');
-  await expect(trade).toHaveAttribute('aria-pressed', 'true');
+  await expect(trade).toHaveAttribute('aria-checked', 'true');
   const routes = () =>
     page.evaluate(() =>
       (
@@ -197,8 +198,10 @@ test('the 3D map: political view, trade routes, cinematics, graphics levels, the
     );
   await expect.poll(routes, { timeout: 15_000 }).toBeGreaterThan(0);
   await trade.click();
-  await expect(trade).toHaveAttribute('aria-pressed', 'false');
+  await expect(trade).toHaveAttribute('aria-checked', 'false');
   await expect.poll(routes).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(trade).toHaveCount(0);
 
   // Event cinematics (Phase 14b): a comet in 1066 and a world event, skipped by Escape and by a click.
   type Cine = { __anno: { cinematic(e: unknown[], a?: number, b?: number, ms?: number): void } };

@@ -1855,7 +1855,24 @@ async function buildMapView3D(
     });
     // Second row: the pattern number, or 255 for none.
     for (let i = 0; i < w; i++) data[(w + i) * 4] = regionPatterns?.[i] ?? 255;
+    writeRealms();
+  }
+  /** Which realm holds each region, and the numbers the shader knows the realms by (1, 2, …). */
+  let regionRealms: readonly (string | null)[] = [];
+  const realmNos = new Map<string, number>();
+  let litRealm: string | null = null;
+  function writeRealms(): void {
+    const data = overlays.palette.image.data as Uint8Array;
+    const w = overlays.palette.image.width;
+    for (let i = 0; i < w; i++) {
+      const no = realmNos.get(regionRealms[i] ?? '') ?? 0;
+      data[(w + i) * 4 + 1] = no & 255;
+      data[(w + i) * 4 + 2] = no >> 8;
+    }
     overlays.palette.needsUpdate = true;
+  }
+  function lightRealm(): void {
+    terrain.uniforms.uPoliticalLit.value = realmNos.get(litRealm ?? '') ?? 0;
   }
 
   // Smoke over the towns (two copies, one each side of the date line, like the borders).
@@ -2571,7 +2588,7 @@ async function buildMapView3D(
       seasonNow = season ?? 'summer';
       atmosphere.setSeason(season, performance.now());
     },
-    setPolitical(regionColors, patterns) {
+    setPolitical(regionColors, patterns, strong) {
       // The political map is a view of the realms: the clouds clear away for it.
       politicalOn = !!regionColors;
       regionPatterns = patterns ?? null;
@@ -2581,8 +2598,25 @@ async function buildMapView3D(
       } else {
         fillPalette(regionColors);
         terrain.uniforms.uPolitical.value = 1;
+        terrain.uniforms.uPoliticalCover.value = strong ? 0.72 : 0.55;
       }
       dirty = true;
+    },
+    setRealms(realms) {
+      if (realms.join() === regionRealms.join()) return;
+      regionRealms = [...realms];
+      realmNos.clear();
+      for (const r of regionRealms)
+        if (r !== null && !realmNos.has(r)) realmNos.set(r, realmNos.size + 1);
+      writeRealms();
+      lightRealm();
+    },
+    setLitRealm(realm) {
+      litRealm = realm;
+      lightRealm();
+    },
+    debugLit() {
+      return terrain.uniforms.uPoliticalLit.value > 0 ? litRealm : null;
     },
     setRealmColors(regionColors) {
       fillPalette(regionColors);
@@ -2740,6 +2774,7 @@ async function buildMapView3D(
       'debugPath',
       'debugTrade',
       'debugNames',
+      'debugLit',
       'debugArmies',
       'debugAgents',
       'debugMarches',

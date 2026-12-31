@@ -36,6 +36,8 @@ export function mapStandIn(start: { col: number; row: number; ppt: number }): Ma
       setFog: nothing,
       setSnow: nothing,
       setPolitical: nothing,
+      setRealms: nothing,
+      setLitRealm: nothing,
       setScrollSpeed: nothing,
       attachMinimap: nothing,
       // What it is asked back: a map without anything on it.

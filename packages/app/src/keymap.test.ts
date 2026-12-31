@@ -95,6 +95,14 @@ describe('key map (Phase 12b)', () => {
     // A swapped pair is kept.
     const swapped = assignKey(DEFAULT_KEYMAP, 'endTurn', 'p')!.map;
     expect(parseKeyMap(JSON.parse(JSON.stringify(swapped)))).toEqual(swapped);
+    // A map stored before the maps of relations and cultures came, with 1 given away: nothing is lost.
+    const old: Record<string, string> = { ...DEFAULT_KEYMAP, endTurn: '1' };
+    delete old['relationsMap'];
+    delete old['cultureMap'];
+    const kept = parseKeyMap(old);
+    expect(kept.endTurn).toBe('1');
+    expect(kept.cultureMap).toBe('2');
+    expect(kept.relationsMap).toBe('3');
     // Two actions on one key: the defaults come back whole.
     expect(parseKeyMap({ endTurn: 'p' })).toBe(DEFAULT_KEYMAP);
   });

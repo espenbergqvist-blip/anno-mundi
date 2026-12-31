@@ -239,6 +239,112 @@
   max-height: calc(100vh - 330px);
   overflow: auto;
 }
+.mapKeyNote {
+  margin: 0 0 6px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
+  opacity: 0.85;
+}
+.mapKeyGroup {
+  grid-column: 1 / -1;
+  margin-top: 5px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+.mapKeyFoot {
+  position: sticky;
+  bottom: -10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px -12px -10px;
+  padding: 6px 12px 10px;
+  background: inherit;
+}
+.mapNote {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  display: grid;
+  max-width: 280px;
+  padding: 5px 9px;
+  border-left: 5px solid;
+  border-radius: 3px;
+  background: rgba(var(--bar-rgb), 0.92);
+  color: var(--ink-light);
+  font-family: var(--serif);
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.mapMenu {
+  position: relative;
+}
+.mapMenuOn {
+  composes: button;
+}
+.topBar .mapMenuOn {
+  background: var(--accent);
+  border-color: var(--gold);
+  color: var(--on-accent);
+}
+.mapMenuList {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  width: 300px;
+  padding: 5px;
+  border: 1px solid var(--gold-dim);
+  border-radius: var(--radius-small);
+  background: rgb(var(--bar-rgb));
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+.mapMenuItem {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+  padding: 6px 7px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--ink-light);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.mapMenuItem:hover,
+.mapMenuItem:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+}
+.mapMenuItem[aria-checked='true'] > :first-child {
+  color: var(--gold);
+}
+.mapMenuItem small {
+  display: block;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
+  opacity: 0.8;
+}
+.mapMenuItem kbd {
+  min-width: 14px;
+  padding: 1px 5px;
+  border: 1px solid var(--gold-dim);
+  border-radius: 3px;
+  font: inherit;
+  font-size: 12px;
+  text-align: center;
+}
+.mapMenuItem kbd:empty {
+  visibility: hidden;
+}
+.mapMenuTrade {
+  composes: mapMenuItem;
+  margin-top: 5px;
+  border-top: 1px solid var(--gold-dim);
+}
 .legendToggle {
   composes: button;
   position: absolute;

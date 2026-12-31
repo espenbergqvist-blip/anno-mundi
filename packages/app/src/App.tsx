@@ -54,7 +54,11 @@ import {
   type NoticeView,
   TechWindow,
   AmbitionsWindow,
-  FaithLegend,
+  MapKey,
+  MapNote,
+  type MapKeyRow,
+  type MapMode,
+  type MapNoteView,
   ReligionWindow,
   WonderMoment,
   WondersWindow,
@@ -293,7 +297,18 @@ import type {
   WorkerApi,
   WorkerGameView,
 } from './worker.ts';
-import { factionColor, factionPattern, faithColor, faithPattern } from './colors.ts';
+import {
+  cultureColor,
+  culturePattern,
+  factionColor,
+  factionPattern,
+  faithColor,
+  faithPattern,
+  tieColor,
+  tiePattern,
+  TIES,
+} from './colors.ts';
+import type { RealmTies, Tie } from './workerDiplomacy.ts';
 import { faithCardCommand, rulingCommand } from './faithCards.ts';
 import {
   audio,
@@ -934,6 +949,22 @@ function PointerLabel({ at, dormant }: { at: Watched<number>; dormant?: string[]
   );
 }
 
+/** The note beside the pointer in the coloured views: drawn again by itself, as the label above. */
+function PointerNote({
+  at,
+  say,
+  over,
+}: {
+  at: Watched<number>;
+  say: (region: number) => MapNoteView | null;
+  over: React.RefObject<HTMLElement | null>;
+}) {
+  const region = useWatched(at);
+  return <MapNote note={region ? say(region) : null} over={over} />;
+}
+
+const realmName = (id: string): string => factionById.get(id)?.name ?? id;
+
 export function App({
   map,
   worker,
@@ -1066,10 +1097,13 @@ export function App({
   const [mapReady, setMapReady] = useState(false);
   /** Speed pass 5: a loading picture waits for the map to have drawn the new game (`withLoading`). */
   const [settling, setSettling] = useState<{ done: () => void } | null>(null);
-  const [political, setPolitical] = useState(false);
-  // Phase 18b: the faith map (instead of the political one), and what it shows.
-  const [faithView, setFaithView] = useState(false);
+  /** What the map shows: the land itself, or the realms, relations, faiths or cultures in colours. */
+  const [mapMode, setMapMode] = useState<MapMode>('land');
+  // Phase 18b: what the map of faiths shows.
   const [faiths, setFaiths] = useState<{ town: string; faith: string }[]>([]);
+  /** Whose relations the map shows (null: the player's own), and what they are. */
+  const [tiesOf, setTiesOf] = useState<string | null>(null);
+  const [ties, setTies] = useState<RealmTies | null>(null);
   const [religion, setReligion] = useState<ReligionView | null>(null);
   const [wonders, setWonders] = useState<WondersView | null>(null);
   /** Phase 19: wonders of the player's finished this turn, each shown on the whole screen once. */
@@ -1756,6 +1790,13 @@ export function App({
     };
   }, [showTrade, looksKey, mapReady, game?.turn, worker, is3d]);
 
+  const viewer = game?.playerFactionId ?? null;
+  const tiesFrom = mapMode === 'relations' ? tiesOf : null;
+  // (Never those another player at this computer has just been shown.)
+  const shownTies = ties && ties.me === viewer && ties.from === (tiesFrom ?? viewer) ? ties : null;
+  /** Which realm holds each region; every independent town stands for itself. */
+  const realmAt = useRef<readonly (string | null)[]>([]);
+
   // Political tint by region owner; on the 3D map, realm borders in the owners' colours always.
   useEffect(() => {
     if (!game || !mapReady) return;
@@ -1763,45 +1804,118 @@ export function App({
     // Phase 12b: in colour-blind mode realms also carry a pattern on the political map.
     const patterns: (number | null)[] = new Array(regions.regions.length + 1).fill(null);
     const unknown = new Set(game.unknown);
+    const dormant = new Set(game.dormant);
+    const realms: (string | null)[] = new Array(regions.regions.length + 1).fill(null);
     for (const id of scenario.settlements) {
       const idx = regionIndexOf.get(id);
       if (!idx || unknown.has(id)) continue;
       const owner = game.owners[id] ?? 'independent';
       colors[idx] = factionColor(owner);
       patterns[idx] = factionPattern(owner);
+      if (!dormant.has(id)) realms[idx] = owner === 'independent' ? `town:${id}` : owner;
     }
+    viewRef.current?.setRealms?.(realms);
+    realmAt.current = realms;
     viewRef.current?.setRealmColors?.(colors);
-    if (faithView) {
-      colors.fill(null);
-      patterns.fill(null);
-      for (const x of faiths) {
-        const idx = regionIndexOf.get(x.town);
-        if (!idx || unknown.has(x.town)) continue;
-        colors[idx] = faithColor(x.faith);
-        patterns[idx] = settings.colourBlind ? faithPattern(x.faith) : null;
+    if (mapMode !== 'political') {
+      const paint = (idx: number, color: string | null, pattern: number | null) => {
+        colors[idx] = color;
+        patterns[idx] = pattern;
+      };
+      const faithOf = new Map(faiths.map((x) => [x.town, x.faith]));
+      for (const id of scenario.settlements) {
+        const idx = regionIndexOf.get(id);
+        if (!idx || unknown.has(id)) continue;
+        paint(idx, null, null);
+        if (mapMode === 'faith') {
+          const faith = faithOf.get(id);
+          if (faith)
+            paint(idx, faithColor(faith), settings.colourBlind ? faithPattern(faith) : null);
+        } else if (mapMode === 'relations') {
+          const tie = shownTies?.ties[game.owners[id] ?? '']?.tie;
+          if (tie) paint(idx, tieColor(tie), tiePattern(tie));
+        } else if (mapMode === 'culture' && !dormant.has(id)) {
+          const culture = settlementById.get(id)?.culture;
+          if (culture) paint(idx, cultureColor(culture), culturePattern(culture));
+        }
       }
     }
-    const tinted = political || faithView;
-    viewRef.current?.setPolitical(tinted ? colors : null, tinted ? patterns : null);
-  }, [ownersKey, political, faithView, faiths, mapReady, is3d, settings.colourBlind]);
+    const tinted = mapMode !== 'land';
+    viewRef.current?.setPolitical(
+      tinted ? colors : null,
+      tinted ? patterns : null,
+      mapMode !== 'political',
+    );
+  }, [ownersKey, mapMode, faiths, shownTies, mapReady, is3d, settings.colourBlind]);
   useEffect(() => {
-    if (!faithView || !game) return;
-    void worker.faithMap().then(setFaiths);
-  }, [faithView, game, worker]);
-  const faithRows = useMemo(() => {
-    const unknown = new Set(game?.unknown ?? []);
+    if (mapMode !== 'faith' || !game) return;
+    void worker.faithMap().then((next) => setFaiths((old) => ifNew(old, next)));
+  }, [mapMode, game, worker]);
+  // The ties are asked for again after every order and turn, while they show: on the map of
+  // relations, and beside the pointer on the map of realms.
+  const wantTies = mapMode === 'relations' || mapMode === 'political';
+  const tiesAsked = useRef(0);
+  useEffect(() => {
+    const asked = ++tiesAsked.current;
+    if (!wantTies || !game) return;
+    void worker.realmTies(tiesFrom).then((next) => {
+      if (asked === tiesAsked.current) setTies((old) => ifNew(old, next));
+    });
+  }, [wantTies, tiesFrom, game, worker]);
+  // (A player's own relations again at the next visit, for the next player and in another game.)
+  useEffect(() => setTiesOf(null), [mapMode, viewer, game?.seed]);
+  const mapKey = useMemo((): MapKeyRow[] => {
+    if (!game) return [];
+    const unknown = new Set(game.unknown);
+    if (mapMode === 'relations') {
+      const count = new Map<Tie, number>();
+      for (const x of Object.values(shownTies?.ties ?? {}))
+        count.set(x.tie, (count.get(x.tie) ?? 0) + 1);
+      return TIES.filter((tie) => count.has(tie)).map((tie) => ({
+        id: tie,
+        name: t(`map.tie.${tie}`),
+        color: tieColor(tie),
+        pattern: tiePattern(tie),
+        ...(tie === 'own' ? {} : { count: count.get(tie)! }),
+      }));
+    }
     const count = new Map<string, number>();
-    for (const x of faiths)
-      if (!unknown.has(x.town)) count.set(x.faith, (count.get(x.faith) ?? 0) + 1);
-    return [...count]
-      .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
-      .map(([id, towns]) => ({
+    const add = (id: string) => count.set(id, (count.get(id) ?? 0) + 1);
+    if (mapMode === 'faith') for (const x of faiths) if (!unknown.has(x.town)) add(x.faith);
+    if (mapMode === 'culture') {
+      const dormant = new Set(game.dormant);
+      for (const id of scenario.settlements) {
+        const culture = settlementById.get(id)?.culture;
+        if (culture && !unknown.has(id) && !dormant.has(id)) add(culture);
+      }
+    }
+    const rows = [...count].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+    if (mapMode === 'faith')
+      return rows.map(([id, towns]) => ({
         id,
-        towns,
+        count: towns,
         name: religionById.get(id)?.name ?? id,
         color: faithColor(id),
+        pattern: settings.colourBlind ? faithPattern(id) : null,
       }));
-  }, [faiths, game?.unknown]);
+    // The cultures of a group stand together, the group with most towns first.
+    const groupOf = (id: string) => cultureById.get(id)?.group ?? id;
+    const groups = new Map<string, number>();
+    for (const [id, n] of rows) groups.set(groupOf(id), (groups.get(groupOf(id)) ?? 0) + n);
+    const order = [...groups].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([g]) => g);
+    return order.flatMap((g) =>
+      rows
+        .filter(([id]) => groupOf(id) === g)
+        .map(([id, towns]) => ({
+          id,
+          count: towns,
+          group: cultureById.get(g)?.name ?? g,
+          name: cultureById.get(id)?.name ?? id,
+          color: cultureColor(id),
+          pattern: culturePattern(id),
+        })),
+    );
+  }, [mapMode, faiths, shownTies, game, settings.colourBlind]);
 
   // (Another map, 3D or flat, must be told what is chosen too: hence `mapReady`, as for armies and
   // agents above.)
@@ -2902,6 +3016,17 @@ export function App({
       return;
     }
     if (c.button !== 0) return;
+    // The map of relations: a click on a realm's land shows how things stand from there.
+    if (mapMode === 'relations' && (c.kind === 'tile' || c.kind === 'settlement')) {
+      const at = c.row * map.cols + c.col;
+      const region = c.kind === 'settlement' && c.id ? regionIndexOf.get(c.id) : map.region[at];
+      const realm = fogRef.current?.[at] === 2 ? null : realmAt.current[region ?? 0];
+      if (realm && !realm.startsWith('town:')) {
+        if (me && realm !== me && shownTies?.ties[realm]?.tie === 'none')
+          flash(t('map.relations.noContact', { realm: realmName(realm) }));
+        else setTiesOf(realm === me ? null : realm);
+      }
+    }
     const isFleet = c.kind === 'army' && !!c.id?.startsWith('fleet_');
     setSelected(c.kind === 'settlement' ? c.id : null);
     setArmySel(c.kind === 'army' && !isFleet ? c.id : null);
@@ -2937,6 +3062,53 @@ export function App({
           : null,
     );
   }, [army, armySel, fleet, fleetSel, agent, agentSel, econ, selected, picks]);
+  /** What the note beside the pointer says of a region in the coloured views. */
+  const noteAt = (region: number): MapNoteView | null => {
+    const town = regionSettlement[region];
+    const owner = town ? game?.owners[town] : undefined;
+    if (!town || !owner) return null;
+    const free = owner === 'independent';
+    const realm = free ? t('map.independent') : realmName(owner);
+    if (mapMode === 'faith') {
+      const faith = faiths.find((x) => x.town === town)?.faith;
+      if (!faith) return null;
+      return {
+        title: religionById.get(faith)?.name ?? faith,
+        text: realm,
+        color: faithColor(faith),
+      };
+    }
+    if (mapMode === 'culture') {
+      const culture = settlementById.get(town)?.culture ?? '';
+      return {
+        title: cultureById.get(culture)?.name ?? culture,
+        text: realm,
+        color: cultureColor(culture),
+      };
+    }
+    if (free)
+      return { title: regionInfo[region]?.name ?? '', text: realm, color: factionColor(null) };
+    const x = shownTies?.ties[owner];
+    const from = shownTies?.from;
+    return {
+      title: realm,
+      text: !x
+        ? ''
+        : x.tie === 'own'
+          ? owner === me
+            ? t('map.note.mine')
+            : ''
+          : from !== me && from && x.tie !== 'none'
+            ? t('map.note.to', { tie: t(`map.tie.${x.tie}`), realm: realmName(from) })
+            : x.attitude !== null
+              ? t('map.note.attitude', {
+                  tie: t(`map.tie.${x.tie}`),
+                  n: `${x.attitude > 0 ? '+' : x.attitude < 0 ? '−' : ''}${Math.abs(x.attitude)}`,
+                })
+              : t(`map.tie.${x.tie}`),
+      color: mapMode === 'relations' && x ? tieColor(x.tie) : factionColor(owner),
+    };
+  };
   /** The square under the pointer, and whether a sea route to an earlier one is being worked out. */
   const hoverTile = useRef<MapHover | null>(null);
   const routeBusy = useRef(false);
@@ -2955,6 +3127,29 @@ export function App({
   /** Phase 17c-3: the player's map knowledge per tile (1 seen, 0 known, 2 never known). */
   const fogRef = useRef<Uint8Array | null>(null);
   const hoverRegion = useMemo(() => watched(0), []);
+  /** The same while its realm is lit up; 0 while an order is being aimed. */
+  const lit = useMemo(() => watched(0), []);
+  const litNow = useRef<{ map: MapView | null; realm: string | null }>({ map: null, realm: null });
+  /**
+   * Owner request (31 December 2026): the realm under the pointer lights up. Not while the line of an
+   * order follows the pointer, nor over land the player knows nothing of.
+   */
+  const lightUp = () => {
+    const aiming =
+      (agentSel && agent?.mine) ||
+      (fleetSel && fleet?.isMine) ||
+      (armySel ? army?.isMine : troopsNow());
+    const free = (screen === 'game' || screen === 'choose') && !cine && !aiming;
+    const region = free ? hoverRegion.get() : 0;
+    const realm = realmAt.current[region] ?? null;
+    lit.set(realm ? region : 0);
+    const view = viewRef.current;
+    if (litNow.current.map === view && litNow.current.realm === realm) return;
+    litNow.current = { map: view, realm };
+    view?.setLitRealm?.(realm);
+  };
+  // (Also when something is chosen or changes hands under a pointer that rests.)
+  useEffect(lightUp);
   hoverRef.current = (tile) => {
     const seq = ++hoverSeq.current;
     const was = hoverTile.current;
@@ -2963,6 +3158,7 @@ export function App({
     const at = tile ? tile.row * map.cols + tile.col : -1;
     // Phase 17c-3: land the realm has never heard of has no name.
     hoverRegion.set(tile && fogRef.current?.[at] !== 2 ? (map.region[at] ?? 0) : 0);
+    lightUp();
     // One route at a time (speed pass 4: for agents and armies too): far ways take a while to work
     // out, and the squares the pointer has left meanwhile are skipped (they used to queue up: the
     // line lagged behind, and the next click waited for all of them).
@@ -3715,7 +3911,7 @@ export function App({
       // Phase 11: a load from the title screen goes straight into the game, at the realm's capital.
       viewRef.current?.stopFlight?.();
       setScreen('game');
-      setPolitical(false);
+      setMapMode('land');
       const cap = r.view.playerFactionId
         ? mapMeta.settlements[factionById.get(r.view.playerFactionId)?.capital ?? '']
         : undefined;
@@ -3873,6 +4069,7 @@ export function App({
   };
   const cycle = <T,>(list: readonly T[], at: number, dir: 1 | -1): T | undefined =>
     list[at < 0 ? (dir > 0 ? 0 : list.length - 1) : (at + dir + list.length) % list.length];
+  const toggleMap = (m: MapMode) => setMapMode((now) => (now === m ? 'land' : m));
   const runAction = (a: ActionId) => {
     const g = gameRef.current;
     const mine = g?.playerFactionId ?? null;
@@ -3881,8 +4078,13 @@ export function App({
         void endTurn();
         break;
       case 'political':
-        setFaithView(false);
-        setPolitical((p) => !p);
+        toggleMap('political');
+        break;
+      case 'relationsMap':
+        toggleMap('relations');
+        break;
+      case 'cultureMap':
+        toggleMap('culture');
         break;
       case 'trade':
         if (mine) setShowTrade((v) => !v);
@@ -3909,7 +4111,7 @@ export function App({
         void openWonders();
         break;
       case 'faithMap':
-        setFaithView((v) => !v);
+        toggleMap('faith');
         break;
       case 'ledger':
         if (mine) void openLedger();
@@ -4441,7 +4643,7 @@ export function App({
     }
     setDialog(null);
     setScreen('game');
-    setPolitical(false);
+    setMapMode('land');
     void behindPicture(async () => {
       await startGame(TUTORIAL_SEED, 2, TUTORIAL_FACTION);
       setTutorial(TUTORIAL_START);
@@ -4540,7 +4742,7 @@ export function App({
           c.historicalMaps,
           c.turnLimitSec,
         );
-        setPolitical(false);
+        setMapMode('land');
         // Review 4a: a single-player campaign opens with "Your chronicle begins".
         if (c.factions.length === 1) {
           const a = await worker.ambitions().catch(() => null);
@@ -4598,7 +4800,7 @@ export function App({
     setSummary(null);
     setOpening(null);
     setTutorial(null);
-    setPolitical(false);
+    setMapMode('land');
     setNetProblem(null);
     viewRef.current?.stopFlight?.();
     setScreen('game');
@@ -4683,7 +4885,7 @@ export function App({
       if (n.kind === 'silent') return retryRef.current?.start();
       if (n.kind === 'cancelled') {
         setTurnStatus(null);
-        setPolitical(true);
+        setMapMode('political');
         setScreen('choose');
         setNetProblem(t('mp.n.cancelled'));
         return;
@@ -4895,7 +5097,7 @@ export function App({
         setLobby(session.lobbyFor(session.mySeat));
         setHotseatChoice(false);
         setChoice(null);
-        setPolitical(true);
+        setMapMode('political');
         setScreen('choose');
       } catch (e) {
         setNetProblem(netReason((e as Error).message));
@@ -4937,7 +5139,7 @@ export function App({
         setNetCode(code);
         setHotseatChoice(false);
         setChoice(null);
-        setPolitical(true);
+        setMapMode('political');
         setScreen('choose');
         // The join link is used once: a reload does not join again.
         const u = new URL(window.location.href);
@@ -5117,7 +5319,7 @@ export function App({
           onNew={() => {
             setHotseatChoice(false);
             setChoice(null);
-            setPolitical(true);
+            setMapMode('political');
             setScreen('choose');
           }}
           onMultiplayer={() => {
@@ -5155,7 +5357,7 @@ export function App({
           onLocal={() => {
             setHotseatChoice(true);
             setChoice(null);
-            setPolitical(true);
+            setMapMode('political');
             setScreen('choose');
           }}
           onBack={() => setScreen('title')}
@@ -5229,7 +5431,7 @@ export function App({
           defaultSeed={randomSeed()}
           onStart={(c) => void beginChronicle(c)}
           onBack={() => {
-            setPolitical(false);
+            setMapMode('land');
             if (netRef.current) {
               void leaveOnline();
               setScreen('mp');
@@ -5274,10 +5476,17 @@ export function App({
           game={game}
           goal={game?.goal ?? null}
           faction={factionSummary}
-          political={political}
-          onTogglePolitical={() => {
-            setFaithView(false);
-            setPolitical((p) => !p);
+          map={{
+            mode: mapMode,
+            onMode: setMapMode,
+            keys: {
+              political: helpKeys['political'],
+              relations: helpKeys['relationsMap'],
+              faith: helpKeys['faithMap'],
+              culture: helpKeys['cultureMap'],
+              trade: helpKeys['trade'],
+            },
+            ...(is3d && me ? { trade: showTrade, onTrade: () => setShowTrade((v) => !v) } : {}),
           }}
           busy={busy}
           onEndTurn={() => void endTurn()}
@@ -5296,8 +5505,6 @@ export function App({
           onEncyclopedia={() => setDialog('encyclopedia')}
           onSettings={() => setDialog('settings')}
           idleCount={game ? game.idle.length + game.idleArmies.length + game.idleAgents.length : 0}
-          trade={is3d ? showTrade : undefined}
-          onTrade={is3d ? () => setShowTrade((v) => !v) : undefined}
           onIdle={() => setShowIdle((v) => !v)}
         />
       )}
@@ -5413,7 +5620,7 @@ export function App({
                   setEndSeen(true);
                   setHotseatChoice(false);
                   setChoice(id);
-                  setPolitical(true);
+                  setMapMode('political');
                   setScreen('choose');
                 }
           }
@@ -5563,8 +5770,46 @@ export function App({
       )}
       {debug && game && <DebugOverlay game={game} stats={stats} hash={debugHash} />}
       {dialog === 'tech' && techs && <TechWindow v={techs} onClose={() => setDialog(null)} />}
-      {faithView && inGame && !cine && (
-        <FaithLegend rows={faithRows} onClose={() => setFaithView(false)} />
+      {(mapMode === 'faith' || mapMode === 'relations' || mapMode === 'culture') &&
+        inGame &&
+        !cine && (
+          <MapKey
+            id={mapMode}
+            title={
+              mapMode === 'faith'
+                ? t('religion.map')
+                : mapMode === 'relations' && shownTies
+                  ? t('map.relations.of', { realm: realmName(shownTies.from) })
+                  : t(`map.${mapMode}`)
+            }
+            note={
+              mapMode !== 'relations'
+                ? undefined
+                : !shownTies
+                  ? me
+                    ? undefined
+                    : t('map.relations.none')
+                  : `${
+                      shownTies.from === me
+                        ? t('map.relations.note')
+                        : t(me ? 'map.relations.other' : 'map.relations.otherAll')
+                    } ${t('map.relations.towns')}`
+            }
+            rows={mapKey}
+            back={
+              mapMode === 'relations' && tiesOf && me
+                ? {
+                    label: t('map.relations.back'),
+                    onBack: () => setTiesOf(null),
+                  }
+                : undefined
+            }
+            offLabel={mapMode === 'faith' ? t('religion.map.off') : t('map.off')}
+            onClose={() => setMapMode('land')}
+          />
+        )}
+      {inGame && !cine && mapMode !== 'land' && (
+        <PointerNote at={lit} say={noteAt} over={hostRef} />
       )}
       {dialog === 'religion' && religion && (
         <ReligionWindow
@@ -5591,7 +5836,7 @@ export function App({
           }}
           onFaithMap={() => {
             setDialog(null);
-            setFaithView(true);
+            setMapMode('faith');
           }}
           onClose={() => setDialog(null)}
         />
@@ -5854,7 +6099,7 @@ export function App({
             setDialog(null);
             setTutorial(null);
             setScreen('game');
-            setPolitical(false);
+            setMapMode('land');
             const begin = () =>
               startGame(seed, pacing, factionId, difficulty, campaign, others, historicalMaps);
             // (Where this window lies over a game, that game has been seen already.)
