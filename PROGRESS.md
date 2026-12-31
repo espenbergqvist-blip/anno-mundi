@@ -6,6 +6,13 @@
   - *Knowledge:* no realm or land is named that the player has not heard of, for each player at one computer.
   - *Settings:* "Names on the map", on at first. Pictures: `docs/mockups/mapnames/`, made with `tools/name-shots.ts`.
 
+**The map's views** (owner request, 31 December 2026; same branch, not yet live). Display only.
+  - *One button:* **Map** in the top bar opens a list: Land, Realms (P), Relations (1), Faiths (Q), Cultures (2) and, on the 3D map, Trade routes (R). It replaces two buttons.
+  - *Relations:* allies, wars, vassals and overlords, treaties, and without a treaty friendly, neutral or hostile. A click on another realm's land shows its wars and treaties, if the player is in contact with it.
+  - *Cultures:* the culture of each town, which never changes in a game.
+  - *The realm under the pointer lights up* on both maps, except while an order is being aimed. In the coloured views a note beside the pointer names it.
+  - Colours have patterns in colour-blind mode, in the legends too. Notes: `docs/ARCHITECTURE.md` §54; pictures: `docs/mockups/mapnames/view_*.jpg`, made with `tools/view-shots.ts`.
+
 **Three faults of the rules** (owner, 30 December 2026: "yes fix those 3 things"; playtest `docs/PLAYTEST_THREE_FIXES_DEC30.md`, notes `docs/ARCHITECTURE.md` §53). They change how a game goes on where such a case comes up. That happens to computer realms too: in both long campaigns the first difference comes within four turns (at turn 150 an army that had been pushed off its way used to take two squares in one step, and now stops). The 100-turn test game is the same but for the version number. **Save format 31**; older saves load.
   - *Vanishing army:* a beaten army forgets the march it was on. It could be joined with itself and deleted.
   - *Stuck siege engines:* slow troops with a full turn's movement may take a hard last step into an army or a garrison; it uses up their turn.

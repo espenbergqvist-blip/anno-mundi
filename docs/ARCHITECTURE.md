@@ -1148,3 +1148,11 @@ Owner request: no button to form an army first; highlighted troops go where the 
 - `combat.ts`: all four places that put a beaten army on its place of retreat drop its `plan`.
 - `marchOut`: troops without enough movement for the first step become an army in the town with a standing order, when its square is free.
 - Hover: both maps ask again what is under a resting pointer when the camera, armies or agents move.
+
+## 54. The map's views and the realm under the pointer (31 December 2026)
+
+- **One state**, `mapMode` in `App.tsx` (`land`, `political`, `relations`, `faith`, `culture`), and one effect that colours the regions. `packages/ui/src/MapViews.tsx` holds the button with its list, the legend (`MapKey`) and the note beside the pointer (`MapNote`, which follows the pointer without the page being drawn again).
+- **Relations** come from `realmTies` in `workerDiplomacy.ts`: the stances of the rules, and for a pair without a treaty the attitude towards the player (friendly from +30, hostile from -30, the bounds of the Diplomacy window). Of another realm only wars and treaties are told, and only if the player is in contact with it. An answer for another player at the same computer is never shown.
+- **The lit realm.** `setRealms` writes each region's realm as a number into the palette's second row (green and blue; red is the pattern). `setLitRealm` then sets one uniform, `uPoliticalLit`. The 2D map paints a pale layer with a second `TintPieces`. Regions the player knows nothing of have no realm there.
+- **Colours over the fog:** in the coloured views unseen land keeps more of its colour, so that it can be told from the legend; `uPoliticalCover` is higher in the views that have one.
+- **Keys:** a stored key map from before gives a new view a free digit if the player has used 1 or 2 for something else (`parseKeyMap`).

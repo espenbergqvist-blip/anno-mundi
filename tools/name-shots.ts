@@ -86,7 +86,7 @@ try {
   for (const [name, lon, lat, ppt, tinted = false, yaw] of SHOTS) {
     if (ONLY && !ONLY.some((o) => name.startsWith(o))) continue;
     if (tinted !== political) {
-      await page.getByTestId('political').click();
+      await page.keyboard.press('p');
       political = tinted;
     }
     await page.evaluate(

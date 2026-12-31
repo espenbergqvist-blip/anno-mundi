@@ -527,7 +527,7 @@ try {
   await page.waitForSelector('[data-testid="start-game"]', { state: 'detached' });
   await page.waitForTimeout(2500);
   // --political: with the realms' colours.
-  if (process.argv.includes('--political')) await page.getByTestId('political').click();
+  if (process.argv.includes('--political')) await page.keyboard.press('p');
   // --bare: the map alone, without the interface; --graphics low|medium|high: that level.
   if (process.argv.includes('--bare'))
     await page.addStyleTag({
