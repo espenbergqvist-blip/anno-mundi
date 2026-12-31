@@ -1,0 +1,5721 @@
+{
+ "region": "europe",
+ "method": "Years compared with the English Wikipedia article text fetched on 2026-12-31 (grep of sentences holding the year). yearChecked=false / U=true means the page did not state that exact year (century, start of works, or model knowledge - needs verification). side and features are model knowledge - needs verification. from=null: already standing (ancient). drawn flag refers to the town having any entry in landmarks.ts, not this exact building.",
+ "entries": [
+  {
+   "settlement": "constantinople",
+   "name": "Hagia Sophia",
+   "from": 537,
+   "until": 1452,
+   "faith": "eastern_orthodox",
+   "side": "east",
+   "features": [
+    "great shallow dome",
+    "half-domes and buttresses",
+    "rose-brick walls, lead roof"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Hagia_Sophia",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "wonder": "hagia_sophia"
+  },
+  {
+   "settlement": "constantinople",
+   "name": "Hagia Sophia (mosque)",
+   "from": 1453,
+   "until": null,
+   "faith": "sunni_islam",
+   "side": "east",
+   "features": [
+    "great dome",
+    "one new minaret",
+    "buttresses"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Hagia_Sophia",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "wonder": "hagia_sophia"
+  },
+  {
+   "settlement": "constantinople",
+   "name": "Church of the Holy Apostles",
+   "from": 550,
+   "until": 1461,
+   "faith": "eastern_orthodox",
+   "side": "west",
+   "features": [
+    "cross plan",
+    "five domes",
+    "brick"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Church_of_the_Holy_Apostles",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "note": "pulled down for the Fatih Mosque"
+  },
+  {
+   "settlement": "constantinople",
+   "name": "Fatih Mosque (first building)",
+   "from": 1470,
+   "until": null,
+   "faith": "sunni_islam",
+   "side": "west",
+   "features": [
+    "large dome",
+    "two minarets",
+    "arcaded court"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Fatih_Mosque%2C_Istanbul",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true
+  },
+  {
+   "settlement": "rome",
+   "name": "Old St Peter's Basilica",
+   "from": 360,
+   "until": 1505,
+   "faith": "latin_christianity",
+   "side": "west, across the Tiber",
+   "features": [
+    "long five-aisled basilica with timber tile roof",
+    "atrium in front",
+    "bell tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Old_St._Peter%27s_Basilica",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "note": "owner's wish; NOT the later dome. Demolished from 1506"
+  },
+  {
+   "settlement": "rome",
+   "name": "St John Lateran",
+   "from": 324,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "south-east",
+   "features": [
+    "five-aisled basilica",
+    "low bell towers",
+    "baptistery octagon"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Archbasilica_of_Saint_John_Lateran",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true
+  },
+  {
+   "settlement": "rome",
+   "name": "Pantheon (Santa Maria ad Martyres)",
+   "from": 609,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "low wide dome",
+    "columned porch"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Pantheon%2C_Rome",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true
+  },
+  {
+   "settlement": "venice",
+   "name": "St Mark's (second church)",
+   "from": 836,
+   "until": 1093,
+   "faith": "latin_christianity",
+   "side": "south centre",
+   "features": [
+    "brick cross church",
+    "low dome"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St_Mark%27s_Basilica",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "wonder": "st_marks"
+  },
+  {
+   "settlement": "venice",
+   "name": "St Mark's Basilica",
+   "from": 1094,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "south centre",
+   "features": [
+    "five domes",
+    "arched front",
+    "tall square campanile"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St_Mark%27s_Basilica",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "wonder": "st_marks"
+  },
+  {
+   "settlement": "palermo",
+   "name": "Great Mosque of Palermo (former cathedral)",
+   "from": 831,
+   "until": 1071,
+   "faith": "sunni_islam",
+   "side": "centre",
+   "features": [
+    "hall mosque",
+    "square minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Palermo_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true,
+   "note": "page says turned into a mosque in the 9th century"
+  },
+  {
+   "settlement": "palermo",
+   "name": "Cathedral in the old mosque",
+   "from": 1072,
+   "until": 1184,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "hall church",
+    "square tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Palermo_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true
+  },
+  {
+   "settlement": "palermo",
+   "name": "Palermo Cathedral",
+   "from": 1185,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "long golden-stone nave",
+    "corner towers",
+    "crenellations"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Palermo_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true
+  },
+  {
+   "settlement": "cordoba",
+   "name": "Great Mosque of Cordoba",
+   "from": 786,
+   "until": 1235,
+   "faith": "sunni_islam",
+   "side": "south, by the river",
+   "features": [
+    "many parallel ridged roofs",
+    "orange-tree court",
+    "square minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Mosque%E2%80%93Cathedral_of_C%C3%B3rdoba",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "wonder": "great_mosque_cordoba"
+  },
+  {
+   "settlement": "cordoba",
+   "name": "Mosque-Cathedral of Cordoba",
+   "from": 1236,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "south, by the river",
+   "features": [
+    "ridged roofs",
+    "minaret used as bell tower",
+    "court"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Mosque%E2%80%93Cathedral_of_C%C3%B3rdoba",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "wonder": "great_mosque_cordoba"
+  },
+  {
+   "settlement": "leon",
+   "name": "Leon Cathedral (Romanesque)",
+   "from": 1073,
+   "until": 1254,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "round-arched stone church",
+    "tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Le%C3%B3n_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true
+  },
+  {
+   "settlement": "leon",
+   "name": "Leon Cathedral",
+   "from": 1302,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "two unequal west towers",
+    "flying buttresses",
+    "tall windows"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Le%C3%B3n_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "note": "under construction 1255-1301"
+  },
+  {
+   "settlement": "paris",
+   "name": "Cathedral of Saint-Etienne",
+   "from": 540,
+   "until": 1181,
+   "faith": "latin_christianity",
+   "side": "island centre",
+   "features": [
+    "broad timber-roofed basilica"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cathedral_of_Saint_%C3%89tienne%2C_Paris",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true,
+   "note": "founding century uncertain (4th-6th); taken down from about 1163"
+  },
+  {
+   "settlement": "paris",
+   "name": "Notre-Dame de Paris",
+   "from": 1182,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "island centre",
+   "features": [
+    "two square flat-topped west towers",
+    "flying buttresses",
+    "rose window"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Notre-Dame_de_Paris",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "wonder": "notre_dame",
+   "note": "choir consecrated 1182 (first part in use)"
+  },
+  {
+   "settlement": "paris",
+   "name": "Sainte-Chapelle",
+   "from": 1248,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "island west",
+   "features": [
+    "very tall narrow chapel",
+    "thin spire",
+    "steep roof"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Sainte-Chapelle",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true
+  },
+  {
+   "settlement": "paris",
+   "name": "Basilica of Saint-Denis",
+   "from": 1144,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north, outside",
+   "features": [
+    "west towers",
+    "gothic choir"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Basilica_of_Saint-Denis",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true
+  },
+  {
+   "settlement": "aachen",
+   "name": "Palatine Chapel",
+   "from": 805,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "octagon",
+    "pointed cupola",
+    "west tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Palatine_Chapel%2C_Aachen",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "wonder": "palatine_chapel",
+   "note": "gothic choir added 1355-1414"
+  },
+  {
+   "settlement": "winchester",
+   "name": "Old Minster",
+   "from": 648,
+   "until": 1092,
+   "faith": "latin_christianity",
+   "side": "south centre",
+   "features": [
+    "stone minster",
+    "tall west tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Old_Minster%2C_Winchester",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "founding date from late sources"
+  },
+  {
+   "settlement": "winchester",
+   "name": "Winchester Cathedral",
+   "from": 1093,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "south centre",
+   "features": [
+    "very long low nave",
+    "squat central tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Winchester_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "dublin",
+   "name": "Christ Church Cathedral",
+   "from": 1030,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "cross church",
+    "central tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Christ_Church_Cathedral%2C_Dublin",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "timber first; stone from late 12th century"
+  },
+  {
+   "settlement": "hedeby",
+   "name": "Timber church of Ansgar",
+   "from": 850,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "small timber church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Hedeby",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "church not confirmed by the page"
+  },
+  {
+   "settlement": "gniezno",
+   "name": "Gniezno Cathedral",
+   "from": 977,
+   "until": 1341,
+   "faith": "latin_christianity",
+   "side": "hill, east",
+   "features": [
+    "stone church",
+    "two towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Gniezno_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "Romanesque rebuilding consecrated 1064; gothic from 1342 onwards"
+  },
+  {
+   "settlement": "kyiv",
+   "name": "Church of the Tithes",
+   "from": 996,
+   "until": 1240,
+   "faith": "eastern_orthodox",
+   "side": "centre, upper town",
+   "features": [
+    "brick",
+    "several domes"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Church_of_the_Tithes",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "note": "destroyed 1240"
+  },
+  {
+   "settlement": "kyiv",
+   "name": "Saint Sophia Cathedral",
+   "from": 1037,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "centre",
+   "features": [
+    "thirteen domes",
+    "galleries",
+    "pale walls"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Saint_Sophia_Cathedral%2C_Kyiv",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "wonder": "saint_sophia_kyiv",
+   "note": "1037 may be the founding year"
+  },
+  {
+   "settlement": "kyiv",
+   "name": "Dormition Cathedral of the Cave Monastery",
+   "from": 1078,
+   "until": 1240,
+   "faith": "eastern_orthodox",
+   "side": "south, outside",
+   "features": [
+    "monastery wall",
+    "one large dome"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Dormition_Cathedral%2C_Kyiv_Pechersk_Lavra",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "note": "damaged 1230 and 1240"
+  },
+  {
+   "settlement": "novgorod",
+   "name": "Saint Sophia (oak)",
+   "from": 989,
+   "until": 1049,
+   "faith": "eastern_orthodox",
+   "side": "citadel, west bank",
+   "features": [
+    "wooden church with many tops"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Sophia%2C_Novgorod",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true
+  },
+  {
+   "settlement": "novgorod",
+   "name": "Saint Sophia Cathedral",
+   "from": 1050,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "citadel, west bank",
+   "features": [
+    "white walls",
+    "five domes",
+    "stair tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Sophia%2C_Novgorod",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true
+  },
+  {
+   "settlement": "novgorod",
+   "name": "Yuriev Monastery (St George)",
+   "from": 1130,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "south, outside",
+   "features": [
+    "tall white church",
+    "three domes"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Yuriev_Monastery",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true,
+   "note": "begun 1119"
+  },
+  {
+   "settlement": "ohrid",
+   "name": "Saint Sophia",
+   "from": 1056,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "south, near the lake",
+   "features": [
+    "brick basilica",
+    "arcaded front",
+    "two small tower domes"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Church_of_Saint_Sophia%2C_Ohrid",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true,
+   "note": "main part 11th century"
+  },
+  {
+   "settlement": "ohrid",
+   "name": "Saint Panteleimon Monastery",
+   "from": 893,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "south-west hill",
+   "features": [
+    "small domed brick church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Church_of_Saints_Clement_and_Panteleimon",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true
+  },
+  {
+   "settlement": "thessaloniki",
+   "name": "Hagios Demetrios",
+   "from": 634,
+   "until": 1492,
+   "faith": "eastern_orthodox",
+   "side": "centre",
+   "features": [
+    "five-aisled brick basilica",
+    "long tile roof"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Hagios_Demetrios",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "note": "became a mosque 1493 [U]"
+  },
+  {
+   "settlement": "thessaloniki",
+   "name": "Rotunda of St George",
+   "from": 400,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "east",
+   "features": [
+    "massive round brick drum",
+    "low tile roof"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Arch_of_Galerius_and_Rotunda",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true,
+   "note": "converted late 4th century"
+  },
+  {
+   "settlement": "athens",
+   "name": "Parthenon (church of the Virgin)",
+   "from": 600,
+   "until": 1205,
+   "faith": "eastern_orthodox",
+   "side": "acropolis",
+   "features": [
+    "colonnaded temple on a rock",
+    "tile roof"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Parthenon",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true,
+   "wonder": "parthenon",
+   "note": "converted late 6th century"
+  },
+  {
+   "settlement": "athens",
+   "name": "Parthenon (Latin cathedral)",
+   "from": 1206,
+   "until": 1457,
+   "faith": "latin_christianity",
+   "side": "acropolis",
+   "features": [
+    "colonnade",
+    "bell tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Parthenon",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true,
+   "wonder": "parthenon"
+  },
+  {
+   "settlement": "athens",
+   "name": "Parthenon (mosque)",
+   "from": 1458,
+   "until": null,
+   "faith": "sunni_islam",
+   "side": "acropolis",
+   "features": [
+    "colonnade",
+    "minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Parthenon",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true,
+   "wonder": "parthenon",
+   "note": "town surrendered 1458; conversion shortly after"
+  },
+  {
+   "settlement": "bari",
+   "name": "Basilica of Saint Nicholas",
+   "from": 1089,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north, by the sea",
+   "features": [
+    "white stone",
+    "two flat towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Basilica_of_Saint_Nicholas%2C_Bari",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "note": "crypt consecrated 1089, whole church 1197"
+  },
+  {
+   "settlement": "bari",
+   "name": "Bari Cathedral",
+   "from": 1064,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "white stone",
+    "bell tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Bari_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true,
+   "note": "built from about 1025-1035; rebuilt, consecrated 1292"
+  },
+  {
+   "settlement": "skopje",
+   "name": "St Panteleimon, Nerezi",
+   "from": 1164,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "south-west hills",
+   "features": [
+    "five small domes",
+    "brick and stone"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Church_of_St._Panteleimon%2C_Gorno_Nerezi",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "skopje",
+   "name": "Mustafa Pasha Mosque",
+   "from": 1492,
+   "until": null,
+   "faith": "sunni_islam",
+   "side": "north, by the fortress",
+   "features": [
+    "one dome",
+    "one tall minaret",
+    "porch"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Mustafa_Pasha_Mosque",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "sredets",
+   "name": "Saint Sofia Church",
+   "from": 550,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "east",
+   "features": [
+    "red brick cross basilica"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Saint_Sophia_Church%2C_Sofia",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "sredets",
+   "name": "Rotunda of St George",
+   "from": 400,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "centre",
+   "features": [
+    "red brick rotunda"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Church_of_Saint_George%2C_Sofia",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "sredets",
+   "name": "Boyana Church",
+   "from": 1000,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "south-west hills",
+   "features": [
+    "small domed brick church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Boyana_Church",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "late 10th or early 11th century"
+  },
+  {
+   "settlement": "zara",
+   "name": "Church of St Donatus",
+   "from": 850,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "tall round drum"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Church_of_St._Donatus",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "completed in the 9th century"
+  },
+  {
+   "settlement": "zara",
+   "name": "Zadar Cathedral",
+   "from": 1285,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "striped Romanesque front",
+    "rose windows"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Zadar_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "toledo",
+   "name": "Mosque of Bab al-Mardum (Cristo de la Luz)",
+   "from": 999,
+   "until": null,
+   "faith": "sunni_islam",
+   "side": "north",
+   "features": [
+    "tiny brick mosque",
+    "arches",
+    "small roof lantern"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Church_of_Cristo_de_la_Luz",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "note": "became a church in the 1180s [U]"
+  },
+  {
+   "settlement": "toledo",
+   "name": "Santa Maria la Blanca (synagogue)",
+   "from": 1205,
+   "until": 1410,
+   "faith": "judaism",
+   "side": "west, Jewish quarter",
+   "features": [
+    "plain brick hall",
+    "white arcades"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Synagogue_of_Santa_Mar%C3%ADa_la_Blanca",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true,
+   "note": "page: about 1205, some say 1180"
+  },
+  {
+   "settlement": "toledo",
+   "name": "Toledo Cathedral",
+   "from": 1300,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "south centre",
+   "features": [
+    "gothic",
+    "one tall spired tower",
+    "tile roof"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Toledo_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true,
+   "note": "begun 1226, vaults finished 1493"
+  },
+  {
+   "settlement": "seville",
+   "name": "Great Mosque (Almohad)",
+   "from": 1182,
+   "until": 1247,
+   "faith": "sunni_islam",
+   "side": "south centre",
+   "features": [
+    "wide ridged hall",
+    "court",
+    "tall square minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Seville_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "minaret completed 1198"
+  },
+  {
+   "settlement": "seville",
+   "name": "Cathedral in the old mosque, with the Giralda",
+   "from": 1248,
+   "until": 1466,
+   "faith": "latin_christianity",
+   "side": "south centre",
+   "features": [
+    "square minaret tower",
+    "ridged hall"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Seville_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "wonder": "giralda"
+  },
+  {
+   "settlement": "seville",
+   "name": "Seville Cathedral (gothic)",
+   "from": 1467,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "south centre",
+   "features": [
+    "vast gothic nave",
+    "Giralda",
+    "buttresses"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Seville_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "wonder": "giralda",
+   "note": "eastern half complete 1467; all 1506"
+  },
+  {
+   "settlement": "valencia",
+   "name": "Cathedral in the old mosque",
+   "from": 1238,
+   "until": 1261,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "hall church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Valencia_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "valencia",
+   "name": "Valencia Cathedral",
+   "from": 1262,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "octagonal bell tower",
+    "crossing lantern"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Valencia_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "begun 1262; first part in use later [U]"
+  },
+  {
+   "settlement": "zaragoza",
+   "name": "La Seo Cathedral",
+   "from": 1121,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "south centre",
+   "features": [
+    "brick Mudejar walls with tiles",
+    "tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cathedral_of_the_Savior_of_Zaragoza",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "former great mosque"
+  },
+  {
+   "settlement": "cologne",
+   "name": "Old Cologne Cathedral",
+   "from": 873,
+   "until": 1248,
+   "faith": "latin_christianity",
+   "side": "north centre",
+   "features": [
+    "long church",
+    "west towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cologne_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true,
+   "note": "burned 1248"
+  },
+  {
+   "settlement": "cologne",
+   "name": "Cologne Cathedral (gothic choir)",
+   "from": 1322,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north centre",
+   "features": [
+    "huge choir with buttresses",
+    "old nave",
+    "stump tower with crane"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cologne_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "wonder": "cologne_cathedral"
+  },
+  {
+   "settlement": "cologne",
+   "name": "Great St Martin",
+   "from": 1172,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "east, by the river",
+   "features": [
+    "tall square tower with four turrets"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Great_St._Martin_Church%2C_Cologne",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true
+  },
+  {
+   "settlement": "mainz",
+   "name": "Mainz Cathedral",
+   "from": 1036,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "red sandstone",
+    "several towers",
+    "two apses"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Mainz_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true
+  },
+  {
+   "settlement": "magdeburg",
+   "name": "Old Magdeburg Cathedral",
+   "from": 955,
+   "until": 1207,
+   "faith": "latin_christianity",
+   "side": "south, by the river",
+   "features": [
+    "Ottonian basilica"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Magdeburg_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "burned 1207"
+  },
+  {
+   "settlement": "magdeburg",
+   "name": "Magdeburg Cathedral",
+   "from": 1363,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "south, by the river",
+   "features": [
+    "gothic",
+    "two west towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Magdeburg_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "regensburg",
+   "name": "Regensburg Cathedral",
+   "from": 1320,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre, by the river",
+   "features": [
+    "tall gothic choirs",
+    "unfinished west front (no spires)"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Regensburg_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "note": "old cathedral burned 1273"
+  },
+  {
+   "settlement": "pavia",
+   "name": "San Michele Maggiore",
+   "from": 1155,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "broad sandstone gable front"
+   ],
+   "source": "https://en.wikipedia.org/wiki/San_Michele_Maggiore%2C_Pavia",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "pavia",
+   "name": "Certosa di Pavia",
+   "from": 1497,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north, outside",
+   "features": [
+    "charterhouse",
+    "octagon tower",
+    "red brick"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Certosa_di_Pavia",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "polotsk",
+   "name": "Saint Sophia Cathedral",
+   "from": 1066,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "citadel by the river",
+   "features": [
+    "white and red walls",
+    "several domes"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Saint_Sophia_Cathedral%2C_Polotsk",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true
+  },
+  {
+   "settlement": "smolensk",
+   "name": "Dormition Cathedral",
+   "from": 1150,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "hill",
+   "features": [
+    "white domed cathedral"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Dormition_Cathedral_in_Smolensk",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "smolensk",
+   "name": "Church of the Archangel Michael (Svirskaya)",
+   "from": 1194,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "west",
+   "features": [
+    "tall tower-like brick church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Smolensk",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "orleans",
+   "name": "Orleans Cathedral",
+   "from": 1000,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "east centre",
+   "features": [
+    "long church",
+    "west towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Orl%C3%A9ans_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "rebuilt gothic from 1278 after collapses"
+  },
+  {
+   "settlement": "laon",
+   "name": "Laon Cathedral",
+   "from": 1230,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hilltop",
+   "features": [
+    "several openwork towers",
+    "stone oxen"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Laon_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "london",
+   "name": "Westminster Abbey",
+   "from": 1065,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "west, upriver, outside",
+   "features": [
+    "cross church",
+    "central tower",
+    "flying buttresses after 1269"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Westminster_Abbey",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "note": "rebuilt 1245-1269"
+  },
+  {
+   "settlement": "london",
+   "name": "Old St Paul's Cathedral",
+   "from": 1240,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "west centre",
+   "features": [
+    "very tall needle spire",
+    "long nave",
+    "lead roof"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Old_St_Paul%27s_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "note": "Saxon St Paul's before 1087"
+  },
+  {
+   "settlement": "york",
+   "name": "York Minster (Norman)",
+   "from": 1100,
+   "until": 1471,
+   "faith": "latin_christianity",
+   "side": "north centre",
+   "features": [
+    "long Romanesque minster"
+   ],
+   "source": "https://en.wikipedia.org/wiki/York_Minster",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true
+  },
+  {
+   "settlement": "york",
+   "name": "York Minster",
+   "from": 1472,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north centre",
+   "features": [
+    "three flat-topped towers",
+    "long gothic body"
+   ],
+   "source": "https://en.wikipedia.org/wiki/York_Minster",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "note": "gothic transepts visible from about 1250"
+  },
+  {
+   "settlement": "lund",
+   "name": "Lund Cathedral",
+   "from": 1145,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "grey stone",
+    "two square west towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Lund_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "santiago",
+   "name": "Santiago de Compostela Cathedral",
+   "from": 1122,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "several Romanesque towers",
+    "pilgrim church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Santiago_de_Compostela_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "wonder": "santiago_cathedral",
+   "note": "consecrated 1211"
+  },
+  {
+   "settlement": "nidaros",
+   "name": "Nidaros Cathedral (Romanesque)",
+   "from": 1090,
+   "until": 1299,
+   "faith": "latin_christianity",
+   "side": "south",
+   "features": [
+    "stone cross church",
+    "central tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Nidaros_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true,
+   "wonder": "nidaros_cathedral",
+   "note": "begun 1070"
+  },
+  {
+   "settlement": "nidaros",
+   "name": "Nidaros Cathedral",
+   "from": 1300,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "south",
+   "features": [
+    "gothic",
+    "tall central spire",
+    "green-grey stone"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Nidaros_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "wonder": "nidaros_cathedral"
+  },
+  {
+   "settlement": "sigtuna",
+   "name": "St Peter's Church (ruin today)",
+   "from": 1150,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "squat stone church",
+    "central tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Sigtuna",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true
+  },
+  {
+   "settlement": "skara",
+   "name": "Skara Cathedral",
+   "from": 1150,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "stone church",
+    "tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Skara_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "esztergom",
+   "name": "St Adalbert's Cathedral",
+   "from": 1010,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "castle hill",
+   "features": [
+    "Romanesque",
+    "two towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Esztergom_Basilica",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "krakow",
+   "name": "Wawel Cathedral",
+   "from": 1364,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "castle hill, south",
+   "features": [
+    "gothic brick",
+    "several towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Wawel_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "earlier cathedral on the hill"
+  },
+  {
+   "settlement": "prague",
+   "name": "St Vitus rotunda and basilica",
+   "from": 930,
+   "until": 1384,
+   "faith": "latin_christianity",
+   "side": "castle hill, west",
+   "features": [
+    "rotunda, later Romanesque basilica with two towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St._Vitus_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "prague",
+   "name": "St Vitus Cathedral",
+   "from": 1385,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "castle hill, west",
+   "features": [
+    "gothic choir",
+    "tall south tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St._Vitus_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "choir consecrated 1385 (not confirmed on page)"
+  },
+  {
+   "settlement": "prague",
+   "name": "Old New Synagogue",
+   "from": 1270,
+   "until": null,
+   "faith": "judaism",
+   "side": "north, old town",
+   "features": [
+    "steep brick gable roof"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Old_New_Synagogue",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "rouen",
+   "name": "Rouen Cathedral",
+   "from": 1063,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "two front towers",
+    "lantern tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Rouen_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "pamplona",
+   "name": "Pamplona Cathedral",
+   "from": 1127,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "east",
+   "features": [
+    "church with cloister"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Pamplona_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "barcelona",
+   "name": "Romanesque cathedral",
+   "from": 1058,
+   "until": 1383,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "Romanesque basilica"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Barcelona_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "barcelona",
+   "name": "Barcelona Cathedral",
+   "from": 1384,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "flat gothic roof",
+    "octagonal towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Barcelona_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "begun 1298; cloister completed 1448"
+  },
+  {
+   "settlement": "barcelona",
+   "name": "Santa Maria del Mar",
+   "from": 1383,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "east, near the sea",
+   "features": [
+    "broad plain gothic",
+    "two octagon towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Santa_Maria_del_Mar%2C_Barcelona",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "naples",
+   "name": "Naples Cathedral",
+   "from": 1314,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north-east",
+   "features": [
+    "gothic cathedral"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Naples_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "completed early 14th century"
+  },
+  {
+   "settlement": "scone",
+   "name": "Scone Abbey",
+   "from": 1120,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "abbey church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Scone_Abbey",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "charter year"
+  },
+  {
+   "settlement": "cashel",
+   "name": "Cormac's Chapel and round tower on the Rock",
+   "from": 1134,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "rock, north",
+   "features": [
+    "round tower",
+    "steep stone roof",
+    "crag"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Rock_of_Cashel",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "limerick",
+   "name": "St Mary's Cathedral",
+   "from": 1194,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "island",
+   "features": [
+    "square battlemented tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St_Mary%27s_Cathedral%2C_Limerick",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "founded 1168"
+  },
+  {
+   "settlement": "girona",
+   "name": "Girona Cathedral",
+   "from": 1038,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill, east",
+   "features": [
+    "Romanesque bell tower",
+    "high stair"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Girona_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "knin",
+   "name": "Church at Biskupija",
+   "from": 900,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "outside",
+   "features": [
+    "early stone church",
+    "bell tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Biskupija",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "salerno",
+   "name": "Salerno Cathedral",
+   "from": 1084,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "atrium",
+    "tall bell tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Salerno_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "aberffraw",
+   "name": "St Beuno's Church",
+   "from": 1150,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "small stone church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St_Beuno%27s_Church%2C_Aberffraw",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "12th century"
+  },
+  {
+   "settlement": "thingvellir",
+   "name": "Timber church",
+   "from": 1020,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "small timber church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/List_of_churches_in_Iceland",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "bolghar",
+   "name": "Cathedral mosque of Bolghar",
+   "from": 1236,
+   "until": null,
+   "faith": "sunni_islam",
+   "side": "centre",
+   "features": [
+    "white stone",
+    "corner towers",
+    "minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Bolghar",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "bilar",
+   "name": "Cathedral mosque of Bilar",
+   "from": 920,
+   "until": 1236,
+   "faith": "sunni_islam",
+   "side": "centre",
+   "features": [
+    "timber hall and stone annex"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Bil%C3%A4r",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "10th century; town destroyed 1236"
+  },
+  {
+   "settlement": "szekesfehervar",
+   "name": "Coronation Basilica",
+   "from": 1038,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "long basilica",
+    "towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Basilica_of_the_Assumption_of_the_Blessed_Virgin_Mary%2C_Sz%C3%A9kesfeh%C3%A9rv%C3%A1r",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "milan",
+   "name": "Basilica of Sant'Ambrogio",
+   "from": 386,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "west",
+   "features": [
+    "atrium",
+    "two brick towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Basilica_of_Sant%27Ambrogio",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "second tower 12th century"
+  },
+  {
+   "settlement": "milan",
+   "name": "Santa Maria Maggiore (old cathedral)",
+   "from": 836,
+   "until": 1385,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "brick basilica"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Milan_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "milan",
+   "name": "Milan Cathedral",
+   "from": 1418,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "white marble",
+    "huge apse windows",
+    "building site, no spire"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Milan_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "wonder": "milan_cathedral",
+   "note": "begun 1386; high altar consecrated 1418 not confirmed on page"
+  },
+  {
+   "settlement": "verona",
+   "name": "Basilica of San Zeno",
+   "from": 1138,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "west",
+   "features": [
+    "striped front",
+    "rose window",
+    "separate tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Basilica_of_San_Zeno%2C_Verona",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "brescia",
+   "name": "Old Cathedral (Rotonda)",
+   "from": 1100,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "round stone church with low dome"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Old_Cathedral%2C_Brescia",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "begun about 1100"
+  },
+  {
+   "settlement": "turin",
+   "name": "Turin Cathedral",
+   "from": 1498,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "white Renaissance front",
+    "brick tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Turin_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "genoa",
+   "name": "Genoa Cathedral",
+   "from": 1118,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "black-and-white striped front"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Genoa_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "parma",
+   "name": "Parma Cathedral and Baptistery",
+   "from": 1106,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "sandstone front",
+    "pink octagonal baptistery"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Parma_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "baptistery from 1196 [U]"
+  },
+  {
+   "settlement": "modena",
+   "name": "Modena Cathedral",
+   "from": 1184,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "white Romanesque",
+    "tall Ghirlandina tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Modena_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "bologna",
+   "name": "Santo Stefano churches",
+   "from": 1000,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "east",
+   "features": [
+    "cluster of brick churches and octagon"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Santo_Stefano%2C_Bologna",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "bologna",
+   "name": "San Petronio",
+   "from": 1479,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "huge brick body",
+    "half-faced front"
+   ],
+   "source": "https://en.wikipedia.org/wiki/San_Petronio%2C_Bologna",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "in use earlier than 1479 [U]"
+  },
+  {
+   "settlement": "padua",
+   "name": "Basilica of Saint Anthony",
+   "from": 1310,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "south",
+   "features": [
+    "several domes",
+    "slim bell towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Basilica_of_Saint_Anthony_of_Padua",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "aquileia",
+   "name": "Aquileia Basilica",
+   "from": 1031,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "long basilica",
+    "tall separate tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Basilica_di_Santa_Maria_Assunta%2C_Aquileia",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "ravenna",
+   "name": "Basilica of San Vitale",
+   "from": 547,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north-west",
+   "features": [
+    "brick octagon",
+    "low tile roof"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Basilica_of_San_Vitale",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true
+  },
+  {
+   "settlement": "ancona",
+   "name": "Ancona Cathedral",
+   "from": 1189,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill on the headland, north",
+   "features": [
+    "cross church",
+    "dome"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Ancona_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "florence",
+   "name": "Florence Baptistery",
+   "from": 1059,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "octagon",
+    "green and white marble"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Florence_Baptistery",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "note": "one of two traditions"
+  },
+  {
+   "settlement": "florence",
+   "name": "Florence Cathedral (no dome yet)",
+   "from": 1380,
+   "until": 1435,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "marble nave",
+    "campanile",
+    "open drum"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Florence_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "wonder": "florence_dome"
+  },
+  {
+   "settlement": "florence",
+   "name": "Florence Cathedral",
+   "from": 1436,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "great red dome",
+    "marble walls",
+    "campanile"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Florence_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "wonder": "florence_dome"
+  },
+  {
+   "settlement": "pisa",
+   "name": "Pisa Cathedral",
+   "from": 1118,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north-west",
+   "features": [
+    "white marble",
+    "oval dome"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Pisa_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true
+  },
+  {
+   "settlement": "pisa",
+   "name": "Leaning Tower",
+   "from": 1372,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north-west",
+   "features": [
+    "leaning round arcaded tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "wonder": "leaning_tower",
+   "note": "unfinished tower visible from 1178"
+  },
+  {
+   "settlement": "spoleto",
+   "name": "Spoleto Cathedral",
+   "from": 1198,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "east",
+   "features": [
+    "rose windows",
+    "tall tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Spoleto_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "second half of 12th century"
+  },
+  {
+   "settlement": "gaeta",
+   "name": "Gaeta Cathedral",
+   "from": 1106,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "shore",
+   "features": [
+    "bell tower with coloured tiles"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Gaeta_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "benevento",
+   "name": "Santa Sofia",
+   "from": 762,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "low star-plan church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Santa_Sofia%2C_Benevento",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "founded about 760"
+  },
+  {
+   "settlement": "benevento",
+   "name": "Benevento Cathedral",
+   "from": 1279,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "Romanesque front",
+    "square tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Benevento_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "tower dated 1279"
+  },
+  {
+   "settlement": "larino",
+   "name": "Larino Cathedral",
+   "from": 1319,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "gothic portal",
+    "rose window"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Larino_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "potenza",
+   "name": "Potenza Cathedral",
+   "from": 1200,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "plain stone church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Potenza_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "built 12th-13th century"
+  },
+  {
+   "settlement": "trani",
+   "name": "Trani Cathedral",
+   "from": 1143,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "shore",
+   "features": [
+    "pale stone beside the sea",
+    "tall tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Trani_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "taranto",
+   "name": "Taranto Cathedral (San Cataldo)",
+   "from": 1071,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "old island town",
+   "features": [
+    "basilica",
+    "small dome on drum"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Taranto_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "10th-11th century"
+  },
+  {
+   "settlement": "otranto",
+   "name": "Otranto Cathedral",
+   "from": 1088,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "Romanesque front",
+    "rose window"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Otranto_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "rossano",
+   "name": "Oratory of St Mark",
+   "from": 950,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "edge of town",
+   "features": [
+    "five small drum domes"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Rossano",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "10th century"
+  },
+  {
+   "settlement": "catanzaro",
+   "name": "Catanzaro Cathedral",
+   "from": 1121,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "plain church",
+    "tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Catanzaro",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "messina",
+   "name": "Santissima Annunziata dei Catalani",
+   "from": 1150,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "banded apse",
+    "small dome"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Church_of_the_Santissima_Annunziata_dei_Catalani",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "messina",
+   "name": "Messina Cathedral",
+   "from": 1197,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "long Norman basilica",
+    "tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Messina_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "syracuse",
+   "name": "Cathedral in the temple of Athena",
+   "from": 640,
+   "until": 877,
+   "faith": "eastern_orthodox",
+   "side": "island of Ortygia",
+   "features": [
+    "Doric columns in the walls"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cathedral_of_Syracuse",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "7th century"
+  },
+  {
+   "settlement": "syracuse",
+   "name": "Temple of Athena as mosque",
+   "from": 878,
+   "until": 1085,
+   "faith": "sunni_islam",
+   "side": "island of Ortygia",
+   "features": [
+    "Doric columns",
+    "flat roof"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cathedral_of_Syracuse",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "syracuse",
+   "name": "Syracuse Cathedral",
+   "from": 1086,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "island of Ortygia",
+   "features": [
+    "Doric columns",
+    "Norman roof line"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cathedral_of_Syracuse",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "agrigento",
+   "name": "Temple of Concordia (church)",
+   "from": 600,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "south, outside",
+   "features": [
+    "complete Doric temple"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Temple_of_Concordia%2C_Agrigento",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "wonder": "temple_of_concord",
+   "note": "converted 6th century"
+  },
+  {
+   "settlement": "agrigento",
+   "name": "Agrigento Cathedral",
+   "from": 1099,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill",
+   "features": [
+    "Norman church",
+    "square tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Agrigento_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "enna",
+   "name": "Enna Cathedral",
+   "from": 1310,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "stone church",
+    "three apses"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Enna",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "page: built in the 14th century"
+  },
+  {
+   "settlement": "cagliari",
+   "name": "San Saturnino",
+   "from": 1119,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "east, outside",
+   "features": [
+    "domed cross church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Basilica_of_San_Saturnino",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "cagliari",
+   "name": "Cagliari Cathedral",
+   "from": 1258,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "castle hill",
+   "features": [
+    "Pisan front",
+    "tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cagliari_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "torres",
+   "name": "Basilica of San Gavino",
+   "from": 1080,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill",
+   "features": [
+    "long stone basilica with an apse at each end"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Basilica_of_San_Gavino",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "tharros",
+   "name": "San Giovanni di Sinis",
+   "from": 600,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "shore",
+   "features": [
+    "small domed sandstone church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Tharros",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "6th century"
+  },
+  {
+   "settlement": "mariana",
+   "name": "La Canonica",
+   "from": 1119,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "outside",
+   "features": [
+    "plain Romanesque basilica"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Lucciana_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "split",
+   "name": "Cathedral of Saint Domnius",
+   "from": 650,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "octagonal Roman mausoleum",
+    "tall bell tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Domnius",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "turn of the 7th century"
+  },
+  {
+   "settlement": "ragusa",
+   "name": "Dubrovnik Romanesque cathedral",
+   "from": 1150,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "domed basilica"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Dubrovnik_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "bar",
+   "name": "St George's Cathedral",
+   "from": 1100,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "old town centre",
+   "features": [
+    "stone church",
+    "tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Stari_Bar",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "senj",
+   "name": "Cathedral of the Assumption",
+   "from": 1169,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "brick Romanesque church",
+    "bell tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Co-Cathedral_of_the_Assumption_of_Mary%2C_Senj",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "ras",
+   "name": "Church of St Peter",
+   "from": 900,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "hill, west",
+   "features": [
+    "small round church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Church_of_the_Holy_Apostles_Peter_and_Paul%2C_Ras",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "ras",
+   "name": "Djurdjevi Stupovi",
+   "from": 1170,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "hilltop",
+   "features": [
+    "two towers",
+    "dome"
+   ],
+   "source": "https://en.wikipedia.org/wiki/%C4%90ur%C4%91evi_stupovi",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "ras",
+   "name": "Sopocani Monastery",
+   "from": 1265,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "west, outside",
+   "features": [
+    "monastery church",
+    "porch tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Sopo%C4%87ani",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "vidin",
+   "name": "Church of St Panteleimon",
+   "from": 1200,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "centre",
+   "features": [
+    "small brick church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Vidin",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "not confirmed"
+  },
+  {
+   "settlement": "kastoria",
+   "name": "Panagia Koumbelidiki",
+   "from": 1000,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "citadel",
+   "features": [
+    "unusually tall drum dome"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Panagia_Koumpelidiki",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "preslav",
+   "name": "Round (Golden) Church",
+   "from": 907,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "south",
+   "features": [
+    "round church",
+    "ring of columns",
+    "gilded dome"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Round_Church%2C_Preslav",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "philippopolis",
+   "name": "Bachkovo Monastery",
+   "from": 1083,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "south, outside",
+   "features": [
+    "monastery court",
+    "small domed church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Bachkovo_Monastery",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "adrianople",
+   "name": "Old Mosque (Eski Cami)",
+   "from": 1414,
+   "until": null,
+   "faith": "sunni_islam",
+   "side": "centre",
+   "features": [
+    "nine domes",
+    "two minarets"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Old_Mosque%2C_Edirne",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "adrianople",
+   "name": "Uc Serefeli Mosque",
+   "from": 1447,
+   "until": null,
+   "faith": "sunni_islam",
+   "side": "centre",
+   "features": [
+    "large dome",
+    "four minarets, one very tall"
+   ],
+   "source": "https://en.wikipedia.org/wiki/%C3%9C%C3%A7_%C5%9Eerefeli_Mosque",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "serres",
+   "name": "Old Metropolis of St Theodore",
+   "from": 1100,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "centre",
+   "features": [
+    "brick basilica"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Serres",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "not confirmed"
+  },
+  {
+   "settlement": "berroia",
+   "name": "Old Metropolis",
+   "from": 1070,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "centre",
+   "features": [
+    "long brick basilica"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Old_Metropolis%2C_Veria",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "11th century"
+  },
+  {
+   "settlement": "larissa",
+   "name": "Church of St Achillios",
+   "from": 985,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "hill",
+   "features": [
+    "basilica"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Basilica_of_St._Achillios",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "thebes",
+   "name": "Church of St Gregory the Theologian",
+   "from": 872,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "outside",
+   "features": [
+    "cross-in-square church",
+    "dome"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Thebes%2C_Greece",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "year not confirmed on page"
+  },
+  {
+   "settlement": "corinth",
+   "name": "Columns of the temple of Apollo (ruin)",
+   "from": null,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "old town",
+   "features": [
+    "standing Doric columns"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Corinth",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "ruin, not in use; no medieval church confirmed"
+  },
+  {
+   "settlement": "patras",
+   "name": "Church of St Andrew",
+   "from": 900,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "west, by the shore",
+   "features": [
+    "church over the saint's tomb"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Andrew%2C_Patras",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "monemvasia",
+   "name": "Hagia Sophia",
+   "from": 1150,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "upper rock",
+   "features": [
+    "domed church on a cliff edge"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Hagia_Sophia%2C_Monemvasia",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "ioannina",
+   "name": "Philanthropinon Monastery",
+   "from": 1292,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "lake island",
+   "features": [
+    "small tiled monastery church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Ioannina",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "corfu",
+   "name": "Saints Jason and Sosipater",
+   "from": 1000,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "south",
+   "features": [
+    "two tiled domes"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Corfu_%28city%29",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "chandax",
+   "name": "Church of St Titus",
+   "from": 961,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "centre",
+   "features": [
+    "domed church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Saint_Titus_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "cherson",
+   "name": "Basilicas of Chersonesus",
+   "from": 600,
+   "until": 1399,
+   "faith": "eastern_orthodox",
+   "side": "shore",
+   "features": [
+    "white columned basilicas"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Chersonesus",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "town ruined late 14th century"
+  },
+  {
+   "settlement": "korchev",
+   "name": "Church of St John the Baptist",
+   "from": 757,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "centre",
+   "features": [
+    "domed cross-in-square",
+    "striped brick and stone"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Church_of_Saint_John_the_Baptist%2C_Kerch",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "veszprem",
+   "name": "St Michael's Cathedral",
+   "from": 1001,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "castle rock",
+   "features": [
+    "two towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St._Michael%27s_Cathedral%2C_Veszpr%C3%A9m",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "gyor",
+   "name": "Gyor Cathedral",
+   "from": 1100,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "castle hill",
+   "features": [
+    "Romanesque church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cathedral_Basilica_of_Gy%C5%91r",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "early 11th century; destroyed by Mongols, rebuilt"
+  },
+  {
+   "settlement": "pecs",
+   "name": "Pecs Cathedral",
+   "from": 1064,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north-west",
+   "features": [
+    "four corner towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/P%C3%A9cs_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "rebuilt after the fire of 1064"
+  },
+  {
+   "settlement": "nitra",
+   "name": "St Emmeram's Cathedral",
+   "from": 1100,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "castle hill",
+   "features": [
+    "church on a fortified hill"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Nitra_Castle",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "bratislava",
+   "name": "St Martin's Cathedral",
+   "from": 1452,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "west",
+   "features": [
+    "tall tower beside the walls"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St_Martin%27s_Cathedral%2C_Bratislava",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "csanad",
+   "name": "Cathedral of St George",
+   "from": 1030,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "stone church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cenad",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "diocese founded 1030"
+  },
+  {
+   "settlement": "gyulafehervar",
+   "name": "St Michael's Cathedral",
+   "from": 1100,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "fortress centre",
+   "features": [
+    "Romanesque basilica",
+    "tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St._Michael%27s_Cathedral%2C_Alba_Iulia",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "second cathedral from late 11th century; rebuilt 13th"
+  },
+  {
+   "settlement": "itil",
+   "name": "Great mosque of Itil",
+   "from": 900,
+   "until": 965,
+   "faith": "sunni_islam",
+   "side": "island",
+   "features": [
+    "mosque with tall minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Atil",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "town sacked 965"
+  },
+  {
+   "settlement": "chernihiv",
+   "name": "Transfiguration Cathedral",
+   "from": 1040,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "citadel",
+   "features": [
+    "five domes",
+    "stair towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Transfiguration_Cathedral%2C_Chernihiv",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true,
+   "note": "begun before 1036"
+  },
+  {
+   "settlement": "pereiaslav",
+   "name": "St Michael's Cathedral",
+   "from": 1089,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "centre",
+   "features": [
+    "domed stone church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Pereiaslav",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "volodymyr",
+   "name": "Dormition Cathedral",
+   "from": 1160,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "centre",
+   "features": [
+    "brick",
+    "one large dome"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Dormition_Cathedral%2C_Volodymyr",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "turov",
+   "name": "Turov cathedral",
+   "from": 1150,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "citadel",
+   "features": [
+    "brick church with dome"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Turov",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "not confirmed"
+  },
+  {
+   "settlement": "peremyshl",
+   "name": "Latin rotunda of St Nicholas",
+   "from": 1020,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "castle hill",
+   "features": [
+    "round chapel"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Przemy%C5%9Bl",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "11th century"
+  },
+  {
+   "settlement": "rostov",
+   "name": "Dormition Cathedral",
+   "from": 1231,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "centre by lake",
+   "features": [
+    "white stone",
+    "domes"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Rostov_Veliky",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "not confirmed"
+  },
+  {
+   "settlement": "murom",
+   "name": "Saviour Monastery",
+   "from": 1096,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "riverbank",
+   "features": [
+    "monastery church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Murom",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "ladoga",
+   "name": "Church of St George",
+   "from": 1200,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "fortress",
+   "features": [
+    "cube church",
+    "one dome"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St._George%27s_Church%2C_Staraya_Ladoga",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "built 1180-1200"
+  },
+  {
+   "settlement": "pskov",
+   "name": "Trinity Cathedral",
+   "from": 1199,
+   "until": 1366,
+   "faith": "eastern_orthodox",
+   "side": "citadel",
+   "features": [
+    "stone church",
+    "dome"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Trinity_Cathedral%2C_Pskov",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "pskov",
+   "name": "Trinity Cathedral (rebuilt)",
+   "from": 1367,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "citadel",
+   "features": [
+    "tall white church",
+    "dome"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Trinity_Cathedral%2C_Pskov",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "pskov",
+   "name": "Mirozhsky Monastery",
+   "from": 1156,
+   "until": null,
+   "faith": "eastern_orthodox",
+   "side": "west bank",
+   "features": [
+    "low cross church",
+    "one broad dome"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Mirozhsky_Monastery",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "tarbatu",
+   "name": "Tartu Cathedral",
+   "from": 1300,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill",
+   "features": [
+    "brick gothic",
+    "two towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Tartu_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "13th century; high choir about 1470"
+  },
+  {
+   "settlement": "turku",
+   "name": "Turku Cathedral",
+   "from": 1300,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "river mound",
+   "features": [
+    "brick",
+    "one west tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Turku_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "ribe",
+   "name": "Ribe Cathedral",
+   "from": 1134,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "tall square brick tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Ribe_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "aarhus",
+   "name": "Aarhus Cathedral",
+   "from": 1300,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "long red-brick church",
+    "tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Aarhus_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "jelling",
+   "name": "Jelling stones, mounds and church",
+   "from": 965,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "outside",
+   "features": [
+    "two great mounds",
+    "rune stones",
+    "timber church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Jelling_stones",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true
+  },
+  {
+   "settlement": "odense",
+   "name": "St Canute's Cathedral",
+   "from": 1300,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "red brick gothic"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St._Canute%27s_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "dedicated 1499 after about 200 years"
+  },
+  {
+   "settlement": "roskilde",
+   "name": "Roskilde Cathedral",
+   "from": 1280,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "red brick",
+    "two west towers (no spires yet)"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Roskilde_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "visby",
+   "name": "St Mary's (Visby Cathedral)",
+   "from": 1225,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre under the cliff",
+   "features": [
+    "stone church",
+    "one broad and two slim towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Visby_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "vasteras",
+   "name": "Vasteras Cathedral",
+   "from": 1271,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "brick basilica",
+    "tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/V%C3%A4ster%C3%A5s_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "giske",
+   "name": "Giske Church",
+   "from": 1150,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "small white marble church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Giske_Church",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "alrekstad",
+   "name": "St Mary's Church, Bergen",
+   "from": 1180,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "harbour",
+   "features": [
+    "two square stone towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St_Mary%27s_Church%2C_Bergen",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "tonsberg",
+   "name": "Church of St Michael",
+   "from": 1100,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "castle hill",
+   "features": [
+    "stone church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/T%C3%B8nsberg",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "hamar",
+   "name": "Hamar Cathedral",
+   "from": 1200,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "lake shore",
+   "features": [
+    "stone arches",
+    "central tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Hamar_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "bjarkoy",
+   "name": "Bjarkoy Church",
+   "from": 1250,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "small church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Bjark%C3%B8y_Church",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "13th century"
+  },
+  {
+   "settlement": "tinganes",
+   "name": "Magnus Cathedral, Kirkjubour",
+   "from": 1300,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "south, outside",
+   "features": [
+    "roofless stone walls"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Magnus_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "never finished"
+  },
+  {
+   "settlement": "canterbury",
+   "name": "Canterbury Cathedral (Norman)",
+   "from": 1077,
+   "until": 1183,
+   "faith": "latin_christianity",
+   "side": "north-east of centre",
+   "features": [
+    "Romanesque",
+    "several towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Canterbury_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true
+  },
+  {
+   "settlement": "canterbury",
+   "name": "Canterbury Cathedral",
+   "from": 1184,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north-east of centre",
+   "features": [
+    "long gothic choir",
+    "central and west towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Canterbury_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true,
+   "note": "quire rebuilt after the 1174 fire"
+  },
+  {
+   "settlement": "norwich",
+   "name": "Norwich Cathedral",
+   "from": 1145,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "east",
+   "features": [
+    "Norman crossing tower",
+    "long nave"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Norwich_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "lincoln",
+   "name": "Lincoln Cathedral (Norman)",
+   "from": 1092,
+   "until": 1310,
+   "faith": "latin_christianity",
+   "side": "hilltop, north",
+   "features": [
+    "Romanesque west front",
+    "towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Lincoln_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "wonder": "lincoln_cathedral",
+   "note": "gothic rebuilding after 1185"
+  },
+  {
+   "settlement": "lincoln",
+   "name": "Lincoln Cathedral",
+   "from": 1311,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hilltop, north",
+   "features": [
+    "three towers, central spire very tall"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Lincoln_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "wonder": "lincoln_cathedral",
+   "note": "spire fell 1548"
+  },
+  {
+   "settlement": "nottingham",
+   "name": "St Mary's Church",
+   "from": 1086,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill",
+   "features": [
+    "church with central tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St_Mary%27s_Church%2C_Nottingham",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "mentioned 1086; gothic from 1377"
+  },
+  {
+   "settlement": "oxford",
+   "name": "St Frideswide's Priory",
+   "from": 1180,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "south",
+   "features": [
+    "short spire on central tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Christ_Church_Cathedral%2C_Oxford",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "gloucester",
+   "name": "St Peter's Abbey",
+   "from": 1100,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north-west",
+   "features": [
+    "Norman church",
+    "central tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Gloucester_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "chester",
+   "name": "St Werburgh's Abbey",
+   "from": 1092,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north centre",
+   "features": [
+    "red sandstone"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Chester_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "bath",
+   "name": "Bath Priory (Norman)",
+   "from": 1100,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "large Romanesque church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Bath_Abbey",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "exeter",
+   "name": "Exeter Cathedral (Norman)",
+   "from": 1133,
+   "until": 1399,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "two great square transept towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Exeter_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "exeter",
+   "name": "Exeter Cathedral",
+   "from": 1400,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "twin square towers",
+    "long vaulted nave"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Exeter_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "durham",
+   "name": "Durham Cathedral",
+   "from": 1133,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "peninsula above the river",
+   "features": [
+    "two west towers",
+    "massive central tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Durham_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "wonder": "durham_cathedral"
+  },
+  {
+   "settlement": "carlisle",
+   "name": "Carlisle Cathedral",
+   "from": 1133,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "red sandstone"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Carlisle_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "govan",
+   "name": "Govan Old church and carved stones",
+   "from": 900,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "riverbank",
+   "features": [
+    "small church",
+    "hogback stones"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Govan_Old_Parish_Church",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "peel",
+   "name": "St German's Cathedral",
+   "from": 1230,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "islet",
+   "features": [
+    "red sandstone cross church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Peel_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "12th century or later"
+  },
+  {
+   "settlement": "iona",
+   "name": "Iona Abbey",
+   "from": 1203,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "shore",
+   "features": [
+    "low stone abbey",
+    "high crosses"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Iona_Abbey",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "earlier monastery before"
+  },
+  {
+   "settlement": "st_andrews",
+   "name": "St Rule's Tower",
+   "from": 1130,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "east, on the cliff",
+   "features": [
+    "very tall square tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St_Andrews_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "st_andrews",
+   "name": "St Andrews Cathedral",
+   "from": 1318,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "east, on the cliff",
+   "features": [
+    "long church",
+    "turreted gables"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St_Andrews_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "edinburgh",
+   "name": "St Giles' Church",
+   "from": 1124,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "ridge centre",
+   "features": [
+    "stone church",
+    "crown spire only late 15th century"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St_Giles%27_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "forres",
+   "name": "Sueno's Stone",
+   "from": 900,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "east, outside",
+   "features": [
+    "very tall carved cross-slab"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Sueno%27s_Stone",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "800-900"
+  },
+  {
+   "settlement": "thurso",
+   "name": "Old St Peter's Church",
+   "from": 1125,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "harbour",
+   "features": [
+    "small stone church with tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Old_St_Peter%27s_Church%2C_Thurso",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "birsay",
+   "name": "Christ Church, Brough of Birsay",
+   "from": 1100,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "tidal island",
+   "features": [
+    "small low stone church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Brough_of_Birsay",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "12th century"
+  },
+  {
+   "settlement": "st_davids",
+   "name": "St Davids Cathedral",
+   "from": 1200,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "in the valley",
+   "features": [
+    "purple stone",
+    "central tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St_Davids_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "begun 1181"
+  },
+  {
+   "settlement": "llanbadarn",
+   "name": "St Padarn's Church",
+   "from": 1257,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "massive central tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St_Padarn%27s_Church%2C_Llanbadarn_Fawr",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "cork",
+   "name": "St Fin Barre's monastery",
+   "from": 700,
+   "until": 1199,
+   "faith": "latin_christianity",
+   "side": "south-west",
+   "features": [
+    "church and round tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Saint_Fin_Barre%27s_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "waterford",
+   "name": "Christ Church Cathedral",
+   "from": 1096,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "stone church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Christ_Church_Cathedral%2C_Waterford",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "11th century"
+  },
+  {
+   "settlement": "kildare",
+   "name": "St Brigid's Cathedral and round tower",
+   "from": 1223,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "round tower",
+    "battlemented church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Kildare_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "built after 1223"
+  },
+  {
+   "settlement": "ferns",
+   "name": "St Aidan's Cathedral",
+   "from": 1230,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "stone church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Ferns_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "13th century"
+  },
+  {
+   "settlement": "kells",
+   "name": "Abbey of Kells",
+   "from": 807,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "round tower",
+    "high crosses"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Abbey_of_Kells",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "armagh",
+   "name": "St Patrick's church and round tower",
+   "from": 445,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill",
+   "features": [
+    "round tower",
+    "small stone church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St_Patrick%27s_Cathedral%2C_Armagh_%28Church_of_Ireland%29",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true,
+   "note": "cathedral rebuilt 1268 (not confirmed)"
+  },
+  {
+   "settlement": "downpatrick",
+   "name": "Down Abbey church",
+   "from": 1183,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill",
+   "features": [
+    "stone abbey church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Down_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "bruges",
+   "name": "St Donatian's Church",
+   "from": 900,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "octagonal church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St._Donatian%27s_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "bruges",
+   "name": "Church of Our Lady",
+   "from": 1465,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "south",
+   "features": [
+    "very tall brick tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Church_of_Our_Lady%2C_Bruges",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "ghent",
+   "name": "St John's (later St Bavo)",
+   "from": 942,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "timber then stone church",
+    "tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Saint_Bavo%27s_Cathedral%2C_Ghent",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "ghent",
+   "name": "St Nicholas Church",
+   "from": 1250,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "heavy crossing tower with turrets"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Saint_Nicholas_Church%2C_Ghent",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "13th century"
+  },
+  {
+   "settlement": "arras",
+   "name": "Abbey of St Vaast",
+   "from": 667,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "abbey church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Abbey_of_Saint-Vaast",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "founded 667"
+  },
+  {
+   "settlement": "tournai",
+   "name": "Tournai Cathedral",
+   "from": 1171,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "five grey towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Tournai_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "liege",
+   "name": "St Lambert's Cathedral",
+   "from": 1250,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "long gothic church",
+    "tall tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Saint_Lambert%27s_Cathedral%2C_Li%C3%A8ge",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "rebuilt after 1185; major works to 1433"
+  },
+  {
+   "settlement": "utrecht",
+   "name": "St Martin's Cathedral (Romanesque)",
+   "from": 1023,
+   "until": 1253,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "Romanesque church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St._Martin%27s_Cathedral%2C_Utrecht",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "utrecht",
+   "name": "St Martin's Cathedral and Dom Tower",
+   "from": 1382,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "very tall tower with octagon lantern",
+    "gothic choir"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Dom_Tower_of_Utrecht",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "gothic choir in use earlier [U]"
+  },
+  {
+   "settlement": "vlaardingen",
+   "name": "Great Church",
+   "from": 1164,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "church on a mound"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Vlaardingen",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "1156-1164"
+  },
+  {
+   "settlement": "trier",
+   "name": "Trier Cathedral",
+   "from": 1196,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "fortress-like towers",
+    "Roman core"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Trier_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "standing throughout the period"
+  },
+  {
+   "settlement": "metz",
+   "name": "Metz Cathedral (Ottonian)",
+   "from": 1040,
+   "until": 1379,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "Romanesque basilica"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Metz_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "metz",
+   "name": "Metz Cathedral (gothic)",
+   "from": 1380,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "very tall gothic nave"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Metz_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "verdun",
+   "name": "Verdun Cathedral",
+   "from": 1147,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "upper town",
+   "features": [
+    "Romanesque towers",
+    "two apses"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Verdun_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "bremen",
+   "name": "Bremen Cathedral",
+   "from": 1100,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "Romanesque church",
+    "two towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Bremen_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "burned 1041 and rebuilt"
+  },
+  {
+   "settlement": "hamburg",
+   "name": "St Mary's Cathedral",
+   "from": 1329,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "brick gothic",
+    "tall spire"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St._Mary%27s_Cathedral%2C_Hamburg",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "hildesheim",
+   "name": "St Michael's Church",
+   "from": 1022,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north-west",
+   "features": [
+    "two crossing towers and four stair turrets"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St._Michael%27s_Church%2C_Hildesheim",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "hildesheim",
+   "name": "Hildesheim Cathedral",
+   "from": 1020,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "south",
+   "features": [
+    "Romanesque basilica",
+    "west block"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Hildesheim_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "goslar",
+   "name": "Goslar Collegiate Church",
+   "from": 1051,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "south, by the palace",
+   "features": [
+    "two west towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Goslar_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "merseburg",
+   "name": "Merseburg Cathedral",
+   "from": 1021,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill",
+   "features": [
+    "four slim towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Merseburg_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "meissen",
+   "name": "Meissen Cathedral",
+   "from": 1410,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "castle hill",
+   "features": [
+    "gothic hall church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Meissen_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "built 1260-1410"
+  },
+  {
+   "settlement": "bautzen",
+   "name": "St Peter's Cathedral",
+   "from": 1221,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "bent-axis church",
+    "tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cathedral_of_St_Peter%2C_Bautzen",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "erfurt",
+   "name": "Erfurt Cathedral (St Mary)",
+   "from": 1154,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "west hill",
+   "features": [
+    "three towers above a great stair"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Erfurt_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "fulda",
+   "name": "Ratgar Basilica",
+   "from": 819,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "long basilica with two ends",
+    "round chapel of St Michael"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Fulda_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "wurzburg",
+   "name": "Wurzburg Cathedral",
+   "from": 1075,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "four towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/W%C3%BCrzburg_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "consecrated 1187/88"
+  },
+  {
+   "settlement": "speyer",
+   "name": "Speyer Cathedral",
+   "from": 1061,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "east, by the river",
+   "features": [
+    "four towers",
+    "red sandstone",
+    "dwarf gallery"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Speyer_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true
+  },
+  {
+   "settlement": "strasbourg",
+   "name": "Strasbourg Minster (without spire)",
+   "from": 1275,
+   "until": 1438,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "rose window",
+    "flat west front",
+    "red stone"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Strasbourg_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "wonder": "strasbourg_minster",
+   "note": "nave completed 1275"
+  },
+  {
+   "settlement": "strasbourg",
+   "name": "Strasbourg Minster",
+   "from": 1439,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "single very tall openwork spire",
+    "red stone"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Strasbourg_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "wonder": "strasbourg_minster"
+  },
+  {
+   "settlement": "constance",
+   "name": "Constance Minster",
+   "from": 1089,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north",
+   "features": [
+    "Romanesque basilica",
+    "west towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Konstanz_Minster",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "augsburg",
+   "name": "Augsburg Cathedral",
+   "from": 1065,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north",
+   "features": [
+    "two slim towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Augsburg_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "passau",
+   "name": "St Stephen's Cathedral",
+   "from": 1000,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "peninsula",
+   "features": [
+    "church on the river spit"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St._Stephen%27s_Cathedral%2C_Passau",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "salzburg",
+   "name": "Salzburg Cathedral",
+   "from": 774,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "Romanesque basilica",
+    "five aisles after 1181"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Salzburg_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "rebuilt after fire 1181"
+  },
+  {
+   "settlement": "melk",
+   "name": "Melk Abbey (medieval)",
+   "from": 1089,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "rock above the river",
+   "features": [
+    "fortified abbey",
+    "not the baroque domes"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Melk_Abbey",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "trento",
+   "name": "Trento Cathedral",
+   "from": 1309,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "pink stone",
+    "rose window"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Trento_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "poznan",
+   "name": "Poznan Cathedral",
+   "from": 968,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "river island, east",
+   "features": [
+    "stone church",
+    "two towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Pozna%C5%84_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "wroclaw",
+   "name": "Wroclaw Cathedral",
+   "from": 1272,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "island, north",
+   "features": [
+    "brick gothic",
+    "two towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Wroc%C5%82aw_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "choir 1272"
+  },
+  {
+   "settlement": "glogow",
+   "name": "Collegiate Church",
+   "from": 1120,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "river island",
+   "features": [
+    "brick church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/G%C5%82og%C3%B3w",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "not confirmed"
+  },
+  {
+   "settlement": "kolobrzeg",
+   "name": "St Mary's Basilica",
+   "from": 1321,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "broad brick west block"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Ko%C5%82obrzeg_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "gdansk",
+   "name": "St Mary's Church",
+   "from": 1361,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "huge brick hall",
+    "massive tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St._Mary%27s_Church%2C_Gda%C5%84sk",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "begun 1343, completed 1502"
+  },
+  {
+   "settlement": "plock",
+   "name": "Plock Cathedral",
+   "from": 1144,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "river cliff",
+   "features": [
+    "Romanesque stone church",
+    "two towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/P%C5%82ock_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "sandomierz",
+   "name": "Sandomierz Cathedral",
+   "from": 1360,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill",
+   "features": [
+    "brick gothic"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Sandomierz_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "arkona",
+   "name": "Temple of Svetovit",
+   "from": null,
+   "until": 1168,
+   "faith": "slavic_baltic_traditions",
+   "side": "cliff tip",
+   "features": [
+    "timber temple",
+    "red roof",
+    "rampart"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cape_Arkona",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true,
+   "note": "destroyed 1168; standing already in 1000 [U]"
+  },
+  {
+   "settlement": "brandenburg",
+   "name": "Brandenburg Cathedral",
+   "from": 1200,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "river island",
+   "features": [
+    "red brick church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St._Peter_and_Paul_Cathedral%2C_Brandenburg",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "begun 1165"
+  },
+  {
+   "settlement": "starigard",
+   "name": "St John's Church",
+   "from": 1160,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "brick basilica"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Oldenburg_in_Holstein",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "begun 1156"
+  },
+  {
+   "settlement": "ratzeburg",
+   "name": "Ratzeburg Cathedral",
+   "from": 1220,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "island",
+   "features": [
+    "red brick",
+    "square tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Ratzeburg",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "not confirmed"
+  },
+  {
+   "settlement": "plzen",
+   "name": "Rotunda of St Peter",
+   "from": 1000,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "fort hill",
+   "features": [
+    "white round church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Star%C3%BD_Plzenec",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "olomouc",
+   "name": "St Wenceslas Cathedral",
+   "from": 1131,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north-east rock",
+   "features": [
+    "Romanesque towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Saint_Wenceslas_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "reims",
+   "name": "Reims Cathedral",
+   "from": 1275,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "two west towers",
+    "rows of statues",
+    "flying buttresses"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Reims_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "choir in use 1241 [U]"
+  },
+  {
+   "settlement": "amiens",
+   "name": "Amiens Cathedral",
+   "from": 1270,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "very tall nave",
+    "two unequal towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Amiens_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "chartres",
+   "name": "Chartres Cathedral",
+   "from": 1220,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill",
+   "features": [
+    "two unlike spires",
+    "flying buttresses",
+    "green roof"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Chartres_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "wonder": "chartres_cathedral"
+  },
+  {
+   "settlement": "sens",
+   "name": "Sens Cathedral",
+   "from": 1164,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "early gothic",
+    "one tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Sens_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "troyes",
+   "name": "Troyes Cathedral",
+   "from": 1240,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "east",
+   "features": [
+    "gothic choir"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Troyes_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "begun 1208"
+  },
+  {
+   "settlement": "dijon",
+   "name": "Abbey of St Benigne",
+   "from": 1016,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "west",
+   "features": [
+    "rotunda behind the church",
+    "tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Dijon_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "cluny",
+   "name": "Cluny Abbey (Cluny III)",
+   "from": 1130,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "enormous church",
+    "many towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cluny_Abbey",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true,
+   "note": "begun 1089; dedication 1130 not confirmed on page"
+  },
+  {
+   "settlement": "bourges",
+   "name": "Bourges Cathedral",
+   "from": 1324,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill",
+   "features": [
+    "five portals",
+    "no transept",
+    "buttresses"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Bourges_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "choir in use earlier [U]"
+  },
+  {
+   "settlement": "tours",
+   "name": "Basilica of St Martin",
+   "from": 1014,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "west",
+   "features": [
+    "pilgrim church",
+    "several towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Basilica_of_Saint_Martin%2C_Tours",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true,
+   "note": "rebuilt after fire of 994"
+  },
+  {
+   "settlement": "angers",
+   "name": "Angers Cathedral",
+   "from": 1240,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "twin spires"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Angers_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "le_mans",
+   "name": "Le Mans Cathedral",
+   "from": 1254,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "old town hill",
+   "features": [
+    "huge buttressed choir",
+    "one side tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Le_Mans_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "bayeux",
+   "name": "Bayeux Cathedral",
+   "from": 1077,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "two west spires"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Bayeux_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "avranches",
+   "name": "Mont Saint-Michel Abbey",
+   "from": 1085,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "far south-west, tidal island",
+   "features": [
+    "abbey on a rock in the sea"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Mont-Saint-Michel_Abbey",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "stands outside the town"
+  },
+  {
+   "settlement": "avranches",
+   "name": "Avranches Cathedral",
+   "from": 1121,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill",
+   "features": [
+    "two towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Avranches_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "rennes",
+   "name": "Rennes Cathedral",
+   "from": 1180,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "early gothic",
+    "tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Rennes_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "12th century"
+  },
+  {
+   "settlement": "nantes",
+   "name": "Nantes Cathedral (Romanesque, then building)",
+   "from": 1100,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "east",
+   "features": [
+    "church",
+    "later tall gothic front"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Nantes_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "gothic begun 1434"
+  },
+  {
+   "settlement": "vannes",
+   "name": "Vannes Cathedral",
+   "from": 1020,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "Romanesque bell tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Vannes_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "poitiers",
+   "name": "Notre-Dame la Grande",
+   "from": 1086,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "carved front",
+    "scaly conical turrets"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Church_of_Notre-Dame_la_Grande%2C_Poitiers",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "poitiers",
+   "name": "Poitiers Cathedral",
+   "from": 1379,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "east",
+   "features": [
+    "broad front",
+    "unequal low towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Poitiers_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "limoges",
+   "name": "Abbey of Saint Martial",
+   "from": 1095,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "pilgrim church",
+    "tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Abbey_of_Saint_Martial%2C_Limoges",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "saintes",
+   "name": "Basilica of Saint Eutropius",
+   "from": 1096,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "west hill",
+   "features": [
+    "pilgrim church",
+    "spire late 15th century"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Saintes%2C_Charente-Maritime",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "not confirmed"
+  },
+  {
+   "settlement": "clermont",
+   "name": "Notre-Dame du Port",
+   "from": 1150,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north-east",
+   "features": [
+    "octagonal crossing tower",
+    "stone mosaic"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Basilica_of_Notre-Dame_du_Port",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "11th-12th century"
+  },
+  {
+   "settlement": "bordeaux",
+   "name": "Bordeaux Cathedral",
+   "from": 1096,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "south-west",
+   "features": [
+    "long nave",
+    "separate tower after 1440s"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Bordeaux_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "auch",
+   "name": "Auch Cathedral (Romanesque)",
+   "from": 1121,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill",
+   "features": [
+    "stone church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Auch_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "present one begun 1489"
+  },
+  {
+   "settlement": "dax",
+   "name": "Dax Cathedral",
+   "from": 1300,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "gothic portal",
+    "tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Dax_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "late 13th century"
+  },
+  {
+   "settlement": "toulouse",
+   "name": "Basilica of Saint-Sernin",
+   "from": 1180,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north",
+   "features": [
+    "brick",
+    "tall octagonal tiered tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Basilica_of_Saint-Sernin%2C_Toulouse",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "altar consecrated 1096"
+  },
+  {
+   "settlement": "albi",
+   "name": "Albi Cathedral",
+   "from": 1480,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "river bank",
+   "features": [
+    "red brick fortress walls",
+    "one huge tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Albi_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "cahors",
+   "name": "Cahors Cathedral",
+   "from": 1119,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "two broad domes"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cahors_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "narbonne",
+   "name": "Narbonne Cathedral",
+   "from": 1332,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "very tall unfinished choir",
+    "battlements"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Narbonne_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "begun 1272"
+  },
+  {
+   "settlement": "carcassonne",
+   "name": "Basilica of St Nazaire",
+   "from": 1150,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "walled city, south",
+   "features": [
+    "Romanesque nave",
+    "gothic windows"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Basilica_of_Saints_Nazarius_and_Celsus",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "materials blessed 1096"
+  },
+  {
+   "settlement": "lausanne",
+   "name": "Lausanne Cathedral",
+   "from": 1275,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill",
+   "features": [
+    "several towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Lausanne_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "geneva",
+   "name": "St Pierre Cathedral",
+   "from": 1250,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "old town hill",
+   "features": [
+    "stone church",
+    "towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/St._Pierre_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "built 1160-1288"
+  },
+  {
+   "settlement": "basel",
+   "name": "Basel Minster",
+   "from": 1019,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "river terrace",
+   "features": [
+    "red sandstone",
+    "two towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Basel_Minster",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "besancon",
+   "name": "Besancon Cathedral",
+   "from": 1050,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "below the citadel",
+   "features": [
+    "two apses"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Besan%C3%A7on_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "altar consecrated 1050"
+  },
+  {
+   "settlement": "lyon",
+   "name": "Lyon Cathedral",
+   "from": 1476,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "west bank",
+   "features": [
+    "four low towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Lyon_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "choir in use from the 13th century [U]"
+  },
+  {
+   "settlement": "grenoble",
+   "name": "Grenoble Cathedral",
+   "from": 1250,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "brick tower-porch"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Grenoble_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "arles",
+   "name": "Church of St Trophime",
+   "from": 1180,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "carved portal",
+    "square tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Church_of_St._Trophime%2C_Arles",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "marseille",
+   "name": "Abbey of Saint Victor",
+   "from": 1200,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "south of the harbour",
+   "features": [
+    "battlemented abbey towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Abbey_of_St_Victor%2C_Marseille",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "marseille",
+   "name": "Old Major Cathedral",
+   "from": 1150,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "harbour, north",
+   "features": [
+    "small domed Romanesque church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Marseille_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "12th century"
+  },
+  {
+   "settlement": "nice",
+   "name": "St Mary of the Castle",
+   "from": 1049,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "castle hill",
+   "features": [
+    "stone church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Nice_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "vic",
+   "name": "Vic Cathedral",
+   "from": 1038,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "tall Romanesque bell tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Vic_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "elne",
+   "name": "Elne Cathedral",
+   "from": 1069,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill",
+   "features": [
+    "two west towers",
+    "cloister"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Elne_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "urgell",
+   "name": "La Seu d'Urgell Cathedral",
+   "from": 1182,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "squat Romanesque towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/La_Seu_d%27Urgell_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "built 1116-1182"
+  },
+  {
+   "settlement": "jaca",
+   "name": "Jaca Cathedral",
+   "from": 1130,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "Romanesque",
+    "tower porch"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Jaca_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "najera",
+   "name": "Santa Maria la Real",
+   "from": 1056,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "under the red cliff",
+   "features": [
+    "royal monastery"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Santa_Mar%C3%ADa_la_Real_of_N%C3%A1jera",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "founded 1052"
+  },
+  {
+   "settlement": "burgos",
+   "name": "Burgos Cathedral",
+   "from": 1260,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "two west towers (spires from mid-15th century)"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Burgos_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true
+  },
+  {
+   "settlement": "oviedo",
+   "name": "San Salvador and the Camara Santa",
+   "from": 802,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "early stone church",
+    "old tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Oviedo_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "lugo",
+   "name": "Lugo Cathedral",
+   "from": 1273,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "south-west by the walls",
+   "features": [
+    "Romanesque church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Lugo_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "braga",
+   "name": "Braga Cathedral",
+   "from": 1089,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "Romanesque",
+    "towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Braga_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "east chapels only"
+  },
+  {
+   "settlement": "porto",
+   "name": "Porto Cathedral",
+   "from": 1200,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill above the river",
+   "features": [
+    "two square fortress towers",
+    "rose window"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Porto_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "begun 12th century"
+  },
+  {
+   "settlement": "coimbra",
+   "name": "Old Cathedral",
+   "from": 1210,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill",
+   "features": [
+    "battlemented fortress-church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Old_Cathedral_of_Coimbra",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "wonder": "se_velha_coimbra",
+   "note": "finished early 13th century"
+  },
+  {
+   "settlement": "huesca",
+   "name": "Great mosque used as church",
+   "from": 1096,
+   "until": 1299,
+   "faith": "latin_christianity",
+   "side": "hilltop",
+   "features": [
+    "hall with horseshoe arches"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Huesca_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "mosque before 1096 (sunni_islam)"
+  },
+  {
+   "settlement": "huesca",
+   "name": "Huesca Cathedral (building)",
+   "from": 1300,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hilltop",
+   "features": [
+    "gothic portal",
+    "tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Huesca_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "begun late 13th century"
+  },
+  {
+   "settlement": "lleida",
+   "name": "Old Cathedral (Seu Vella)",
+   "from": 1278,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill",
+   "features": [
+    "octagonal tower on a hilltop"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Old_Cathedral_of_Lleida",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "tortosa",
+   "name": "Tortosa Romanesque cathedral",
+   "from": 1178,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "river bank",
+   "features": [
+    "Romanesque church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Tortosa_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "gothic begun 1347"
+  },
+  {
+   "settlement": "madrid",
+   "name": "Great mosque of Mayrit",
+   "from": 900,
+   "until": 1082,
+   "faith": "sunni_islam",
+   "side": "citadel",
+   "features": [
+    "small mosque with minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Almudena_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "badajoz",
+   "name": "Badajoz Cathedral",
+   "from": 1276,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "fortress-like church",
+    "square tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Badajoz_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "lisbon",
+   "name": "Lisbon Cathedral",
+   "from": 1150,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "hill east",
+   "features": [
+    "two battlemented towers",
+    "rose window"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Lisbon_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "built from 1147"
+  },
+  {
+   "settlement": "silves",
+   "name": "Silves Cathedral",
+   "from": 1280,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "upper town",
+   "features": [
+    "red sandstone gothic"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Silves_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "malaga",
+   "name": "Great mosque as cathedral",
+   "from": 1487,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "mosque hall",
+    "minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/M%C3%A1laga_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true,
+   "note": "great mosque before 1487 (sunni_islam)"
+  },
+  {
+   "settlement": "granada",
+   "name": "Great Mosque of Ilbira and Granada",
+   "from": 1020,
+   "until": 1492,
+   "faith": "sunni_islam",
+   "side": "centre",
+   "features": [
+    "hall mosque",
+    "minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Granada_Mosque",
+   "yearChecked": false,
+   "town_has_landmarks_entry": true,
+   "U": true
+  },
+  {
+   "settlement": "jaen",
+   "name": "Great mosque / cathedral of the Assumption",
+   "from": 1246,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "former mosque with tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Ja%C3%A9n_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "great mosque before 1246 (sunni_islam)"
+  },
+  {
+   "settlement": "almeria",
+   "name": "Great Mosque of Almeria",
+   "from": 965,
+   "until": null,
+   "faith": "sunni_islam",
+   "side": "centre",
+   "features": [
+    "hall mosque",
+    "minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Almer%C3%ADa",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "murcia",
+   "name": "Great mosque used as church",
+   "from": 1266,
+   "until": 1466,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "mosque hall"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Murcia_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "murcia",
+   "name": "Murcia Cathedral",
+   "from": 1467,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "centre",
+   "features": [
+    "gothic nave"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Murcia_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false
+  },
+  {
+   "settlement": "mayurqa",
+   "name": "Great mosque of Madina Mayurqa",
+   "from": 902,
+   "until": 1229,
+   "faith": "sunni_islam",
+   "side": "harbour",
+   "features": [
+    "hall mosque",
+    "minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Palma_Cathedral",
+   "yearChecked": false,
+   "town_has_landmarks_entry": false,
+   "U": true
+  },
+  {
+   "settlement": "mayurqa",
+   "name": "Palma Cathedral (first chapel in use)",
+   "from": 1346,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "harbour",
+   "features": [
+    "tall buttresses above the sea"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Palma_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": false,
+   "note": "royal chapel; completed 1601"
+  },
+  {
+   "settlement": "venice",
+   "name": "Torcello Cathedral",
+   "from": 1008,
+   "until": null,
+   "faith": "latin_christianity",
+   "side": "north-east lagoon",
+   "features": [
+    "basilica",
+    "tall square tower"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Torcello_Cathedral",
+   "yearChecked": true,
+   "town_has_landmarks_entry": true
+  }
+ ],
+ "none": [
+  {
+   "settlement": "dyrrachium",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "pecheneg_camps",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "varjjat",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "hame",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "karjala",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "kaup",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "apuole",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "cherdyn",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "sisak",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "belgrade",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "nis",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "bitola",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "dorostolon",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "varna",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "bihar",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "belgorod_dniester",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "pecheneg_bug",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "pecheneg_don",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "sarkel",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "kursk",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "vyatichi",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "beloozero",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "erzya",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "mari",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "udmurt",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "truso",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "kernave",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "jersika",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "daugmale",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "varbola",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "anar",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "deganwy",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "dinefwr",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "ailech",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "cruachain",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "wolin",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "mecklenburg",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "medinaceli",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "algeciras",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  },
+  {
+   "settlement": "denia",
+   "reason": "no iconic religious building confirmed for 1000-1500; show the generic house of worship"
+  }
+ ],
+ "landmarkCorrections": [
+  "constantinople: add a mosque state from 1453 for Hagia Sophia (dome plus one minaret).",
+  "paris: ordinary older cathedral should stand to 1181 and Notre-Dame from 1182 (now: until 1229 / from 1230).",
+  "london: centre has no building 1087-1220 and Westminster Abbey (from 1065) is missing; St Paul's gothic with spire from 1240 (now 1221).",
+  "canterbury: Norman cathedral from 1077, gothic from 1184 (now gothic from 1130).",
+  "york: Norman minster 1100-1471, finished gothic from 1472 (now gothic from 1250, nothing before).",
+  "mainz: the large cathedral stood from 1036 (now switches at 1137).",
+  "nidaros: stone Romanesque from about 1090 [U], gothic complete 1300 (now timber until 1152, gothic from 1153).",
+  "pisa: cathedral from 1118 (now 1173); tower began 1173 and was complete 1372 (now full tower from 1173).",
+  "florence: Baptistery from 1059 and cathedral without dome 1380-1435 (now nothing before 1436).",
+  "leon: add Romanesque cathedral 1073-1254 (1302 gothic is right).",
+  "toledo: add the Bab al-Mardum mosque from 999 (nothing shown before 1300 now).",
+  "santiago: 1122 confirmed (consecration 1211).",
+  "granada: Alhambra from 1238 (now 1240).",
+  "kyiv: Cave Monastery cathedral 1078, damaged 1240 (the outside entry starts 1077 and never ends); Church of the Tithes 996-1240 missing.",
+  "chernihiv: 1040 [U] rather than 1036 (walls still unfinished then).",
+  "bari: crypt consecrated 1089, whole church 1197 (now from 1103).",
+  "arkona: temple must end in 1168 (now ends only with a change of faith).",
+  "cluny: 1130 kept, not confirmed on the page; Cluny III begun 1089.",
+  "seville: no entry drawn; Almohad mosque 1182, cathedral in it 1248, gothic eastern half 1467."
+ ]
+}
