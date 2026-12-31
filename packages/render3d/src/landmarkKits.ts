@@ -1143,6 +1143,12 @@ export function marae(w = 0.14): Parts {
   return out;
 }
 
+/** What a hill made here tells of itself: how bare each corner is (null: all rock), and its rock. */
+export interface Hill {
+  bare: Float32Array | null;
+  rock: readonly [number, number, number];
+}
+
 /** A mountain or great rock, its foot in the ground: `foot` colours the lower slopes. */
 export function peak(
   r: number,
@@ -1189,14 +1195,17 @@ export function peak(
   whole.computeVertexNormals();
   const g = whole.toNonIndexed();
   const m = part(g, o.rock, [0, 0, 0]);
+  let bare: Float32Array | null = null;
   if (o.foot) {
     // Grass and woods on the lower and gentler slopes, bare rock above.
     const p = m.getAttribute('position');
     const n = m.getAttribute('normal');
     const col = m.getAttribute('color');
     const f = lin(o.foot);
+    bare = new Float32Array(p.count);
     for (let i = 0; i < p.count; i++) {
       const u = Math.max(0, Math.min(1, (p.getY(i) / h - 0.3) * 2.2 + (0.72 - n.getY(i)) * 1.1));
+      bare[i] = u;
       col.setXYZ(
         i,
         f[0] * (1 - u) + col.getX(i) * u,
@@ -1208,6 +1217,9 @@ export function peak(
   // Bare land: no photograph, no rows of tiles.
   const srf = m.getAttribute('surf') as THREE.BufferAttribute;
   (srf.array as Float32Array).fill(S.land);
+  // Where it is set down it is laid over the land there (`layHill` in settlements.ts).
+  const hill: Hill = { bare: o.foot ? bare : null, rock: lin(o.rock) };
+  m.userData['hill'] = hill;
   return [m];
 }
 

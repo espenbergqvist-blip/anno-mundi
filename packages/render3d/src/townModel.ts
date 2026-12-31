@@ -9,15 +9,14 @@ import { withTownSurfaces } from './townSurfaces.ts';
 import { TOWN_SCALE } from './townSize.ts';
 import type { TownShape } from './settlements.ts';
 
-const TOWN_MAT = swayMaterial(
-  {
-    vertexColors: true,
-    roughness: 0.82,
-    metalness: 0.02,
-  },
-  true,
-);
-withTownSurfaces(TOWN_MAT, TOWN_SCALE);
+const material = (wonder: boolean): THREE.MeshStandardMaterial => {
+  const m = swayMaterial({ vertexColors: true, roughness: 0.82, metalness: 0.02 }, true);
+  withTownSurfaces(m, TOWN_SCALE, wonder);
+  return m;
+};
+const TOWN_MAT = material(false);
+/** Towns with a wonder or a hill also draw the ground there (the others need not pay for that). */
+const WONDER_MAT = material(true);
 
 /** A town as an object for the map, of the numbers it was worked out to. */
 export function townObject(s: TownShape): THREE.Object3D {
@@ -29,7 +28,7 @@ export function townObject(s: TownShape): THREE.Object3D {
   g.setAttribute('surf', new THREE.BufferAttribute(s.surf, 1));
   const [x, y, z, radius] = s.ball;
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, y, z), radius);
-  const mesh = new THREE.Mesh(g, TOWN_MAT);
+  const mesh = new THREE.Mesh(g, s.wonder || s.grounded ? WONDER_MAT : TOWN_MAT);
   if ('wonder' in s) mesh.userData['wonder'] = s.wonder;
   mesh.userData['coarse'] = s.coarse;
   mesh.castShadow = true;

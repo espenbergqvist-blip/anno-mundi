@@ -40,6 +40,8 @@ export interface Disc {
 export interface Street {
   pts: Pt[];
   w: number;
+  /** A trodden path to a wonder, not one of the town's streets. */
+  path?: boolean;
 }
 
 const TAU = Math.PI * 2;
@@ -310,6 +312,146 @@ export class TownPlan {
     return null;
   }
 
+  /**
+   * Finds and takes a place for a famous building, in or outside the town, as near as may be to the
+   * side it really stands on (`dir`): it turns aside, then stands on the other side of the edge, then
+   * shrinks (`size`), rather than be left out.
+   */
+  towards(
+    outside: boolean,
+    rad: number,
+    dir = this.i.r() * TAU,
+  ): { x: number; z: number; a: number; size: number } | null {
+    const roads = this.i.roads ?? [];
+    const fits = (x: number, z: number, a: number, r: number, out: boolean, loose: boolean) => {
+      const d = Math.hypot(x, z);
+      if (!this.clear(x, z, r)) return false;
+      for (let i = 0; i < 9; i++) {
+        const q = i ? r * 0.85 : 0;
+        const b = (i / 8) * TAU;
+        if (!this.i.dry(x + Math.cos(b) * q, z + Math.sin(b) * q)) return false;
+      }
+      if (this.fromStreet(x, z) < r * (loose ? 0.3 : out ? 0.8 : 0.5)) return false;
+      return (
+        !out ||
+        loose ||
+        roads.every((b) => Math.cos(a - b) <= 0 || Math.abs(Math.sin(a - b)) * d >= r * 0.95)
+      );
+    };
+    for (const [out, size, turn, loose] of [
+      [outside, 1, 0.8, false],
+      [outside, 0.8, 1.2, false],
+      [!outside, 0.9, 0.8, false],
+      [outside, 0.7, 3.2, false],
+      [true, 0.9, 3.2, false],
+      [false, 0.55, 3.2, false],
+      [true, 0.7, 3.2, true],
+      [false, 0.45, 3.2, true],
+      [true, 0.4, 3.2, true],
+    ] as const) {
+      const r = rad * size;
+      let best: { x: number; z: number; a: number } | null = null;
+      let least = Infinity;
+      for (let i = 0; i * 0.1 <= turn; i++)
+        for (const s of i ? [1, -1] : [1]) {
+          const a = dir + s * i * 0.1;
+          const e = this.edge(a);
+          const want = out ? e + r + 0.03 : Math.min(e - r - WALL_ROOM, e * 0.72);
+          for (let k = 0; k < 14; k++) {
+            // Out in the country further off; in the town nearer the middle, and nearer the edge.
+            const d = out ? want + k * 0.022 : want + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.016;
+            const bad = i * 0.1 + Math.abs(d - want) * (out ? 3 : 4);
+            if (bad >= least || (!out && (d < 0 || d > e - r - WALL_ROOM))) continue;
+            const [x, z] = [Math.cos(a) * d, Math.sin(a) * d];
+            if (fits(x, z, a, r, out, loose)) [best, least] = [{ x, z, a }, bad];
+          }
+        }
+      if (best) {
+        this.taken.push({ x: best.x, z: best.z, r });
+        return { ...best, size };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * A trodden path from the gate nearest to a wonder outside the town: up to its front (`before` lies
+   * just clear of it), round the rest of it (`r` from its middle), never through water or houses. To
+   * a wonder out in the water it ends at the shore.
+   */
+  pathTo(at: Disc, front: Pt, before: Pt, w: number, sea = false): Pt[] | null {
+    const { dry } = this.i;
+    const face = Math.atan2(before[1] - at.z, before[0] - at.x);
+    let best: { pts: Pt[]; long: number } | null = null;
+    for (const g of this.gates) {
+      const e = this.edge(g);
+      const gate = (d: number): Pt => [Math.cos(g) * d, Math.sin(g) * d];
+      const [out, end] = [gate(e + 0.05), gate(e)];
+      const way = turnOf(Math.atan2(out[1] - at.z, out[0] - at.x) - face);
+      for (const turn of sea ? [0] : [way, way - Math.sign(way || 1) * TAU]) {
+        const pts: Pt[] = sea ? [[at.x, at.z]] : [front, before];
+        // Round it, until the gate can be seen past its side.
+        const round = Math.max(0, Math.abs(turn) - 1.1);
+        for (let a = 0.35; a < round; a += 0.35) {
+          const b = face + Math.sign(turn) * a;
+          pts.push([at.x + Math.cos(b) * at.r, at.z + Math.sin(b) * at.r]);
+        }
+        const [lx, lz] = pts.at(-1)!;
+        const n = Math.max(2, Math.ceil(Math.hypot(out[0] - lx, out[1] - lz) / 0.06));
+        for (let i = 1; i <= n; i++)
+          pts.push([lx + ((out[0] - lx) * i) / n, lz + ((out[1] - lz) * i) / n]);
+        // (Along the walls or the last houses, not through them.)
+        const free = pts.map(([px, pz], i): Pt => {
+          const [ox, oz] = [px - at.x, pz - at.z];
+          const near = Math.hypot(ox, oz);
+          const s = i > 1 && !sea && near > 1e-6 && near < at.r ? at.r / near : 1;
+          const [x, z] = [at.x + ox * s, at.z + oz * s];
+          const d = Math.hypot(x, z);
+          const k = i < 2 && !sea ? 0 : this.edge(Math.atan2(z, x)) + 0.04;
+          return d > 1e-6 && d < k ? [(x / d) * k, (z / d) * k] : [x, z];
+        });
+        free.push(end);
+        let line = soften(free);
+        if (sea) {
+          let i = line.length;
+          while (i > 0 && dry(...line[i - 1]!)) i--;
+          line = line.slice(i);
+        } else if (!line.every(([x, z]) => dry(x, z))) continue;
+        const long = line.reduce(
+          (s, p, i) => (i ? s + Math.hypot(p[0] - line[i - 1]![0], p[1] - line[i - 1]![1]) : 0),
+          0,
+        );
+        if (line.length > 2 && (!best || long < best.long)) best = { pts: line, long };
+      }
+    }
+    if (!best) return null;
+    // (From the gate outwards, as the streets run.)
+    const pts = best.pts.reverse();
+    this.streets.push({ pts, w, path: true });
+    return pts;
+  }
+
+  /** A few houses beside the path to a wonder, away from the town (an inn, a keeper's house). */
+  beside(path: readonly Pt[], at: Disc, most: number): void {
+    const { r } = this.i;
+    const cap = this.plots.length + most;
+    for (let k = 0; k < 24 && this.plots.length < cap; k++) {
+      const i = 1 + Math.floor((0.25 + r() * 0.6) * (path.length - 2));
+      const [[ax, az], [bx, bz]] = [path[i - 1]!, path[i]!];
+      const rot = -Math.atan2(bz - az, bx - ax);
+      const side = r() < 0.5 ? 1 : -1;
+      const [x, z] = [ax + Math.sin(rot) * 0.026 * side, az + Math.cos(rot) * 0.026 * side];
+      if (Math.hypot(x, z) < this.edge(Math.atan2(z, x)) + 0.03) continue;
+      if (Math.hypot(x - at.x, z - at.z) < at.r + 0.012) continue;
+      const w = 0.026 + r() * 0.01;
+      this.add(
+        { x, z, rot: rot + (side > 0 ? Math.PI : 0), w, d: 0.021, suburb: true },
+        cap,
+        0.004,
+      );
+    }
+  }
+
   /** Lays out the houses in what room is left. `size` scales the houses, `fill` 0–1 their number. */
   settle(size: number, fill: number): void {
     const { family, tier } = this.i;
@@ -533,6 +675,22 @@ export class TownPlan {
       }
     }
   }
+}
+
+/** A line with its corners rounded. */
+function soften(pts: readonly Pt[]): Pt[] {
+  let line = [...pts];
+  for (let pass = 0; pass < 2; pass++) {
+    const out: Pt[] = [line[0]!];
+    for (let i = 1; i < line.length; i++) {
+      const [[ax, az], [bx, bz]] = [line[i - 1]!, line[i]!];
+      out.push([ax * 0.75 + bx * 0.25, az * 0.75 + bz * 0.25]);
+      out.push([ax * 0.25 + bx * 0.75, az * 0.25 + bz * 0.75]);
+    }
+    out.push(line.at(-1)!);
+    line = out;
+  }
+  return line;
 }
 
 /** An angle between −π and π. */

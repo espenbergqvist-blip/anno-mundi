@@ -13,6 +13,7 @@ import type {
   MapViewOptions,
   Marker,
   PathPreview,
+  PlacedName,
   SnowLevels,
   TradeRouteView,
   RoadView,
@@ -53,8 +54,9 @@ import { makeSky } from './sky.ts';
 import { swayTime, wholeWorldBall } from './geometry.ts';
 import { buildSmoke, smokeScale, smokeShow, smokeTime } from './smoke.ts';
 import { borderLift, borderSteps, borderWidth, buildBorders } from './borders.ts';
+import { MapNames } from './names3d.ts';
 import { RoadNetwork, roadLift, roadShow, roadWidth } from './roads.ts';
-import { TownSigns } from './townSigns.ts';
+import { signRole, signShare, TownSigns, type SignRole } from './townSigns.ts';
 import { Traffic } from './merchants.ts';
 import { Wildlife } from './wildlife.ts';
 import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds.ts';
@@ -368,6 +370,8 @@ async function buildMapView3D(
   const signs = new TownSigns();
   fxRoot.add(signs.group);
   let dots: TownSigns | null = null;
+  /** What each town is to the thinning of the signs far out. */
+  let roles = new Map<string, SignRole>();
 
   // ---- state ----
   let markers: Marker[] = [];
@@ -418,6 +422,11 @@ async function buildMapView3D(
     fxRoot.add(mesh, twin);
     mesh.visible = twin.visible = !cinematic;
   }
+  // The names of realms, seas, rivers, ranges and regions (owner request, 31 December 2026).
+  const names = new MapNames(map, field, () => {
+    dirty = true;
+  });
+  fxRoot.add(names.group);
   // Roads and the travellers on the trade routes (owner request).
   await breathe();
   const roads = new RoadNetwork(map, field);
@@ -579,6 +588,7 @@ async function buildMapView3D(
   function applyCinematic(): void {
     labelLayer.style.visibility = cinematic ? 'hidden' : '';
     signs.group.visible = !cinematic;
+    names.setHidden(cinematic !== null);
     // The title shows the bare land; the tour keeps the towns themselves.
     settlementRoot.visible = cinematic !== 'title';
     armyRoot.visible = !cinematic;
@@ -709,6 +719,7 @@ async function buildMapView3D(
       2 ** Math.round(Math.log2(Math.max(0.25, cam.dist * 0.012)));
     borderLift.value = 0.015 + cam.dist * 0.004;
     riverMin.value = cam.dist * 0.0011;
+    names.look(ppt());
     roadWidth.value = Math.min(0.2, Math.max(0.026, cam.dist * 0.0014));
     roadLift.value = 0.01 + cam.dist * 0.003;
     sky.position.copy(camera.position);
@@ -856,6 +867,7 @@ async function buildMapView3D(
       for (const [id, o] of objs) {
         // A merged army walking to the one it joined cannot be picked (Phase 17a).
         if (o.obj.userData['ghost']) continue;
+        if (kind === 'settlement' && thinnedOut(id)) continue;
         const s = project(o.x, o.y + lift * o.obj.scale.y, o.z);
         if (!s.on) continue;
         const d = Math.hypot(s.x - px, s.y - py) * weight;
@@ -1178,6 +1190,17 @@ async function buildMapView3D(
     towns.yearIs(markerObjs.values(), now);
     dirty = true;
   }
+  /** Signs keep about the same size on screen at any zoom. */
+  const signScale = () => Math.max(1.1, cam.dist * 0.0175);
+  /** Signs stand on the map in place of the towns. (Near by too while nobody can build the towns.) */
+  const signsShow = () => dots !== null && (cam.dist >= MODEL_DIST || towns.lacking);
+  /** A town's sign has been left out at this zoom (see townSigns.ts): it cannot be picked either. */
+  const thinnedOut = (id: string) =>
+    cam.dist >= MODEL_DIST &&
+    id !== selected &&
+    signShare(roles.get(id) ?? 'urgent', cam.dist) === 0;
+  /** Rings round a town grow with its sign, or they would vanish under it far out. */
+  const ringScale = () => Math.max(1, cam.dist * 0.0131);
   function placeAll(): void {
     const showModels = cam.dist < MODEL_DIST;
     built += towns.place(markerObjs.values(), {
@@ -1195,16 +1218,18 @@ async function buildMapView3D(
     });
     if (towns.more) dirty = true;
     if (dots) {
-      // (Near by too while nobody can build the towns: rather their signs than nothing.)
-      const asSigns = !showModels || towns.lacking;
+      const asSigns = signsShow();
       dots.visible = asSigns && !cinematic;
       if (asSigns) {
-        // Signs keep about the same size on screen at any zoom.
-        const s = Math.max(1.1, cam.dist * 0.0175);
-        dots.place((i) => {
-          const o = markerObjs.get(markers[i]!.id);
-          return o ? [wrapX(o.x), o.y, o.z] : null;
-        }, s);
+        dots.place(
+          (i) => {
+            const o = markerObjs.get(markers[i]!.id);
+            return o ? [wrapX(o.x), o.y, o.z] : null;
+          },
+          signScale(),
+          cam.dist,
+          selected === null ? -1 : markers.findIndex((m) => m.id === selected),
+        );
       }
     }
     // Armies, fleets and agents grow when zoomed out so they stay readable.
@@ -1251,8 +1276,10 @@ async function buildMapView3D(
     // (A town's festival or riot never shows before the town itself.)
     for (const [id, a] of moodObjs) {
       a.obj.position.x = wrapX(a.obj.userData['x'] as number);
-      a.obj.visible = markerObjs.get(id)?.obj.visible ?? false;
-      if (a.obj.visible) (a.obj.userData['dress'] as (() => void) | undefined)?.();
+      const near = markerObjs.get(id)?.obj.visible ?? false;
+      // (Far out a riot's ring lies round the town's sign.)
+      a.obj.visible = near || (a.mood === 'riot' && signsShow() && !cinematic);
+      if (near) (a.obj.userData['dress'] as (() => void) | undefined)?.();
     }
     if (pathObj) {
       pathObj.position.x =
@@ -1277,6 +1304,7 @@ async function buildMapView3D(
       smokeMeshes[1]!.position.x = near + (cam.tx - near > cols / 2 ? cols : -cols);
     }
     roads.place(cam.tx);
+    names.place(cam.tx);
     if (borderMeshes.length === 2) {
       // The copy nearest the camera, and the next one on the side the camera looks toward.
       const near = Math.round((cam.tx - cols / 2) / cols) * cols;
@@ -1294,7 +1322,7 @@ async function buildMapView3D(
     selRing.visible = !!selObj;
     if (selObj) {
       selRing.position.set(wrapX(selObj.x), selObj.y + 0.06, selObj.z);
-      const sc = selectedArmy || selectedAgent ? 0.6 : 1.1;
+      const sc = selectedArmy || selectedAgent ? 0.6 : 1.1 * ringScale();
       selRing.scale.set(sc, sc, sc);
     }
   }
@@ -1365,7 +1393,8 @@ async function buildMapView3D(
       for (const m of markers) {
         const o = markerObjs.get(m.id);
         if (!o) continue;
-        if (!show && m.id !== selected && !m.major) continue;
+        // (Far out only the chosen town has its plate: those of all capitals hid the realms' names.)
+        if (!show && m.id !== selected) continue;
         // Phase 18e: close in, the name stands clear of the town, below its near edge.
         const below = cam.dist < MODEL_DIST ? townRadius(m.look?.tier ?? 2) * 1.04 : 0;
         const s = project(
@@ -1618,6 +1647,7 @@ async function buildMapView3D(
       dirty ||
       roadsBusy ||
       borderWork !== null ||
+      names.busy ||
       trafficStale ||
       (waysStale && cam.dist < WAYS_DIST);
     const moving =
@@ -1727,6 +1757,13 @@ async function buildMapView3D(
         dirty = true;
       }
     }
+    // (After the borders: a new frontier shows before the names move.)
+    if (
+      names.busy &&
+      !borderWork &&
+      names.step(performance.now() + (settling.covered ? COVERED_MS : Math.max(3, dt * 150)))
+    )
+      dirty = true;
     if (tradeLines.work(performance.now() + Math.max(3, dt * 250))) dirty = true;
     if (trafficStale && now - trafficBuilt > 700) {
       trafficBuilt = now;
@@ -1749,7 +1786,7 @@ async function buildMapView3D(
       if (a.kind === 'siege') {
         const ring = a.obj.children[0] as THREE.Mesh | undefined;
         if (ring) {
-          ring.scale.setScalar(1 + pulse * 0.6);
+          ring.scale.setScalar((1 + pulse * 0.6) * ringScale());
           // Phase 14b: close in, the camp shows the siege; the warning ring steps back.
           const close = Math.min(
             1,
@@ -1758,13 +1795,14 @@ async function buildMapView3D(
           (ring.material as THREE.MeshBasicMaterial).opacity = 0.18 + close * 0.67;
         }
       } else if (now - a.start > 4000) a.obj.visible = false;
+      else a.obj.scale.setScalar(ringScale());
     }
     // A rioting town's ring pulses more slowly than a siege's, and steps back close in.
     for (const [, a] of moodObjs) {
       if (a.mood !== 'riot') continue;
       const ring = a.obj.children[0] as THREE.Mesh | undefined;
       if (!ring) continue;
-      ring.scale.setScalar(1 + ((Math.sin(now / 420) + 1) / 2) * 0.35);
+      ring.scale.setScalar((1 + ((Math.sin(now / 420) + 1) / 2) * 0.35) * ringScale());
       const close = Math.min(1, Math.max(0, (cam.dist - MODEL_DIST * 0.35) / (MODEL_DIST * 0.5)));
       (ring.material as THREE.MeshBasicMaterial).opacity = 0.15 + close * 0.6;
     }
@@ -1793,7 +1831,13 @@ async function buildMapView3D(
       if (!f.drawn && f.o.visible && f.o.children.some((o) => o.visible)) f.drawn = true;
     // (While the player looks on, roads and towns come when they are ready, as they always did. A
     // town that its worker still builds is missing too.)
-    const whole = !dirty && !borderWork && photosThere && !roadsBusy && towns.count.waiting === 0;
+    const whole =
+      !dirty &&
+      !borderWork &&
+      !names.busy &&
+      photosThere &&
+      !roadsBusy &&
+      towns.count.waiting === 0;
     if (now - lastMinimap > 250 || (whole && settling.covered)) {
       lastMinimap = now;
       drawMinimap();
@@ -1831,7 +1875,24 @@ async function buildMapView3D(
     });
     // Second row: the pattern number, or 255 for none.
     for (let i = 0; i < w; i++) data[(w + i) * 4] = regionPatterns?.[i] ?? 255;
+    writeRealms();
+  }
+  /** Which realm holds each region, and the numbers the shader knows the realms by (1, 2, …). */
+  let regionRealms: readonly (string | null)[] = [];
+  const realmNos = new Map<string, number>();
+  let litRealm: string | null = null;
+  function writeRealms(): void {
+    const data = overlays.palette.image.data as Uint8Array;
+    const w = overlays.palette.image.width;
+    for (let i = 0; i < w; i++) {
+      const no = realmNos.get(regionRealms[i] ?? '') ?? 0;
+      data[(w + i) * 4 + 1] = no & 255;
+      data[(w + i) * 4 + 2] = no >> 8;
+    }
     overlays.palette.needsUpdate = true;
+  }
+  function lightRealm(): void {
+    terrain.uniforms.uPoliticalLit.value = realmNos.get(litRealm ?? '') ?? 0;
   }
 
   // Smoke over the towns (two copies, one each side of the date line, like the borders).
@@ -1876,6 +1937,7 @@ async function buildMapView3D(
     tileAt(x: number, y: number): { col: number; row: number } | null;
     debugPath(): number;
     debugTrade(): number;
+    debugNames(): readonly PlacedName[];
     debugArmies(): { id: string; x: number; z: number }[];
     debugAgents(): { id: string; x: number; z: number; walking: boolean }[];
     debugMarches(): number;
@@ -1887,6 +1949,7 @@ async function buildMapView3D(
       clouds?: boolean;
       samples?: number;
       borders?: boolean;
+      names?: boolean;
       water?: boolean;
       terrain?: boolean;
       trees?: boolean;
@@ -1917,6 +1980,7 @@ async function buildMapView3D(
       if (o.post !== undefined) post.setQuality(o.post ? 'high' : 'low');
       if (o.clouds !== undefined) clouds.visible = o.clouds;
       if (o.samples !== undefined) post.setSamples(o.samples);
+      if (o.names !== undefined) names.setHidden(!o.names);
       if (o.borders !== undefined) for (const m of borderMeshes) m.visible = o.borders;
       if (o.water !== undefined) water.mesh.visible = o.water;
       if (o.terrain !== undefined) chunkRoot.visible = o.terrain;
@@ -1971,6 +2035,10 @@ async function buildMapView3D(
         z: o.z,
         walking: o.obj.userData['walking'] === true,
       }));
+    },
+    /** Tests and pictures: the names now written on the map. */
+    debugNames() {
+      return names.group.visible ? names.placed : [];
     },
     /** Tests: how many trade routes are drawn. */
     debugTrade() {
@@ -2110,6 +2178,7 @@ async function buildMapView3D(
           moodObjs.delete(id);
         }
       signs.set(list);
+      roles = new Map(list.map((m) => [m.id, signRole(m)]));
       dots = signs;
       dirty = true;
     },
@@ -2325,6 +2394,7 @@ async function buildMapView3D(
       wildlife.setTowns(markers);
       roads.relay();
       tradeLines.groundChanged();
+      names.landChanged();
       // Speed pass 4: the map shows sooner than it did, so towns beside such a river may already
       // stand on the ground as it was; they are built again.
       const beside = new Set<number>();
@@ -2453,7 +2523,10 @@ async function buildMapView3D(
         return;
       fogNow = visible;
       const sameLand = !!before && !!visible && sameUnknown(before, visible);
-      if (!sameLand) minimapUnknown = paintUnknown(visible, cols, rows);
+      if (!sameLand) {
+        minimapUnknown = paintUnknown(visible, cols, rows);
+        names.setSight(visible);
+      }
       if (!visible) {
         terrain.uniforms.uFogOn.value = 0;
         water.uniforms.uFogOn.value = 0;
@@ -2536,7 +2609,7 @@ async function buildMapView3D(
       seasonNow = season ?? 'summer';
       atmosphere.setSeason(season, performance.now());
     },
-    setPolitical(regionColors, patterns) {
+    setPolitical(regionColors, patterns, strong) {
       // The political map is a view of the realms: the clouds clear away for it.
       politicalOn = !!regionColors;
       regionPatterns = patterns ?? null;
@@ -2546,8 +2619,25 @@ async function buildMapView3D(
       } else {
         fillPalette(regionColors);
         terrain.uniforms.uPolitical.value = 1;
+        terrain.uniforms.uPoliticalCover.value = strong ? 0.72 : 0.55;
       }
       dirty = true;
+    },
+    setRealms(realms) {
+      if (realms.join() === regionRealms.join()) return;
+      regionRealms = [...realms];
+      realmNos.clear();
+      for (const r of regionRealms)
+        if (r !== null && !realmNos.has(r)) realmNos.set(r, realmNos.size + 1);
+      writeRealms();
+      lightRealm();
+    },
+    setLitRealm(realm) {
+      litRealm = realm;
+      lightRealm();
+    },
+    debugLit() {
+      return terrain.uniforms.uPoliticalLit.value > 0 ? litRealm : null;
     },
     setRealmColors(regionColors) {
       fillPalette(regionColors);
@@ -2588,6 +2678,12 @@ async function buildMapView3D(
         if (o) towns.renew(o);
       }
       dirty = true;
+    },
+    setNames(realms, places) {
+      names.set(realms, places);
+    },
+    setNamesShown(on) {
+      names.setOn(on);
     },
     setTradeTraffic(routes) {
       trafficRoutes = routes;
@@ -2662,6 +2758,7 @@ async function buildMapView3D(
       towns.dispose();
       atmosphere.dispose();
       falling.dispose();
+      names.dispose();
       wildlife.dispose();
       wayfarers.dispose();
       ro.disconnect();
@@ -2697,6 +2794,8 @@ async function buildMapView3D(
       'resetStats',
       'debugPath',
       'debugTrade',
+      'debugNames',
+      'debugLit',
       'debugArmies',
       'debugAgents',
       'debugMarches',

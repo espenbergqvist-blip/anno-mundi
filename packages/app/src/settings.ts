@@ -24,6 +24,8 @@ export interface Settings {
   cinematics: boolean;
   /** Phase 19: a mark on the name of every town with a wonder. */
   wonderMarks: boolean;
+  /** Owner request (31 December 2026): names of realms, seas, rivers and regions on the map. */
+  mapNames: boolean;
   /** Phase 12a: the look of the interface (owner decision: lacquer by default). */
   theme: (typeof THEMES)[number];
   /** Phase 15b: the advisor's hints (on by default; the tutorial game keeps its checklist). */
@@ -44,6 +46,7 @@ export const DEFAULT_SETTINGS: Settings = {
   graphics: 'auto',
   cinematics: true,
   wonderMarks: true,
+  mapNames: true,
   theme: 'lacquer',
   advisor: true,
   faithCards: 'important',
@@ -67,6 +70,7 @@ export function loadSettings(): Settings {
         (['auto', 'high', 'medium', 'low'] as const).find((x) => x === v.graphics) ?? 'auto',
       cinematics: v.cinematics !== false,
       wonderMarks: v.wonderMarks !== false,
+      mapNames: v.mapNames !== false,
       theme: THEMES.find((x) => x === v.theme) ?? DEFAULT_SETTINGS.theme,
       advisor: v.advisor !== false,
       faithCards:

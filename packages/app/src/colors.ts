@@ -6,6 +6,7 @@
  */
 import { ALIKE_DELTA_E, worstDeltaE } from './colourVision.ts';
 import { factionById, factions, settlementById } from './staticData.ts';
+import type { Tie } from './workerDiplomacy.ts';
 
 export const INDEPENDENT_COLOR = '#9a9a9a';
 
@@ -58,20 +59,39 @@ function idHash(id: string): number {
  * forms of colour blindness (colourVision.ts); then the pattern least used by neighbours whose
  * colours look alike, so two neighbours that a colour-blind player could confuse differ in pattern.
  */
-function safeAssignment(): Map<string, { color: string; pattern: number }> {
-  const ids = factions.map((f) => f.id).sort();
+function safeAssignment(): Map<string, Safe> {
   const pos = new Map<string, [number, number]>();
   for (const f of factions) {
     const c = settlementById.get(f.capital);
     if (c) pos.set(f.id, [c.lat, c.lon]);
   }
-  const dist = (a: string, b: string) => {
-    const p = pos.get(a);
-    const q = pos.get(b);
-    if (!p || !q) return 1e9;
-    const dLon = Math.min(Math.abs(p[1] - q[1]), 360 - Math.abs(p[1] - q[1]));
-    return (p[0] - q[0]) ** 2 + dLon ** 2;
-  };
+  return assignSafe(
+    factions.map((f) => f.id),
+    (a, b) => {
+      const p = pos.get(a);
+      const q = pos.get(b);
+      return p && q ? apart(p, q) : 1e9;
+    },
+  );
+}
+
+/** How far apart two places are, squared, in degrees (only to tell near from far). */
+function apart(p: readonly [number, number], q: readonly [number, number]): number {
+  const dLon = Math.min(Math.abs(p[1] - q[1]), 360 - Math.abs(p[1] - q[1]));
+  return (p[0] - q[0]) ** 2 + dLon ** 2;
+}
+
+interface Safe {
+  color: string;
+  pattern: number;
+}
+
+/** The same for anything that lies on the map; `dist` tells how near two of them are. */
+function assignSafe(
+  all: readonly string[],
+  dist: (a: string, b: string) => number,
+): Map<string, Safe> {
+  const ids = [...all].sort();
   const alike = new Map<string, boolean>();
   const looksAlike = (a: string, b: string) => {
     const key = a < b ? `${a}${b}` : `${b}${a}`;
@@ -82,7 +102,7 @@ function safeAssignment(): Map<string, { color: string; pattern: number }> {
     }
     return v;
   };
-  const out = new Map<string, { color: string; pattern: number }>();
+  const out = new Map<string, Safe>();
   ids.forEach((id, i) => {
     const nearest = ids
       .filter((o) => o !== id && out.has(o))
@@ -125,7 +145,7 @@ function safeAssignment(): Map<string, { color: string; pattern: number }> {
   return out;
 }
 
-let safe: Map<string, { color: string; pattern: number }> | null = null;
+let safe: Map<string, Safe> | null = null;
 let colourBlind = false;
 
 export function setColourBlind(on: boolean): void {
@@ -153,7 +173,7 @@ export function factionPattern(id: string | null | undefined): number | null {
 }
 
 /** Tests: the colour-blind assignment for every realm. */
-export function colourBlindAssignment(): ReadonlyMap<string, { color: string; pattern: number }> {
+export function colourBlindAssignment(): ReadonlyMap<string, Safe> {
   safe ??= safeAssignment();
   return safe;
 }
@@ -196,3 +216,108 @@ export const faithColor = (id: string): string => FAITH_COLOR[id] ?? INDEPENDENT
 export function faithPattern(id: string): number {
   return Math.max(0, FAITH_IDS.indexOf(id)) % PATTERN_COUNT;
 }
+
+/**
+ * The map of cultures (owner request, 31 December 2026): cultures of one group have related colours,
+ * those that live side by side differ. None stands for good or bad.
+ */
+const CULTURE_COLOR: Readonly<Record<string, string>> = {
+  frankish: '#3f66b5',
+  german: '#8fa3d1',
+  italian: '#4fa3c7',
+  iberian: '#2b7f96',
+  english: '#8a7cc9',
+  norse: '#2f7d78',
+  gaelic: '#6dbd8f',
+  brythonic: '#b5d6a0',
+  west_slavic: '#c9605a',
+  east_slavic: '#9c3a48',
+  south_slavic: '#e0907f',
+  magyar: '#d8b04a',
+  finnic: '#b9a7c9',
+  baltic: '#7d5a78',
+  greek: '#8b4fa0',
+  caucasian: '#cf8fd2',
+  andalusi: '#b3c64f',
+  berber: '#7ea042',
+  arab: '#2f7f45',
+  persian: '#d98a33',
+  turko_persian: '#a5572a',
+  kurdish: '#efc07a',
+  turkic_steppe: '#cdb981',
+  mongolic: '#8f7a4c',
+  mande: '#c65a2e',
+  central_sudanic: '#e59a5c',
+  songhai: '#8c3f24',
+  yoruba: '#7a2f4a',
+  nubian: '#5b4a8f',
+  ethiopian: '#a868ba',
+  swahili: '#2f8fb0',
+  southern_bantu: '#6f7dc4',
+  north_indian: '#e0a12f',
+  dravidian: '#b84f2c',
+  chinese: '#c4544a',
+  japanese: '#e08aa0',
+  korean: '#6f7fc4',
+  tibetan: '#8a5a9c',
+  mainland_sea: '#3f9a6a',
+  vietic: '#b6cf5a',
+  malay_javanese: '#2f8a94',
+  maya: '#2f9a7a',
+  central_mexican: '#d06a3a',
+  andes: '#5f4c9a',
+  north_american: '#a37b4c',
+  caribbean_amazonian: '#5d8a34',
+  polynesian: '#3c7fc0',
+  americas_oceania: '#7fa6a0',
+};
+
+let safeCultures: Map<string, Safe> | null = null;
+/** In colour-blind mode as for the realms: cultures are as near as their two nearest towns. */
+function cultureAssignment(): Map<string, Safe> {
+  if (safeCultures) return safeCultures;
+  const towns = new Map<string, [number, number][]>();
+  for (const s of settlementById.values()) {
+    const list = towns.get(s.culture);
+    if (list) list.push([s.lat, s.lon]);
+    else towns.set(s.culture, [[s.lat, s.lon]]);
+  }
+  const known = new Map<string, number>();
+  safeCultures = assignSafe([...towns.keys()], (a, b) => {
+    const key = a < b ? `${a} ${b}` : `${b} ${a}`;
+    let d = known.get(key);
+    if (d === undefined) {
+      d = Infinity;
+      for (const p of towns.get(a)!) for (const q of towns.get(b)!) d = Math.min(d, apart(p, q));
+      known.set(key, d);
+    }
+    return d;
+  });
+  return safeCultures;
+}
+export const cultureColor = (id: string): string =>
+  (colourBlind ? cultureAssignment().get(id)?.color : CULTURE_COLOR[id]) ?? INDEPENDENT_COLOR;
+export const culturePattern = (id: string): number | null =>
+  colourBlind ? (cultureAssignment().get(id)?.pattern ?? null) : null;
+
+/**
+ * The map of relations (owner request, 31 December 2026): what a realm is to the one whose relations
+ * are shown. Second colour and pattern: colour-blind mode.
+ */
+const TIE_LOOK: Readonly<Record<Tie, readonly [string, string, number | null]>> = {
+  own: ['#f2cf52', '#f0e442', null],
+  alliance: ['#2f6fd0', '#0072b2', 5],
+  vassal: ['#74c0e8', '#56b4e9', 2],
+  overlord: ['#7a4bb0', '#332288', 3],
+  peace: ['#3f9f96', '#009e73', 4],
+  ceasefire: ['#c9a0c4', '#cc79a7', 1],
+  friendly: ['#7fb857', '#b2df8a', 7],
+  neutral: ['#9dafbf', '#a9b4bf', null],
+  hostile: ['#e8944a', '#e69f00', 0],
+  war: ['#c4261d', '#b2182b', 6],
+  none: ['#5f5a55', '#5c5c5c', null],
+};
+/** In the order of the legend. */
+export const TIES = Object.keys(TIE_LOOK) as Tie[];
+export const tieColor = (tie: Tie): string => TIE_LOOK[tie][colourBlind ? 1 : 0];
+export const tiePattern = (tie: Tie): number | null => (colourBlind ? TIE_LOOK[tie][2] : null);

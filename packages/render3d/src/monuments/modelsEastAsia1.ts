@@ -2047,13 +2047,11 @@ export const EAST_ASIA1_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.075,
     works: { w: 0.025, d: 0.025, h: 0.18, ground: 0.0045 },
     build: ironPagoda,
-    replaces: [2],
   },
   itsukushima_shrine: {
     at: 'shore',
     sea: true,
     r: 0.155,
-    base: { round: [214, 200, 160], k: 0.9 },
     works: { w: 0.115, d: 0.05, h: 0.045, ground: 0.0088, z: -0.028 },
     build: itsukushima,
   },
@@ -2062,7 +2060,6 @@ export const EAST_ASIA1_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.135,
     works: { w: 0.034, d: 0.034, h: 0.15, ground: 0.003, z: -0.052 },
     build: izumo,
-    replaces: [0, 1],
   },
   kamakura_buddha: {
     at: 'outside',
@@ -2081,6 +2078,5 @@ export const EAST_ASIA1_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.16,
     works: { w: 0.05, d: 0.026, h: 0.07, ground: 0.0205, z: -0.03 },
     build: longmen,
-    replaces: [1],
   },
 };

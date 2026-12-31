@@ -1228,12 +1228,10 @@ function yasawi(): Parts {
 
 export const CENTRAL_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
   bamiyan_buddhas: {
-    base: { round: [150, 160, 92], k: 0.8 },
     at: 'outside',
     r: 0.165,
     works: { w: 0.092, d: 0.011, h: 0.072, ground: 0.0046, x: 0.004, z: -0.004 },
     build: bamiyan,
-    replaces: [0],
   },
   herat_musalla: {
     at: 'outside',
@@ -1246,32 +1244,26 @@ export const CENTRAL_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.105,
     works: { w: 0.054, d: 0.07, h: 0.066, ground: 0.0031, z: -0.004 },
     build: jokhang,
-    replaces: [0],
   },
   kalyan_minaret: {
     at: 'centre',
     r: 0.1,
     works: { w: 0.0165, d: 0.0165, h: 0.154, ground: 0.0024, x: 0.058, z: 0.036 },
     build: kalyan,
-    replaces: [0],
   },
   minaret_of_jam: {
-    base: { round: STEPPE },
     at: 'outside',
     r: 0.15,
     works: { w: 0.019, d: 0.019, h: 0.15, ground: 0.0024, z: 0.02 },
     build: minaretOfJam,
   },
   mogao_caves: {
-    base: { round: [204, 178, 124], k: 0.78 },
     at: 'outside',
     r: 0.17,
     works: { w: 0.032, d: 0.0165, h: 0.077, ground: 0.0052, z: 0.006 },
     build: mogao,
-    replaces: [0],
   },
   ulugh_beg_observatory: {
-    base: { round: [140, 142, 88] },
     at: 'outside',
     r: 0.12,
     works: { w: 0.068, d: 0.068, h: 0.082, ground: 0.0218 },

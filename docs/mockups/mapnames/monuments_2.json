@@ -1,0 +1,4662 @@
+{
+ "region": "Middle East, North Africa, sub-Saharan Africa, Central Asia and Persia",
+ "method": "Years checked against WebSearch result summaries; pages were not opened, so everything stays provenance estimated (model knowledge - needs verification). from=null means already standing in 1000 or year unknown. Side of town and features are model knowledge. Before a from year show the earlier entry for that town, else the generic house of worship. Some Wikipedia addresses are the en.wikipedia.org form of a mirror address the search returned.",
+ "entries": [
+  {
+   "settlement": "jerusalem",
+   "name": "Dome of the Rock (with al-Aqsa behind it to the south)",
+   "until": null,
+   "side": "east (Haram platform)",
+   "features": [
+    "gold-coloured dome (lead/gilt)",
+    "blue-tiled octagon",
+    "broad stone platform"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Dome_of_the_Rock",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 691,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "jerusalem",
+   "name": "Holy Sepulchre, Constantine-era complex",
+   "until": 1008,
+   "side": "centre-west",
+   "features": [
+    "rotunda with conical roof",
+    "basilica nave"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Destruction_of_the_Church_of_the_Holy_Sepulchre",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": "Destroyed 1009: from 1009 to 1047 only ruins or a generic chapel.",
+   "from": null,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "jerusalem",
+   "name": "Holy Sepulchre, Byzantine rebuilt rotunda",
+   "until": 1148,
+   "side": "centre-west",
+   "features": [
+    "rotunda, open-topped conical roof",
+    "no large nave"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Destruction_of_the_Church_of_the_Holy_Sepulchre",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "Rebuilding also dated 1027-28.",
+   "from": 1048,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Church_of_the_Holy_Sepulchre"
+   }
+  },
+  {
+   "settlement": "jerusalem",
+   "name": "Holy Sepulchre, Crusader church",
+   "until": null,
+   "side": "centre-west",
+   "features": [
+    "rotunda plus Romanesque choir with small dome",
+    "square bell tower (about 1170, [U])"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Destruction_of_the_Church_of_the_Holy_Sepulchre",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1149,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "mecca",
+   "name": "Sacred Mosque with the Kaaba",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "black cube (covering colour before about 1200 [U])",
+    "open arcaded court",
+    "minarets"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Kaaba"
+   }
+  },
+  {
+   "settlement": "medina",
+   "name": "Prophet's Mosque",
+   "until": 1278,
+   "side": "centre",
+   "features": [
+    "flat-roofed hall round court",
+    "corner minarets"
+   ],
+   "source": "https://madainproject.com/expansion_chronology_of_masjid_al_nabawi",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Prophet's_Mosque"
+   }
+  },
+  {
+   "settlement": "medina",
+   "name": "Prophet's Mosque with first tomb dome",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "small wooden, lead-coloured dome (green only from 1837)",
+    "minarets (rebuilt 1481)"
+   ],
+   "source": "https://madainproject.com/green_dome",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1279,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "baghdad",
+   "name": "Great Mosque of al-Mansur",
+   "until": 1258,
+   "side": "centre",
+   "features": [
+    "brick hypostyle court",
+    "one minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Great_Mosque_of_al-Mansur",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "End year [U]: model knowledge; after it use the generic mosque.",
+   "from": null,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_al-Mansur"
+   }
+  },
+  {
+   "settlement": "baghdad",
+   "name": "Kadhimayn shrine",
+   "until": null,
+   "side": "north-west, outside",
+   "features": [
+    "two tombs under wooden dome (two domes after 1258)",
+    "courtyard"
+   ],
+   "source": "https://en.wikishia.net/view/Al-Kadhimiya_Shrine",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "baghdad",
+   "name": "Mustansiriya madrasa",
+   "until": null,
+   "side": "centre-east, on the Tigris",
+   "features": [
+    "long brick front with tall portal",
+    "two storeys of arches"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": "mustansiriya",
+   "note": "Year from data/monuments, not rechecked.",
+   "from": 1233,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "rayy",
+   "name": "Tughril Tower",
+   "until": null,
+   "side": "south-east, outside",
+   "features": [
+    "tall fluted brick tomb tower",
+    "conical cap (now lost)"
+   ],
+   "source": "https://wikiwand.com/en/Toghrol_Tower",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "Only \"12th century\" confirmed.",
+   "from": 1140,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "ani",
+   "name": "Cathedral of Ani",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "reddish tuff basilica",
+    "drum with conical dome (fell 1319, [U])",
+    "blind arcades"
+   ],
+   "source": "https://wikipedia.com/wiki/Ani_Cathedral",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1001,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "nicaea",
+   "name": "Hagia Sophia of Nicaea",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "brick basilica",
+    "apse",
+    "tiled roofs"
+   ],
+   "source": "https://Www.Wikipedia.org/wiki/Hagia_Sophia,_Iznik",
+   "check": "year in search result",
+   "faiths": [
+    "eastern_orthodox",
+    "sunni_islam"
+   ],
+   "wonder": null,
+   "note": "Church until 1330, mosque from 1331.",
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "antioch",
+   "name": "Cathedral of St Peter (Cassian)",
+   "until": 1268,
+   "side": "centre",
+   "features": [
+    "large basilica",
+    "dome or gabled nave"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Church_of_Cassian",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Church_of_Cassian"
+   }
+  },
+  {
+   "settlement": "antioch",
+   "name": "Habib-i Neccar Mosque",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "small mosque with minaret"
+   ],
+   "source": "https://Www.wikipedia.org/wiki/Habib-i_Neccar_Mosque",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "Sources give 636-638 for the mosque. Show as the town icon from 1269, after the cathedral (lost 1268).",
+   "from": 638,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Habib-i_Nejjar_Mosque"
+   }
+  },
+  {
+   "settlement": "trebizond",
+   "name": "Panagia Chrysokephalos cathedral",
+   "until": 1237,
+   "side": "centre",
+   "features": [
+    "domed basilica"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "trebizond",
+   "name": "Hagia Sophia of Trebizond",
+   "until": null,
+   "side": "west, outside, by the sea",
+   "features": [
+    "cross-in-square with drum dome",
+    "porches",
+    "separate bell tower (1427, [U])"
+   ],
+   "source": "https://whoseculture.hsites.harvard.edu/hagia-sophia-trabzon",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": "Built 1238-1263.",
+   "from": 1263,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "damascus",
+   "name": "Umayyad Mosque",
+   "until": null,
+   "side": "centre-west",
+   "features": [
+    "long gabled prayer hall with central dome",
+    "three square minarets",
+    "colonnaded court"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Umayyad_Mosque",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": "umayyad_mosque",
+   "note": null,
+   "from": 715,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "isfahan",
+   "name": "Old Friday mosque (hypostyle)",
+   "until": 1086,
+   "side": "centre",
+   "features": [
+    "flat brick hypostyle",
+    "court"
+   ],
+   "source": "https://archnet.org/sites/1621",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "isfahan",
+   "name": "Friday Mosque with Seljuk domes",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "large brick dome",
+    "four iwans (from about 1121)",
+    "minarets"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Jameh_Mosque_of_Isfahan",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": "isfahan_friday_mosque",
+   "note": null,
+   "from": 1087,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "shiraz",
+   "name": "Atiq Friday Mosque",
+   "until": null,
+   "side": "centre-east",
+   "features": [
+    "arcaded court",
+    "tall iwan"
+   ],
+   "source": "https://wikiwand.com/en/articles/Atigh_Jame'_Mosque",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 894,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "basra",
+   "name": "Great Mosque of Basra",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "brick hypostyle court",
+    "minaret"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "aleppo",
+   "name": "Great Mosque of Aleppo",
+   "until": 1089,
+   "side": "centre",
+   "features": [
+    "arcaded court",
+    "low prayer hall"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Aleppo"
+   }
+  },
+  {
+   "settlement": "aleppo",
+   "name": "Great Mosque with square minaret",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "tall square carved stone minaret",
+    "paved court"
+   ],
+   "source": "https://EN.wikipedia.com/wiki/Great_Mosque_of_Aleppo",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": "Completion 1090-1096.",
+   "from": 1090,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "mosul",
+   "name": "Older Umayyad Friday mosque",
+   "until": 1171,
+   "side": "centre",
+   "features": [
+    "plain hypostyle mosque"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "mosul",
+   "name": "Great Mosque of al-Nuri",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "leaning cylindrical brick minaret (al-Hadba)",
+    "dome over prayer hall"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Great_Mosque_of_al-Nuri,_Mosul",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1172,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "tbilisi",
+   "name": "Sioni Cathedral",
+   "until": null,
+   "side": "centre, near the river",
+   "features": [
+    "stone cross church",
+    "drum with cone roof"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Tbilisi_Sioni_Cathedral",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1112,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "tbilisi",
+   "name": "Metekhi Church",
+   "until": null,
+   "side": "east bank cliff",
+   "features": [
+    "church on rock above river",
+    "brick drum, cone roof"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Metekhi_Church",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": "Built 1278-1289.",
+   "from": 1289,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "kutaisi",
+   "name": "Bagrati Cathedral",
+   "until": null,
+   "side": "hill above town",
+   "features": [
+    "big pale cross church",
+    "green/copper cone dome"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "1003 is model knowledge; already in landmarks.ts.",
+   "from": 1003,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Bagrati_Cathedral"
+   }
+  },
+  {
+   "settlement": "kutaisi",
+   "name": "Gelati Monastery",
+   "until": null,
+   "side": "north-east, outside",
+   "features": [
+    "three churches",
+    "walled enclosure"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": "gelati_monastery",
+   "note": "Year from data/monuments.",
+   "from": 1130,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Gelati_Monastery"
+   }
+  },
+  {
+   "settlement": "aden",
+   "name": "Friday mosque of Aden",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "white mosque"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "mayyafariqin",
+   "name": "Great Mosque of Mayyafariqin",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "stone mosque with central dome"
+   ],
+   "source": "https://www.Wikipedia.org/wiki/Artukid",
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Developed over 12th century.",
+   "from": 1157,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "amid",
+   "name": "Great Mosque of Amid (Diyarbakir)",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "black basalt court",
+    "gabled prayer hall like Damascus",
+    "square minaret"
+   ],
+   "source": "https://archnet.org/sites/1927",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": "Before 1092: earlier mosque on the site.",
+   "from": 1092,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "gorgan",
+   "name": "Gonbad-e Qabus (tomb tower, near Jurjan)",
+   "until": null,
+   "side": "north-east, outside",
+   "features": [
+    "very tall ten-flanged brick tower",
+    "conical roof"
+   ],
+   "source": "https://en.wikipedia.com/wiki/Gonbad-e_Kavus_(tower)",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1006,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "shamakhi",
+   "name": "Juma Mosque of Shamakhi",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "stone hall with low domes"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Juma_Mosque,_Shamakhi",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 743,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "alahsa",
+   "name": "Jawatha Mosque",
+   "until": null,
+   "side": "north-east, outside",
+   "features": [
+    "small mud-brick arcaded mosque"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Jawatha_Mosque",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 629,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Jawatha_Mosque"
+   }
+  },
+  {
+   "settlement": "zabid",
+   "name": "Great Mosque of Zabid",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "brick court mosque",
+    "minaret",
+    "small domes"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Great_Mosque_of_Zabid",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "Built under Ibn Salama (983-1012), present form about 1200.",
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "nishapur",
+   "name": "Friday Mosque of Nishapur",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "brick court mosque",
+    "dome"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "merv",
+   "name": "Tomb of Sultan Sanjar",
+   "until": null,
+   "side": "centre of the old city",
+   "features": [
+    "huge brick cube",
+    "turquoise outer dome"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": "sanjar_mausoleum",
+   "note": "Year from data/monuments.",
+   "from": 1157,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Tomb_of_Ahmad_Sanjar"
+   }
+  },
+  {
+   "settlement": "tyre",
+   "name": "Crusader cathedral of the Holy Cross",
+   "until": 1291,
+   "side": "centre",
+   "features": [
+    "Romanesque basilica with apses"
+   ],
+   "source": "https://wikwiand-revamp.pages.dev/en/Cathedral_of_the_Holy_Cross,_Tyre",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "Before 1129 and after 1291 generic.",
+   "from": 1129,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Tyre,_Lebanon"
+   }
+  },
+  {
+   "settlement": "hamadan",
+   "name": "Gonbad-e Alavian",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "square brick tomb with rich stucco"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "12th century, model knowledge; use from 1200.",
+   "from": 1200,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Alaviyan_Dome"
+   }
+  },
+  {
+   "settlement": "tabriz",
+   "name": "Arg-e Ali Shah mosque",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "enormous brick iwan"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "1318-1322 model knowledge.",
+   "from": 1322,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Arg_of_Tabriz"
+   }
+  },
+  {
+   "settlement": "tabriz",
+   "name": "Blue Mosque",
+   "until": null,
+   "side": "east of centre",
+   "features": [
+    "blue tile cladding",
+    "central dome",
+    "two minarets"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Blue_Mosque,_Tabriz",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1465,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "attaleia",
+   "name": "Church of the Panagia (later Kesik Minare)",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "basilica"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Yivli Minaret (13th century) is the later icon after about 1230 [U].",
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "ancyra",
+   "name": "Church of St Clement",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "domed Byzantine church"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "caesarea_cappadocia",
+   "name": "Hunat Hatun mosque complex",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "stone walled mosque and madrasa",
+    "octagonal tomb with pointed cap"
+   ],
+   "source": "https://belleten.gov.tr/eng/full-text/3267/tur",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1238,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "iconium",
+   "name": "Alaeddin Mosque",
+   "until": null,
+   "side": "centre, on the citadel mound",
+   "features": [
+    "long stone mosque",
+    "conical-capped tombs"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Al%C3%A2eddin_Mosque",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1220,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "iconium",
+   "name": "Mevlana tomb",
+   "until": null,
+   "side": "east, outside",
+   "features": [
+    "fluted turquoise conical dome (tiled 1397)"
+   ],
+   "source": "https://ktb.gov.tr/EN-113820/mevlana-mausoleum.html",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1274,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "sebasteia",
+   "name": "Gok Medrese",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "twin brick-tile minarets",
+    "carved portal"
+   ],
+   "source": "https://sites.courtauld.ac.uk/crossingfrontiers/crossing-frontiers/turkey/sivas/gok-medrese/",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1271,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "melitene",
+   "name": "Great Mosque of Melitene",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "brick iwan and dome"
+   ],
+   "source": "https://avys.omu.edu.tr/storage/app/public/hasan.selcuk/145326/MIM%20205%20Ders%206%20Anadolu%20Sel%C3%A7uklular%C4%B1.pdf",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1224,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Malatya"
+   }
+  },
+  {
+   "settlement": "sinope",
+   "name": "Alaeddin Mosque of Sinop",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "stone mosque with domes",
+    "walled court"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1267,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Alaaddin_Mosque,_Sinop"
+   }
+  },
+  {
+   "settlement": "tarsus",
+   "name": "Cathedral of Tarsus (Saint Sophia)",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "Armenian/Byzantine basilica"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "theodosiopolis",
+   "name": "Cifte Minareli Madrasa",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "twin fluted brick minarets",
+    "carved stone portal"
+   ],
+   "source": "https://archnet.org/sites/1947",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "Second half of 13th century.",
+   "from": 1271,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "yearBeforeSecondCheck": 1270,
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/%C3%87ifte_Minareli_Medrese"
+   }
+  },
+  {
+   "settlement": "prusa",
+   "name": "Great Mosque of Bursa",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "twenty small domes",
+    "two minarets"
+   ],
+   "source": "https://en.wikipedia.com/wiki/Bursa_Grand_Mosque",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1399,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "prusa",
+   "name": "Green Mosque and Green Tomb",
+   "until": null,
+   "side": "east",
+   "features": [
+    "turquoise octagonal tomb"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Green_Mosque,_Bursa",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1421,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "van",
+   "name": "Holy Cross church of Aghtamar (island near Van)",
+   "until": null,
+   "side": "shore/island, south-west",
+   "features": [
+    "red sandstone church",
+    "conical dome",
+    "relief carving"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cathedral_of_the_Holy_Cross,_Aghtamar",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 921,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "kars",
+   "name": "Church of the Holy Apostles",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "dark basalt four-apsed church",
+    "cone dome"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Cathedral_of_Kars",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 942,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Cathedral_of_Kars"
+   }
+  },
+  {
+   "settlement": "lori",
+   "name": "Haghpat Monastery (nearby)",
+   "until": null,
+   "side": "outside, north",
+   "features": [
+    "stone church with cone dome",
+    "gavit hall",
+    "bell tower (13th century)"
+   ],
+   "source": "https://whc.unesco.org/en/list/777/",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 991,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "dvin",
+   "name": "Cathedral of St Gregory",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "red tuff basilica"
+   ],
+   "source": "https://iranicaonline.org/articles/dvin",
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Fell in the 893 earthquake; rebuilding unconfirmed. Possibly generic is safer.",
+   "from": null,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "kapan",
+   "name": "Vahanavank Monastery",
+   "until": null,
+   "side": "outside, west",
+   "features": [
+    "stone church on slope",
+    "small cone dome"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Vahanavank",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 911,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "nakhchivan",
+   "name": "Momine Khatun Mausoleum",
+   "until": null,
+   "side": "centre-west",
+   "features": [
+    "tall ten-sided brick tower with turquoise inscriptions"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Momine_Khatun_Mausoleum",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1186,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "baku",
+   "name": "Muhammad Mosque (Siniq Qala minaret)",
+   "until": null,
+   "side": "old town",
+   "features": [
+    "small stone mosque with round minaret"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "1078/79 model knowledge.",
+   "from": 1079,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Muhammad_Mosque"
+   }
+  },
+  {
+   "settlement": "telavi",
+   "name": "Alaverdi Cathedral (nearby)",
+   "until": null,
+   "side": "outside, north",
+   "features": [
+    "very tall pale drum and cone"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Alaverdi_Monastery",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "\"Start of 11th century\"; exact year [U].",
+   "from": 1010,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Alaverdi_Monastery"
+   }
+  },
+  {
+   "settlement": "hims",
+   "name": "Great Mosque of al-Nuri, Homs",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "black and white stone",
+    "court"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_al-Nuri,_Homs"
+   }
+  },
+  {
+   "settlement": "hama",
+   "name": "Great Mosque of Hama",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "domed stone hall",
+    "square minaret (1135), octagonal (15th century)"
+   ],
+   "source": "https://archnet.org/sites/3497",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Hama"
+   }
+  },
+  {
+   "settlement": "tripoli_sham",
+   "name": "Mansouri Great Mosque",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "court mosque",
+    "square tower minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Mansouri_Great_Mosque",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": "Begun 1294.",
+   "from": 1298,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "beirut",
+   "name": "Cathedral of St John, later al-Omari Mosque",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "Romanesque three-apse church; minaret added after 1291"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Al-Omari_Grand_Mosque",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1150,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Al-Omari_Grand_Mosque"
+   }
+  },
+  {
+   "settlement": "acre",
+   "name": "Cathedral of the Holy Cross",
+   "until": 1291,
+   "side": "centre, by harbour",
+   "features": [
+    "Crusader church with tower"
+   ],
+   "source": "https://wikwiand-revamp.pages.dev/en/Cathedral_of_the_Holy_Cross,_Acre",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1130,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "ascalon",
+   "name": "Shrine of al-Husayn's head",
+   "until": 1191,
+   "side": "east",
+   "features": [
+    "domed shrine"
+   ],
+   "source": "https://www.cambridge.org/core/books/sacred-place-and-sacred-time-in-the-medieval-islamic-middle-east/shrine-in-ascalon-under-the-ayyubids-and-mamluks/FAB48088C94B0BFEF7B2681760E2CF36",
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1098,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "tiberias",
+   "name": "Tomb of Maimonides",
+   "until": null,
+   "side": "north-west, outside",
+   "features": [
+    "white domed tombs"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Maimonides died 1204 (model knowledge).",
+   "from": 1205,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "bosra",
+   "name": "Cathedral of Bosra and Mosque of Umar",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "black basalt court mosque",
+    "square minaret"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "raqqa",
+   "name": "Great Mosque of Raqqa",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "brick arcade of pointed arches",
+    "round brick minaret (from 1165)"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Great_Mosque_of_Raqqa",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 772,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "edessa",
+   "name": "Hagia Sophia of Edessa / Great Mosque",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "domed church, then mosque with octagonal tower (12th century)"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "nisibin",
+   "name": "Church of Mar Yaqub",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "ancient stone baptistery and tomb church"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "sinjar",
+   "name": "Minaret of Sinjar",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "tall brick minaret"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1201,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Sinjar"
+   }
+  },
+  {
+   "settlement": "jazirat_ibn_umar",
+   "name": "Great Mosque of Jazira",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "banded stone mosque",
+    "square then round minaret"
+   ],
+   "source": "https://kureansiklopedi.com/en/detay/cizre-ulu-camii-1765d",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1160,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "hisn_kayfa",
+   "name": "Sultan Suleiman Mosque",
+   "until": null,
+   "side": "centre, above the river",
+   "features": [
+    "tall stone minaret"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Year [U].",
+   "from": 1409,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Hasankeyf"
+   }
+  },
+  {
+   "settlement": "bitlis",
+   "name": "Great Mosque of Bitlis",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "dark stone mosque",
+    "conical dome",
+    "separate minaret"
+   ],
+   "source": "https://islamansiklopedisi.org.tr/ulucami",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1150,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "akhlat",
+   "name": "Ulu Kumbet and the Akhlat tombstones",
+   "until": null,
+   "side": "west, outside",
+   "features": [
+    "round tomb tower with cone",
+    "tall carved headstones"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1280,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "samarra",
+   "name": "Great Mosque with the spiral Malwiya",
+   "until": null,
+   "side": "north",
+   "features": [
+    "spiral minaret",
+    "huge walled rectangle"
+   ],
+   "source": "https://www.wikipedia.com/wiki/Malwiya",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 851,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "samarra",
+   "name": "Al-Askari shrine",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "tomb shrine with dome (golden only 1905)"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Al-Askari_Shrine",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 944,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Al-Askari_Shrine"
+   }
+  },
+  {
+   "settlement": "arbil",
+   "name": "Mudhafaria Minaret",
+   "until": null,
+   "side": "south-west of citadel",
+   "features": [
+    "octagonal-based leaning brick minaret"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "c. 1190-1232, model knowledge.",
+   "from": 1232,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "kufa",
+   "name": "Great Mosque of Kufa",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "walled square court with round buttresses"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Kufa"
+   }
+  },
+  {
+   "settlement": "kufa",
+   "name": "Imam Ali shrine (Najaf)",
+   "until": null,
+   "side": "south-west, outside",
+   "features": [
+    "dome over tomb (golden only 18th century)",
+    "court"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Imam_Ali_Shrine",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 977,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Imam_Ali_Shrine"
+   }
+  },
+  {
+   "settlement": "wasit",
+   "name": "Great Mosque of al-Hajjaj",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "square brick hypostyle mosque"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Year model knowledge.",
+   "from": 703,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "tustar",
+   "name": "Friday Mosque of Shushtar",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "brick vaulted hall",
+    "minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Jameh_Mosque_of_Shushtar",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "9th century.",
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Jameh_Mosque_of_Shushtar"
+   }
+  },
+  {
+   "settlement": "kazerun",
+   "name": "Shrine of Shaykh Abu Ishaq",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "domed Sufi shrine"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Abu_Ishaq_of_Kazerun",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "He died 1035; build year [U].",
+   "from": 1035,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Abu_Ishaq_of_Kazerun"
+   }
+  },
+  {
+   "settlement": "siraf",
+   "name": "Friday Mosque of Siraf",
+   "until": null,
+   "side": "shore",
+   "features": [
+    "mosque on 2 m podium",
+    "court"
+   ],
+   "source": "https://archnet.org/sites/3856",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": "Early to mid 9th century.",
+   "from": 850,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "yazd",
+   "name": "Fire temple",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "low domed hall with fire"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": [
+    "zoroastrianism"
+   ],
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "yazd",
+   "name": "Friday Mosque of Yazd",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "very tall blue-tiled portal",
+    "twin minarets (15th century)",
+    "dome"
+   ],
+   "source": "https://archnet.org/sites/1633",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": "Built 1324-1365; prayer hall in use from about 1328.",
+   "from": 1365,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "kerman",
+   "name": "Friday Mosque of Kerman",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "tall tiled portal",
+    "four iwans"
+   ],
+   "source": "https://blogs.ubc.ca/parsia/files/2009/02/presentation2.pdf",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1349,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "bam",
+   "name": "Friday Mosque of Bam",
+   "until": null,
+   "side": "centre of mud-brick town",
+   "features": [
+    "mud-brick court mosque"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "kashan",
+   "name": "Friday Mosque of Kashan",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "brick minaret",
+    "dome"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Model knowledge.",
+   "from": 1074,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Jameh_Mosque_of_Kashan"
+   }
+  },
+  {
+   "settlement": "qom",
+   "name": "Shrine of Fatima Masumeh",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "domed tomb in court (golden only 19th century)"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "qazvin",
+   "name": "Friday Mosque of Qazvin",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "large brick dome chamber"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Year [U].",
+   "from": 1116,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "zanjan",
+   "name": "Dome of Soltaniyeh",
+   "until": null,
+   "side": "south-east, outside",
+   "features": [
+    "huge turquoise dome on octagon",
+    "eight minarets"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": "soltaniyeh_dome",
+   "note": "Year from data/monuments.",
+   "from": 1313,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Dome_of_Soltaniyeh"
+   }
+  },
+  {
+   "settlement": "ardabil",
+   "name": "Shrine of Shaykh Safi",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "cylindrical tiled tomb tower with low dome"
+   ],
+   "source": "https://next.archnet.org/sites/1595",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "1334-1345.",
+   "from": 1345,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Sheikh_Safi_al-Din_Kh%C4%81neg%C4%81h_and_Shrine_Ensemble"
+   }
+  },
+  {
+   "settlement": "maragha",
+   "name": "Gonbad-e Sorkh",
+   "until": null,
+   "side": "south, outside",
+   "features": [
+    "square red-brick tomb tower"
+   ],
+   "source": "https://en.Wikipedia.com/wiki/Gonbad-e_Sorkh,_Maragheh",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1148,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "urmia",
+   "name": "Se Gonbad",
+   "until": null,
+   "side": "south-east, outside",
+   "features": [
+    "round stone-and-brick tomb tower"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Year [U].",
+   "from": 1180,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "damghan",
+   "name": "Tarikhaneh Mosque",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "massive round brick pillars",
+    "round minaret (11th century)"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Tarikhaneh",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "8th century.",
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Tarikhaneh"
+   }
+  },
+  {
+   "settlement": "tus",
+   "name": "Imam Reza shrine (Sanabad/Mashhad)",
+   "until": 1149,
+   "side": "south-east, outside",
+   "features": [
+    "domed brick tomb in court"
+   ],
+   "source": "https://wikipedia.com/wiki/Imam_Reza_shrine",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Imam_Reza_Shrine"
+   }
+  },
+  {
+   "settlement": "tus",
+   "name": "Imam Reza shrine with Sanjar-era dome",
+   "until": null,
+   "side": "south-east, outside",
+   "features": [
+    "larger dome",
+    "minarets",
+    "Goharshad turquoise dome from 1418"
+   ],
+   "source": "https://wikiwand.com/en/articles/Imam_Reza_shrine",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "About 1150. Gilding date unsettled.",
+   "from": 1150,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Imam_Reza_Shrine"
+   }
+  },
+  {
+   "settlement": "sarakhs",
+   "name": "Mausoleum of Baba Loqman",
+   "until": null,
+   "side": "outside",
+   "features": [
+    "square brick tomb with dome and tall portal"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Year [U].",
+   "from": 1356,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "bayhaq",
+   "name": "Khosrowgerd minaret",
+   "until": null,
+   "side": "west, outside",
+   "features": [
+    "single tall brick minaret"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Year [U].",
+   "from": 1112,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Khosrogerd_Minaret"
+   }
+  },
+  {
+   "settlement": "qain",
+   "name": "Friday Mosque of Qaen",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "one very tall iwan"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Year [U].",
+   "from": 1394,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "taif",
+   "name": "Mosque of Abd Allah ibn al-Abbas",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "small mosque with tomb"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "awal",
+   "name": "Khamis Mosque",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "two stone minarets (from 11th and 15th century)"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Khamis_Mosque"
+   }
+  },
+  {
+   "settlement": "nizwa",
+   "name": "Friday Mosque of Nizwa",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "mud-brick flat-roofed mosque"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": true,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "sanaa",
+   "name": "Great Mosque of Sanaa",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "flat-roofed court mosque",
+    "minarets"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": "sanaa_great_mosque",
+   "note": "Year from data/monuments.",
+   "from": 715,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Sanaa"
+   }
+  },
+  {
+   "settlement": "saada",
+   "name": "Al-Hadi Mosque",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "mud-brick mosque",
+    "several domed tombs",
+    "minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Al-Hadi_Mosque",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 897,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "janad",
+   "name": "Al-Janad Mosque",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "stone court mosque with minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Al-Janad_Mosque",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 628,
+   "townInLandmarksTs": false,
+   "region": "middle_east",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "fez",
+   "name": "Qarawiyyin Mosque",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "rows of green tiled roofs",
+    "square minaret (956 [U])"
+   ],
+   "source": "https://archnet.org/sites/1730",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": "qarawiyyin",
+   "note": null,
+   "from": 859,
+   "townInLandmarksTs": true,
+   "region": "north_africa",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "kairouan",
+   "name": "Great Mosque of Uqba",
+   "until": null,
+   "side": "north-east of centre",
+   "features": [
+    "massive square three-tier minaret",
+    "ribbed dome",
+    "buttressed walls"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Great_Mosque_of_Kairouan",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 836,
+   "townInLandmarksTs": true,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Kairouan"
+   }
+  },
+  {
+   "settlement": "cairo",
+   "name": "Mosque of Ibn Tulun",
+   "until": null,
+   "side": "south",
+   "features": [
+    "spiral-stair minaret",
+    "wide court",
+    "domed fountain"
+   ],
+   "source": "https://wikipedia.com/wiki/Ibn_Tulun_Mosque",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 879,
+   "townInLandmarksTs": true,
+   "region": "north_africa",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "cairo",
+   "name": "Al-Azhar Mosque",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "arcaded court",
+    "white stucco",
+    "minarets"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Al-Azhar_Mosque",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 972,
+   "townInLandmarksTs": true,
+   "region": "north_africa",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "cairo",
+   "name": "Mosque-madrasa of Sultan Hasan",
+   "until": null,
+   "side": "south-east, below the citadel",
+   "features": [
+    "towering stone walls",
+    "dome",
+    "tall minaret"
+   ],
+   "source": "https://www.wikipedia.org/wiki/Sultan_Hassan_Mosque",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": "1356-1363.",
+   "from": 1363,
+   "townInLandmarksTs": true,
+   "region": "north_africa",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "alexandria",
+   "name": "Church of St Mark (Coptic)",
+   "until": null,
+   "side": "east, near harbour",
+   "features": [
+    "modest domed church"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Destruction 1219 unverified; keep generic if in doubt.",
+   "from": null,
+   "townInLandmarksTs": true,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "aswan",
+   "name": "Monastery of St Simeon",
+   "until": null,
+   "side": "west bank, outside",
+   "features": [
+    "walled desert monastery",
+    "mud-brick upper storey"
+   ],
+   "source": "https://egymonuments.gov.eg/en/monuments/monastery-of-st-simeon/",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "6th-7th century, rebuilt 10th; abandoned about 13th century [U].",
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "mahdia",
+   "name": "Great Mosque of Mahdia",
+   "until": null,
+   "side": "peninsula, south",
+   "features": [
+    "fortress-like front",
+    "monumental porch",
+    "no minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Great_Mosque_of_Mahdiya",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 916,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "tunis",
+   "name": "Zaytuna Mosque",
+   "until": null,
+   "side": "centre of medina",
+   "features": [
+    "court with arcade",
+    "dome before the mihrab",
+    "square minaret (later form [U])"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Al-Zaytuna_Mosque",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": "Founded c. 698, rebuilt 864-865.",
+   "from": 865,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "tripoli",
+   "name": "Al-Naqah Mosque",
+   "until": null,
+   "side": "old town",
+   "features": [
+    "many small domes"
+   ],
+   "source": "https://wikiwand.com/en/articles/Al-Naqah_Mosque",
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "973 only \"may have\".",
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Al-Naqah_Mosque"
+   }
+  },
+  {
+   "settlement": "sijilmasa",
+   "name": "Great Mosque of Sijilmasa",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "mud-brick mosque"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "tlemcen",
+   "name": "Great Mosque of Tlemcen",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "tiled gables",
+    "ribbed openwork dome",
+    "square minaret (13th century)"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Great_Mosque_of_Tlemcen",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "Founded 1082, completed 1136.",
+   "from": 1136,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Tlemcen"
+   }
+  },
+  {
+   "settlement": "tlemcen",
+   "name": "Mansourah mosque minaret",
+   "until": null,
+   "side": "west, outside",
+   "features": [
+    "huge square stone minaret"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": "mansourah",
+   "note": "Year from data/monuments.",
+   "from": 1336,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "constantine",
+   "name": "Great Mosque of Constantine",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "hypostyle hall",
+    "tiled roof"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Great_Mosque_of_Constantine",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "Another source says 1163.",
+   "from": 1136,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Constantine"
+   }
+  },
+  {
+   "settlement": "damietta",
+   "name": "Mosque of Amr (cathedral 1219-1221 and 1249-1250)",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "large court mosque with minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Amr_ibn_al-As_Mosque_(Damietta)",
+   "check": "year in search result",
+   "faiths": [
+    "sunni_islam",
+    "latin_christianity"
+   ],
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "qus",
+   "name": "Al-Amri Mosque",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "mud and brick mosque with domes"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Year [U].",
+   "from": 1083,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "qus",
+   "name": "Temples of Karnak (nearby, ancient)",
+   "until": null,
+   "side": "south, outside",
+   "features": [
+    "sandstone pylons",
+    "column hall",
+    "obelisks"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": "karnak",
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "ghadames",
+   "name": "Atiq Mosque",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "white mud-brick",
+    "square minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Atiq_Mosque_(Ghadames)",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1258,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "awjila",
+   "name": "Atiq Mosque of Awjila",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "many conical mud-brick domes"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Atiq_Mosque,_Awjila",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "12th century.",
+   "from": 1150,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Atiq_Mosque,_Awjila"
+   }
+  },
+  {
+   "settlement": "wadi_natrun",
+   "name": "Monastery of St Macarius",
+   "until": null,
+   "side": "west, outside",
+   "features": [
+    "walled desert monastery",
+    "white domed church",
+    "square keep"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": "saint_macarius",
+   "note": "Year from data/monuments.",
+   "from": 360,
+   "townInLandmarksTs": true,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Monastery_of_Saint_Macarius_the_Great"
+   }
+  },
+  {
+   "settlement": "ashmunayn",
+   "name": "Great basilica of Hermopolis",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "rows of red granite columns"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "isna",
+   "name": "Minaret of Esna (al-Amri)",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "square-based brick minaret"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Year [U].",
+   "from": 1081,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Esna"
+   }
+  },
+  {
+   "settlement": "kharga",
+   "name": "Bagawat Christian necropolis",
+   "until": null,
+   "side": "north, outside",
+   "features": [
+    "cluster of mud-brick domed chapels"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "gabes",
+   "name": "Mosque-shrine of Sidi Abu Lubaba",
+   "until": null,
+   "side": "south, outside",
+   "features": [
+    "white domed tomb"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "sfax",
+   "name": "Great Mosque of Sfax",
+   "until": null,
+   "side": "centre of medina",
+   "features": [
+    "three-tier square minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Great_Mosque_of_Sfax",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 849,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "sousse",
+   "name": "Great Mosque of Sousse",
+   "until": null,
+   "side": "near harbour",
+   "features": [
+    "fortified walls",
+    "round corner tower",
+    "small domed pavilion"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Great_Mosque_of_Sousse",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 851,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "tozeur",
+   "name": "Mosque of Bled el-Hadhar",
+   "until": null,
+   "side": "south, among palms",
+   "features": [
+    "ochre patterned brick",
+    "square minaret"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "1194 not confirmed.",
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "gafsa",
+   "name": "Great Mosque of Gafsa",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "hypostyle mosque with square minaret"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "beja",
+   "name": "Great Mosque of Beja",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "square minaret"
+   ],
+   "source": "https://wikiwand.com/en/List_of_mosques_in_Tunisia",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 944,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "jerba",
+   "name": "Ghriba synagogue",
+   "until": null,
+   "side": "south-west of town",
+   "features": [
+    "white low building, blue details"
+   ],
+   "source": "https://en.wikipedia.org/wiki/El_Ghriba_Synagogue",
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Ancient foundation by tradition; building is 19th century.",
+   "from": null,
+   "townInLandmarksTs": true,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/El_Ghriba_Synagogue"
+   }
+  },
+  {
+   "settlement": "buna",
+   "name": "Mosque of Sidi Bou Marwan",
+   "until": null,
+   "side": "hill, old town",
+   "features": [
+    "reused Roman columns",
+    "minaret"
+   ],
+   "source": "https://mosqpedia.org/en/mosque/985",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1033,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "biskra",
+   "name": "Mosque and tomb of Sidi Okba",
+   "until": null,
+   "side": "south-east, outside",
+   "features": [
+    "mud-brick mosque with domed tomb"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Sidi_Okba_Mosque",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 686,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Sidi_Okba_Mosque"
+   }
+  },
+  {
+   "settlement": "algiers",
+   "name": "Great Mosque of Algiers",
+   "until": null,
+   "side": "by the harbour",
+   "features": [
+    "many parallel tiled gables",
+    "square minaret (1324)"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Djamaa_el_Kebir",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1097,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "oujda",
+   "name": "Great Mosque of Oujda",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "square minaret"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Year [U].",
+   "from": 1298,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Grand_Mosque_of_Oujda"
+   }
+  },
+  {
+   "settlement": "meknes",
+   "name": "Great Mosque of Meknes",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "green roofs",
+    "square minaret"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "12th century; year [U].",
+   "from": 1200,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Grand_Mosque_of_Meknes"
+   }
+  },
+  {
+   "settlement": "taza",
+   "name": "Great Mosque of Taza",
+   "until": null,
+   "side": "centre of hill town",
+   "features": [
+    "openwork dome",
+    "square minaret"
+   ],
+   "source": "https://EN.wikipedia.com/wiki/Great_Mosque_of_Taza",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": "\"After 1142\"; enlarged 1291-94.",
+   "from": 1142,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "sale",
+   "name": "Great Mosque of Sale",
+   "until": null,
+   "side": "north, near sea",
+   "features": [
+    "carved portal",
+    "square minaret"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Year [U].",
+   "from": 1196,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Sal%C3%A9"
+   }
+  },
+  {
+   "settlement": "ceuta",
+   "name": "Great Mosque of Ceuta",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "square minaret"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": [
+    "sunni_islam",
+    "latin_christianity"
+   ],
+   "wonder": null,
+   "note": "Cathedral from 1415.",
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "north_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "koumbisaleh",
+   "name": "Congregational mosque (excavated)",
+   "until": null,
+   "side": "centre of the stone quarter",
+   "features": [
+    "flat-roofed stone mosque with mihrab"
+   ],
+   "source": "https://www.Wikipedia.com/wiki/Kumbi_Saleh",
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": true,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "gao",
+   "name": "Friday mosque of Gao",
+   "until": 1494,
+   "side": "centre",
+   "features": [
+    "mud and fired-brick mosque"
+   ],
+   "source": "https://www.worldhistory.org/timbuktu/",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "Tombstone 1364 dates it.",
+   "from": 1325,
+   "townInLandmarksTs": true,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Gao"
+   }
+  },
+  {
+   "settlement": "gao",
+   "name": "Tomb of Askia",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "stepped mud pyramid with projecting wooden stakes"
+   ],
+   "source": "https://smarthistory.org/tomb-of-askia",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1495,
+   "townInLandmarksTs": true,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "jenne",
+   "name": "Great Mosque of Djenne",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "mud towers",
+    "projecting timbers"
+   ],
+   "source": "https://EN.wikipedia.com/wiki/Great_Mosque_of_Djenne",
+   "check": "partial or conflicting sources",
+   "faiths": [
+    "sunni_islam"
+   ],
+   "wonder": "djenne_mosque",
+   "note": "13th century.",
+   "from": 1240,
+   "townInLandmarksTs": true,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Djenn%C3%A9"
+   }
+  },
+  {
+   "settlement": "tiraqqa",
+   "name": "Djinguereber Mosque (Timbuktu)",
+   "until": null,
+   "side": "west of town",
+   "features": [
+    "mud mosque",
+    "conical minaret with stakes"
+   ],
+   "source": "https://EN.wikipedia.com/wiki/Sankore",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": "djinguereber",
+   "note": "Builder Musa I; year also given 1355.",
+   "from": 1327,
+   "townInLandmarksTs": false,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Djinguereber_Mosque"
+   }
+  },
+  {
+   "settlement": "olddongola",
+   "name": "Cruciform church",
+   "until": null,
+   "side": "north, outside the citadel",
+   "features": [
+    "cross-shaped church with central dome"
+   ],
+   "source": "https://www.pcma.uw.edu.pl/wp-content/uploads/template/main/file/Dongola_guide/Chapters/10.Dongola_Cathedrals.pdf",
+   "check": "partial or conflicting sources",
+   "faiths": [
+    "miaphysite"
+   ],
+   "wonder": null,
+   "note": null,
+   "from": 900,
+   "townInLandmarksTs": true,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "kilwa",
+   "name": "Great Mosque, early small form",
+   "until": 1319,
+   "side": "near shore, north",
+   "features": [
+    "small flat-roofed coral mosque"
+   ],
+   "source": "https://en.wikipedia.com/wiki/Great_Mosque_of_Kilwa",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1170,
+   "townInLandmarksTs": true,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "yearBeforeSecondCheck": null,
+   "secondCheckNote": "article: oldest part 1131-1170",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Kilwa"
+   }
+  },
+  {
+   "settlement": "kilwa",
+   "name": "Great Mosque with domed extension",
+   "until": null,
+   "side": "near shore, north",
+   "features": [
+    "many small coral domes and barrel vaults"
+   ],
+   "source": "https://en.wikipedia.com/wiki/Great_Mosque_of_Kilwa",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": "kilwa_great_mosque",
+   "note": "Source gives extension about 1294-1302 and wonder finished 1330.",
+   "from": 1320,
+   "townInLandmarksTs": true,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Kilwa"
+   }
+  },
+  {
+   "settlement": "mogadishu",
+   "name": "Fakhr al-Din Mosque",
+   "until": null,
+   "side": "Hamar Weyne, centre",
+   "features": [
+    "white marble-and-coral mosque with small dome"
+   ],
+   "source": "https://en.wikipedia.com/wiki/Fakr_ad-Din",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": "fakhr_al_din",
+   "note": null,
+   "from": 1269,
+   "townInLandmarksTs": false,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "soba",
+   "name": "Cathedral churches of Soba",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "brick basilica with columns"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": [
+    "miaphysite"
+   ],
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "faras",
+   "name": "Cathedral of Faras",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "brick basilica, painted inside"
+   ],
+   "source": "https://www.worldhistory.org/Faras_Cathedral/.md",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "Buried by sand about 14th century [U].",
+   "from": 707,
+   "townInLandmarksTs": false,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "kubar",
+   "name": "Rock-hewn churches of Lalibela",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "cross-shaped church sunk in red rock"
+   ],
+   "source": "https://www.wikipedia.com/wiki/Bete_Giyorgis",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": "lalibela",
+   "note": null,
+   "from": 1221,
+   "townInLandmarksTs": false,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "aksum",
+   "name": "Church of Mary of Zion",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "stone church on podium",
+    "thatch or flat roof"
+   ],
+   "source": "https://wikipedia.com/wiki/Cathedral_of_St._Mary_of_Zion",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": true,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "aksum",
+   "name": "Stelae field (ancient)",
+   "until": null,
+   "side": "north, outside",
+   "features": [
+    "tall carved granite obelisks"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": "ezana_stele",
+   "note": null,
+   "from": 400,
+   "townInLandmarksTs": true,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "zeila",
+   "name": "Mosque of the two qiblas",
+   "until": null,
+   "side": "shore",
+   "features": [
+    "ruined white mosque with two mihrabs"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Masjid_al-Qiblatayn,_Zeila",
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "qasr_ibrim",
+   "name": "Cathedral of Qasr Ibrim",
+   "until": null,
+   "side": "hilltop above the Nile",
+   "features": [
+    "sandstone basilica"
+   ],
+   "source": "https://www.pcma.uw.edu.pl/wp-content/uploads/template/main/file/Dongola_guide/Chapters/10.Dongola_Cathedrals.pdf",
+   "check": "partial or conflicting sources",
+   "faiths": [
+    "miaphysite"
+   ],
+   "wonder": null,
+   "note": "7th century basilica.",
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "sai",
+   "name": "Cathedral of Sai",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "church with granite columns"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": [
+    "miaphysite"
+   ],
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "ghazali",
+   "name": "Ghazali Monastery",
+   "until": 1299,
+   "side": "centre",
+   "features": [
+    "walled stone monastery",
+    "two churches"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Monastery_in_Ghazali",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 700,
+   "townInLandmarksTs": false,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "debre_damo",
+   "name": "Monastery church of Debre Damo",
+   "until": null,
+   "side": "flat-topped mountain",
+   "features": [
+    "banded wood-and-stone church on a cliff plateau"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Debre_Dammo",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Debre_Dammo"
+   }
+  },
+  {
+   "settlement": "hayq",
+   "name": "Istifanos Monastery",
+   "until": null,
+   "side": "lake peninsula",
+   "features": [
+    "round thatched church"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Istifanos_Monastery",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "Earlier church 8th-9th century.",
+   "from": 1248,
+   "townInLandmarksTs": false,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Istifanos_Monastery"
+   }
+  },
+  {
+   "settlement": "walata",
+   "name": "Mosque of Walata",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "ochre earthen mosque"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "katsina",
+   "name": "Gobarau Minaret",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "tall tapering earthen minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Gobarau_Minaret",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "Early 15th century; 1493 also given.",
+   "from": 1450,
+   "townInLandmarksTs": false,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "yearBeforeSecondCheck": 1420,
+   "secondCheckNote": "article: 15th century, reign of Muhammadu Korau 1445-1495",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Gobarau_Minaret"
+   }
+  },
+  {
+   "settlement": "kano",
+   "name": "Great Mosque of Kano (Rumfa)",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "earthen mosque with tower"
+   ],
+   "source": "https://archnet.org/sites/3777",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "15th century; year [U].",
+   "from": 1470,
+   "townInLandmarksTs": false,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Great_Mosque_of_Kano"
+   }
+  },
+  {
+   "settlement": "unguja_ukuu",
+   "name": "Kizimkazi Mosque (same island)",
+   "until": null,
+   "side": "south, outside",
+   "features": [
+    "small coral mosque"
+   ],
+   "source": "https://Www.Wikipedia.org/wiki/Kizimkazi_Mosque",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1107,
+   "townInLandmarksTs": false,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "malindi",
+   "name": "Great Mosque of Gedi (nearby)",
+   "until": null,
+   "side": "south, outside",
+   "features": [
+    "coral mosque with pillar tombs"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": "gedi",
+   "note": "Wonder is the whole town of Gedi.",
+   "from": 1450,
+   "townInLandmarksTs": false,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "ife",
+   "name": "Sacred groves and Ife monoliths",
+   "until": null,
+   "side": "outside",
+   "features": [
+    "grove, carved stone shafts"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": [
+    "west_african_traditional"
+   ],
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": true,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "nri",
+   "name": "Shrine of the Eze Nri",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "thatched shrine in grove"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": true,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "wassu",
+   "name": "Wassu stone circles",
+   "until": null,
+   "side": "outside",
+   "features": [
+    "rings of red laterite pillars"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Wassu_stone_circles",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": "Burials 927-1305.",
+   "from": 927,
+   "townInLandmarksTs": false,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "mapungubwe",
+   "name": "Sacred hill",
+   "until": 1290,
+   "side": "south, outside",
+   "features": [
+    "red flat-topped hill"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Royal hill; not strictly religious; years model knowledge.",
+   "from": 1200,
+   "townInLandmarksTs": true,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "great_zimbabwe",
+   "name": "Hill Complex and Great Enclosure",
+   "until": 1450,
+   "side": "centre and north hill",
+   "features": [
+    "granite walls",
+    "conical tower"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": "great_enclosure",
+   "note": "Years model knowledge / data/monuments.",
+   "from": 1200,
+   "townInLandmarksTs": true,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "mbanza_kongo",
+   "name": "First church of Sao Salvador",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "small church"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": [
+    "latin_christianity"
+   ],
+   "wonder": null,
+   "note": "1491 model knowledge; only if the town turns Latin Christian.",
+   "from": 1491,
+   "townInLandmarksTs": false,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Cathedral_of_the_Holy_Saviour_of_Congo"
+   }
+  },
+  {
+   "settlement": "maydh",
+   "name": "Tomb of Shaykh Isaaq",
+   "until": null,
+   "side": "west, outside",
+   "features": [
+    "domed white tomb"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "sub_saharan_africa",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "bukhara",
+   "name": "Samanid Mausoleum",
+   "until": null,
+   "side": "west, outside",
+   "features": [
+    "cube of patterned brick",
+    "single dome, four small corner domes"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Samanid_mausoleum",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 943,
+   "townInLandmarksTs": true,
+   "region": "central_asia",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "bukhara",
+   "name": "Kalyan Minaret and Friday mosque",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "very tall banded brick minaret",
+    "plain brick mosque (the turquoise-domed one is 1515)"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Po-i-Kalyan",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": "kalyan_minaret",
+   "note": null,
+   "from": 1127,
+   "townInLandmarksTs": true,
+   "region": "central_asia",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "samarkand",
+   "name": "Shah-i-Zinda",
+   "until": null,
+   "side": "north-east, outside",
+   "features": [
+    "row of small tiled domed tombs"
+   ],
+   "source": "https://travel2unlimited.com/?p=82838",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "Earliest parts 11th century.",
+   "from": 1100,
+   "townInLandmarksTs": true,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Shah-i-Zinda"
+   }
+  },
+  {
+   "settlement": "samarkand",
+   "name": "Bibi-Khanym Mosque",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "huge portal",
+    "turquoise dome",
+    "minarets"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Bibi-Khanym_Mosque",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1404,
+   "townInLandmarksTs": true,
+   "region": "central_asia",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "samarkand",
+   "name": "Gur-e-Amir",
+   "until": null,
+   "side": "south-west",
+   "features": [
+    "ribbed turquoise melon dome"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "1404 unverified.",
+   "from": 1404,
+   "townInLandmarksTs": true,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Gur-e-Amir"
+   }
+  },
+  {
+   "settlement": "balasagun",
+   "name": "Burana Tower",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "tall brick minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Burana_Tower",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "10th-11th century.",
+   "from": 1050,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Burana_Tower"
+   }
+  },
+  {
+   "settlement": "qocho",
+   "name": "Buddhist temples of Qocho",
+   "until": null,
+   "side": "south-west of town",
+   "features": [
+    "mud-brick tower shrine with niches"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": [
+    "buddhism"
+   ],
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "beshbaliq",
+   "name": "Western Temple",
+   "until": null,
+   "side": "west, outside",
+   "features": [
+    "large mud-brick temple with niched seated Buddhas"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": [
+    "buddhism"
+   ],
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "khotan",
+   "name": "Rawak Stupa",
+   "until": null,
+   "side": "north, outside",
+   "features": [
+    "cross-plan domed stupa in sand"
+   ],
+   "source": "https://www.lonelyplanet.com/points-of-interest/rawaq-stupa/1439489",
+   "check": "unverified [U]",
+   "faiths": [
+    "buddhism"
+   ],
+   "wonder": null,
+   "note": "Abandoned before 1000 by most accounts [U]; better generic stupa until 1005.",
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Rawak_Stupa"
+   }
+  },
+  {
+   "settlement": "kashgar",
+   "name": "Id Kah Mosque",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "yellow tiled portal",
+    "two slim minarets"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Id_Kah_Mosque",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": "Present form is later.",
+   "from": 1442,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "gurganj",
+   "name": "Kutlug Timur Minaret",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "very tall tapering brick minaret"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Kutlug_Timur_Minaret",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "11th-century base; 1320-1330.",
+   "from": 1330,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Kutlug_Timur_Minaret"
+   }
+  },
+  {
+   "settlement": "balkh",
+   "name": "Noh Gumbad Mosque",
+   "until": null,
+   "side": "south, outside",
+   "features": [
+    "nine-domed square, carved stucco"
+   ],
+   "source": "https://the.akdn/en/resources-media/multimedia/photographs/nine-domes-universe-noh-gunbad-mosque-balkh-afghanistan",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 850,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "balkh",
+   "name": "Khwaja Parsa shrine",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "ribbed turquoise dome",
+    "tall arch"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Green_Mosque,_Balkh",
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "He died 1460; present building may be 16th century. Possibly omit.",
+   "from": 1463,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheckNote": "the article on the Green Mosque gives 1421; the later year is kept",
+   "secondCheck": {
+    "result": "conflict",
+    "page": "https://en.wikipedia.org/wiki/Green_Mosque,_Balkh"
+   }
+  },
+  {
+   "settlement": "herat",
+   "name": "Great Mosque of Herat",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "brick iwans and court"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Great_Mosque_of_Herat",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1201,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "herat",
+   "name": "Musalla minarets and Gawhar Shad tomb",
+   "until": null,
+   "side": "north, outside",
+   "features": [
+    "tall blue minarets",
+    "ribbed blue dome"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": "herat_musalla",
+   "note": "Year from data/monuments.",
+   "from": 1438,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Gawhar_Shad_Mausoleum"
+   }
+  },
+  {
+   "settlement": "tholing",
+   "name": "Tholing Monastery",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "white chapels with gilt roofs",
+    "stupas"
+   ],
+   "source": "https://en.wikipedia.com/wiki/Toling_Monastery",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 997,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "lhasa",
+   "name": "Jokhang",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "three storeys, gilt roofs"
+   ],
+   "source": "https://www.wikipedia.org/wiki/Tibetan_monasteries",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": "jokhang",
+   "note": "647 or 652.",
+   "from": 647,
+   "townInLandmarksTs": true,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Jokhang"
+   }
+  },
+  {
+   "settlement": "dunhuang",
+   "name": "Mogao Caves",
+   "until": null,
+   "side": "south-east, outside",
+   "features": [
+    "cliff of cave openings",
+    "timber facade"
+   ],
+   "source": "https://Www.Wikipedia.org/wiki/Mogao",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": "mogao_caves",
+   "note": null,
+   "from": 366,
+   "townInLandmarksTs": true,
+   "region": "central_asia",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "tirmidh",
+   "name": "Shrine of al-Hakim al-Tirmidhi",
+   "until": null,
+   "side": "outside, by the river",
+   "features": [
+    "domed brick shrine"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Hakim_at-Termizi_Mausoleum",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1090,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "chaghaniyan",
+   "name": "Jarkurgan Minaret",
+   "until": null,
+   "side": "south, outside",
+   "features": [
+    "corrugated brick shaft"
+   ],
+   "source": "https://Www.Wikipedia.org/wiki/Jarkurgan_minaret",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1109,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "karmina",
+   "name": "Mir Sayyid Bahram Mausoleum",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "small brick tomb with tall front"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "11th century; year [U].",
+   "from": 1020,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "kesh",
+   "name": "Kok Gumbaz Mosque",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "blue dome",
+    "portal"
+   ],
+   "source": "https://www.lonelyplanet.com/points-of-interest/kok-gumbaz-mosque/1384377",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1436,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "khujand",
+   "name": "Shrine of Shaykh Muslihiddin",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "brick domed mausoleum"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "Year [U].",
+   "from": 1350,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "taraz",
+   "name": "Aisha Bibi Mausoleum",
+   "until": null,
+   "side": "west, outside",
+   "features": [
+    "carved terracotta cube with corner columns"
+   ],
+   "source": "https://wikiwand.com/en/articles/Aisha_Bibi",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "11th-12th century.",
+   "from": 1150,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Aisha_Bibi"
+   }
+  },
+  {
+   "settlement": "otrar",
+   "name": "Arystan Bab Mausoleum",
+   "until": null,
+   "side": "outside",
+   "features": [
+    "domed tomb"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Arystan_Bab",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": "14th century.",
+   "from": 1350,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/Arystan_Bab_Mausoleum"
+   }
+  },
+  {
+   "settlement": "uzgend",
+   "name": "Uzgen minaret and mausoleums",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "banded brick minaret",
+    "three joined tomb portals"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": "11th-12th century; year [U].",
+   "from": 1152,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "campaign",
+    "page": "https://en.wikipedia.org/wiki/%C3%96zg%C3%B6n"
+   }
+  },
+  {
+   "settlement": "osh",
+   "name": "Sulaiman-Too sacred mountain",
+   "until": null,
+   "side": "west, beside town",
+   "features": [
+    "rocky ridge with small shrine"
+   ],
+   "source": "https://central-asia.guide/unesco-sites-in-central-asia/",
+   "check": "partial or conflicting sources",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "sawran",
+   "name": "Mausoleum of Khoja Ahmed Yasawi (Turkistan, nearby)",
+   "until": null,
+   "side": "south-east, outside",
+   "features": [
+    "giant portal",
+    "turquoise dome, unfinished front"
+   ],
+   "source": "https://whc.unesco.org/document/151759",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": "yasawi_mausoleum",
+   "note": null,
+   "from": 1405,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "ghazni",
+   "name": "Minarets of Masud III and Bahram Shah",
+   "until": null,
+   "side": "north-east, outside",
+   "features": [
+    "two star-shaped brick towers"
+   ],
+   "source": "https://en.wikipedia.org/wiki/Ghazni_Minarets",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 1115,
+   "townInLandmarksTs": true,
+   "region": "central_asia",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "bamiyan",
+   "name": "Great Buddhas",
+   "until": null,
+   "side": "north cliff",
+   "features": [
+    "two giant figures in niches",
+    "cave openings"
+   ],
+   "source": "https://www.Wikipedia.com/wiki/Bamiyan_Buddha",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": "bamiyan_buddhas",
+   "note": null,
+   "from": 600,
+   "townInLandmarksTs": true,
+   "region": "central_asia",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "mandesh",
+   "name": "Minaret of Jam",
+   "until": null,
+   "side": "valley, outside",
+   "features": [
+    "tall tapering patterned brick tower"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": "minaret_of_jam",
+   "note": "Year from data/monuments.",
+   "from": 1194,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "year",
+    "page": "https://en.wikipedia.org/wiki/Minaret_of_Jam"
+   }
+  },
+  {
+   "settlement": "zaranj",
+   "name": "Friday Mosque of Zaranj",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "brick mosque"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "kucha",
+   "name": "Subashi temple",
+   "until": null,
+   "side": "north, outside",
+   "features": [
+    "mud-brick stupas and halls"
+   ],
+   "source": null,
+   "check": "unverified [U]",
+   "faiths": [
+    "buddhism"
+   ],
+   "wonder": null,
+   "note": null,
+   "from": null,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated",
+   "secondCheck": {
+    "result": "unverified"
+   }
+  },
+  {
+   "settlement": "purang",
+   "name": "Khorchag Monastery",
+   "until": null,
+   "side": "south, outside",
+   "features": [
+    "red-and-white temple halls"
+   ],
+   "source": "https://Asianart.com/articles/khorchag/khorchag.pdf",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 996,
+   "townInLandmarksTs": false,
+   "region": "central_asia",
+   "provenance": "estimated"
+  },
+  {
+   "settlement": "samye",
+   "name": "Samye Monastery",
+   "until": null,
+   "side": "centre",
+   "features": [
+    "mandala plan, gilt roof",
+    "round wall, four stupas"
+   ],
+   "source": "https://EN.wikipedia.com/wiki/Samye",
+   "check": "year in search result",
+   "faiths": null,
+   "wonder": null,
+   "note": null,
+   "from": 779,
+   "townInLandmarksTs": true,
+   "region": "central_asia",
+   "provenance": "estimated"
+  }
+ ],
+ "landmarksTsCorrections": [
+  {
+   "settlement": "ani",
+   "correction": "No from year on the main church: the cathedral was completed 1001. Before 1001 use the generic church. The two extra chapels are undated [U]."
+  },
+  {
+   "settlement": "dvin",
+   "correction": "Cathedral fell in the 893 earthquake; rebuilding unconfirmed. Keep as [U] or use the generic church."
+  },
+  {
+   "settlement": "tbilisi",
+   "correction": "No years: the 1112 Sioni is verified; before 1112 generic church."
+  },
+  {
+   "settlement": "jerusalem",
+   "correction": "Holy Sepulchre entries are wrong for 1009-1047 (destroyed 1009) and 1048-1148 (rotunda only). Use until 1008; ruins/none 1009-1047; rotunda 1048-1148; Crusader church from 1149 (tower about 1170 [U]) instead of 1160."
+  },
+  {
+   "settlement": "tiberias",
+   "correction": "Shrines undated; Maimonides tomb only after 1204 [U]."
+  },
+  {
+   "settlement": "cairo",
+   "correction": "Al-Azhar from 972 (central mosque has no from year, harmless in play). The madrasa-tomb shown from 1260 is [U]; Sultan Hasan is 1363."
+  },
+  {
+   "settlement": "medina",
+   "correction": "No dome before 1279; add one small lead-coloured dome from 1279."
+  },
+  {
+   "settlement": "anbar_iraq",
+   "correction": "Shrine with two minarets has no known historical basis; use a plain Friday mosque."
+  },
+  {
+   "settlement": "isfahan",
+   "correction": "Starts 1087 (correct, south dome 1086-87) but before that show the older hypostyle mosque."
+  },
+  {
+   "settlement": "bukhara",
+   "correction": "Anachronism: the turquoise-domed mosque is the 1515 Kalyan mosque. From 1127 use a plain brick mosque with the Kalyan minaret; before 1127 generic mosque. Samanid tomb 943 is fine."
+  },
+  {
+   "settlement": "rayy",
+   "correction": "Tower drawn with turquoise cone from 1140; date only \"12th century\" and the cap colour is unsupported [U]."
+  },
+  {
+   "settlement": "yazd",
+   "correction": "Add the Friday Mosque from 1365 (fire temple stays for Zoroastrian majority)."
+  },
+  {
+   "settlement": "tus",
+   "correction": "Shrine is the Imam Reza shrine at Sanabad; larger dome from about 1150."
+  },
+  {
+   "settlement": "kilwa",
+   "correction": "Domes from 1320 acceptable; before 1320 show a small flat-roofed coral mosque."
+  },
+  {
+   "settlement": "gao",
+   "correction": "Askia tomb 1495 correct; add the earlier Friday mosque about 1325-1494."
+  },
+  {
+   "settlement": "jenne",
+   "correction": "From 1240 consistent with \"13th century\" [U]."
+  },
+  {
+   "settlement": "lhasa",
+   "correction": "Jokhang 647/652: fine."
+  }
+ ],
+ "secondCheck": "Made 2026-12-31 for every entry whose year was not yet checked, against the English Wikipedia article fetched as text (or a search result where `how` says so). result: year = the year (within one) stands in the article; campaign = only the century, reign or building period agrees; conflict = the source disagrees, see secondCheckNote; unverified = no page found that dates it: model knowledge - needs verification [U].",
+ "drawnBeyondTheResearch": {
+  "provenance": "estimated: model knowledge - needs verification [U], except where the year is that of a wonder in data/monuments or of an entry beside it",
+  "lines": [
+   "antioch|1269-|c|mo W9 D9 H2.2 #sand mo6@fr",
+   "attaleia|1230-|e|tt r1.2 h10 rib k90 #rust *rust",
+   "hims|1100-|c|mo W14 D9 H2.6 d0 #stone mq9@fr",
+   "hama|1400-|c|mo W12 D11 H2.4 d5 #sand mq10@fr mo10@bl",
+   "raqqa|1165-|c|mo W13 D12 H2.6 d0 P4 #brick mr10@r",
+   "qazvin|807-1115|c|mo W10 D11 H2.4 #mud",
+   "damghan|1026-|c|mo W9 D9 H2.4 d0 R5 #mud ^mud mg11@l",
+   "tus|1418-|c|mo W12 D12 H2.8 d1 P6 #brick *turquoise mr9@pp",
+   "taif|1195-|c|mo W8 D7 H2.2 #white mo6@fr",
+   "awal|1100-|c|mo W7 D6 H2 d0 #sand mr7@ff",
+   "tlemcen|1236-|c|mo W12 D12 H2.4 R9 d1 #cream mq9@f",
+   "tozeur|1194-|s|mo W8 D8 H2.2 d1 #ochre mq7@fr",
+   "algiers|1324-|h|mo W13 D11 H2.2 R11 d0 #white mq9@fr",
+   "walata|1200-|c|mu W8 D6 h4.4 #red",
+   "maydh|1200-|ow|to w3.2 #white *white",
+   "ani|994-|se|do W3 H3.4 cone #red *red",
+   "sebasteia|1229-|oe|=divrigi_mosque_hospital||M"
+  ]
+ }
+}

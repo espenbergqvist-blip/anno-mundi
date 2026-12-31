@@ -466,6 +466,8 @@ export interface SettingsView {
   cinematics: boolean;
   /** Phase 19: a mark on the name of every town with a wonder. */
   wonderMarks: boolean;
+  /** Names of realms, seas, rivers and regions written across the map. */
+  mapNames: boolean;
   faithCards: 'all' | 'important' | 'mine';
   /** Phase 12a: the look of the interface. */
   theme: 'lacquer' | 'vellum' | 'clean';
@@ -659,6 +661,14 @@ export function SettingsDialog({
             />
           </>
         )}
+        <label htmlFor="set-map-names">{t('settings.mapNames')}</label>
+        <input
+          id="set-map-names"
+          type="checkbox"
+          checked={value.mapNames}
+          onChange={(e) => onChange({ ...value, mapNames: e.target.checked })}
+          data-testid="set-map-names"
+        />
         <label htmlFor="set-wonder-marks">{t('settings.wonderMarks')}</label>
         <input
           id="set-wonder-marks"

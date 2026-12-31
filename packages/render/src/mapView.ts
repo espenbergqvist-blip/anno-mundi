@@ -31,6 +31,8 @@ import {
   paintUnknown,
   UNCHARTED_RGB,
 } from './minimap.ts';
+import type { PlacedName, PlaceLabel, RealmNames } from './mapNames.ts';
+import { createNames2d } from './names2d.ts';
 import { createChartLayer } from './chartLayer.ts';
 import {
   NO_SNOW_LEVELS,
@@ -114,6 +116,8 @@ export interface MapView {
   debugPath?(): number;
   /** Tests: how often each layer of the 2D map has been laid out. */
   debugLayouts?(): Readonly<Record<string, number>>;
+  /** Tests: the names of realms and places now on the map. */
+  debugNames?(): readonly PlacedName[];
   /** Agents on the map (Phase 4). */
   setAgents(agents: readonly AgentMarker[]): void;
   setSelectedAgent(id: string | null): void;
@@ -170,12 +174,23 @@ export interface MapView {
   /**
    * Political view: a CSS colour per region index (null = no tint), or null to hide it.
    * Call again whenever owners change. Phase 12b: in colour-blind mode, a pattern number per
-   * region index (patterns.ts; null = plain) drawn over the tint.
+   * region index (patterns.ts; null = plain) drawn over the tint. `strong` (3D map): the colours
+   * cover more of the ground, where they have to be told from a legend.
    */
   setPolitical(
     regionColors: readonly (string | null)[] | null,
     regionPatterns?: readonly (number | null)[] | null,
+    strong?: boolean,
   ): void;
+  /**
+   * Which realm holds each region (any name for it; null = none, or the player knows nothing of it),
+   * for `setLitRealm`. Call again when owners change.
+   */
+  setRealms?(regionRealms: readonly (string | null)[]): void;
+  /** Lights up all land of one realm, the one under the pointer; null for none. */
+  setLitRealm?(realm: string | null): void;
+  /** Tests: the realm that is lit up now. */
+  debugLit?(): string | null;
   /** Keyboard pan speed in percent of normal (Phase 8 settings). */
   setScrollSpeed(pct: number): void;
   /** The graphics level (graphics pass); on the 2D map only 'low' differs (speed pass 5). */
@@ -190,6 +205,14 @@ export interface MapView {
   setTradeRoutes?(routes: readonly TradeRouteView[] | null): void;
   /** 3D map (Phase 10c): owner colour per region, for realm borders drawn at all times. */
   setRealmColors?(regionColors: readonly (string | null)[]): void;
+  /**
+   * Owner request (31 December 2026): the names written across the map: the realms on their land and
+   * seas, rivers, ranges and regions. Call again when a realm, a river or the typeface changes. What
+   * was never known (see `setFog`) is never named.
+   */
+  setNames?(realms: RealmNames, places: readonly PlaceLabel[]): void;
+  /** Shows or hides them (Settings). */
+  setNamesShown?(on: boolean): void;
   /** 3D map: trade routes that always carry travellers (the 2D map ignores it). */
   setTradeTraffic?(routes: readonly TradeRouteView[]): void;
   /** 3D map: the road network (the 2D map ignores it). */
@@ -242,6 +265,7 @@ const LAYERS = [
   'snow',
   'shoals',
   'fog',
+  'names',
   'alerts',
   'towns',
   'route',
@@ -294,6 +318,9 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   // Two snow layers so a season change can cross-fade from the old snow to the new.
   const snowLayers = [new Container(), new Container()] as const;
   const politicalLayer = new Container();
+  /** The realm under the pointer, lit up. */
+  const litLayer = new Container();
+  litLayer.alpha = 0.6;
   // Both snow layers sit in one group so the political view can make snow faint.
   const snowGroup = new Container();
   snowGroup.addChild(snowLayers[0], snowLayers[1]);
@@ -306,15 +333,19 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   const fogLayer = new Container();
   /** Owner request (6 December 2026): never-known ground as an old chart (chartLayer.ts). */
   const chart = createChartLayer(map.cols, map.rows);
+  /** Owner request (31 December 2026): the names of realms and places (names2d.ts). */
+  const names = createNames2d(map, () => redo('names'));
   /** Sieges and fresh captures, drawn over the city dots and animated (owner request, Phase 7). */
   const alertLayer = ownGroup();
   worldGroup.addChild(
     tiles,
     politicalLayer,
+    litLayer,
     snowGroup,
     causewayLayer,
     fogLayer,
     chart.container,
+    names.container,
     alertLayer,
     markerLayer,
     routeLayer,
@@ -558,29 +589,45 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     canvas: HTMLCanvasElement;
     tex: Texture;
   }
-  const tints = new TintPieces<TintTexture>(
-    map,
-    (piece, tint, scale, old) => {
-      const canvas = paintTint(map, piece, tint, scale, old?.canvas);
-      if (!canvas) return null;
-      if (old) {
-        old.tex.source.update();
-        return old;
-      }
-      const tex = Texture.from(canvas);
-      tex.source.scaleMode = 'nearest';
-      app.renderer.texture.initSource(tex.source);
-      return { canvas, tex };
-    },
-    (old) => old.tex.destroy(true),
-  );
+  const makeTints = () =>
+    new TintPieces<TintTexture>(
+      map,
+      (piece, tint, scale, old) => {
+        const canvas = paintTint(map, piece, tint, scale, old?.canvas);
+        if (!canvas) return null;
+        if (old) {
+          old.tex.source.update();
+          return old;
+        }
+        const tex = Texture.from(canvas);
+        tex.source.scaleMode = 'nearest';
+        app.renderer.texture.initSource(tex.source);
+        return { canvas, tex };
+      },
+      (old) => old.tex.destroy(true),
+    );
+  const tints = makeTints();
+  const lights = makeTints();
+  let regionRealms: readonly (string | null)[] = [];
+  let litRealm: string | null = null;
+  /** The land of the realm under the pointer in a pale light. */
+  function lightRealm(): void {
+    const on = litRealm !== null && regionRealms.includes(litRealm);
+    const pale = on ? regionRealms.map((r) => (r === litRealm ? '#fff4d0' : null)) : null;
+    if (lights.tell(pale ? packTint(pale) : null)) redo('tint');
+  }
+  const litPool: Sprite[] = [];
   const tintPool: Sprite[] = [];
   const pieceOf = (ch: VisibleChunk) => ch.cy * chunkCols + ch.wx;
   function layoutTint(): void {
     // The pieces nearest the middle of the view first, should they take more than one picture.
     const near = [...chunks].sort((a, b) => distance(a.wx, a.cy) - distance(b.wx, b.cy));
-    if (tints.work([...new Set(near.map(pieceOf))], cam.ppt, performance.now())) redo('tint');
+    const inView = [...new Set(near.map(pieceOf))];
+    const now = performance.now();
+    if (tints.work(inView, cam.ppt, now)) redo('tint');
+    if (lights.work(inView, cam.ppt, now)) redo('tint');
     placeChunks(tintPool, politicalLayer, (ch) => tints.at(pieceOf(ch))?.tex ?? null);
+    placeChunks(litPool, litLayer, (ch) => lights.at(pieceOf(ch))?.tex ?? null);
   }
 
   let minimapSnow: HTMLCanvasElement | null = null;
@@ -935,6 +982,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     snow: layoutSnow,
     shoals: layoutCauseways,
     fog: layoutFog,
+    names: (range) => names.layout(range, originX, cam.ppt),
     alerts: layoutAlerts,
     towns: layoutMarkers,
     route: layoutPath,
@@ -1719,6 +1767,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     },
     debugPath: () => path?.tiles.length ?? 0,
     debugLayouts: () => laidOut,
+    debugNames: () => names.placed(),
     setAgents(list) {
       if (agentsTold && sameData(agentsTold, list)) return;
       agentsTold = list;
@@ -1752,6 +1801,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         minimapUnknown = paintUnknown(vis, map.cols, map.rows);
         remixMinimap();
         chart.setFog(vis);
+        names.setSight(vis);
       }
       if (vis && vis.length === map.cols * map.rows) {
         const c = document.createElement('canvas');
@@ -1788,6 +1838,22 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       snowGroup.alpha = colors ? POLITICAL_SNOW_ALPHA : 1;
       // (Speed pass 5: the same colours again, as after every order with the faith map open.)
       if (tints.tell(colors ? packTint(colors, patterns) : null)) redo('tint');
+    },
+    setRealms(realms) {
+      regionRealms = [...realms];
+      lightRealm();
+    },
+    setLitRealm(realm) {
+      if (realm === litRealm) return;
+      litRealm = realm;
+      lightRealm();
+    },
+    debugLit: () => (litRealm !== null && regionRealms.includes(litRealm) ? litRealm : null),
+    setNames(realms, places) {
+      names.set(realms, places);
+    },
+    setNamesShown(on) {
+      names.setOn(on);
     },
     setGraphics(level) {
       const gl = (app.renderer as unknown as { gl?: WebGL2RenderingContext }).gl;
@@ -1931,6 +1997,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       view.attachMinimap(null);
       if (warming) window.cancelIdleCallback(warming);
       chart.destroy();
+      names.destroy();
       app.destroy(true, { children: true });
       for (const t of textures.values()) t.destroy(true);
       for (const c of dotContexts.values()) c.destroy();
@@ -1940,6 +2007,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       fogTexture?.destroy(true);
       for (const t of snowTextures.values()) t?.destroy(true);
       tints.clear();
+      lights.clear();
     },
   };
   return view;

@@ -235,7 +235,7 @@ test('the political map can be toggled and a save can be exported', async ({ pag
   const errors = collectErrors(page);
   await ready(page);
   await page.keyboard.press('p');
-  await expect(page.getByTestId('political')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('map-menu')).toHaveAttribute('data-mode', 'political');
   const download = page.waitForEvent('download');
   await page.getByTestId('export').click();
   expect((await download).suggestedFilename()).toMatch(

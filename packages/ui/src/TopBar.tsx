@@ -7,14 +7,15 @@ import { STAT_GLYPHS } from './icons/iconFor.ts';
 import { Tip } from './tips/Tip.tsx';
 import { CountUp } from './motion/Motion.tsx';
 import { Breakdown, signed } from './tips/Term.tsx';
+import { MapMenu, type MapMenuProps } from './MapViews.tsx';
 import styles from './ui.module.css';
 import type { FactionSummaryView, GameView, GoalView } from './views.ts';
 
 export interface TopBarProps {
   game: GameView;
   faction: FactionSummaryView | null;
-  political: boolean;
-  onTogglePolitical: () => void;
+  /** The view of the map, and the button that changes it (31 December 2026). */
+  map: MapMenuProps;
   busy: boolean;
   onEndTurn: () => void;
   onSave: () => void;
@@ -41,9 +42,6 @@ export interface TopBarProps {
   onSettings?: (() => void) | undefined;
   /** Owner request: settlements with nothing being built, and the list of them. */
   idleCount?: number | undefined;
-  /** Phase 10b: trade routes on the 3D map. */
-  trade?: boolean | undefined;
-  onTrade?: (() => void) | undefined;
   onIdle?: (() => void) | undefined;
   /** Campaign goal and progress (Phase 7). */
   goal?: GoalView | null | undefined;
@@ -96,8 +94,7 @@ function goalChipText(goal: GoalView): string {
 export function TopBar({
   game,
   faction,
-  political,
-  onTogglePolitical,
+  map,
   busy,
   onEndTurn,
   onSave,
@@ -116,8 +113,6 @@ export function TopBar({
   onSettings,
   idleCount,
   onIdle,
-  trade,
-  onTrade,
   goal,
 }: TopBarProps) {
   const net = faction ? faction.incomePerTurn - faction.expensesPerTurn : 0;
@@ -258,27 +253,7 @@ export function TopBar({
         )}
       </span>
       <span className={styles.spacer} />
-      <button
-        type="button"
-        className={political ? styles.chipOn : styles.button}
-        aria-pressed={political}
-        onClick={onTogglePolitical}
-        data-testid="political"
-      >
-        {t('top.political')}
-      </button>
-      {faction && onTrade && (
-        <button
-          type="button"
-          className={trade ? styles.primary : styles.button}
-          onClick={onTrade}
-          aria-pressed={!!trade}
-          title={t('top.tradeHint')}
-          data-testid="trade-button"
-        >
-          {t('top.trade')}
-        </button>
-      )}
+      <MapMenu {...map} />
       {faction && onIdle && (
         <button
           type="button"

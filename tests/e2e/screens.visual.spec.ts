@@ -234,7 +234,7 @@ test('map views, 2D', async ({ page }) => {
   test.setTimeout(200_000);
   await startGame(page);
   await mapView(page, 'map2d-constantinople', 'constantinople');
-  await page.getByTestId('political').click();
+  await page.keyboard.press('p');
   await mapView(page, 'map2d-political', 'constantinople');
 });
 

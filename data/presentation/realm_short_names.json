@@ -1,0 +1,422 @@
+[
+  {
+    "realm": "alba",
+    "short": "Alba"
+  },
+  {
+    "realm": "aquitaine",
+    "short": "Aquitaine"
+  },
+  {
+    "realm": "armenia",
+    "short": "Armenia"
+  },
+  {
+    "realm": "barcelona",
+    "short": "Barcelona"
+  },
+  {
+    "realm": "benevento_principality",
+    "short": "Benevento"
+  },
+  {
+    "realm": "bohemia",
+    "short": "Bohemia"
+  },
+  {
+    "realm": "bulgaria",
+    "short": "Bulgaria"
+  },
+  {
+    "realm": "burgundy",
+    "short": "Burgundy"
+  },
+  {
+    "realm": "buyids",
+    "short": "Buyids"
+  },
+  {
+    "realm": "byzantium",
+    "short": "Byzantium"
+  },
+  {
+    "realm": "cahokia",
+    "short": "Cahokia"
+  },
+  {
+    "realm": "chaco",
+    "short": "Chaco"
+  },
+  {
+    "realm": "chagatai",
+    "short": "Chagatai"
+  },
+  {
+    "realm": "chalukyas",
+    "short": "Chalukyas"
+  },
+  {
+    "realm": "chandelas",
+    "short": "Chandelas"
+  },
+  {
+    "realm": "chaulukyas",
+    "short": "Chaulukyas"
+  },
+  {
+    "realm": "cheras",
+    "short": "Cheras"
+  },
+  {
+    "realm": "chola",
+    "short": "Cholas"
+  },
+  {
+    "realm": "cordoba",
+    "short": "Córdoba"
+  },
+  {
+    "realm": "croatia",
+    "short": "Croatia"
+  },
+  {
+    "realm": "dali",
+    "short": "Dali"
+  },
+  {
+    "realm": "deheubarth",
+    "short": "Deheubarth"
+  },
+  {
+    "realm": "denmark",
+    "short": "Denmark"
+  },
+  {
+    "realm": "eastern_chalukyas",
+    "short": "Vengi"
+  },
+  {
+    "realm": "eastern_gangas",
+    "short": "Kalinga"
+  },
+  {
+    "realm": "england",
+    "short": "England"
+  },
+  {
+    "realm": "ethiopia",
+    "short": "Ethiopia"
+  },
+  {
+    "realm": "fatimids",
+    "short": "Fatimids"
+  },
+  {
+    "realm": "flanders",
+    "short": "Flanders"
+  },
+  {
+    "realm": "france",
+    "short": "France"
+  },
+  {
+    "realm": "gao",
+    "short": "Gao"
+  },
+  {
+    "realm": "gascony",
+    "short": "Gascony"
+  },
+  {
+    "realm": "georgia",
+    "short": "Kartli"
+  },
+  {
+    "realm": "ghana",
+    "short": "Ghana"
+  },
+  {
+    "realm": "ghaznavids",
+    "short": "Ghaznavids"
+  },
+  {
+    "realm": "gwynedd",
+    "short": "Gwynedd"
+  },
+  {
+    "realm": "habbarids",
+    "short": "Sindh"
+  },
+  {
+    "realm": "hamdanids",
+    "short": "Aleppo"
+  },
+  {
+    "realm": "hasanwayhids",
+    "short": "Hasanwayhids"
+  },
+  {
+    "realm": "hauteville",
+    "short": "Hauteville"
+  },
+  {
+    "realm": "hungary",
+    "short": "Hungary"
+  },
+  {
+    "realm": "ife",
+    "short": "Ifẹ̀"
+  },
+  {
+    "realm": "japan",
+    "short": "Japan"
+  },
+  {
+    "realm": "jurchen",
+    "short": "Jurchens"
+  },
+  {
+    "realm": "kalachuris",
+    "short": "Kalachuris"
+  },
+  {
+    "realm": "kalbids",
+    "short": "Sicily"
+  },
+  {
+    "realm": "kamarupa",
+    "short": "Kamarupa"
+  },
+  {
+    "realm": "kanem",
+    "short": "Kanem"
+  },
+  {
+    "realm": "karakhanids",
+    "short": "Kara-Khanids"
+  },
+  {
+    "realm": "kashmir",
+    "short": "Kashmir"
+  },
+  {
+    "realm": "khmer",
+    "short": "Khmer"
+  },
+  {
+    "realm": "khotan",
+    "short": "Khotan"
+  },
+  {
+    "realm": "kimeks",
+    "short": "Kimeks"
+  },
+  {
+    "realm": "lade",
+    "short": "Lade"
+  },
+  {
+    "realm": "latin_jerusalem",
+    "short": "Outremer"
+  },
+  {
+    "realm": "leinster",
+    "short": "Leinster"
+  },
+  {
+    "realm": "leon",
+    "short": "León"
+  },
+  {
+    "realm": "liao",
+    "short": "Liao"
+  },
+  {
+    "realm": "mali",
+    "short": "Mali"
+  },
+  {
+    "realm": "mamunids",
+    "short": "Khwarazm"
+  },
+  {
+    "realm": "marwanids",
+    "short": "Marwanids"
+  },
+  {
+    "realm": "medang",
+    "short": "Medang"
+  },
+  {
+    "realm": "mongols",
+    "short": "Mongols"
+  },
+  {
+    "realm": "muisca",
+    "short": "Muisca"
+  },
+  {
+    "realm": "multan",
+    "short": "Multan"
+  },
+  {
+    "realm": "munster",
+    "short": "Munster"
+  },
+  {
+    "realm": "obotrites",
+    "short": "Obotrites"
+  },
+  {
+    "realm": "oghuz",
+    "short": "Oghuz"
+  },
+  {
+    "realm": "oman_imamate",
+    "short": "Oman"
+  },
+  {
+    "realm": "orkney",
+    "short": "Orkney"
+  },
+  {
+    "realm": "ottomans",
+    "short": "Ottomans"
+  },
+  {
+    "realm": "pala",
+    "short": "Palas"
+  },
+  {
+    "realm": "pamplona",
+    "short": "Pamplona"
+  },
+  {
+    "realm": "paramaras",
+    "short": "Paramaras"
+  },
+  {
+    "realm": "pechenegs",
+    "short": "Pechenegs"
+  },
+  {
+    "realm": "poland",
+    "short": "Poland"
+  },
+  {
+    "realm": "pratiharas",
+    "short": "Pratiharas"
+  },
+  {
+    "realm": "qarmatians",
+    "short": "Qarmatians"
+  },
+  {
+    "realm": "qocho",
+    "short": "Qocho"
+  },
+  {
+    "realm": "ramannadesa",
+    "short": "Rāmaññadesa"
+  },
+  {
+    "realm": "rawwadids",
+    "short": "Rawwadids"
+  },
+  {
+    "realm": "rus",
+    "short": "Rus'"
+  },
+  {
+    "realm": "salerno_principality",
+    "short": "Salerno"
+  },
+  {
+    "realm": "sardinia",
+    "short": "Sardinia"
+  },
+  {
+    "realm": "seljuks",
+    "short": "Seljuks"
+  },
+  {
+    "realm": "shaddadids",
+    "short": "Shaddadids"
+  },
+  {
+    "realm": "shewa",
+    "short": "Shewa"
+  },
+  {
+    "realm": "sican",
+    "short": "Sicán"
+  },
+  {
+    "realm": "sinhala",
+    "short": "Rohana"
+  },
+  {
+    "realm": "somavamshis",
+    "short": "Somavamshis"
+  },
+  {
+    "realm": "song",
+    "short": "Song"
+  },
+  {
+    "realm": "strathclyde",
+    "short": "Strathclyde"
+  },
+  {
+    "realm": "sweden",
+    "short": "Swedes"
+  },
+  {
+    "realm": "tangut",
+    "short": "Tanguts"
+  },
+  {
+    "realm": "tilantongo",
+    "short": "Tilantongo"
+  },
+  {
+    "realm": "timurids",
+    "short": "Timurids"
+  },
+  {
+    "realm": "toltec",
+    "short": "Tollan"
+  },
+  {
+    "realm": "toulouse_county",
+    "short": "Toulouse"
+  },
+  {
+    "realm": "uqaylids",
+    "short": "Uqaylids"
+  },
+  {
+    "realm": "vaspurakan",
+    "short": "Vaspurakan"
+  },
+  {
+    "realm": "viti",
+    "short": "Viti"
+  },
+  {
+    "realm": "zapotec",
+    "short": "Zapotecs"
+  },
+  {
+    "realm": "zirids",
+    "short": "Zirids"
+  },
+  {
+    "realm": "ziyadids",
+    "short": "Ziyadids"
+  },
+  {
+    "realm": "ziyarids",
+    "short": "Ziyarids"
+  }
+]

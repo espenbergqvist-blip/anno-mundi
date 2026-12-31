@@ -38,6 +38,8 @@ export interface Marker {
   major: boolean;
   /** Label priority when names would overlap (Phase 9): higher first, e.g. the settlement's size. */
   rank?: number;
+  /** The town belongs to the player who looks at the map: its sign stays when far zoom thins them. */
+  mine?: boolean;
   /** Under siege: a pulsing red ring and a siege-tower mark (owner request, Phase 7). */
   besieged?: boolean;
   /** Phase 14b: the besieger's colour (the siege camp's pennants on the 3D map). */

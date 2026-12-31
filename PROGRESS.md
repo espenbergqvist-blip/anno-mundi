@@ -1,6 +1,29 @@
 # PROGRESS
 
 ## Current phase
+**Branch `map-names`: finished and checked, not yet live** (31 December 2026). It holds the four entries below (names, map views, holy buildings, wonders in the landscape). Playtest: `docs/PLAYTEST_MAP_NAMES.md`.
+- *Checks on the finished branch:* data check, lint, types and build pass (2.40 of 3.00 MB); 1674 of 1674 unit tests pass. Browser tests: 110 of 112 passed in the full run; the other 2 passed when run again alone.
+- *Not checked:* approved screenshots (GitHub only; they will need a refresh), Safari and Firefox.
+- *Far view:* on the 3D map the signs of small foreign towns fade out at the furthest zooms, so that realm names can be read (`townSigns.ts`).
+- *Speed* (31 December, live version and this branch in turns): the same frame times at far, middle and near zoom, also on Medium with the processor slowed four times; title and map appear no later with a normal screen rhythm; a new game starts about 40 ms later.
+
+**Names on the map** (owner request, 31 December 2026; branch `map-names`, not yet live). Realms carry their names across their land, like an atlas; seas, rivers, ranges, deserts and regions have quieter ones, slanted for water. Display only: no rule, order or save changes.
+  - *How:* the layout is a pure function (`packages/render/src/mapNames.ts`), worked out only when owners, knowledge or a river's course change. The 3D map draws all names in one mesh laid on the ground (`names3d.ts`); the 2D map shows the same layout more simply (`names2d.ts`).
+  - *Knowledge:* no realm or land is named that the player has not heard of, for each player at one computer.
+  - *Settings:* "Names on the map", on at first. Pictures: `docs/mockups/mapnames/`, made with `tools/name-shots.ts`.
+
+**The map's views** (owner request, 31 December 2026; same branch, not yet live). Display only.
+  - *One button:* **Map** in the top bar opens a list: Land, Realms (P), Relations (1), Faiths (Q), Cultures (2) and, on the 3D map, Trade routes (R). It replaces two buttons.
+  - *Relations:* allies, wars, vassals and overlords, treaties, and without a treaty friendly, neutral or hostile. A click on another realm's land shows its wars and treaties, if the player is in contact with it.
+  - *Cultures:* the culture of each town, which never changes in a game.
+  - *The realm under the pointer lights up* on both maps, except while an order is being aimed. In the coloured views a note beside the pointer names it.
+  - Colours have patterns in colour-blind mode, in the legends too. Notes: `docs/ARCHITECTURE.md` §54; pictures: `docs/mockups/mapnames/view_*.jpg`, made with `tools/view-shots.ts`.
+
+**Churches, mosques and temples of the towns** (owner request, 31 December 2026: "keep the churches historically accurate too … when they are constructed add the iconic church that year"; same branch, not yet live). Scenery only: no building of the game, no effect.
+  - *What shows:* about 800 towns have their own iconic building on the 3D map, from the first year in which it was finished or partly in use. Before that they show an earlier one, or the ordinary house of worship.
+  - *Data:* 982 buildings in `data/presentation/sacred_places.json`, checked by Zod and `npm run validate-data`. All are `estimated`; each note says how far the year was checked. Corrections and what was left out: `docs/HISTORY_NOTES.md`.
+  - *Wonders* lie in the landscape without plates under them. In small towns the great church takes less room, so that houses stay. Hills under churches follow the slope of the land.
+
 **Three faults of the rules** (owner, 30 December 2026: "yes fix those 3 things"; playtest `docs/PLAYTEST_THREE_FIXES_DEC30.md`, notes `docs/ARCHITECTURE.md` §53). They change how a game goes on where such a case comes up. That happens to computer realms too: in both long campaigns the first difference comes within four turns (at turn 150 an army that had been pushed off its way used to take two squares in one step, and now stops). The 100-turn test game is the same but for the version number. **Save format 31**; older saves load.
   - *Vanishing army:* a beaten army forgets the march it was on. It could be joined with itself and deleted.
   - *Stuck siege engines:* slow troops with a full turn's movement may take a hard last step into an army or a garrison; it uses up their turn.

@@ -25,12 +25,10 @@ export interface MonumentModel {
   r: number;
   works: Works;
   build: () => Parts;
-  /** What fills the slope beneath it: a square terrace unless told otherwise. */
-  base?: { round: RGB; k?: number };
+  /** The same while its town is Muslim, where that changed what is seen of it. */
+  asMosque?: () => Parts;
   /** Stands out in the water, not on the bank. */
   sea?: boolean;
-  /** Which of the town's old famous buildings (by their order in landmarks.ts) it stands in for. */
-  replaces?: readonly number[];
 }
 
 const TAU = Math.PI * 2;
@@ -820,18 +818,14 @@ export const SAMPLE_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.05,
     works: { w: 0.024, d: 0.024, h: 0.134, ground: 0.004, x: 0.006 },
     build: leaningTower,
-    replaces: [1],
   },
   great_pyramid: {
-    base: { round: [200, 172, 126], k: 0.86 },
     at: 'outside',
     r: 0.2,
     works: { w: 0.1, d: 0.1, h: 0.128, solid: true },
     build: greatPyramid,
-    replaces: [3],
   },
   lalibela: {
-    base: { round: [142, 98, 78] },
     at: 'outside',
     r: 0.16,
     works: { w: 0.034, d: 0.034, h: 0.05, ground: 0.0025 },
@@ -842,7 +836,6 @@ export const SAMPLE_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.235,
     works: { w: 0.118, d: 0.1, h: 0.15, ground: 0.0136, z: -0.03 },
     build: angkorWat,
-    replaces: [1],
   },
   forbidden_city: {
     at: 'centre',
@@ -851,12 +844,10 @@ export const SAMPLE_MODELS: Readonly<Record<string, MonumentModel>> = {
     build: forbiddenCity,
   },
   nan_madol: {
-    base: { round: [206, 194, 160], k: 0.84 },
     sea: true,
     at: 'shore',
     r: 0.19,
     works: { w: 0.062, d: 0.053, h: 0.054, ground: 0.013 },
     build: nanMadol,
-    replaces: [0],
   },
 };

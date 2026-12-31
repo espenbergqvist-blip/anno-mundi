@@ -42,10 +42,12 @@ export interface MonumentLook {
   busy?: boolean;
 }
 
-export function monumentParts(m: MonumentLook): Parts {
+const ISLAM: ReadonlySet<string> = new Set(['sunni_islam', 'shia_islam', 'ibadi_islam']);
+
+export function monumentParts(m: MonumentLook, faith = ''): Parts {
   const def = MONUMENT_MODELS[m.id];
   if (!def) return [];
-  const parts = def.build();
+  const parts = (ISLAM.has(faith) && def.asMosque ? def.asMosque : def.build)();
   if (m.stage < 3 && m.old && !m.damaged) return aged(parts, def.works, m.busy === true);
   if (m.stage < 3 && !m.old) return underWay(parts, def.works, m.stage as 1 | 2);
   return m.damaged ? wrecked(parts, def.works) : parts;

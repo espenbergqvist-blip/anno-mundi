@@ -82,7 +82,8 @@ export function makeOverlays(map: MapInput): TerrainOverlays {
   let pw = 1;
   while (pw <= maxRegion) pw *= 2;
   // Row 0: owner colour per region (alpha 0 = unclaimed). Row 1 (Phase 12b): the realm pattern
-  // number in red (colour-blind mode; 255 = none).
+  // number in red (colour-blind mode; 255 = none), and in green and blue the number of the realm that
+  // holds the region (0 = none), so that a whole realm lights up by one uniform.
   const palette = new THREE.DataTexture(new Uint8Array(pw * 8), pw, 2, THREE.RGBAFormat);
   palette.magFilter = palette.minFilter = THREE.NearestFilter;
   palette.needsUpdate = true;
@@ -135,6 +136,10 @@ export interface TerrainUniforms {
   uSnowNorth: { value: number };
   uSnowSouth: { value: number };
   uPolitical: { value: number };
+  /** The realm the pointer is on, by its number in the palette's second row (0 = none). */
+  uPoliticalLit: { value: number };
+  /** How much the colours of the political, relations, faith or culture view cover the ground (0–1). */
+  uPoliticalCover: { value: number };
   uFogOn: { value: number };
   uRegion: { value: THREE.Texture };
   uPalette: { value: THREE.Texture };
@@ -205,6 +210,8 @@ export function makeTerrainMaterial(
     uSnowNorth: { value: -1 },
     uSnowSouth: { value: -1 },
     uPolitical: { value: 0 },
+    uPoliticalLit: { value: 0 },
+    uPoliticalCover: { value: 0.55 },
     uFogOn: { value: 0 },
     uRegion: { value: o.region },
     uPalette: { value: o.palette },
@@ -253,7 +260,7 @@ export function makeTerrainMaterial(
         `#include <common>
 varying vec3 vWPos;
 varying vec3 vWNormal;
-uniform float uCols, uRows, uEquatorRow, uSnowNorth, uSnowSouth, uPolitical, uFogOn, uPaletteW;
+uniform float uCols, uRows, uEquatorRow, uSnowNorth, uSnowSouth, uPolitical, uPoliticalLit, uPoliticalCover, uFogOn, uPaletteW;
 uniform sampler2D uRegion, uPalette, uFog, uSnow, uNoise, uRelief;
 // Relief at this point (set in the colour step, used for the light): world normal, occlusion,
 // and true slope (0 flat … 1 cliff).
@@ -261,6 +268,9 @@ vec3 gReliefN = vec3(0.0, 1.0, 0.0);
 float gAO = 1.0;
 float gSlope = 0.0;
 float gLand = 0.0;
+// How far this point belongs to the realm under the pointer, and lies on the rim of its land.
+float gLit = 0.0;
+float gRim = 0.0;
 // Photographed ground materials (groundTextures.ts): layer weights gathered while colouring,
 // applied at the end; their surface relief bends the light.
 uniform sampler2DArray uGroundA, uGroundN;
@@ -311,6 +321,11 @@ float slope0() { return 1.0 - clamp(vWNormal.y, 0.0, 1.0); }
 // meet along slanting, rounded lines, never further than half a tile from the true edge. margin
 // tells how clear the vote is (0 on a line).
 int regionAt(vec2 tc);
+// The number of the realm that holds a region (0: none, or nothing is known of it).
+float realmNo(int region) {
+  vec2 gb = texelFetch(uPalette, ivec2(region, 1), 0).gb;
+  return floor(gb.x * 255.0 + 0.5) + floor(gb.y * 255.0 + 0.5) * 256.0;
+}
 int regionSmooth(vec2 tc, out float margin, out int other) {
   vec2 g = tc - 0.5;
   vec2 f = fract(g);
@@ -642,13 +657,20 @@ if (uFogOn > 0.0) {
     diffuseColor.rgb = mix(diffuseColor.rgb, wash, uPaper);
   }
   // Political tint and borders.
-  if (uPolitical > 0.0 && S > 0.0) {
+  if ((uPolitical > 0.0 || uPoliticalLit > 0.5) && S > 0.0) {
     float margin;
     int other;
     int r = regionSmooth(tc, margin, other);
+    // (The realm under the pointer: brightened at the end, over the fog.)
+    if (uPoliticalLit > 0.5 && abs(realmNo(r) - uPoliticalLit) < 0.5) {
+      gLit = 1.0;
+      float inside = other != r && abs(realmNo(other) - uPoliticalLit) > 0.5 ? margin : 1.0;
+      gRim = 1.0 - min(smoothstep(px * 2.0, 0.12 + px * 5.0, inside), smoothstep(0.0, 0.1 + px * 1.5, S));
+    }
+    if (uPolitical > 0.0) {
     vec4 pc = texelFetch(uPalette, ivec2(r, 0), 0);
     // (On the parchment the realms are a watercolour wash.)
-    diffuseColor.rgb = mix(diffuseColor.rgb, pc.rgb, pc.a * mix(0.55, 0.45, uPaper) * uPolitical);
+    diffuseColor.rgb = mix(diffuseColor.rgb, pc.rgb, pc.a * (uPoliticalCover - 0.1 * uPaper) * uPolitical);
     // Phase 12b: the realm's pattern (colour-blind mode), in a darker shade of its colour, or a
     // lighter one for dark colours.
     float pat = texelFetch(uPalette, ivec2(r, 1), 0).r * 255.0;
@@ -664,6 +686,7 @@ if (uFogOn > 0.0) {
       if (!any(notEqual(pc.rgb, po.rgb)))
         diffuseColor.rgb *= 1.0 - 0.3 * uPolitical * (1.0 - smoothstep(0.05, 0.1 + px * 2.0, margin));
     }
+    }
   }
   // Cloud shadows drift over the land (the cloud above this point, along the sun's ray).
   if (uCloudShade * (1.0 - uPaper) > 0.0) {
@@ -677,10 +700,18 @@ if (uFogOn > 0.0) {
     float vis = texture(uFog, uv).r;
     float g = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
     float mist = 0.9 + 0.2 * vnoise(vWPos.xz * 0.35 + 7.0);
-    vec3 veiled = mix(diffuseColor.rgb, vec3(g), 0.6) * vec3(0.74, 0.77, 0.84) * mist + vec3(0.025, 0.03, 0.045);
+    vec3 veiled = mix(diffuseColor.rgb, vec3(g), 0.6 - 0.35 * uPolitical) * vec3(0.74, 0.77, 0.84) * mist + vec3(0.025, 0.03, 0.045);
     // On the parchment: unseen lands are simply older, darker paper.
-    veiled = mix(veiled, mix(diffuseColor.rgb, vec3(g), 0.5) * vec3(0.8, 0.74, 0.64), uPaper);
+    veiled = mix(veiled, mix(diffuseColor.rgb, vec3(g), 0.5 - 0.3 * uPolitical) * vec3(0.8, 0.74, 0.64), uPaper);
     diffuseColor.rgb = mix(veiled, diffuseColor.rgb, smoothstep(0.45, 0.95, vis));
+  }
+  // The realm under the pointer: a little brighter, with a light rim inside its frontier. (Close to
+  // a town it fades out: there the land of one realm fills the whole view.)
+  if (gLit > 0.0) {
+    float far = smoothstep(0.008, 0.025, px);
+    float lift = gLit * far * mix(0.55, 0.75, uPolitical);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.3 + vec3(0.035, 0.032, 0.022), lift);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.93, 0.7), gRim * far * mix(0.4, 0.55, uPolitical));
   }
 }`,
       );

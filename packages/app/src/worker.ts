@@ -148,6 +148,7 @@ import {
   faithView,
   offersView,
   storiesView,
+  realmTies,
   relationsView,
   sanctionedView,
 } from './workerDiplomacy.ts';
@@ -2409,6 +2410,11 @@ const api = {
       .map((id) => ({ id, ownerName: nameOfFaction(s.armies[id]!.owner) }));
   },
   relations: () => relationsView(world, game(), playerFaction()),
+  /** The map of relations: those of `from`, or of the player's own realm. */
+  realmTies: (from: string | null) => {
+    const whose = from ?? playerFaction();
+    return whose ? realmTies(world, game(), playerFaction(), whose) : null;
+  },
   dealOptions: (target: string) => dealOptions(world, game(), playerFaction(), target),
   dealPreview: (target: string, items: DealItem[]) =>
     dealPreview(world, game(), playerFaction(), target, items),
