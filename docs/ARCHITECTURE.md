@@ -1156,3 +1156,11 @@ Owner request: no button to form an army first; highlighted troops go where the 
 - **The lit realm.** `setRealms` writes each region's realm as a number into the palette's second row (green and blue; red is the pattern). `setLitRealm` then sets one uniform, `uPoliticalLit`. The 2D map paints a pale layer with a second `TintPieces`. Regions the player knows nothing of have no realm there.
 - **Colours over the fog:** in the coloured views unseen land keeps more of its colour, so that it can be told from the legend; `uPoliticalCover` is higher in the views that have one.
 - **Keys:** a stored key map from before gives a new view a free digit if the player has used 1 or 2 for something else (`parseKeyMap`).
+
+## 55. Names on the map, holy buildings and wonders in the landscape (31 December 2026)
+
+Display only: no rule, command or save change. The only addition to `packages/sim` is the Zod schemas of three data files.
+
+- **Names:** the layout is a pure function (`packages/render/src/mapNames.ts`), worked out only when owners, knowledge or a river's course change, never per frame. `names3d.ts` draws all names in one mesh laid on the ground; `names2d.ts` shows the same layout on the 2D map. Data: `data/presentation/place_names.json` and `realm_short_names.json`.
+- **Holy buildings:** `data/presentation/sacred_places.json` gives each building its town, years (`from`, `until`), place and form, and, where it came with a conquest, the faiths under which it shows. `packages/render3d/src/sacredPlaces.ts` picks what stands in the year. A finished wonder takes the place of its scenery, so both never show. They are not buildings of the game. `packages/app/sacredPlacesPlugin.ts` leaves names and provenance out of the published download.
+- **Wonders in the landscape:** `packages/render3d/src/monuments/ground.ts` replaces the plate under a model on the map (the gallery keeps it): the surroundings follow the land, and a bank coloured like the ground carries the main building. Only towns with a wonder draw this ground.
