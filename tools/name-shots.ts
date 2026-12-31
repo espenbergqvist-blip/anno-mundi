@@ -35,6 +35,8 @@ const SHOTS: [string, number, number, number, boolean?, number?][] = [
   ['continent_india', 80, 21, 8],
   ['continent_africa', 5, 14, 6],
   ['continent_southeast_asia', 110, 5, 7],
+  ['country_andes', -76, -8, 14],
+  ['country_west_africa', -3, 11, 12],
   ['country_italy', 12.5, 43, 18],
   ['country_italy_political', 12.5, 43, 18, true],
   ['country_britain', -3, 53.5, 18],

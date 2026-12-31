@@ -68,8 +68,8 @@ const SPACE_MIN = 0.06;
 const SPACE_MAX = 0.95;
 /** Room between the letters and the frontier, as a share of half a capital's height. */
 const ROOM = 1.15;
-/** Places are written a little larger before they come, so that few are seen half faded. */
-const PLACE_PX_IN = [8.5, 10] as const;
+/** Places are written a little larger before they come, and come quickly: few are seen half faded. */
+const PLACE_PX_IN = [10, 11] as const;
 /** Letters come in as they can be read, and go when they are too large to be read as a name. */
 const PX_IN = [7.5, 9.5] as const;
 const REALM_PX_OUT = [105, 190] as const;
@@ -538,8 +538,6 @@ const PLACE_SPACE: Readonly<Record<PlaceKind, number>> = {
   desert: 0.6,
   region: 0.6,
 };
-/** A name is written only where this much of the ground beneath it is known. */
-const KNOWN_SHARE = 0.75;
 
 /** A flowing line through the points (Catmull–Rom). */
 function flowing(pts: readonly Pt[], per = 8): Pt[] {
@@ -611,9 +609,19 @@ function alike(place: string, realm: string): boolean {
   return words(place).some((w) => theirs.has(w));
 }
 
+const WATERS = new Set(['deep_ocean', 'shallow_sea', 'coastal_water', 'lake']);
+
 /** Letters already on the map, found by where they are (columns wrap east to west). */
+interface Letter {
+  x: number;
+  y: number;
+  r: number;
+  n: PlacedName;
+  /** A sea, a range or a region: another one beside it keeps its distance. */
+  wide: boolean;
+}
 class Taken {
-  private readonly cells = new Map<number, { x: number; y: number; r: number; n: PlacedName }[]>();
+  private readonly cells = new Map<number, Letter[]>();
   private readonly cols: number;
   constructor(cols: number) {
     this.cols = cols;
@@ -622,17 +630,17 @@ class Taken {
     const c = Math.floor((((x % this.cols) + this.cols) % this.cols) / 8);
     return Math.floor(y / 8) * 4096 + c;
   }
-  add(n: PlacedName): void {
+  add(n: PlacedName, wide = false): void {
     for (const g of closed(n.glyphs, n.size)) {
       const k = this.key(g.x, g.y);
-      const it = { x: g.x, y: g.y, r: n.size * 0.55, n };
+      const it = { x: g.x, y: g.y, r: n.size * 0.55, n, wide };
       const there = this.cells.get(k);
       if (there) there.push(it);
       else this.cells.set(k, [it]);
     }
   }
   /** The names whose letters these letters would touch. */
-  touched(glyphs: readonly PlacedGlyph[], size: number): Set<PlacedName> {
+  touched(glyphs: readonly PlacedGlyph[], size: number, wide = false): Set<PlacedName> {
     const out = new Set<PlacedName>();
     for (const g of closed(glyphs, size))
       for (let dy = -8; dy <= 8; dy += 8)
@@ -640,7 +648,9 @@ class Taken {
           for (const o of this.cells.get(this.key(g.x + dx, g.y + dy)) ?? []) {
             let d = Math.abs(o.x - g.x) % this.cols;
             if (d > this.cols / 2) d = this.cols - d;
-            if (Math.hypot(d, o.y - g.y) < o.r + size * 0.62) out.add(o.n);
+            // (Two such names close beside each other would read as one.)
+            const apart = wide && o.wide ? size * 0.8 : 0;
+            if (Math.hypot(d, o.y - g.y) < o.r + size * 0.62 + apart) out.add(o.n);
           }
     return out;
   }
@@ -654,7 +664,12 @@ const meet = (a: Band, b: Band) => a[0] < b[3] * 0.92 && b[0] < a[3] * 0.92;
  * aside where it can, or else shows only once the player is so near that the other name has gone.
  */
 export function placeNames(
-  map: { cols: number; rows: number },
+  map: {
+    cols: number;
+    rows: number;
+    terrain?: Uint8Array;
+    terrainKeys?: readonly string[];
+  },
   places: readonly PlaceLabel[],
   realms: readonly PlacedName[],
   sight: Uint8Array | null,
@@ -663,16 +678,27 @@ export function placeNames(
 ): PlacedName[] {
   const taken = new Taken(map.cols);
   for (const r of realms) taken.add(r);
-  const known = (glyphs: readonly PlacedGlyph[]) => {
-    if (!sight) return true;
-    let n = 0;
-    for (const g of glyphs) {
-      const c = ((Math.floor(g.x) % map.cols) + map.cols) % map.cols;
-      const r = Math.min(map.rows - 1, Math.max(0, Math.floor(g.y)));
-      if (sight[r * map.cols + c] !== 2) n++;
-    }
-    return n >= glyphs.length * KNOWN_SHARE;
-  };
+  const tile = (x: number, y: number) =>
+    Math.min(map.rows - 1, Math.max(0, Math.floor(y))) * map.cols +
+    (((Math.floor(x) % map.cols) + map.cols) % map.cols);
+  // (The whole of each letter: no name runs over the edge of the known world.)
+  const known = (glyphs: readonly PlacedGlyph[], size: number) =>
+    !sight ||
+    glyphs.every((g) =>
+      [-0.5, 0, 0.5].every((d) => {
+        const [x, y] = [Math.cos(g.angle) * size * d, Math.sin(g.angle) * size * d];
+        return (
+          sight[tile(g.x + x - y, g.y + y + x)] !== 2 && sight[tile(g.x + x + y, g.y + y - x)] !== 2
+        );
+      }),
+    );
+  const { terrain, terrainKeys } = map;
+  const water = terrainKeys?.map((k) => WATERS.has(k));
+  /** How many letters of a land's name lie in the water, or of a sea's on land. */
+  const astray = (glyphs: readonly PlacedGlyph[], style: NameStyle) =>
+    terrain && water
+      ? glyphs.filter((g) => water[terrain[tile(g.x, g.y)]!] !== (style === 'water')).length
+      : 0;
   const out: PlacedName[] = [];
   const order = [...places].sort((a, b) => a.rank - b.rank || (a.id < b.id ? -1 : 1));
   for (const p of order) {
@@ -724,15 +750,19 @@ export function placeNames(
             [0, 2.5],
             [-2.6, 0],
             [2.6, 0],
+            [0, -5],
+            [0, 5],
           ];
+      // (Some are written over water on purpose, as Polynesia.)
+      const strays = river ? Infinity : astray(set(0, 0), style);
       // Nobody needs the name twice: a land called like its realm waits until the realm's name has gone.
       const twin = realms.filter((r) => p.kind === 'region' && alike(p.name, r.text));
       let last: { glyphs: PlacedGlyph[]; from: number } | null = null;
       for (const [across, along] of tries) {
         const glyphs = set(across, along);
-        if (!known(glyphs)) continue;
+        if (!known(glyphs, size) || astray(glyphs, style) > strays) continue;
         let from = 0;
-        for (const o of [...taken.touched(glyphs, size), ...twin])
+        for (const o of [...taken.touched(glyphs, size, !river), ...twin])
           if (meet(o.band, band)) from = Math.max(from, o.band[3] * 0.92);
         if (!last || from < last.from) last = { glyphs, from };
         if (!from) break;
@@ -749,7 +779,7 @@ export function placeNames(
         band: [up, Math.max(band[1], up * 1.25), Math.max(band[2], up * 1.25), band[3]],
         glyphs: last.glyphs,
       };
-      taken.add(name);
+      taken.add(name, !river);
       out.push(name);
     }
   }

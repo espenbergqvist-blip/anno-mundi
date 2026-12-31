@@ -168,6 +168,45 @@ describe('names of places', () => {
     expect(put([place({})], [], sight.fill(0))).toHaveLength(1);
   });
 
+  it('never writes over the edge of the known world', () => {
+    const sight = new Uint8Array(COLS * ROWS);
+    for (let i = 0; i < sight.length; i++) if (i % COLS >= 46) sight[i] = 2;
+    for (const n of put([place({})], [], sight))
+      for (const g of n.glyphs) expect(g.x + n.size / 2).toBeLessThan(46);
+    // (No room for it: left out.)
+    for (let i = 0; i < sight.length; i++) if (i % COLS >= 30) sight[i] = 2;
+    expect(put([place({})], [], sight)).toEqual([]);
+  });
+
+  it('does not push a range into the sea to make room', () => {
+    const terrain = new Uint8Array(COLS * ROWS);
+    for (let i = 0; i < terrain.length; i++) terrain[i] = Math.floor(i / COLS) >= 31 ? 0 : 1;
+    const wet = { ...map, terrain, terrainKeys: ['deep_ocean', 'mountains'] };
+    const [other, range] = placeNames(
+      wet,
+      [
+        place({ id: 'a', name: 'Plain', kind: 'region' }),
+        place({ id: 'b', name: 'Range', kind: 'mountains' }),
+      ],
+      [],
+      null,
+      advance,
+    );
+    expect(other!.id).toBe('a');
+    for (const g of range!.glyphs) expect(g.y).toBeLessThan(31);
+  });
+
+  it('keeps two names of the same kind well apart, or shows them one after the other', () => {
+    const [a, b] = put([
+      place({ id: 'a', name: 'Italy', kind: 'region' }),
+      place({ id: 'b', name: 'Apennines', kind: 'mountains' }),
+    ]);
+    const least = Math.min(
+      ...a!.glyphs.flatMap((g) => b!.glyphs.map((o) => Math.hypot(o.x - g.x, o.y - g.y))),
+    );
+    if (b!.band[0] < a!.band[3] * 0.9) expect(least).toBeGreaterThan(a!.size * 1.9);
+  });
+
   it('gives way to a realm’s name: aside, or until that has gone', () => {
     const realm = lay(mapOf([1, 10, 20, 50, 20]), [null, 'a'])[0]!;
     const [n] = put([place({ kind: 'region', name: 'Lowlands' })], [realm]);

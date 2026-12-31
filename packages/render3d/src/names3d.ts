@@ -116,8 +116,10 @@ export class MapNames {
   private sight: Uint8Array | null | undefined;
   private fonts: NameFonts | null = null;
   private fontKey = '';
+  /** The letters that the names on the map are read from, and the newest ones made. */
   private letters: Letters | null = null;
-  private lettersFor = '';
+  private made: Letters | null = null;
+  private madeFor = '';
   private readonly fits: FitCache = new Map();
   private work: Generator<void, void, void> | null = null;
   private stale = false;
@@ -246,15 +248,20 @@ export class MapNames {
       land: this.places.flatMap((p) => (isWater(p.kind) ? [] : lettersOf(p.name))),
     };
     const key = `${this.fontKey}|${STYLES.map((s) => [...new Set(wanted[s])].sort().join('')).join('|')}`;
-    if (!this.letters || key !== this.lettersFor) {
-      const letters = yield* lettersSteps(wanted, fonts);
+    // (Kept from the moment they are made, should this work be begun anew before it is done.)
+    if (!this.made || key !== this.madeFor) {
+      this.made = yield* lettersSteps(wanted, fonts);
+      this.madeFor = key;
+    }
+    const letters = this.made;
+    const geometry = yield* this.geometry(all, letters);
+    this.clear();
+    // (Only now: until here the old names stood on the map, and read their letters from the old sheet.)
+    if (letters !== this.letters) {
       this.letters?.texture.dispose();
       this.letters = letters;
-      this.lettersFor = key;
       this.material.uniforms['uSheet']!.value = letters.texture;
     }
-    const geometry = yield* this.geometry(all, this.letters);
-    this.clear();
     this.placed = all;
     if (!geometry) return;
     this.meshes = [0, 1].map(() => {
