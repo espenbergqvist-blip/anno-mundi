@@ -1552,7 +1552,6 @@ function loropeni(): Parts {
 
 export const SUB_SAHARAN_AFRICA_MODELS: Readonly<Record<string, MonumentModel>> = {
   benin_iya: {
-    base: { round: [140, 116, 82] },
     at: 'centre',
     r: 0.19,
     works: { w: 0.142, d: 0.142, h: 0.062, ground: 0.0065 },
@@ -1572,7 +1571,6 @@ export const SUB_SAHARAN_AFRICA_MODELS: Readonly<Record<string, MonumentModel>> 
     build: djinguereber,
   },
   dongola_throne_hall: {
-    base: { round: [168, 122, 82], k: 0.8 },
     at: 'inside',
     r: 0.095,
     works: { w: 0.044, d: 0.034, h: 0.098, ground: 0.0305, z: -0.002 },
@@ -1593,14 +1591,12 @@ export const SUB_SAHARAN_AFRICA_MODELS: Readonly<Record<string, MonumentModel>> 
     build: fakhrAlDin,
   },
   gedi: {
-    base: { round: [104, 122, 66], k: 0.86 },
     at: 'outside',
     r: 0.235,
     works: { w: 0.164, d: 0.14, h: 0.03, ground: 0.0027 },
     build: gedi,
   },
   great_enclosure: {
-    base: { round: [150, 140, 92], k: 0.82 },
     at: 'centre',
     r: 0.13,
     works: { w: 0.114, d: 0.09, h: 0.058, ground: 0.0026 },
@@ -1621,7 +1617,6 @@ export const SUB_SAHARAN_AFRICA_MODELS: Readonly<Record<string, MonumentModel>> 
     replaces: [0],
   },
   loropeni: {
-    base: { round: [130, 128, 78], k: 0.92 },
     at: 'outside',
     r: 0.148,
     works: { w: 0.11, d: 0.096, h: 0.046, ground: 0.0028 },

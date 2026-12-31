@@ -20,6 +20,8 @@ export const S = {
   field: -1,
   /** Bare hills and rocks: no photograph and no rows of tiles. */
   land: -2,
+  /** The ground a wonder stands on: drawn like the land around it (townSurfaces.ts). */
+  ground: -3,
 } as const;
 
 function hsv(c: RGB): { h: number; s: number; v: number } {

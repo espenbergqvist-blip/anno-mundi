@@ -533,14 +533,12 @@ function taputapuatea(): Parts {
 
 export const OCEANIA_MODELS: Readonly<Record<string, MonumentModel>> = {
   ahu_nau_nau: {
-    base: { round: SAND, k: 0.74 },
     at: 'outside',
     r: 0.13,
     works: { w: 0.097, d: 0.022, h: 0.083, ground: 0.004, z: -0.026 },
     build: ahuNauNau,
   },
   haamonga: {
-    base: { round: C.grass },
     at: 'outside',
     r: 0.096,
     works: { w: 0.056, d: 0.034, h: 0.094, ground: 0.003 },
@@ -548,7 +546,6 @@ export const OCEANIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     replaces: [0],
   },
   lelu: {
-    base: { round: CORAL, k: 0.8 },
     sea: true,
     at: 'shore',
     r: 0.185,
@@ -556,14 +553,12 @@ export const OCEANIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     build: lelu,
   },
   piilanihale: {
-    base: { round: C.grass, k: 0.86 },
     at: 'outside',
     r: 0.155,
     works: { w: 0.113, d: 0.098, h: 0.053, solid: true },
     build: piilanihale,
   },
   taputapuatea: {
-    base: { round: TURF, k: 0.88 },
     at: 'centre',
     r: 0.125,
     works: { w: 0.081, d: 0.017, h: 0.056, ground: 0.0046, z: -0.038 },

@@ -2135,7 +2135,6 @@ export const MIDDLE_EAST_MODELS: Readonly<Record<string, MonumentModel>> = {
   aleppo_citadel: {
     at: 'centre',
     r: 0.188,
-    base: { round: C.court, k: 0.76 },
     works: { w: 0.112, d: 0.098, h: 0.1, ground: 0.05 },
     build: aleppoCitadel,
   },
@@ -2154,7 +2153,6 @@ export const MIDDLE_EAST_MODELS: Readonly<Record<string, MonumentModel>> = {
   gelati_monastery: {
     at: 'outside',
     r: 0.15,
-    base: { round: C.grass, k: 0.84 },
     works: { w: 0.052, d: 0.042, h: 0.122, ground: 0.0184, x: 0.008, z: -0.004 },
     build: gelati,
   },
@@ -2168,7 +2166,6 @@ export const MIDDLE_EAST_MODELS: Readonly<Record<string, MonumentModel>> = {
   krak_des_chevaliers: {
     at: 'outside',
     r: 0.17,
-    base: { round: C.grass, k: 0.8 },
     works: { w: 0.128, d: 0.09, h: 0.108, ground: 0.021 },
     build: krak,
   },
@@ -2181,14 +2178,12 @@ export const MIDDLE_EAST_MODELS: Readonly<Record<string, MonumentModel>> = {
   persepolis: {
     at: 'outside',
     r: 0.19,
-    base: { round: [176, 148, 108], k: 0.76 },
     works: { w: 0.15, d: 0.084, h: 0.1, ground: 0.0182, z: -0.018 },
     build: persepolis,
   },
   petra: {
     at: 'outside',
     r: 0.15,
-    base: { round: [206, 158, 118], k: 0.86 },
     works: { w: 0.052, d: 0.024, h: 0.156, ground: 0.004, z: -0.004 },
     build: petra,
   },

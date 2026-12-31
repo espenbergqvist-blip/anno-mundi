@@ -2113,7 +2113,6 @@ export const EAST_ASIA2_MODELS: Readonly<Record<string, MonumentModel>> = {
   luoyang_bridge: {
     at: 'outside',
     r: 0.19,
-    base: { round: [168, 152, 122], k: 0.9 },
     works: { w: 0.178, d: 0.019, h: 0.026, ground: 0.0024 },
     build: luoyangBridge,
   },
@@ -2165,7 +2164,6 @@ export const EAST_ASIA2_MODELS: Readonly<Record<string, MonumentModel>> = {
   western_xia_tombs: {
     at: 'outside',
     r: 0.175,
-    base: { round: [178, 162, 134] },
     works: { w: 0.039, d: 0.039, h: 0.09, ground: 0.0052, x: -0.0155, z: -0.068, solid: true },
     build: westernXia,
   },
@@ -2192,7 +2190,6 @@ export const EAST_ASIA2_MODELS: Readonly<Record<string, MonumentModel>> = {
   yungang_grottoes: {
     at: 'outside',
     r: 0.17,
-    base: { round: [186, 168, 122] },
     works: { w: 0.03, d: 0.022, h: 0.075, ground: 0.003, x: 0.04, z: 0.018 },
     build: yungang,
   },

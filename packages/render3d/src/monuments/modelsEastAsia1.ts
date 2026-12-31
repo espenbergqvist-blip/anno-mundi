@@ -2053,7 +2053,6 @@ export const EAST_ASIA1_MODELS: Readonly<Record<string, MonumentModel>> = {
     at: 'shore',
     sea: true,
     r: 0.155,
-    base: { round: [214, 200, 160], k: 0.9 },
     works: { w: 0.115, d: 0.05, h: 0.045, ground: 0.0088, z: -0.028 },
     build: itsukushima,
   },

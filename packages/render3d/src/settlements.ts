@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import type { Marker, SettlementLook } from '@anno/render';
 import { ship, shipKindFor } from './ships.ts';
 import { groundAt, heightAt, type HeightField } from './heights.ts';
-import { groundColorAt } from './groundColour.ts';
+import { groundColorAt, softGroundColorAt } from './groundColour.ts';
 import {
   box,
   cone,
@@ -32,8 +32,9 @@ import { named, S, slot } from './surfaces.ts';
 import { RADIUS, TOWN_SCALE } from './townSize.ts';
 import { Pen } from './pen.ts';
 import { plainer } from './plainer.ts';
-import { TownPlan } from './townPlan.ts';
+import { TownPlan, type Pt } from './townPlan.ts';
 import { landmarksOf, landmarkYears } from './landmarks.ts';
+import { bedded, PATH, treesOf } from './monuments/ground.ts';
 import { MONUMENT_MODELS, monumentParts } from './monuments/index.ts';
 import {
   C,
@@ -52,9 +53,11 @@ import {
 import {
   drawFields,
   drawGround,
+  drawGrove,
   drawHarbour,
   drawHouse,
   drawPalm,
+  drawPath,
   drawStreets,
   drawTrees,
   drawWalls,
@@ -2366,10 +2369,12 @@ export function townShape(
     if (Math.max(Math.abs(dx), Math.abs(dz)) * TOWN_SCALE > (setting.reach ?? Infinity))
       throw new Error(`${m.id} asks for land too far away`);
   };
-  const gy = (dx: number, dz: number) => {
+  const bare = (dx: number, dz: number) => {
     within(dx, dz);
     return (land(x + dx * TOWN_SCALE, z + dz * TOWN_SCALE) - y0) / TOWN_SCALE;
   };
+  /** The ground, with the earthwork that carries the town's wonder on a slope. */
+  let gy = bare;
   const form = f.form;
   // Buildable ground: clear of the sea and of the rivers' banks.
   const dryAt = (dx: number, dz: number) => {
@@ -2509,11 +2514,48 @@ export function townShape(
     }
     parts.push(...put(list, dx, y, dz, rot));
   };
+  const soilAt = (dx: number, dz: number) =>
+    softGroundColorAt(f, x + dx * TOWN_SCALE, z + dz * TOWN_SCALE);
+  /** The town's wonder in its landscape: where it stands, and the way it looks. */
+  let set: { x: number; z: number; r: number; face: number; path: Pt[] | null } | undefined;
+  /** Lays the town's wonder into the land (monuments/ground.ts), with a path to the nearest gate. */
+  const bed = (
+    list: Parts,
+    at: { x: number; z: number },
+    rot: number,
+    size: number,
+    sea?: number | null,
+  ): void => {
+    const own = bedded(list, {
+      ...at,
+      rot,
+      size: size * MONUMENT_SCALE,
+      works: wonder!.works,
+      gy: bare,
+      soil: soilAt,
+      wet: (dx, dz) => !dryAt(dx, dz),
+      sea,
+      far,
+    });
+    for (const [now, was] of own.of) if (tiny.has(was)) tiny.add(now);
+    for (const g of own.parts)
+      if (g.getAttribute('surf').getX(0) !== S.ground) groundShade(g, own.ground);
+    parts.push(...own.parts);
+    gy = own.ground;
+    if (wonder!.at !== 'outside' && wonder!.at !== 'shore') return;
+    const disc = { ...at, r: own.reach + 0.02 };
+    set = {
+      ...disc,
+      face: Math.atan2(own.before[1] - at.z, own.before[0] - at.x),
+      path: plan.pathTo(disc, own.front, own.before, 0.012, sea !== undefined),
+    };
+  };
   const facing = family === 'grid' ? 0 : EAST.has(look.religion) ? 0 : (rPlan() - 0.5) * 0.5;
   /** Where the town's monument came to stand, and how large (1 is full size). */
   let placed: { x: number; z: number; size: number } | undefined;
   if (wonder && heart === marks[0]) placed = { x: 0, z: 0, size: fit };
-  stand(middle, 0, 0, facing, heart?.base);
+  if (placed) bed(middle, placed, facing, fit);
+  else stand(middle, 0, 0, facing, heart?.base);
 
   // Which way is the water (for the harbour, and to keep fields off it)?
   let seaDir = -1;
@@ -2532,6 +2574,33 @@ export function townShape(
       }
     }
   }
+  /**
+   * Where a wonder of the sea has the most water round it, not much further off than the nearest
+   * shore. (Null at a river: it stands across the nearest bend.)
+   */
+  const openWater = (near: { a: number; d: number }, r: number) => {
+    const deep = (dx: number, dz: number) =>
+      heightAt(f, x + dx * TOWN_SCALE, z + dz * TOWN_SCALE) <= 0.012;
+    if (!deep(Math.cos(near.a) * near.d, Math.sin(near.a) * near.d)) return null;
+    let best: { a: number; d: number } | null = null;
+    let most = -Infinity;
+    for (let i = 0; i < 48; i++) {
+      const a = (i / 48) * Math.PI * 2;
+      const [ca, sa] = [Math.cos(a), Math.sin(a)];
+      let d = R * 0.3;
+      while (d < near.d + 0.35 && !deep(ca * d, sa * d)) d += 0.012;
+      if (d >= near.d + 0.35) continue;
+      let wide = 0;
+      for (let k = 0; k < 16; k++) {
+        const [b, q] = [(k / 8) * Math.PI * 2, r * (k < 8 ? 0.95 : 0.55)];
+        if (deep(ca * (d + r * 0.72) + Math.cos(b) * q, sa * (d + r * 0.72) + Math.sin(b) * q))
+          wide++;
+      }
+      const good = wide / 16 - (d - near.d) * 0.8;
+      if (good > most) [best, most] = [{ a, d }, good];
+    }
+    return best;
+  };
   // The other famous buildings.
   for (const l of marks) {
     if (l === heart) continue;
@@ -2546,6 +2615,7 @@ export function townShape(
         for (let d = R * 0.3; d < Math.min(best.d, R * 2.6); d += 0.012)
           if (!dryAt(Math.cos(a) * d, Math.sin(a) * d)) best = { a, d };
       }
+      if (wonder && l === marks[0] && l.sea) best = openWater(best, l.r) ?? best;
       if (best.d < Infinity) {
         const [ca, sa] = [Math.cos(best.a), Math.sin(best.a)];
         // Out in a river it stands across the stream, at the height of the banks.
@@ -2558,8 +2628,18 @@ export function townShape(
         const dx = Math.cos(best.a) * d;
         const dz = Math.sin(best.a) * d;
         plan.taken.push({ x: dx, z: dz, r: l.r * 0.6 });
+        if (wonder && l === marks[0]) {
+          placed = { x: dx, z: dz, size: 1 };
+          bed(
+            l.build(),
+            placed,
+            Math.PI / 2 - best.a,
+            1,
+            l.sea ? (river ? null : -y0 / TOWN_SCALE) : undefined,
+          );
+          continue;
+        }
         const level = l.sea && !river ? (0.012 - y0) / TOWN_SCALE : undefined;
-        if (wonder && l === marks[0]) placed = { x: dx, z: dz, size: 1 };
         stand(l.build(), dx, dz, Math.PI / 2 - best.a, l.base, level);
         continue;
       }
@@ -2604,7 +2684,11 @@ export function townShape(
     if (!p) continue;
     // (Their fronts look south, towards the way the map is usually seen.)
     const rot = family === 'grid' ? 0 : (rPlan() - 0.5) * 0.7;
-    if (wonder && l === marks[0]) placed = { x: p.x, z: p.z, size };
+    if (wonder && l === marks[0]) {
+      placed = { x: p.x, z: p.z, size };
+      bed(put(l.build(), 0, 0, 0, 0, size), placed, rot, size);
+      continue;
+    }
     stand(put(l.build(), 0, 0, 0, 0, size), p.x, p.z, rot, l.base, undefined, l.at === 'outside');
   }
   // The seat of power: capitals and castles, larger with each government level.
@@ -2630,6 +2714,7 @@ export function townShape(
 
   // The houses fill what room is left; more of them in a thriving town, fewer in a troubled one.
   plan.settle(1, 0.88 + thrive * 0.1);
+  if (set?.path && ruin < 0.5) plan.beside(set.path, set, 3);
   const city = Math.max(0, Math.min(1, (tier - 2) / 3.2));
   plan.plots.forEach((p, i) => {
     const near = 1 - Math.min(1, Math.hypot(p.x, p.z) / R);
@@ -2652,6 +2737,7 @@ export function townShape(
       roads >= 2 || tier >= 5 ? PAVED : EARTH_ROAD,
       roads > 0 ? (roads >= 2 ? C.stone : C.earth) : null,
     );
+  if (set?.path) drawPath(pen, set.path, 0.012, gy, PATH);
   if (wallLevel > 0)
     drawWalls(pen, plan, style, pal, gy, {
       level: wallLevel,
@@ -2676,11 +2762,32 @@ export function townShape(
     const d = plan.edge(a) + size * 0.72 + 0.03 + (tries / (nFields * 14)) * R * 0.9;
     const dx = Math.cos(a) * d;
     const dz = Math.sin(a) * d;
+    // (No field across the path to a wonder.)
+    if (set?.path?.some(([px, pz]) => Math.hypot(px - dx, pz - dz) < size * 0.72)) continue;
     if (!free(dx, dz) || tilled.some((q) => Math.hypot(q[0] - dx, q[1] - dz) < size * 1.35))
       continue;
     tilled.push([dx, dz]);
     drawFields(pen, kind, [dx, dz], -a + (rLand() - 0.5) * 0.6, size, gy, free, rLand);
     i++;
+  }
+  if (set) {
+    const s = set;
+    const trees = treesOf(72 - z / 4, y0, soilAt(s.x, s.z));
+    if (setting.low) trees.n = Math.ceil(trees.n / 2);
+    drawGrove(
+      pen,
+      plan,
+      s,
+      s.face,
+      trees,
+      gy,
+      (dx, dz) =>
+        !wet(dx, dz) &&
+        Math.hypot(dx, dz) > plan.edge(Math.atan2(dz, dx)) + 0.02 &&
+        Math.hypot(dx - s.x, dz - s.z) > s.r * 0.86 &&
+        tilled.every((q) => Math.hypot(q[0] - dx, q[1] - dz) > 0.085),
+      rng(`${m.id}:grove`),
+    );
   }
   // Trees in the gardens and lanes.
   const dryLand = ['islamic', 'persian', 'sahel', 'nubian', 'pueblo', 'steppe'].includes(style);

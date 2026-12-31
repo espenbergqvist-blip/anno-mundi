@@ -1447,7 +1447,6 @@ const LEAFY: RGB = [112, 132, 70];
 
 export const NORTH_AFRICA_MODELS: Readonly<Record<string, MonumentModel>> = {
   aghlabid_basins: {
-    base: { round: SAND, k: 0.76 },
     at: 'outside',
     r: 0.178,
     works: { w: 0.155, d: 0.114, h: 0.052, ground: 0.0024, x: -0.004 },
@@ -1466,7 +1465,6 @@ export const NORTH_AFRICA_MODELS: Readonly<Record<string, MonumentModel>> = {
     build: babAlMrisa,
   },
   karnak: {
-    base: { round: SAND },
     at: 'outside',
     r: 0.2,
     works: { w: 0.07, d: 0.13, h: 0.1, ground: 0.0034, z: -0.02 },
@@ -1479,7 +1477,6 @@ export const NORTH_AFRICA_MODELS: Readonly<Record<string, MonumentModel>> = {
     build: mansourah,
   },
   pharos: {
-    base: { round: [138, 126, 108], k: 0.86 },
     sea: true,
     at: 'shore',
     r: 0.085,
@@ -1495,7 +1492,6 @@ export const NORTH_AFRICA_MODELS: Readonly<Record<string, MonumentModel>> = {
     replaces: [0],
   },
   saint_macarius: {
-    base: { round: SAND, k: 0.86 },
     at: 'outside',
     r: 0.118,
     works: { w: 0.083, d: 0.07, h: 0.07, ground: 0.0034 },

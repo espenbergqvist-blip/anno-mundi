@@ -1847,7 +1847,6 @@ export const EUROPE2_MODELS: Readonly<Record<string, MonumentModel>> = {
     replaces: [0, 1],
   },
   novgorod_detinets: {
-    base: { round: C.grass, k: 1.2 },
     at: 'centre',
     r: 0.165,
     works: { w: 0.12, d: 0.152, h: 0.096, ground: 0.0026 },
@@ -1862,7 +1861,6 @@ export const EUROPE2_MODELS: Readonly<Record<string, MonumentModel>> = {
     replaces: [0],
   },
   parthenon: {
-    base: { round: C.rock },
     at: 'outside',
     r: 0.155,
     works: { w: 0.042, d: 0.084, h: 0.078, ground: 0.0342, x: 0.026, z: -0.018 },
@@ -1897,7 +1895,6 @@ export const EUROPE2_MODELS: Readonly<Record<string, MonumentModel>> = {
     replaces: [0, 1],
   },
   stonehenge: {
-    base: { round: [128, 142, 82] },
     at: 'outside',
     r: 0.135,
     works: { w: 0.072, d: 0.072, h: 0.044, ground: 0.0043 },
@@ -1910,14 +1907,12 @@ export const EUROPE2_MODELS: Readonly<Record<string, MonumentModel>> = {
     build: strasbourgMinster,
   },
   temple_of_concord: {
-    base: { round: [200, 156, 92] },
     at: 'outside',
     r: 0.13,
     works: { w: 0.07, d: 0.036, h: 0.056, ground: 0.0142 },
     build: templeOfConcord,
   },
   wawel_castle: {
-    base: { round: [198, 190, 176] },
     at: 'inside',
     r: 0.145,
     works: { w: 0.096, d: 0.07, h: 0.112, ground: 0.0265 },

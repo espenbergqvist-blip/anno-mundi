@@ -16,6 +16,17 @@ const ONLY = onlyArg > 0 ? process.argv[onlyArg + 1]!.split(',') : null;
 /** --port n: another preview port (when another run is using the default). */
 const portArg = process.argv.indexOf('--port');
 const PORT = portArg > 0 ? Number(process.argv[portArg + 1]) : 4175;
+/** --dist dir: a build other than the usual one (to compare two of them). */
+const distArg = process.argv.indexOf('--dist');
+const DIST = distArg > 0 ? process.argv[distArg + 1]! : null;
+/** --ppt n, --winter: how near, and in which season, the pictures of monuments (p19_…) are taken. */
+const pptArg = process.argv.indexOf('--ppt');
+const MONUMENT_PPT = pptArg > 0 ? Number(process.argv[pptArg + 1]) : 400;
+const WINTER = process.argv.includes('--winter');
+/** --shift col,row: the middle of these pictures, in tiles from the town. */
+const shiftArg = process.argv.indexOf('--shift');
+const [SHIFT_COL = 0, SHIFT_ROW = 0] =
+  shiftArg > 0 ? process.argv[shiftArg + 1]!.split(',').map(Number) : [];
 
 /** Tile column and row from longitude and latitude (0.25° tiles from 72° N). */
 const at = (lon: number, lat: number): [number, number] => [(lon + 180) * 4, (72 - lat) * 4];
@@ -91,11 +102,16 @@ const MONUMENTS = readdirSync(join(ROOT, 'data/monuments')).flatMap(
     }[],
 );
 /** Phase 19: a town with its monument, finished. */
-const monument = (town: string, id: string, ppt: number) => ({
-  ...place(town, ppt, 1450),
-  name: `p19_${id}`,
-  monuments: { [town]: { id, stage: 3 } },
-});
+const monument = (town: string, id: string, ppt: number) => {
+  const at = place(town, ppt, 1450);
+  return {
+    ...at,
+    where: [at.where[0] + SHIFT_COL, at.where[1] + SHIFT_ROW] as [number, number],
+    name: `p19_${id}`,
+    monuments: { [town]: { id, stage: 3 } },
+    ...(WINTER ? { season: 'winter' as const, snow: [2, -1] as [number, number] } : {}),
+  };
+};
 
 /** A straight route of tiles between two points, red from step `dangerFrom` (pictures only). */
 function straightRoute(a: [number, number], b: [number, number], dangerFrom: number) {
@@ -319,7 +335,7 @@ const SHOTS: {
   place('yasodharapura', 230, 1200),
   // Any of the 150, by name (`--only p19_karnak,p19_pharos`); all of them would take an hour.
   ...MONUMENTS.filter((m) => ONLY?.includes(`p19_${m.id}`)).map((m) =>
-    monument(m.settlement, m.id, 400),
+    monument(m.settlement, m.id, MONUMENT_PPT),
   ),
   place('jenne', 260, 1300),
   place('great_zimbabwe', 260, 1300),
@@ -478,6 +494,7 @@ mkdirSync(OUT, { recursive: true });
 const server = await preview({
   configFile: join(ROOT, 'packages/app/vite.config.ts'),
   preview: { port: PORT, strictPort: true },
+  ...(DIST ? { build: { outDir: DIST } } : {}),
 });
 const browser = await chromium.launch({
   channel: 'chromium',
@@ -492,6 +509,8 @@ try {
   await page.getByTestId('start-game').click();
   await page.waitForSelector('[data-testid="start-game"]', { state: 'detached' });
   await page.waitForTimeout(2500);
+  // --political: with the realms' colours.
+  if (process.argv.includes('--political')) await page.getByTestId('political').click();
   // --bare: the map alone, without the interface; --graphics low|medium|high: that level.
   if (process.argv.includes('--bare'))
     await page.addStyleTag({

@@ -5,8 +5,9 @@
  */
 import type { RGB } from './geometry.ts';
 import { place, type P3, type Pen } from './pen.ts';
-import { turnOf, type Family, type Plot, type Pt, type TownPlan } from './townPlan.ts';
+import { turnOf, type Disc, type Family, type Plot, type Pt, type TownPlan } from './townPlan.ts';
 import { blend, named, S } from './surfaces.ts';
+import type { Tree } from './monuments/ground.ts';
 import type { Pal, Style } from './settlements.ts';
 
 export type Ground = (x: number, z: number) => number;
@@ -477,6 +478,7 @@ export function drawGround(pen: Pen, plan: TownPlan, gy: Ground, c: RGB): void {
 export function drawStreets(pen: Pen, plan: TownPlan, gy: Ground, c: RGB, kerb: RGB | null): void {
   pen.foot = NaN;
   for (const s of plan.streets) {
+    if (s.path) continue;
     if (kerb && pen.far) {
       // (Speed pass 5: the kerbs are a sixth of its width.)
       pen.strip(fine(s.pts), s.w * 1.22, gy, 0.0032, blend(c, kerb, 0.17));
@@ -486,6 +488,12 @@ export function drawStreets(pen: Pen, plan: TownPlan, gy: Ground, c: RGB, kerb: 
     pen.strip(fine(s.pts), s.w, gy, 0.0032, c);
   }
 }
+/** The way to a wonder outside the town, trodden into the ground (its colour is the ground's own). */
+export function drawPath(pen: Pen, pts: readonly Pt[], w: number, gy: Ground, c: RGB): void {
+  pen.foot = NaN;
+  pen.strip(fine(pts), w, gy, 0.0024, c);
+}
+
 /** A line with its points no further than about 0.03 apart, so it follows the ground. */
 function fine(pts: readonly Pt[]): Pt[] {
   const out: Pt[] = [pts[0]!];
@@ -1279,6 +1287,53 @@ export function drawTrees(
     pen.foot = NaN;
     pen.fine.tree([x, gy(x, z), z], r, r * 2.1, dryLand ? TREE_DRY : TREE, DARK, 0.85 + u() * 0.35);
     done++;
+  }
+}
+
+const [GREEN, GREEN_DRY, NEEDLES] = [
+  [82, 108, 52],
+  [128, 132, 86],
+  [52, 78, 50],
+].map((c) => named(c as unknown as RGB, S.field)) as [RGB, RGB, RGB];
+
+/** The trees round a wonder outside the town: a few clumps beside and behind it, some by the path. */
+export function drawGrove(
+  pen: Pen,
+  plan: TownPlan,
+  at: Disc,
+  /** The direction of its front, which stays open. */
+  face: number,
+  trees: { kinds: readonly Tree[]; n: number },
+  gy: Ground,
+  free: (x: number, z: number) => boolean,
+  u: () => number,
+): void {
+  const clumps = Array.from({ length: 5 }, (_, i) => ({
+    a: face + 0.95 + ((TAU - 1.9) * (i + 0.2 + u() * 0.6)) / 5,
+    d: at.r * (1.02 + u() * 0.3),
+  }));
+  pen.foot = NaN;
+  for (let i = 0, done = 0; i < trees.n * 5 && done < trees.n; i++) {
+    const c = clumps[i % clumps.length]!;
+    const [b, off] = [u() * TAU, Math.sqrt(u()) * 0.075];
+    const x = at.x + Math.cos(c.a) * c.d + Math.cos(b) * off;
+    const z = at.z + Math.sin(c.a) * c.d + Math.sin(b) * off;
+    const [kind, s, k] = [trees.kinds[i % trees.kinds.length]!, 0.8 + u() * 0.6, 0.84 + u() * 0.3];
+    if (!free(x, z) || plan.fromStreet(x, z) < 0.012) continue;
+    if (plan.plots.some((p) => Math.hypot(p.x - x, p.z - z) < 0.026)) continue;
+    const y = gy(x, z) - 0.001;
+    done++;
+    if (kind === 'palm') drawPalm(pen, [x, y, z], 0.04 * s);
+    else if (kind === 'conifer') {
+      pen.drum([x, y + 0.004, z], 0.0125 * s, 0, 0.034 * s, 6, NEEDLES, undefined, k * 0.9);
+      pen.drum([x, y + 0.02 * s, z], 0.009 * s, 0, 0.032 * s, 6, NEEDLES, undefined, k * 1.1);
+    } else if (kind === 'cypress')
+      pen.drum([x, y, z], 0.0062 * s, 0, 0.05 * s, 6, NEEDLES, undefined, k);
+    else {
+      const low = kind === 'dry' ? 0.55 : 1;
+      const r = 0.0135 * s * (low + 0.1);
+      pen.tree([x, y, z], r, 0.037 * s * low, kind === 'dry' ? GREEN_DRY : GREEN, DARK, k);
+    }
   }
 }
 

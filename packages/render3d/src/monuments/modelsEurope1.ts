@@ -1579,7 +1579,6 @@ function malbork(): Parts {
 
 export const EUROPE1_MODELS: Readonly<Record<string, MonumentModel>> = {
   alhambra: {
-    base: { round: [150, 104, 72], k: 0.56 },
     at: 'outside',
     r: 0.17,
     works: { w: 0.15, d: 0.068, h: 0.084, ground: 0.0294 },
@@ -1599,7 +1598,6 @@ export const EUROPE1_MODELS: Readonly<Record<string, MonumentModel>> = {
     build: cappella,
   },
   charles_bridge: {
-    base: { round: WATER, k: 1 },
     sea: true,
     at: 'shore',
     r: 0.18,
@@ -1620,7 +1618,6 @@ export const EUROPE1_MODELS: Readonly<Record<string, MonumentModel>> = {
     replaces: [0, 1],
   },
   colosseum: {
-    base: { round: [150, 140, 104], k: 0.84 },
     at: 'inside',
     r: 0.13,
     works: { w: 0.106, d: 0.088, h: 0.063, ground: 0.0016 },

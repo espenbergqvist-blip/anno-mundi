@@ -20,3 +20,20 @@ export function groundColorAt(
   const i = (sy * f.w + sx) * 3;
   return [c[i]!, c[i + 1]!, c[i + 2]!];
 }
+
+/** The same, blended between the samples as the land is drawn. */
+export function softGroundColorAt(
+  f: HeightField,
+  x: number,
+  z: number,
+): readonly [number, number, number] | null {
+  const [sx, sz] = [x * f.per - 0.5, z * f.per - 0.5];
+  const [u, v] = [sx - Math.floor(sx), sz - Math.floor(sz)];
+  const at = (i: number, j: number) =>
+    groundColorAt(f, (Math.floor(sx) + i + 0.5) / f.per, (Math.floor(sz) + j + 0.5) / f.per);
+  const [a, b, c, d] = [at(0, 0), at(1, 0), at(0, 1), at(1, 1)];
+  if (!a || !b || !c || !d) return null;
+  const mix = (k: 0 | 1 | 2) =>
+    (a[k] * (1 - u) + b[k] * u) * (1 - v) + (c[k] * (1 - u) + d[k] * u) * v;
+  return [mix(0), mix(1), mix(2)];
+}

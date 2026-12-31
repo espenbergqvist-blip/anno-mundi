@@ -25,8 +25,6 @@ export interface MonumentModel {
   r: number;
   works: Works;
   build: () => Parts;
-  /** What fills the slope beneath it: a square terrace unless told otherwise. */
-  base?: { round: RGB; k?: number };
   /** Stands out in the water, not on the bank. */
   sea?: boolean;
   /** Which of the town's old famous buildings (by their order in landmarks.ts) it stands in for. */
@@ -823,7 +821,6 @@ export const SAMPLE_MODELS: Readonly<Record<string, MonumentModel>> = {
     replaces: [1],
   },
   great_pyramid: {
-    base: { round: [200, 172, 126], k: 0.86 },
     at: 'outside',
     r: 0.2,
     works: { w: 0.1, d: 0.1, h: 0.128, solid: true },
@@ -831,7 +828,6 @@ export const SAMPLE_MODELS: Readonly<Record<string, MonumentModel>> = {
     replaces: [3],
   },
   lalibela: {
-    base: { round: [142, 98, 78] },
     at: 'outside',
     r: 0.16,
     works: { w: 0.034, d: 0.034, h: 0.05, ground: 0.0025 },
@@ -851,7 +847,6 @@ export const SAMPLE_MODELS: Readonly<Record<string, MonumentModel>> = {
     build: forbiddenCity,
   },
   nan_madol: {
-    base: { round: [206, 194, 160], k: 0.84 },
     sea: true,
     at: 'shore',
     r: 0.19,

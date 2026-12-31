@@ -3987,14 +3987,12 @@ export const SOUTH_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     replaces: [0, 1],
   },
   gal_vihara: {
-    base: { round: [142, 146, 92], k: 0.66 },
     at: 'outside',
     r: 0.14,
     works: { w: 0.11, d: 0.03, h: 0.056, solid: true, z: -0.01 },
     build: galVihara,
   },
   gommateshwara: {
-    base: { round: [150, 142, 112] },
     at: 'outside',
     r: 0.12,
     works: { w: 0.036, d: 0.032, h: 0.137, ground: 0.048, solid: true },
@@ -4002,14 +4000,12 @@ export const SOUTH_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     replaces: [0],
   },
   gwalior_fort: {
-    base: { round: [150, 142, 90], k: 0.5 },
     at: 'outside',
     r: 0.19,
     works: { w: 0.062, d: 0.028, h: 0.092, ground: 0.034, x: 0.062, z: 0.049 },
     build: gwalior,
   },
   hoysaleswara: {
-    base: { round: [122, 124, 82], k: 0.82 },
     at: 'outside',
     r: 0.13,
     works: { w: 0.092, d: 0.05, h: 0.103, ground: 0.0092 },
@@ -4023,7 +4019,6 @@ export const SOUTH_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     replaces: [1],
   },
   kailasa: {
-    base: { round: [132, 116, 94] },
     at: 'outside',
     r: 0.16,
     works: { w: 0.034, d: 0.054, h: 0.078, ground: 0.0024, z: -0.03 },
@@ -4050,7 +4045,6 @@ export const SOUTH_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     replaces: [0, 1],
   },
   martand: {
-    base: { round: [150, 152, 100], k: 1.1 },
     at: 'outside',
     r: 0.125,
     works: { w: 0.04, d: 0.052, h: 0.116, ground: 0.0044, z: -0.02 },
@@ -4077,7 +4071,6 @@ export const SOUTH_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     build: qutbMinar,
   },
   rani_ki_vav: {
-    base: { round: [140, 148, 86], k: 1.38 },
     at: 'outside',
     r: 0.17,
     works: { w: 0.048, d: 0.1, h: 0.044, ground: 0.005, z: 0.014 },
@@ -4090,7 +4083,6 @@ export const SOUTH_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     build: ruknEAlam,
   },
   sanchi_stupa: {
-    base: { round: [150, 152, 98] },
     at: 'outside',
     r: 0.125,
     works: { w: 0.066, d: 0.066, h: 0.086, ground: 0.003, solid: true },
@@ -4104,7 +4096,6 @@ export const SOUTH_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     replaces: [0],
   },
   swayambhu: {
-    base: { round: [112, 128, 76] },
     at: 'outside',
     r: 0.13,
     works: { w: 0.04, d: 0.04, h: 0.138, ground: 0.0505 },
@@ -4117,7 +4108,6 @@ export const SOUTH_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     build: vijayaStambha,
   },
   vimala_vasahi: {
-    base: { round: [142, 134, 112], k: 1.1 },
     at: 'outside',
     r: 0.14,
     works: { w: 0.054, d: 0.076, h: 0.068, ground: 0.0166 },

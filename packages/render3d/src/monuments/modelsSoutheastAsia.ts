@@ -1341,7 +1341,6 @@ export const SOUTHEAST_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     replaces: [2],
   },
   borobudur: {
-    base: { round: [122, 124, 82] },
     at: 'outside',
     r: 0.155,
     works: { w: 0.118, d: 0.118, h: 0.106, solid: true, ground: 0.0022 },
@@ -1349,14 +1348,12 @@ export const SOUTHEAST_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     replaces: [1],
   },
   cho_hae: {
-    base: { round: [84, 116, 62] },
     at: 'outside',
     r: 0.125,
     works: { w: 0.034, d: 0.034, h: 0.1, ground: 0.0256 },
     build: choHae,
   },
   gunung_kawi: {
-    base: { round: [128, 134, 84], k: 0.86 },
     at: 'outside',
     r: 0.14,
     works: { w: 0.094, d: 0.014, h: 0.06, ground: 0.0096, z: -0.004 },
@@ -1369,7 +1366,6 @@ export const SOUTHEAST_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     build: muaroJambi,
   },
   my_son: {
-    base: { round: [84, 116, 62], k: 0.94 },
     at: 'outside',
     r: 0.145,
     works: { w: 0.074, d: 0.044, h: 0.11, ground: 0.0031, z: 0.012 },
@@ -1382,7 +1378,6 @@ export const SOUTHEAST_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     build: prangSamYot,
   },
   shwedagon: {
-    base: { round: [84, 116, 62] },
     at: 'centre',
     r: 0.125,
     works: { w: 0.05, d: 0.05, h: 0.118, ground: 0.0266 },
