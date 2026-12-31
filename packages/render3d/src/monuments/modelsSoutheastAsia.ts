@@ -1338,14 +1338,12 @@ export const SOUTHEAST_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.105,
     works: { w: 0.076, d: 0.076, h: 0.112, ground: 0.0026 },
     build: ananda,
-    replaces: [2],
   },
   borobudur: {
     at: 'outside',
     r: 0.155,
     works: { w: 0.118, d: 0.118, h: 0.106, solid: true, ground: 0.0022 },
     build: borobudur,
-    replaces: [1],
   },
   cho_hae: {
     at: 'outside',
@@ -1382,7 +1380,6 @@ export const SOUTHEAST_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.125,
     works: { w: 0.05, d: 0.05, h: 0.118, ground: 0.0266 },
     build: shwedagon,
-    replaces: [0],
   },
   trowulan: {
     at: 'outside',

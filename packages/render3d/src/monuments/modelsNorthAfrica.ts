@@ -1482,20 +1482,17 @@ export const NORTH_AFRICA_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.085,
     works: { w: 0.03, d: 0.03, h: 0.16, ground: 0.0126 },
     build: pharos,
-    replaces: [0],
   },
   qarawiyyin: {
     at: 'centre',
     r: 0.122,
     works: { w: 0.106, d: 0.094, h: 0.1, ground: 0.0034 },
     build: qarawiyyin,
-    replaces: [0],
   },
   saint_macarius: {
     at: 'outside',
     r: 0.118,
     works: { w: 0.083, d: 0.07, h: 0.07, ground: 0.0034 },
     build: saintMacarius,
-    replaces: [0],
   },
 };

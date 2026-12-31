@@ -1562,7 +1562,6 @@ export const SUB_SAHARAN_AFRICA_MODELS: Readonly<Record<string, MonumentModel>> 
     r: 0.105,
     works: { w: 0.088, d: 0.074, h: 0.106, ground: 0.0125, z: -0.012 },
     build: djenneMosque,
-    replaces: [0],
   },
   djinguereber: {
     at: 'centre',
@@ -1575,14 +1574,12 @@ export const SUB_SAHARAN_AFRICA_MODELS: Readonly<Record<string, MonumentModel>> 
     r: 0.095,
     works: { w: 0.044, d: 0.034, h: 0.098, ground: 0.0305, z: -0.002 },
     build: dongolaThroneHall,
-    replaces: [1],
   },
   ezana_stele: {
     at: 'outside',
     r: 0.108,
     works: { w: 0.0135, d: 0.0105, h: 0.153, ground: 0.0098 },
     build: ezanaStele,
-    replaces: [1],
   },
   fakhr_al_din: {
     at: 'inside',
@@ -1601,7 +1598,6 @@ export const SUB_SAHARAN_AFRICA_MODELS: Readonly<Record<string, MonumentModel>> 
     r: 0.13,
     works: { w: 0.114, d: 0.09, h: 0.058, ground: 0.0026 },
     build: greatEnclosure,
-    replaces: [0],
   },
   kano_walls: {
     at: 'outside',
@@ -1614,7 +1610,6 @@ export const SUB_SAHARAN_AFRICA_MODELS: Readonly<Record<string, MonumentModel>> 
     r: 0.095,
     works: { w: 0.076, d: 0.056, h: 0.054, ground: 0.0042 },
     build: kilwaGreatMosque,
-    replaces: [0],
   },
   loropeni: {
     at: 'outside',

@@ -58,6 +58,22 @@ const GROUPS = new Map(
   ]),
 );
 const TOWNS = new Map(DATA.map((t) => [t.id, at(t.lon, t.lat)] as const));
+/** The town's wonder, as the game shows it at the start: the old ones stand, weathered. */
+const WONDERS = new Map(
+  readdirSync(join(ROOT, 'data/monuments')).flatMap((f) =>
+    (readData(join('monuments', f)) as { id: string; settlement: string; standing: boolean }[]).map(
+      (m) => [m.settlement, m] as const,
+    ),
+  ),
+);
+const wonderLook = (town: string) => {
+  const m = WONDERS.get(town);
+  if (!m) return {};
+  return {
+    wonder: m.id,
+    ...(m.standing ? { monument: { id: m.id, stage: 1 as const, old: true } } : {}),
+  };
+};
 const MARKERS = DATA.map((t) => ({
   id: t.id,
   col: Math.floor(at(t.lon, t.lat)[0]),
@@ -78,6 +94,7 @@ const MARKERS = DATA.map((t) => ({
       t.religionShares[b]! > t.religionShares[a]! ? b : a,
     ),
     buildings: Object.fromEntries(t.startingBuildings),
+    ...wonderLook(t.id),
   },
 }));
 const town = (id: string): [number, number] => {
@@ -529,7 +546,18 @@ try {
   // The first picture is taken twice: the game's own opening (camera, fog of war) can still
   // override the first settings.
   let allShown = false;
-  const wanted = SHOTS.filter((s) => !ONLY || ONLY.includes(s.name));
+  // --towns rome@1200,delhi@1300@300@sunni_islam: these towns in these years (and so near, and of
+  // this faith), and nothing else.
+  const list = process.argv.indexOf('--towns');
+  const wanted =
+    list > 0
+      ? process.argv[list + 1]!.split(',').map((t): (typeof SHOTS)[number] => {
+          const [id = '', year, ppt, faith] = t.split('@');
+          const its = MARKERS.find((m) => m.id === id);
+          if (its && faith) its.look = { ...its.look, religion: faith };
+          return place(id, Number(ppt ?? 260), Number(year ?? 1000));
+        })
+      : SHOTS.filter((s) => !ONLY || ONLY.includes(s.name));
   for (const s of [...wanted.slice(0, 1), ...wanted]) {
     await page.evaluate(
       ([c, r, p]) =>

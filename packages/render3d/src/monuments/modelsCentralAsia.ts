@@ -1232,7 +1232,6 @@ export const CENTRAL_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.165,
     works: { w: 0.092, d: 0.011, h: 0.072, ground: 0.0046, x: 0.004, z: -0.004 },
     build: bamiyan,
-    replaces: [0],
   },
   herat_musalla: {
     at: 'outside',
@@ -1245,14 +1244,12 @@ export const CENTRAL_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.105,
     works: { w: 0.054, d: 0.07, h: 0.066, ground: 0.0031, z: -0.004 },
     build: jokhang,
-    replaces: [0],
   },
   kalyan_minaret: {
     at: 'centre',
     r: 0.1,
     works: { w: 0.0165, d: 0.0165, h: 0.154, ground: 0.0024, x: 0.058, z: 0.036 },
     build: kalyan,
-    replaces: [0],
   },
   minaret_of_jam: {
     at: 'outside',
@@ -1265,7 +1262,6 @@ export const CENTRAL_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.17,
     works: { w: 0.032, d: 0.0165, h: 0.077, ground: 0.0052, z: 0.006 },
     build: mogao,
-    replaces: [0],
   },
   ulugh_beg_observatory: {
     at: 'outside',

@@ -2161,7 +2161,6 @@ export const MIDDLE_EAST_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.122,
     works: { w: 0.09, d: 0.108, h: 0.074, ground: 0.002 },
     build: isfahanMosque,
-    replaces: [0],
   },
   krak_des_chevaliers: {
     at: 'outside',
@@ -2198,7 +2197,6 @@ export const MIDDLE_EAST_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.07,
     works: { w: 0.041, d: 0.041, h: 0.138, ground: 0.005 },
     build: sanjarMausoleum,
-    replaces: [0],
   },
   soltaniyeh_dome: {
     at: 'outside',
@@ -2217,6 +2215,5 @@ export const MIDDLE_EAST_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.125,
     works: { w: 0.112, d: 0.078, h: 0.094, ground: 0.0028 },
     build: umayyadMosque,
-    replaces: [0],
   },
 };

@@ -1583,7 +1583,6 @@ export const EUROPE1_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.17,
     works: { w: 0.15, d: 0.068, h: 0.084, ground: 0.0294 },
     build: alhambra,
-    replaces: [0],
   },
   belfry_bruges: {
     at: 'inside',
@@ -1615,14 +1614,12 @@ export const EUROPE1_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.125,
     works: { w: 0.114, d: 0.054, h: 0.12, ground: 0.0018 },
     build: cologne,
-    replaces: [0, 1],
   },
   colosseum: {
     at: 'inside',
     r: 0.13,
     works: { w: 0.106, d: 0.088, h: 0.063, ground: 0.0016 },
     build: colosseum,
-    replaces: [1],
   },
   drassanes: {
     at: 'shore',
@@ -1635,14 +1632,12 @@ export const EUROPE1_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.12,
     works: { w: 0.108, d: 0.042, h: 0.096, ground: 0.002 },
     build: durham,
-    replaces: [0],
   },
   florence_dome: {
     at: 'centre',
     r: 0.135,
     works: { w: 0.112, d: 0.062, h: 0.15, ground: 0.0014 },
     build: florence,
-    replaces: [0],
   },
   giralda: {
     at: 'centre',
@@ -1655,14 +1650,12 @@ export const EUROPE1_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.125,
     works: { w: 0.075, d: 0.1, h: 0.08, ground: 0.0016 },
     build: cordoba,
-    replaces: [0],
   },
   hagia_sophia: {
     at: 'centre',
     r: 0.145,
     works: { w: 0.084, d: 0.068, h: 0.118, ground: 0.0022 },
     build: hagiaSophia,
-    replaces: [0],
   },
   lincoln_cathedral: {
     at: 'centre',

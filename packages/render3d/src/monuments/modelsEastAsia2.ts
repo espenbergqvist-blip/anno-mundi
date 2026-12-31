@@ -2133,7 +2133,6 @@ export const EAST_ASIA2_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.12,
     works: { w: 0.047, d: 0.047, h: 0.158, ground: 0.0275, z: -0.03 },
     build: sixHarmonies,
-    replaces: [0],
   },
   thang_long_citadel: {
     at: 'centre',
@@ -2146,14 +2145,12 @@ export const EAST_ASIA2_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.135,
     works: { w: 0.07, d: 0.04, h: 0.155, ground: 0.0024, z: -0.006 },
     build: threePagodas,
-    replaces: [0],
   },
   todaiji: {
     at: 'outside',
     r: 0.18,
     works: { w: 0.09, d: 0.056, h: 0.092, ground: 0.0068, z: -0.022 },
     build: todaiji,
-    replaces: [0],
   },
   urasoe_castle: {
     at: 'inside',
@@ -2172,7 +2169,6 @@ export const EAST_ASIA2_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.105,
     works: { w: 0.033, d: 0.033, h: 0.165, ground: 0.0107 },
     build: wildGoose,
-    replaces: [0],
   },
   yellow_crane_tower: {
     at: 'shore',

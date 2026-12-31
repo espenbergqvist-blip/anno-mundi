@@ -3984,7 +3984,6 @@ export const SOUTH_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.16,
     works: { w: 0.047, d: 0.074, h: 0.184, ground: 0.0024, z: -0.036 },
     build: brihadisvara,
-    replaces: [0, 1],
   },
   gal_vihara: {
     at: 'outside',
@@ -3997,7 +3996,6 @@ export const SOUTH_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.12,
     works: { w: 0.036, d: 0.032, h: 0.137, ground: 0.048, solid: true },
     build: gommateshwara,
-    replaces: [0],
   },
   gwalior_fort: {
     at: 'outside',
@@ -4016,7 +4014,6 @@ export const SOUTH_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.15,
     works: { w: 0.092, d: 0.092, h: 0.148, ground: 0.0062, solid: true },
     build: jetavana,
-    replaces: [1],
   },
   kailasa: {
     at: 'outside',
@@ -4029,7 +4026,6 @@ export const SOUTH_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.11,
     works: { w: 0.08, d: 0.044, h: 0.148, ground: 0.0094 },
     build: kandariya,
-    replaces: [0, 1],
   },
   konark: {
     at: 'outside',
@@ -4042,7 +4038,6 @@ export const SOUTH_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.13,
     works: { w: 0.088, d: 0.032, h: 0.156, ground: 0.0066, x: -0.003, z: -0.036 },
     build: lingaraja,
-    replaces: [0, 1],
   },
   martand: {
     at: 'outside',
@@ -4055,14 +4050,12 @@ export const SOUTH_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.14,
     works: { w: 0.12, d: 0.129, h: 0.112, ground: 0.005 },
     build: meenakshi,
-    replaces: [0, 1],
   },
   nalanda_mahavihara: {
     at: 'centre',
     r: 0.14,
     works: { w: 0.114, d: 0.043, h: 0.108, ground: 0.0026, x: 0.004, z: -0.052 },
     build: nalanda,
-    replaces: [0],
   },
   qutb_minar: {
     at: 'inside',
@@ -4093,7 +4086,6 @@ export const SOUTH_ASIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.155,
     works: { w: 0.062, d: 0.062, h: 0.082, ground: 0.0026 },
     build: somapura,
-    replaces: [0],
   },
   swayambhu: {
     at: 'outside',

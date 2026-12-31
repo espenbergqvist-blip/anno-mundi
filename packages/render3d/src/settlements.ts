@@ -33,7 +33,7 @@ import { RADIUS, TOWN_SCALE } from './townSize.ts';
 import { Pen } from './pen.ts';
 import { plainer } from './plainer.ts';
 import { TownPlan, type Pt } from './townPlan.ts';
-import { landmarksOf, landmarkYears } from './landmarks.ts';
+import { historyShows, landmarksOf, landmarkYears, wonderSide } from './landmarks.ts';
 import { bedded, PATH, treesOf } from './monuments/ground.ts';
 import { MONUMENT_MODELS, monumentParts } from './monuments/index.ts';
 import {
@@ -2401,23 +2401,19 @@ export function townShape(
 
   // What stands at the centre: a famous place's own building, or the main house of worship, which
   // grows with its level (owner request, December 2026).
-  const wonder = look.monument ? MONUMENT_MODELS[look.monument.id] : undefined;
-  const site = look.monument?.id ?? look.wonder;
-  const marks = landmarksOf(
-    m.id,
-    setting.year ?? 1000,
-    look.religion,
-    site ? MONUMENT_MODELS[site]?.replaces : undefined,
-    !look.monument,
-  );
+  const year = setting.year ?? 1000;
+  // A holy building that is a wonder of the game too stands from the year in which history had it.
+  const shown = historyShows(m.id, year, look);
+  const wonder = shown ? MONUMENT_MODELS[shown.id] : undefined;
+  const marks = landmarksOf(m.id, year, look.religion, shown?.id);
   // Phase 19: the town's monument is found its place before any other famous building.
   const tiny = new Set<THREE.BufferGeometry>();
-  if (look.monument && wonder)
+  if (shown && wonder)
     marks.unshift({
       ...wonder,
       r: wonder.r * MONUMENT_SCALE,
       build: () => {
-        const list = put(monumentParts(look.monument!), 0, 0, 0, 0, MONUMENT_SCALE);
+        const list = put(monumentParts(shown), 0, 0, 0, 0, MONUMENT_SCALE);
         // Its smallest pieces (posts, windows, finials) are left undrawn from far away.
         for (const g of list) {
           g.computeBoundingBox();
@@ -2508,7 +2504,12 @@ export function townShape(
           0,
           [1, 1, base ? (base.k ?? 1) : half / w],
         );
-      else fill = part(box(w * 2, deep, half * 2), TERRACE, [mx, -deep - 0.0004, mz]);
+      else if (country && soil) {
+        // A bank that slopes out into the meadow all round.
+        const k = 1 + Math.min(0.5, (deep * 1.8) / Math.min(w, half));
+        const bank = cyl(Math.SQRT1_2, Math.SQRT1_2 * k, deep, 4).rotateY(Math.PI / 4);
+        fill = part(bank, TERRACE, [mx, -deep - 0.0004, mz], 0, [w * 2, 1, half * 2]);
+      } else fill = part(box(w * 2, deep, half * 2), TERRACE, [mx, -deep - 0.0004, mz]);
       if (soil && country && !(base && isWater(base.round))) paint(fill, soil);
       list.push(fill);
     }
@@ -2606,7 +2607,7 @@ export function townShape(
     if (l === heart) continue;
     // (A monument may take more of the town than another famous building.)
     const share = wonder && l === marks[0] ? 0.7 : 0.42;
-    const k = l.at === 'inside' ? Math.min(1, (R * share) / l.r) : 1;
+    const k = l.at === 'inside' || l.at === 'centre' ? Math.min(1, (R * share) / l.r) : 1;
     if (l.at === 'shore') {
       // On the nearest water's edge, sea or river, facing it.
       let best = { a: 0, d: Infinity };
@@ -2644,8 +2645,19 @@ export function townShape(
         continue;
       }
     }
-    let [p, size] = [plan.spot(l.at === 'inside' ? 0.62 : 1.3, l.r * k * 0.86), k];
-    if (wonder && l === marks[0]) {
+    const own = wonder && l === marks[0];
+    let size = k;
+    const side = own ? wonderSide(m.id, shown?.id) : l.dir;
+    let p =
+      own && (side === undefined || l.at !== 'inside')
+        ? plan.spot(l.at === 'inside' ? 0.62 : 1.3, l.r * k * 0.86)
+        : null;
+    if (!p && (!own || side !== undefined)) {
+      // An iconic building is always seen, on its own side of the town.
+      const to = plan.towards(l.at === 'outside' || l.at === 'shore', l.r * k * 0.86, side);
+      if (to) [p, size] = [to, k * to.size];
+    }
+    if (own) {
       // Out in the country it takes the most level of several places, so that it needs no mound.
       if (l.at !== 'inside' && p) {
         const steep = (q: { x: number; z: number }) => {
@@ -2689,7 +2701,8 @@ export function townShape(
       bed(put(l.build(), 0, 0, 0, 0, size), placed, rot, size);
       continue;
     }
-    stand(put(l.build(), 0, 0, 0, 0, size), p.x, p.z, rot, l.base, undefined, l.at === 'outside');
+    const country = Math.hypot(p.x, p.z) > plan.edge(Math.atan2(p.z, p.x));
+    stand(put(l.build(), 0, 0, 0, 0, size), p.x, p.z, rot, l.base, undefined, country);
   }
   // The seat of power: capitals and castles, larger with each government level.
   const govLevel = look.buildings ? (b['core_government'] ?? 0) : -1;
@@ -2880,7 +2893,7 @@ export function townShape(
       all.getAttribute('position').count -
       fine.reduce((n, g) => n + (g.getAttribute('position')?.count ?? 0), 0),
     ...(wonder ? { wonder: placed } : {}),
-    years: landmarkYears(m.id, setting.year ?? 1000),
+    years: landmarkYears(m.id, year),
   };
 }
 

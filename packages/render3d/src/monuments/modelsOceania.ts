@@ -543,7 +543,6 @@ export const OCEANIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.096,
     works: { w: 0.056, d: 0.034, h: 0.094, ground: 0.003 },
     build: haamonga,
-    replaces: [0],
   },
   lelu: {
     sea: true,
@@ -563,6 +562,5 @@ export const OCEANIA_MODELS: Readonly<Record<string, MonumentModel>> = {
     r: 0.125,
     works: { w: 0.081, d: 0.017, h: 0.056, ground: 0.0046, z: -0.038 },
     build: taputapuatea,
-    replaces: [0],
   },
 };
