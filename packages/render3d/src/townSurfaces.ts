@@ -177,9 +177,14 @@ if (vSurf < -2.5) {
 
 /**
  * Adds the photographed surfaces to a town material (after its own onBeforeCompile, which must
- * declare `vWP` and `vWN`, the world position and normal; `scale` is the towns' model scale).
+ * declare `vWP` and `vWN`, the world position and normal; `scale` is the towns' model scale;
+ * `wonder`: for a town with a wonder, whose ground is drawn here too).
  */
-export function withTownSurfaces(m: THREE.MeshStandardMaterial, scale: number): void {
+export function withTownSurfaces(
+  m: THREE.MeshStandardMaterial,
+  scale: number,
+  wonder = false,
+): void {
   const base = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
     base.call(m, s, r);
@@ -218,16 +223,20 @@ uniform float uTownOn;
 varying float vSurf;
 varying float vSnowed;
 varying float vVeil;
-uniform sampler2D uRelief, uRegion, uPalette;
+${
+  wonder
+    ? `uniform sampler2D uRelief, uRegion, uPalette;
 uniform float uPolitical;
 uniform highp sampler2DArray uGroundA;
 uniform vec3 uGroundMean[8];
-uniform float uGroundOn;${LAND_GLSL}`,
+uniform float uGroundOn;${LAND_GLSL}`
+    : ''
+}`,
       )
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-${GROUND_GLSL}
+${wonder ? GROUND_GLSL : ''}
 if (uTownOn > 0.5 && vSurf > 0.5) {
   int layer = int(vSurf + 0.5) - 1;
   float freq = 1.0;
@@ -271,5 +280,5 @@ if (vVeil > 0.0) {
       );
   };
   const key = m.customProgramCacheKey.bind(m);
-  m.customProgramCacheKey = () => `${key()}|town-surfaces`;
+  m.customProgramCacheKey = () => `${key()}|town-surfaces${wonder ? '|wonder' : ''}`;
 }
