@@ -668,8 +668,12 @@ function turnedShape(
   return g;
 }
 
-/** Hagia Sophia: the great dome between two half domes, its buttresses, the arcaded court. */
-function hagiaSophia(): Parts {
+/**
+ * Hagia Sophia: the great dome between two half domes, its buttresses, the arcaded court. As a mosque
+ * it has no cross, and the brick minaret at its south-east corner, the one that is usually given to
+ * the years soon after 1453 ([U] model knowledge - needs verification; the other three are later).
+ */
+function hagiaSophia(mosque = false): Parts {
   const m = new Yard(0.00172);
   const wall: RGB = named([212, 170, 146], S.plaster);
   const rose: RGB = named([190, 138, 114], S.plaster);
@@ -717,7 +721,13 @@ function hagiaSophia(): Parts {
   m.ring({ w: 2, h: 4.6, y: 45.4 }, 0, 0, 19.2, 28);
   m.prism(lead, 0, 51, 0, 19.2, 18.2, 0.8, 28);
   m.dome(lead, 0, 51.6, 0, 18, 12.4, 28);
-  m.cross(0, 63.4, 0, 9);
+  if (mosque) {
+    m.prism(C.gold, 0, 63.4, 0, 0.7, 0.2, 5, 6);
+    m.box(rose, 41, 0, 41, 9, 24, 9);
+    m.prism(rose, 41, 24, 41, 3.6, 3.1, 30, 12);
+    m.prism(rose, 41, 46, 41, 5, 5, 1.8, 12);
+    m.prism(lead, 41, 54, 41, 3.8, 0, 13, 12);
+  } else m.cross(0, 63.4, 0, 9);
   // The narthex, the court before it, and Justinian's column with its rider.
   m.box(wall, -45, 0, 0, 12, 15, 70);
   m.box(lead, -45, 15, 0, 13, 0.8, 71);
@@ -1655,7 +1665,8 @@ export const EUROPE1_MODELS: Readonly<Record<string, MonumentModel>> = {
     at: 'centre',
     r: 0.145,
     works: { w: 0.084, d: 0.068, h: 0.118, ground: 0.0022 },
-    build: hagiaSophia,
+    build: () => hagiaSophia(),
+    asMosque: () => hagiaSophia(true),
   },
   lincoln_cathedral: {
     at: 'centre',

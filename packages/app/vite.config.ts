@@ -6,6 +6,7 @@ import { runInNewContext } from 'node:vm';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite';
 import { gameDataFiles } from './gameDataPlugin.ts';
+import { sacredPlaces } from './sacredPlacesPlugin.ts';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -166,11 +167,18 @@ for(const h of m==='2d'?${scripts(map2d)}:${scripts(map3d)})add(h,'modulepreload
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   base: './',
-  plugins: [react(), licences(), serviceWorker(), gameDataFiles('page'), earlyFiles()],
+  plugins: [
+    react(),
+    licences(),
+    serviceWorker(),
+    gameDataFiles('page'),
+    sacredPlaces(),
+    earlyFiles(),
+  ],
   define: { __GAME_VERSION__: JSON.stringify(gameVersion()) },
   server: { port: 5173, fs: { allow: [root] } },
   preview: { port: 4173 },
-  worker: { format: 'es', plugins: () => [gameDataFiles('worker')] },
+  worker: { format: 'es', plugins: () => [gameDataFiles('worker'), sacredPlaces()] },
   build: {
     outDir: fileURLToPath(new URL('../../dist', import.meta.url)),
     emptyOutDir: true,

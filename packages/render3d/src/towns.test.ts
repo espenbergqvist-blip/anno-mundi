@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Marker } from '@anno/render';
 import regional from '../../../data/cultures/regional.json';
+import religions from '../../../data/religions/religions.json';
 import { settlementModel } from './settlementModel.ts';
 import { townCovering } from './townSize.ts';
 import type { HeightField } from './heights.ts';
@@ -201,9 +202,15 @@ describe('landmarks', () => {
   });
 
   it('tell for which years they stand as in a given one', () => {
-    const years = Array.from({ length: 502 }, (_, i) => 999 + i);
     let changes = 0;
-    for (const id of [...Object.keys(LANDMARKS), 'no_such_town'])
+    for (const id of [...Object.keys(LANDMARKS), 'no_such_town']) {
+      // (Nothing happens but round the years in which something comes or goes.)
+      const turns = (LANDMARKS[id] ?? []).flatMap((l) => [l.from ?? 1000, (l.until ?? 1500) + 1]);
+      const years = [
+        ...new Set([999, 1000, 1250, 1500, ...turns.flatMap((y) => [y - 1, y, y + 1])]),
+      ]
+        .filter((y) => y >= 999 && y <= 1500)
+        .sort((a, b) => a - b);
       for (let i = 0; i < years.length; i++) {
         const year = years[i]!;
         const [first, last] = landmarkYears(id, year);
@@ -215,13 +222,14 @@ describe('landmarks', () => {
         expect(year - 1 >= first, `${id} ${year}`).toBe(same(year - 1));
         if (!same(next)) changes++;
       }
+    }
     expect(changes).toBeGreaterThan(50);
   });
 
   it('put at most one building at the heart of a town', () => {
     for (const id of Object.keys(LANDMARKS))
       for (const year of [1000, 1100, 1200, 1300, 1400, 1500])
-        for (const faith of ['catholic', 'orthodox', 'sunni', 'hindu'])
+        for (const faith of religions.map((r) => r.id))
           expect(
             landmarksOf(id, year, faith).filter((l) => l.at === 'centre').length,
           ).toBeLessThanOrEqual(1);

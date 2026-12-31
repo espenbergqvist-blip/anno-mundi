@@ -1803,3 +1803,46 @@ export const PlaceNameFileSchema = z.array(PlaceNameSchema);
 export const RealmShortNameFileSchema = z.array(
   z.object({ realm: IdSchema, short: z.string().min(2).max(14) }).strict(),
 );
+
+/**
+ * The iconic religious building of a town, shown on the 3D map as scenery (display only; the sim
+ * never reads it).
+ */
+export const SacredPlaceSchema = z
+  .object({
+    town: IdSchema,
+    name: z.string().min(2),
+    /**
+     * The first year in which it stood finished, or its first part was in use, and the last; left out
+     * if it stood already in 1000, or still in 1500.
+     */
+    from: z.number().int().min(1).max(1500).optional(),
+    until: z.number().int().min(1000).max(1505).optional(),
+    /** It outlives its last year in a town that still has one of `faiths`. */
+    keep: z.literal(true).optional(),
+    /** The heart of the town, elsewhere inside it, out in the country, or on the water's edge. */
+    at: z.enum(['centre', 'inside', 'outside', 'shore']),
+    side: z.enum(['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw']).optional(),
+    /** How it is drawn: a text for render3d/src/sacredKits.ts, or `@` and one of sacredHand.ts. */
+    building: z.string().min(2).optional(),
+    /** The wonder of the game that it is (drawn as that one's model if it has no `building`). */
+    monument: IdSchema.optional(),
+    /** The wonder on whose ground it stood, or whose model contains it: never shown beside it. */
+    before: IdSchema.optional(),
+    /**
+     * It stands only in a town of these faiths (with `keep`: it outlives its years only there). Only
+     * where a building came with a conquest by another great faith.
+     */
+    faiths: z.array(IdSchema).min(1).optional(),
+    provenance: ProvenanceSchema,
+  })
+  .strict()
+  .refine((p) => p.building !== undefined || p.monument !== undefined, {
+    message: 'needs a building or a monument',
+  })
+  .refine((p) => (p.from ?? 0) <= (p.until ?? 9999), { message: 'ends before it begins' })
+  .refine((p) => !p.keep || (p.until !== undefined && p.faiths !== undefined), {
+    message: 'keep needs a last year and faiths',
+  });
+export type SacredPlaceData = z.infer<typeof SacredPlaceSchema>;
+export const SacredPlaceFileSchema = z.array(SacredPlaceSchema);

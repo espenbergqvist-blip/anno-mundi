@@ -1,105 +1,57 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import type * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { historyShows, LANDMARKS, landmarksOf } from './landmarks.ts';
-import { FAITHS, SACRED_PLACES } from './sacredPlaces.ts';
+import { drawSacred } from './sacredKits.ts';
+import { SACRED_PLACES } from './sacredPlaces.ts';
 import { TownPlan, type Family } from './townPlan.ts';
 
-/** The iconic religious building of every town that the research tells of (display only). */
-const root = join(import.meta.dirname, '../../..');
-const read = (f: string): unknown => JSON.parse(readFileSync(join(root, f), 'utf8'));
-
-interface Told {
-  settlement: string;
-  name: string;
-  from: number | null;
-  until: number | null;
-}
-const research = [
-  ...(read('docs/mockups/mapnames/monuments_1.json') as { entries: Told[] }).entries,
-  ...(read('docs/mockups/mapnames/monuments_2.json') as { entries: Told[] }).entries,
-  ...(read('docs/mockups/mapnames/monuments_3.json') as { monuments: Told[] }).monuments,
-];
-
-/** Told of in the research but not drawn, and why. */
-const LEFT_OUT: Readonly<Record<string, string>> = {
-  // The same building as before, in other hands: it changes with the faith of the town.
-  'athens: Parthenon (Latin cathedral)': 'one building',
-  'athens: Parthenon (mosque)': 'one building',
-  'huesca: Great mosque used as church': 'one building',
-  'syracuse: Cathedral in the temple of Athena': 'over before the game begins',
-  'itil: Great mosque of Itil': 'over before the game begins',
-  // No holy buildings: they stand only where the game raises them as wonders.
-  'baghdad: Mustansiriya madrasa': 'a school, and a wonder of the game',
-  'baling: Yueyang Tower': 'a tower of the wall, and a wonder of the game',
-  'ezhou: Yellow Crane Tower': 'a pleasure tower, and a wonder of the game',
-  'great_zimbabwe: Hill Complex and Great Enclosure': 'the hill stands undated; a wonder',
-  'mapungubwe: Sacred hill': 'the hill stands undated',
-  'chichenitza: El Castillo': 'the game has it standing in 1000 as a wonder',
-  // Too little is known to raise anything but the ordinary house of worship.
-  'corinth: Columns of the temple of Apollo (ruin)': 'a ruin, no house of worship',
-  'dvin: Cathedral of St Gregory': 'fell in 893, rebuilding not confirmed',
-  'zaranj: Friday Mosque of Zaranj': 'no form or year known',
-  'bhera: Old Friday mosque of Bhera': 'the known mosque is of 1540',
-  'darbhanga: Temple of Mithila': 'no single building known',
-  'ulik: Cham shrine of the north': 'no single building known',
-  'lombok: Bayan Beleq Mosque': 'built after 1500',
-  "ternate: Sultan's Mosque": 'built after 1500',
-  'baozhou: Dabei Pavilion / Baoding temple': 'no form or year known',
-  'jizhou: Jizhou pagoda': 'no form or year known',
-  'daming: Daming pagoda': 'no form or year known',
-  'xingzhou: Kaiyuan Temple of Xingzhou': 'no form or year known',
-  'linyi: Temple of Linyi': 'no single building known',
-  'songzhou: Temple of Songzhou': 'no single building known',
-  'xingyuan: Temple of Hanzhong': 'no single building known',
-  'weichu: Temple of Weichu': 'no single building known',
-  'yinsheng: Temple of Yinsheng': 'no single building known',
-  'hezhou: Temple of Hezhou': 'no single building known',
-  'taozhou: Temple of Taozhou': 'no single building known',
-  'yongzhou: Temple of Yongzhou': 'no single building known',
-  'penghu: Mazu temple of Penghu': 'first recorded in 1604',
-};
-
+/**
+ * The iconic religious building of every town that has one (display only). That the data itself
+ * holds together is checked with the rest of /data (tools/lib/sacredPlaces.ts).
+ */
 describe('the iconic religious buildings', () => {
-  it('stand in real towns, in years of the game, for faiths of the game', () => {
-    const towns = new Set(
-      readdirSync(join(root, 'data/settlements')).flatMap((f) =>
-        (read(`data/settlements/${f}`) as { id: string }[]).map((s) => s.id),
-      ),
-    );
-    const faiths = new Set(
-      readdirSync(join(root, 'data/settlements')).flatMap((f) =>
-        (read(`data/settlements/${f}`) as { religionShares: object }[]).flatMap((s) =>
-          Object.keys(s.religionShares),
-        ),
-      ),
-    );
-    for (const f of Object.values(FAITHS).flat()) expect(faiths.has(f), f).toBe(true);
-    for (const line of SACRED_PLACES) {
-      expect(line).toMatch(
-        /^\w+\|\d*-\d*~?\|(c|h|o?(n|s)?(e|w)?)\|[^|]+(\|([<@]\w+)?(\|[A-Z]+)?)?$/,
-      );
-      const [id = '', years = ''] = line.split('|');
-      expect(towns.has(id), line).toBe(true);
-      const [from, until] = years.replace('~', '').split('-').map(Number);
-      expect(from! <= 1500 && (!until || (until >= 1000 && until >= from!)), line).toBe(true);
+  it('can all be drawn', () => {
+    for (const p of SACRED_PLACES)
+      if (p.building && p.building[0] !== '@')
+        expect(drawSacred(p.building).length, `${p.town} ${p.building}`).toBeGreaterThan(0);
+  });
+
+  it('come with the first part in use of a church that took long to build', () => {
+    for (const [id, year] of [
+      ['bourges', 1214],
+      ['amiens', 1236],
+      ['lyon', 1245],
+      ['reims', 1241],
+    ] as const) {
+      const heart = (y: number) =>
+        landmarksOf(id, y, 'latin_christianity').some((l) => l.at === 'centre');
+      expect([heart(year - 1), heart(year)], id).toEqual([false, true]);
     }
   });
 
-  it('are all that the research tells of, in the years it gives', () => {
-    const missing = research.filter((x) => {
-      const its = LANDMARKS[x.settlement] ?? [];
-      const drawn = its.some(
-        (l) => x.from === null || (x.from <= 1000 ? (l.from ?? 0) <= 1000 : l.from === x.from),
-      );
-      return !drawn && !LEFT_OUT[`${x.settlement}: ${x.name}`];
+  it('Florence has one baptistery: its own until the model of the cathedral brings it', () => {
+    const inside = (year: number, shown?: string) =>
+      landmarksOf('florence', year, 'latin_christianity', shown).filter((l) => l.at === 'inside');
+    expect(inside(1420)).toHaveLength(1);
+    expect(inside(1420, 'florence_dome')).toHaveLength(0);
+    expect(inside(1450, 'florence_dome')).toHaveLength(0);
+  });
+
+  it('a stair climbs its hill to the level top', () => {
+    const parts = drawSacred('ch L11 #stone +hill2.2 +stair');
+    const hill = parts.find((g) => g.userData['hill'])!;
+    hill.computeBoundingBox();
+    const steps = parts.slice(parts.indexOf(hill) + 1).map((g) => {
+      g.computeBoundingBox();
+      return g.boundingBox as THREE.Box3;
     });
-    for (const k of Object.keys(LEFT_OUT))
-      expect(
-        research.some((x) => `${x.settlement}: ${x.name}` === k),
-        k,
-      ).toBe(true);
-    expect(missing.map((x) => `${x.settlement}: ${x.name} ${x.from}`)).toEqual([]);
+    expect(steps.length).toBeGreaterThan(5);
+    for (let i = 1; i < steps.length; i++) {
+      expect(steps[i]!.max.y).toBeLessThan(steps[i - 1]!.max.y);
+      expect(steps[i]!.min.z).toBeGreaterThan(steps[i - 1]!.min.z);
+    }
+    expect(steps[0]!.max.y).toBeGreaterThan(hill.boundingBox!.max.y * 0.85);
+    expect(steps.at(-1)!.max.y).toBeLessThan(0.005);
   });
 
   it('never show a wonder of the game beside the building that it is', () => {

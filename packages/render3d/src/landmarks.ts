@@ -48,7 +48,7 @@ import type { SettlementLook } from '@anno/render';
 import { MONUMENT_MODELS, type MonumentLook } from './monuments/index.ts';
 import { hagiaMosque, HAND } from './sacredHand.ts';
 import { drawSacred } from './sacredKits.ts';
-import { FAITHS, SACRED_PLACES } from './sacredPlaces.ts';
+import { SACRED_PLACES, type SacredPlace } from './sacredPlaces.ts';
 import { box, cone, cyl, dome, gable, part } from './geometry.ts';
 
 export interface Landmark {
@@ -81,7 +81,7 @@ export interface Landmark {
 
 const join = (...p: Parts[]): Parts => p.flat();
 type Extra = Partial<Pick<Landmark, 'from' | 'until' | 'faiths' | 'worship' | 'keep' | 'dir'>>;
-const ISLAM = FAITHS['M']!;
+const ISLAM = ['sunni_islam', 'shia_islam', 'ibadi_islam'];
 const centre = (r: number, build: () => Parts, x: Extra = {}): Landmark => ({
   at: 'centre',
   r,
@@ -1311,8 +1311,7 @@ const SCENES: Readonly<Record<string, readonly Landmark[]>> = {
   ],
 };
 
-const AT = { c: 'centre', h: 'shore', o: 'outside' } as const;
-const WAY: Readonly<Record<string, number>> = {
+const WAY: Readonly<Record<NonNullable<SacredPlace['side']>, number>> = {
   e: 0,
   se: Math.PI / 4,
   s: Math.PI / 2,
@@ -1323,37 +1322,34 @@ const WAY: Readonly<Record<string, number>> = {
   ne: -Math.PI / 4,
 };
 
-/** One line of sacredPlaces.ts as a landmark: `town|years|place|building|wonder|faiths`. */
-function toldPlace(line: string): readonly [id: string, l: Landmark] {
-  const [id = '', years = '', where = '', text = '', site = '', faiths = ''] = line.split('|');
-  const [first, last = ''] = years.split('-');
-  const model = text[0] === '=' ? MONUMENT_MODELS[text.slice(1)] : undefined;
-  const make = model?.build ?? (text[0] === '@' ? HAND[text.slice(1)] : () => drawSacred(text));
-  if (!make) throw new Error(`no such building: ${line}`);
-  const place = where[0] === 'c' || where[0] === 'h' || where[0] === 'o' ? where[0] : null;
-  const dir = WAY[place ? where.slice(1) : where];
+/** One entry of data/presentation/sacred_places.json as a landmark. */
+function toldPlace(p: SacredPlace): Landmark {
+  const text = p.building;
+  // (Without a text of its own it is drawn as the wonder that it is.)
+  const model = text === undefined ? MONUMENT_MODELS[p.monument ?? ''] : undefined;
+  const make =
+    model?.build ??
+    (text?.[0] === '@' ? HAND[text.slice(1)] : text ? () => drawSacred(text) : undefined);
+  if (!make) throw new Error(`no such building: ${p.town} ${text ?? p.monument}`);
   let room = model?.r ?? 0;
   const l: Landmark = {
-    at: place ? AT[place] : 'inside',
+    at: p.at,
     get r() {
       return (room ||= roomOf(make()));
     },
     build: make,
   };
-  if (first) l.from = Number(first);
-  if (last) l.until = parseInt(last, 10);
+  if (p.from !== undefined) l.from = p.from;
+  if (p.until !== undefined) l.until = p.until;
   // (Three wonders stand in the water itself.)
   if (model?.sea) l.sea = true;
   if (model) l.model = true;
-  if (place === 'c') l.worship = true;
-  if (dir !== undefined) l.dir = dir;
-  const own = model ? text.slice(1) : site[0] === '@' ? site.slice(1) : '';
-  if (own) l.wonder = own;
-  if (site[0] === '<') l.before = site.slice(1);
-  const kept = last.endsWith('~') ? faiths : '';
-  if (kept) l.keep = [...kept].flatMap((f) => FAITHS[f]!);
-  else if (faiths) l.faiths = [...faiths].flatMap((f) => FAITHS[f]!);
-  return [id, l];
+  if (p.at === 'centre') l.worship = true;
+  if (p.side) l.dir = WAY[p.side];
+  if (p.monument) l.wonder = p.monument;
+  if (p.before) l.before = p.before;
+  if (p.faiths) l[p.keep ? 'keep' : 'faiths'] = [...p.faiths];
+  return l;
 }
 /** How far a building reaches from its middle. */
 function roomOf(parts: Parts): number {
@@ -1365,14 +1361,11 @@ function roomOf(parts: Parts): number {
   return far;
 }
 
-/** Every town's famous buildings: the scenes made by hand, then what the lines tell. */
+/** Every town's famous buildings: the scenes made by hand, then what the data tells. */
 export const LANDMARKS: Readonly<Record<string, readonly Landmark[]>> = (() => {
   const all: Record<string, Landmark[]> = {};
   for (const [id, list] of Object.entries(SCENES)) all[id] = [...list];
-  for (const line of SACRED_PLACES) {
-    const [id, l] = toldPlace(line);
-    (all[id] ??= []).push(l);
-  }
+  for (const p of SACRED_PLACES) (all[p.town] ??= []).push(toldPlace(p));
   // At the heart of a town the building of its own faith comes first.
   for (const list of Object.values(all)) list.sort((a, b) => Number(!a.faiths) - Number(!b.faiths));
   return all;
@@ -1403,7 +1396,7 @@ export function landmarksOf(id: string, year: number, faith: string, shown?: str
 /**
  * Which model of a wonder a town shows. A holy building that is a wonder of the game too is there
  * from the year in which it stood by history, though nobody in this game has raised it: then its own
- * model shows it finished, or (nothing here) its line among the landmarks draws it. Work on the
+ * model shows it finished, or (nothing here) its entry among the landmarks draws it. Work on the
  * wonder does not take away what stands. Otherwise the town shows what the game has raised.
  */
 export function historyShows(

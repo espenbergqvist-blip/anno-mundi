@@ -25,6 +25,8 @@ export interface MonumentModel {
   r: number;
   works: Works;
   build: () => Parts;
+  /** The same while its town is Muslim, where that changed what is seen of it. */
+  asMosque?: () => Parts;
   /** Stands out in the water, not on the bank. */
   sea?: boolean;
 }

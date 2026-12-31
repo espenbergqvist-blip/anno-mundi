@@ -13,6 +13,11 @@
   - *The realm under the pointer lights up* on both maps, except while an order is being aimed. In the coloured views a note beside the pointer names it.
   - Colours have patterns in colour-blind mode, in the legends too. Notes: `docs/ARCHITECTURE.md` §54; pictures: `docs/mockups/mapnames/view_*.jpg`, made with `tools/view-shots.ts`.
 
+**Churches, mosques and temples of the towns** (owner request, 31 December 2026: "keep the churches historically accurate too … when they are constructed add the iconic church that year"; same branch, not yet live). Scenery only: no building of the game, no effect.
+  - *What shows:* about 800 towns have their own iconic building on the 3D map, from the first year in which it was finished or partly in use. Before that they show an earlier one, or the ordinary house of worship.
+  - *Data:* 982 buildings in `data/presentation/sacred_places.json`, checked by Zod and `npm run validate-data`. All are `estimated`; each note says how far the year was checked. Corrections and what was left out: `docs/HISTORY_NOTES.md`.
+  - *Wonders* lie in the landscape without plates under them. In small towns the great church takes less room, so that houses stay. Hills under churches follow the slope of the land.
+
 **Three faults of the rules** (owner, 30 December 2026: "yes fix those 3 things"; playtest `docs/PLAYTEST_THREE_FIXES_DEC30.md`, notes `docs/ARCHITECTURE.md` §53). They change how a game goes on where such a case comes up. That happens to computer realms too: in both long campaigns the first difference comes within four turns (at turn 150 an army that had been pushed off its way used to take two squares in one step, and now stops). The 100-turn test game is the same but for the version number. **Save format 31**; older saves load.
   - *Vanishing army:* a beaten army forgets the march it was on. It could be joined with itself and deleted.
   - *Stuck siege engines:* slow troops with a full turn's movement may take a hard last step into an army or a garrison; it uses up their turn.

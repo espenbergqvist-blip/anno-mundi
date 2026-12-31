@@ -15,7 +15,7 @@ const material = (wonder: boolean): THREE.MeshStandardMaterial => {
   return m;
 };
 const TOWN_MAT = material(false);
-/** Towns with a wonder also draw the ground it stands on (the others need not pay for that). */
+/** Towns with a wonder or a hill also draw the ground there (the others need not pay for that). */
 const WONDER_MAT = material(true);
 
 /** A town as an object for the map, of the numbers it was worked out to. */
@@ -28,7 +28,7 @@ export function townObject(s: TownShape): THREE.Object3D {
   g.setAttribute('surf', new THREE.BufferAttribute(s.surf, 1));
   const [x, y, z, radius] = s.ball;
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, y, z), radius);
-  const mesh = new THREE.Mesh(g, s.wonder ? WONDER_MAT : TOWN_MAT);
+  const mesh = new THREE.Mesh(g, s.wonder || s.grounded ? WONDER_MAT : TOWN_MAT);
   if ('wonder' in s) mesh.userData['wonder'] = s.wonder;
   mesh.userData['coarse'] = s.coarse;
   mesh.castShadow = true;

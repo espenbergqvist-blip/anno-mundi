@@ -1370,6 +1370,8 @@ const KINDS: Readonly<Record<string, (t: Text) => Parts>> = {
 /** What stands round a building or carries it: words that begin with `+`. */
 function setting(parts: Parts, t: Text): Parts {
   let out = parts;
+  /** The hill it stands on: how far its foot and its level top reach, and how high it is. */
+  let hill: { foot: number; top: number; h: number } | undefined;
   const size = (): { r: number; b: THREE.Box3 } => {
     const b = new THREE.Box3();
     for (const g of out) {
@@ -1387,6 +1389,7 @@ function setting(parts: Parts, t: Text): Parts {
       const h = n || 0.03;
       put(out, 0, h * 0.86, 0);
       const flat = 0.72;
+      hill = { foot: (r * 1.28) / flat, top: r * 1.12, h };
       out.push(...peak((r * 1.28) / flat, h, 3, { rock: C.rock, foot: C.grass, flat }));
     } else if (what === 'rock') {
       const h = n || 0.03;
@@ -1414,6 +1417,21 @@ function setting(parts: Parts, t: Text): Parts {
         part(box(s * 1.3, 0.004, s), C.sand, [0, 0, b.max.z + s * 0.72]),
         part(box(s * 1.05, 0.0046, s * 0.76), C.water, [0, 0, b.max.z + s * 0.72]),
       );
+    } else if (what === 'stair' && hill) {
+      // Up the front of the hill to its level top, its steps deep enough for sloping land.
+      const { foot, top, h } = hill;
+      const [n, z0, z1] = [9, top * 0.96, foot * 1.02];
+      for (let i = 0; i < n; i++) {
+        const y = h * 0.95 * (1 - i / n);
+        const d = (z1 - z0) / n;
+        out.push(
+          part(box(0.017, y + 0.08, d * 1.05), C.pale, [
+            (b.max.x + b.min.x) / 2,
+            -0.08,
+            z0 + (i + 0.5) * d,
+          ]),
+        );
+      }
     } else if (what === 'stair')
       for (let i = 0; i < 7; i++)
         out.push(

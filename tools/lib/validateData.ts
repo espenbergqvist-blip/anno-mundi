@@ -15,6 +15,7 @@ import { DATA, DataError, ROOT, balList, loadData, parseFile, type GameData } fr
 
 import { runMapChecks } from './mapChecks.ts';
 import { loadPlaceNames, placeNameProblems } from './placeNames.ts';
+import { loadSacredPlaces, sacredPlaceProblems } from './sacredPlaces.ts';
 
 /** CLAUDE.md respectful-representation rule; attributed quotations go in locale text marked «quote». */
 export const BANNED_TERMS = [
@@ -864,6 +865,9 @@ export function validateAll(): ValidationResult {
     const places = loadPlaceNames();
     problems.push(...placeNameProblems(places, layers));
     summary.push(`map names: ${places.length}`);
+    const sacred = loadSacredPlaces();
+    problems.push(...sacredPlaceProblems(sacred, data));
+    summary.push(`holy buildings on the map: ${sacred.length}`);
     for (const c of checks) {
       if (!c.pass) problems.push(`map check ${c.id}: ${c.detail}`);
     }
