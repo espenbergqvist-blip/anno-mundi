@@ -2,8 +2,10 @@
 
 ## Current phase
 **Branch `map-names`: finished and checked, not yet live** (31 December 2026). It holds the four entries below (names, map views, holy buildings, wonders in the landscape). Playtest: `docs/PLAYTEST_MAP_NAMES.md`.
-- *Checks on the finished branch:* data check, lint, types and build pass (2.40 of 3.00 MB); 1669 of 1669 unit tests pass. Browser tests: 104 of 111 passed in the full run on a heavily loaded Mac; the other 7 passed when run again one at a time.
-- *Not checked:* approved screenshots (GitHub only; they will need a refresh), Safari, Firefox, and the frame rate with all four together.
+- *Checks on the finished branch:* data check, lint, types and build pass (2.40 of 3.00 MB); 1674 of 1674 unit tests pass. Browser tests: 110 of 112 passed in the full run; the other 2 passed when run again alone.
+- *Not checked:* approved screenshots (GitHub only; they will need a refresh), Safari and Firefox.
+- *Far view:* on the 3D map the signs of small foreign towns fade out at the furthest zooms, so that realm names can be read (`townSigns.ts`).
+- *Speed* (31 December, live version and this branch in turns): the same frame times at far, middle and near zoom, also on Medium with the processor slowed four times; title and map appear no later with a normal screen rhythm; a new game starts about 40 ms later.
 
 **Names on the map** (owner request, 31 December 2026; branch `map-names`, not yet live). Realms carry their names across their land, like an atlas; seas, rivers, ranges, deserts and regions have quieter ones, slanted for water. Display only: no rule, order or save changes.
   - *How:* the layout is a pure function (`packages/render/src/mapNames.ts`), worked out only when owners, knowledge or a river's course change. The 3D map draws all names in one mesh laid on the ground (`names3d.ts`); the 2D map shows the same layout more simply (`names2d.ts`).

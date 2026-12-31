@@ -106,11 +106,14 @@ for (const map of ['3d', '2d'] as const)
     await expect(cultures).not.toContainText('Maya');
     await point(page, 33, 39);
     await expect(note).toContainText('Greek');
+    // (Worked out a little in each picture: without a graphics chip that takes a while.)
     await expect
-      .poll(() =>
-        page.evaluate(() =>
-          (window as unknown as { __anno: Hooks }).__anno.view.debugNames().map((n) => n.id),
-        ),
+      .poll(
+        () =>
+          page.evaluate(() =>
+            (window as unknown as { __anno: Hooks }).__anno.view.debugNames().map((n) => n.id),
+          ),
+        { timeout: 60_000 },
       )
       .toContain('byzantium');
     await page.getByTestId('culture-map-off').click();

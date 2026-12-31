@@ -1677,6 +1677,7 @@ export function App({
       // Everything the signs below are made from.
       const key = JSON.stringify([
         is3d,
+        game.playerFactionId,
         game.owners,
         game.unknown,
         game.dormant,
@@ -1710,6 +1711,7 @@ export function App({
               color: factionColor(owner),
               major: capitals.has(id) || s.greatCity,
               rank: s.tier,
+              ...(owner && owner === game.playerFactionId ? { mine: true } : {}),
               besieged: besieged.has(id),
               ...(game.besiegers[id]
                 ? {
@@ -1733,6 +1735,7 @@ export function App({
       live = false;
     };
   }, [
+    game?.playerFactionId,
     ownersKey,
     besiegedKey,
     flashes,

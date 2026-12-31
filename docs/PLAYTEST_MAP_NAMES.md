@@ -10,7 +10,7 @@ Nothing here changes the rules or your saves. About ten minutes. This is not yet
    (This test page keeps its own saves; your campaign on the live page is not touched.)
 
 ## Names
-3. Click **New chronicle**, choose the **Holy Roman Empire** and start. Zoom out. Each realm has its name in large letters across its land. Seas, rivers and mountains have smaller names (water in slanted letters).
+3. Click **New chronicle**, choose the **Holy Roman Empire** and start. Zoom out. Each realm has its name in large letters across its land. Seas, rivers and mountains have smaller names (water in slanted letters). Zoom out as far as you can: the signs of small foreign towns fade away so that the names can be read; capitals, great cities, your own towns (small) and towns under siege or in revolt stay, and all signs come back as you zoom in.
 4. Zoom in towards a town. The realm names fade away.
 5. Open **Settings** and switch **Names on the map** off, then on again.
 

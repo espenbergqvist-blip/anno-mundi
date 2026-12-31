@@ -56,7 +56,7 @@ import { buildSmoke, smokeScale, smokeShow, smokeTime } from './smoke.ts';
 import { borderLift, borderSteps, borderWidth, buildBorders } from './borders.ts';
 import { MapNames } from './names3d.ts';
 import { RoadNetwork, roadLift, roadShow, roadWidth } from './roads.ts';
-import { TownSigns } from './townSigns.ts';
+import { signRole, signShare, TownSigns, type SignRole } from './townSigns.ts';
 import { Traffic } from './merchants.ts';
 import { Wildlife } from './wildlife.ts';
 import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds.ts';
@@ -370,6 +370,8 @@ async function buildMapView3D(
   const signs = new TownSigns();
   fxRoot.add(signs.group);
   let dots: TownSigns | null = null;
+  /** What each town is to the thinning of the signs far out. */
+  let roles = new Map<string, SignRole>();
 
   // ---- state ----
   let markers: Marker[] = [];
@@ -865,6 +867,7 @@ async function buildMapView3D(
       for (const [id, o] of objs) {
         // A merged army walking to the one it joined cannot be picked (Phase 17a).
         if (o.obj.userData['ghost']) continue;
+        if (kind === 'settlement' && thinnedOut(id)) continue;
         const s = project(o.x, o.y + lift * o.obj.scale.y, o.z);
         if (!s.on) continue;
         const d = Math.hypot(s.x - px, s.y - py) * weight;
@@ -1187,6 +1190,17 @@ async function buildMapView3D(
     towns.yearIs(markerObjs.values(), now);
     dirty = true;
   }
+  /** Signs keep about the same size on screen at any zoom. */
+  const signScale = () => Math.max(1.1, cam.dist * 0.0175);
+  /** Signs stand on the map in place of the towns. (Near by too while nobody can build the towns.) */
+  const signsShow = () => dots !== null && (cam.dist >= MODEL_DIST || towns.lacking);
+  /** A town's sign has been left out at this zoom (see townSigns.ts): it cannot be picked either. */
+  const thinnedOut = (id: string) =>
+    cam.dist >= MODEL_DIST &&
+    id !== selected &&
+    signShare(roles.get(id) ?? 'urgent', cam.dist) === 0;
+  /** Rings round a town grow with its sign, or they would vanish under it far out. */
+  const ringScale = () => Math.max(1, cam.dist * 0.0131);
   function placeAll(): void {
     const showModels = cam.dist < MODEL_DIST;
     built += towns.place(markerObjs.values(), {
@@ -1204,16 +1218,18 @@ async function buildMapView3D(
     });
     if (towns.more) dirty = true;
     if (dots) {
-      // (Near by too while nobody can build the towns: rather their signs than nothing.)
-      const asSigns = !showModels || towns.lacking;
+      const asSigns = signsShow();
       dots.visible = asSigns && !cinematic;
       if (asSigns) {
-        // Signs keep about the same size on screen at any zoom.
-        const s = Math.max(1.1, cam.dist * 0.0175);
-        dots.place((i) => {
-          const o = markerObjs.get(markers[i]!.id);
-          return o ? [wrapX(o.x), o.y, o.z] : null;
-        }, s);
+        dots.place(
+          (i) => {
+            const o = markerObjs.get(markers[i]!.id);
+            return o ? [wrapX(o.x), o.y, o.z] : null;
+          },
+          signScale(),
+          cam.dist,
+          selected === null ? -1 : markers.findIndex((m) => m.id === selected),
+        );
       }
     }
     // Armies, fleets and agents grow when zoomed out so they stay readable.
@@ -1260,8 +1276,10 @@ async function buildMapView3D(
     // (A town's festival or riot never shows before the town itself.)
     for (const [id, a] of moodObjs) {
       a.obj.position.x = wrapX(a.obj.userData['x'] as number);
-      a.obj.visible = markerObjs.get(id)?.obj.visible ?? false;
-      if (a.obj.visible) (a.obj.userData['dress'] as (() => void) | undefined)?.();
+      const near = markerObjs.get(id)?.obj.visible ?? false;
+      // (Far out a riot's ring lies round the town's sign.)
+      a.obj.visible = near || (a.mood === 'riot' && signsShow() && !cinematic);
+      if (near) (a.obj.userData['dress'] as (() => void) | undefined)?.();
     }
     if (pathObj) {
       pathObj.position.x =
@@ -1304,7 +1322,7 @@ async function buildMapView3D(
     selRing.visible = !!selObj;
     if (selObj) {
       selRing.position.set(wrapX(selObj.x), selObj.y + 0.06, selObj.z);
-      const sc = selectedArmy || selectedAgent ? 0.6 : 1.1;
+      const sc = selectedArmy || selectedAgent ? 0.6 : 1.1 * ringScale();
       selRing.scale.set(sc, sc, sc);
     }
   }
@@ -1375,7 +1393,8 @@ async function buildMapView3D(
       for (const m of markers) {
         const o = markerObjs.get(m.id);
         if (!o) continue;
-        if (!show && m.id !== selected && !m.major) continue;
+        // (Far out only the chosen town has its plate: those of all capitals hid the realms' names.)
+        if (!show && m.id !== selected) continue;
         // Phase 18e: close in, the name stands clear of the town, below its near edge.
         const below = cam.dist < MODEL_DIST ? townRadius(m.look?.tier ?? 2) * 1.04 : 0;
         const s = project(
@@ -1767,7 +1786,7 @@ async function buildMapView3D(
       if (a.kind === 'siege') {
         const ring = a.obj.children[0] as THREE.Mesh | undefined;
         if (ring) {
-          ring.scale.setScalar(1 + pulse * 0.6);
+          ring.scale.setScalar((1 + pulse * 0.6) * ringScale());
           // Phase 14b: close in, the camp shows the siege; the warning ring steps back.
           const close = Math.min(
             1,
@@ -1776,13 +1795,14 @@ async function buildMapView3D(
           (ring.material as THREE.MeshBasicMaterial).opacity = 0.18 + close * 0.67;
         }
       } else if (now - a.start > 4000) a.obj.visible = false;
+      else a.obj.scale.setScalar(ringScale());
     }
     // A rioting town's ring pulses more slowly than a siege's, and steps back close in.
     for (const [, a] of moodObjs) {
       if (a.mood !== 'riot') continue;
       const ring = a.obj.children[0] as THREE.Mesh | undefined;
       if (!ring) continue;
-      ring.scale.setScalar(1 + ((Math.sin(now / 420) + 1) / 2) * 0.35);
+      ring.scale.setScalar((1 + ((Math.sin(now / 420) + 1) / 2) * 0.35) * ringScale());
       const close = Math.min(1, Math.max(0, (cam.dist - MODEL_DIST * 0.35) / (MODEL_DIST * 0.5)));
       (ring.material as THREE.MeshBasicMaterial).opacity = 0.15 + close * 0.6;
     }
@@ -2158,6 +2178,7 @@ async function buildMapView3D(
           moodObjs.delete(id);
         }
       signs.set(list);
+      roles = new Map(list.map((m) => [m.id, signRole(m)]));
       dots = signs;
       dirty = true;
     },
