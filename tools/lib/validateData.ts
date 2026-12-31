@@ -13,6 +13,7 @@ import { loadBakedMap } from './bakedMap.ts';
 import { DATA, DataError, ROOT, balList, loadData, parseFile, type GameData } from './loadData.ts';
 
 import { runMapChecks } from './mapChecks.ts';
+import { loadPlaceNames, placeNameProblems } from './placeNames.ts';
 
 /** CLAUDE.md respectful-representation rule; attributed quotations go in locale text marked «quote». */
 export const BANNED_TERMS = [
@@ -859,6 +860,9 @@ export function validateAll(): ValidationResult {
   try {
     const { layers, meta } = loadBakedMap();
     const { checks } = runMapChecks(layers, meta, data);
+    const places = loadPlaceNames();
+    problems.push(...placeNameProblems(places, layers));
+    summary.push(`map names: ${places.length}`);
     for (const c of checks) {
       if (!c.pass) problems.push(`map check ${c.id}: ${c.detail}`);
     }

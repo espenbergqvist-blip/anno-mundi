@@ -1764,3 +1764,37 @@ export const MonumentSchema = z
   });
 export type Monument = z.infer<typeof MonumentSchema>;
 export const MonumentFileSchema = z.array(MonumentSchema);
+
+/**
+ * Names written on the map: seas, rivers, ranges, deserts and regions (display only; the sim never
+ * reads them). `line` runs west to east (the short way round) and the label follows it.
+ */
+export const PlaceNameSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(2),
+    kind: z.enum([
+      'ocean',
+      'sea',
+      'gulf',
+      'strait',
+      'lake',
+      'river',
+      'mountains',
+      'desert',
+      'region',
+    ]),
+    /** 1 is shown furthest out, 4 only close in. */
+    rank: z.number().int().min(1).max(4),
+    /** [lon, lat] points along the feature. */
+    line: z
+      .array(z.tuple([z.number().min(-180).max(180), z.number().min(-56).max(72)]))
+      .min(2)
+      .max(6),
+    /** A moving river (river_courses.json): follow the course in force instead, where it has one. */
+    riverCourse: IdSchema.optional(),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type PlaceName = z.infer<typeof PlaceNameSchema>;
+export const PlaceNameFileSchema = z.array(PlaceNameSchema);

@@ -1,0 +1,3238 @@
+[
+  {
+    "id": "atlantic_north",
+    "name": "Atlantic Ocean",
+    "kind": "ocean",
+    "rank": 1,
+    "line": [
+      [-52, 34],
+      [-40, 36],
+      [-26, 36]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "atlantic_south",
+    "name": "Atlantic Ocean",
+    "kind": "ocean",
+    "rank": 1,
+    "line": [
+      [-30, -24],
+      [-16, -22],
+      [-2, -24]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "pacific_west",
+    "name": "Pacific Ocean",
+    "kind": "ocean",
+    "rank": 1,
+    "line": [
+      [148, 26],
+      [160, 28],
+      [172, 26]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "pacific_east",
+    "name": "Pacific Ocean",
+    "kind": "ocean",
+    "rank": 1,
+    "line": [
+      [-145, 14],
+      [-130, 12],
+      [-115, 14]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "pacific_south",
+    "name": "Pacific Ocean",
+    "kind": "ocean",
+    "rank": 1,
+    "line": [
+      [-135, -28],
+      [-120, -30],
+      [-105, -28]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "indian_ocean",
+    "name": "Indian Ocean",
+    "kind": "ocean",
+    "rank": 1,
+    "line": [
+      [66, -18],
+      [78, -20],
+      [90, -18]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "mediterranean",
+    "name": "Mediterranean Sea",
+    "kind": "sea",
+    "rank": 2,
+    "line": [
+      [14, 35],
+      [19, 35],
+      [25, 34]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "black_sea",
+    "name": "Black Sea",
+    "kind": "sea",
+    "rank": 2,
+    "line": [
+      [30.5, 43],
+      [34, 43.5],
+      [38, 43]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "caspian",
+    "name": "Caspian Sea",
+    "kind": "sea",
+    "rank": 2,
+    "line": [
+      [49.5, 44],
+      [50.5, 42],
+      [51, 39.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "red_sea",
+    "name": "Red Sea",
+    "kind": "sea",
+    "rank": 2,
+    "line": [
+      [35, 26],
+      [37.5, 22],
+      [40, 18]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "baltic",
+    "name": "Baltic Sea",
+    "kind": "sea",
+    "rank": 2,
+    "line": [
+      [17.5, 55.3],
+      [19, 57],
+      [20, 59]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "north_sea",
+    "name": "North Sea",
+    "kind": "sea",
+    "rank": 2,
+    "line": [
+      [1, 56],
+      [3, 56.5],
+      [6, 56]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "norwegian_sea",
+    "name": "Norwegian Sea",
+    "kind": "sea",
+    "rank": 2,
+    "line": [
+      [-8, 66],
+      [0, 68],
+      [8, 69]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "irish_sea",
+    "name": "Irish Sea",
+    "kind": "sea",
+    "rank": 4,
+    "line": [
+      [-5.5, 53.3],
+      [-4.3, 54]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "english_channel",
+    "name": "English Channel",
+    "kind": "strait",
+    "rank": 3,
+    "line": [
+      [-5, 49.5],
+      [-2, 50.1],
+      [0.5, 50.4]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "bay_of_biscay",
+    "name": "Bay of Biscay",
+    "kind": "gulf",
+    "rank": 3,
+    "line": [
+      [-8, 45.5],
+      [-5, 45.5],
+      [-3, 46]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "adriatic",
+    "name": "Adriatic Sea",
+    "kind": "sea",
+    "rank": 3,
+    "line": [
+      [13.5, 44.5],
+      [15.6, 42.8],
+      [18.3, 41.6]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "aegean",
+    "name": "Aegean Sea",
+    "kind": "sea",
+    "rank": 3,
+    "line": [
+      [24.5, 39.2],
+      [25.5, 37.8],
+      [26, 36.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "tyrrhenian",
+    "name": "Tyrrhenian Sea",
+    "kind": "sea",
+    "rank": 4,
+    "line": [
+      [10.5, 41],
+      [12.5, 40],
+      [14, 39.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "ionian",
+    "name": "Ionian Sea",
+    "kind": "sea",
+    "rank": 4,
+    "line": [
+      [17, 37.5],
+      [19.5, 37.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "azov",
+    "name": "Sea of Azov",
+    "kind": "sea",
+    "rank": 4,
+    "line": [
+      [35.5, 46],
+      [37.5, 46.3]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "white_sea",
+    "name": "White Sea",
+    "kind": "sea",
+    "rank": 4,
+    "line": [
+      [36, 65.3],
+      [38.5, 65.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "persian_gulf",
+    "name": "Persian Gulf",
+    "kind": "gulf",
+    "rank": 2,
+    "line": [
+      [49, 28.5],
+      [51, 27],
+      [54, 26]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "gulf_of_aden",
+    "name": "Gulf of Aden",
+    "kind": "gulf",
+    "rank": 3,
+    "line": [
+      [45, 12],
+      [48, 12.8],
+      [50.5, 13]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "arabian_sea",
+    "name": "Arabian Sea",
+    "kind": "sea",
+    "rank": 2,
+    "line": [
+      [59, 14],
+      [64, 16],
+      [69, 17]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "bay_of_bengal",
+    "name": "Bay of Bengal",
+    "kind": "gulf",
+    "rank": 2,
+    "line": [
+      [84, 14],
+      [88, 15],
+      [92, 14]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "andaman_sea",
+    "name": "Andaman Sea",
+    "kind": "sea",
+    "rank": 3,
+    "line": [
+      [95, 13],
+      [96, 10.5],
+      [97, 8.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "strait_of_malacca",
+    "name": "Strait of Malacca",
+    "kind": "strait",
+    "rank": 3,
+    "line": [
+      [98.75, 4.75],
+      [100.6, 2.9],
+      [102.4, 1.6]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "java_sea",
+    "name": "Java Sea",
+    "kind": "sea",
+    "rank": 3,
+    "line": [
+      [108, -5],
+      [111, -5],
+      [114.5, -5.3]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "gulf_of_thailand",
+    "name": "Gulf of Siam",
+    "kind": "gulf",
+    "rank": 3,
+    "line": [
+      [100.5, 11.5],
+      [101.5, 10],
+      [102.5, 8.8]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "south_china_sea",
+    "name": "South China Sea",
+    "kind": "sea",
+    "rank": 2,
+    "line": [
+      [110, 11],
+      [113, 14],
+      [116, 17]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "east_china_sea",
+    "name": "East China Sea",
+    "kind": "sea",
+    "rank": 3,
+    "line": [
+      [123, 28],
+      [125, 30],
+      [126.5, 31.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "yellow_sea",
+    "name": "Yellow Sea",
+    "kind": "sea",
+    "rank": 3,
+    "line": [
+      [122.5, 37],
+      [123.5, 35.5],
+      [124, 34]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "sea_of_japan",
+    "name": "Sea of Japan (East Sea)",
+    "kind": "sea",
+    "rank": 2,
+    "line": [
+      [131, 38.5],
+      [134, 40],
+      [137, 42]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "sea_of_okhotsk",
+    "name": "Sea of Okhotsk",
+    "kind": "sea",
+    "rank": 2,
+    "line": [
+      [144, 54],
+      [149, 55.5],
+      [153, 56]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "bering_sea",
+    "name": "Bering Sea",
+    "kind": "sea",
+    "rank": 2,
+    "line": [
+      [-180, 57],
+      [-173, 58],
+      [-167, 57]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "bering_strait",
+    "name": "Bering Strait",
+    "kind": "strait",
+    "rank": 3,
+    "line": [
+      [-170.5, 65.3],
+      [-168, 66]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "philippine_sea",
+    "name": "Philippine Sea",
+    "kind": "sea",
+    "rank": 3,
+    "line": [
+      [127, 17],
+      [133, 18],
+      [139, 17]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "coral_sea",
+    "name": "Coral Sea",
+    "kind": "sea",
+    "rank": 2,
+    "line": [
+      [150, -17],
+      [156, -18],
+      [161, -19]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "tasman_sea",
+    "name": "Te Tai-o-Rēhua (Tasman Sea)",
+    "kind": "sea",
+    "rank": 2,
+    "line": [
+      [156, -37],
+      [161, -38],
+      [167, -39]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "australian_bight",
+    "name": "Great Australian Bight",
+    "kind": "gulf",
+    "rank": 3,
+    "line": [
+      [124, -34.5],
+      [129, -33.5],
+      [134, -35]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "raukawa",
+    "name": "Raukawa (Cook Strait)",
+    "kind": "strait",
+    "rank": 4,
+    "line": [
+      [174, -40.6],
+      [175, -41.6]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "mozambique_channel",
+    "name": "Mozambique Channel",
+    "kind": "strait",
+    "rank": 3,
+    "line": [
+      [39, -20],
+      [40.5, -18],
+      [42, -15.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "gulf_of_guinea",
+    "name": "Gulf of Guinea",
+    "kind": "gulf",
+    "rank": 3,
+    "line": [
+      [-5, 2],
+      [0, 3],
+      [6, 2]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "gulf_of_mexico",
+    "name": "Gulf of Mexico",
+    "kind": "gulf",
+    "rank": 2,
+    "line": [
+      [-95, 25],
+      [-90, 25.5],
+      [-85, 25]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "caribbean",
+    "name": "Caribbean Sea",
+    "kind": "sea",
+    "rank": 2,
+    "line": [
+      [-82, 15],
+      [-75, 15],
+      [-67, 15]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "hudson_bay",
+    "name": "Hudson Bay",
+    "kind": "gulf",
+    "rank": 2,
+    "line": [
+      [-90, 59],
+      [-86, 60],
+      [-82, 59]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "labrador_sea",
+    "name": "Labrador Sea",
+    "kind": "sea",
+    "rank": 3,
+    "line": [
+      [-58, 58],
+      [-53, 59],
+      [-48, 59.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "gulf_st_lawrence",
+    "name": "Gulf of Saint Lawrence",
+    "kind": "gulf",
+    "rank": 4,
+    "line": [
+      [-64, 48],
+      [-60, 48]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "gulf_of_california",
+    "name": "Gulf of California",
+    "kind": "gulf",
+    "rank": 3,
+    "line": [
+      [-113.5, 30],
+      [-111, 27],
+      [-109, 24]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "gulf_of_alaska",
+    "name": "Gulf of Alaska",
+    "kind": "gulf",
+    "rank": 3,
+    "line": [
+      [-150, 57],
+      [-145, 58],
+      [-140, 57]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "aral",
+    "name": "Aral Sea",
+    "kind": "lake",
+    "rank": 3,
+    "line": [
+      [60.5, 46.4],
+      [61.1, 46.4]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "baikal",
+    "name": "Lake Baikal",
+    "kind": "lake",
+    "rank": 2,
+    "line": [
+      [104.4, 51.6],
+      [106.1, 52.3],
+      [108.6, 54]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "balkhash",
+    "name": "Lake Balkhash",
+    "kind": "lake",
+    "rank": 3,
+    "line": [
+      [73.9, 45.8],
+      [74.8, 46.5],
+      [76.2, 46.7]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "ladoga",
+    "name": "Lake Ladoga",
+    "kind": "lake",
+    "rank": 4,
+    "line": [
+      [30.8, 60.8],
+      [32, 60.8]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "nyanza",
+    "name": "Lake Nyanza (Victoria)",
+    "kind": "lake",
+    "rank": 2,
+    "line": [
+      [32, -1.2],
+      [33.3, -1.7]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "tanganyika",
+    "name": "Lake Tanganyika",
+    "kind": "lake",
+    "rank": 3,
+    "line": [
+      [29.4, -5],
+      [29.9, -6.5],
+      [30.5, -7.9]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "malawi",
+    "name": "Lake Malawi",
+    "kind": "lake",
+    "rank": 3,
+    "line": [
+      [34.4, -10.7],
+      [34.7, -13]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "chad",
+    "name": "Lake Chad",
+    "kind": "lake",
+    "rank": 3,
+    "line": [
+      [14.55, 13.1],
+      [14.65, 13.1]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "turkana",
+    "name": "Lake Turkana",
+    "kind": "lake",
+    "rank": 4,
+    "line": [
+      [36.0, 4.1],
+      [36.2, 3.3]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "superior",
+    "name": "Lake Superior",
+    "kind": "lake",
+    "rank": 2,
+    "line": [
+      [-89.5, 48],
+      [-87.5, 47.7],
+      [-86, 47.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "michigan",
+    "name": "Lake Michigan",
+    "kind": "lake",
+    "rank": 3,
+    "line": [
+      [-87.3, 42.5],
+      [-86.8, 45]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "huron",
+    "name": "Lake Huron",
+    "kind": "lake",
+    "rank": 3,
+    "line": [
+      [-83, 45],
+      [-81.8, 44.2]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "erie",
+    "name": "Lake Erie",
+    "kind": "lake",
+    "rank": 4,
+    "line": [
+      [-82.5, 41.8],
+      [-80, 42.4]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "ontario",
+    "name": "Lake Ontario",
+    "kind": "lake",
+    "rank": 4,
+    "line": [
+      [-79, 43.6],
+      [-77, 43.7]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "titicaca",
+    "name": "Lake Titicaca",
+    "kind": "lake",
+    "rank": 3,
+    "line": [
+      [-69.7, -15.7],
+      [-69.1, -16.1]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "nile",
+    "name": "Nile",
+    "kind": "river",
+    "rank": 1,
+    "line": [
+      [31.2, 30],
+      [30.9, 27.5],
+      [32.8, 24]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "blue_nile",
+    "name": "Blue Nile",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [32.7, 15.4],
+      [33.6, 13],
+      [34, 11]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "niger",
+    "name": "Niger",
+    "kind": "river",
+    "rank": 2,
+    "line": [
+      [-4, 15],
+      [-1, 16.8],
+      [2, 14]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "senegal",
+    "name": "Senegal",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [-16, 16.5],
+      [-14, 16.3],
+      [-12, 14.6]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "congo",
+    "name": "Congo",
+    "kind": "river",
+    "rank": 2,
+    "line": [
+      [18, 0],
+      [21, 2],
+      [24, 0.6]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "zambezi",
+    "name": "Zambezi",
+    "kind": "river",
+    "rank": 3,
+    "line": [
+      [27, -17.9],
+      [30, -15.8],
+      [33.5, -16.2]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "orange",
+    "name": "Gariep (Orange)",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [17.5, -28.5],
+      [21, -28.6],
+      [24, -29.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "danube",
+    "name": "Danube",
+    "kind": "river",
+    "rank": 2,
+    "line": [
+      [18.8, 47.7],
+      [21, 44.8],
+      [26, 44]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "rhine",
+    "name": "Rhine",
+    "kind": "river",
+    "rank": 3,
+    "line": [
+      [6, 51.8],
+      [7.6, 50.4],
+      [8.3, 49]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "elbe",
+    "name": "Elbe",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [9.5, 53.6],
+      [11.5, 52.6],
+      [13.5, 51.2]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "vistula",
+    "name": "Vistula",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [18.7, 54],
+      [19, 52.6],
+      [21.2, 52]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "rhone",
+    "name": "Rhône",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [4.6, 43.8],
+      [4.8, 45],
+      [6, 46]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "seine",
+    "name": "Seine",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [0.4, 49.4],
+      [2.3, 48.9],
+      [4, 48.4]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "loire",
+    "name": "Loire",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [-1.8, 47.2],
+      [0.5, 47.4],
+      [3, 47.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "po",
+    "name": "Po",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [7.8, 45],
+      [10, 45.1],
+      [12, 44.95]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "thames",
+    "name": "Thames",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [-1.3, 51.7],
+      [0.5, 51.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "ebro",
+    "name": "Ebro",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [-2.5, 42.5],
+      [-1, 41.8],
+      [0.5, 40.8]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "tagus",
+    "name": "Tagus",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [-9, 39],
+      [-6.5, 39.7],
+      [-4, 39.9]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "dnieper",
+    "name": "Dnieper",
+    "kind": "river",
+    "rank": 3,
+    "line": [
+      [30.5, 50.4],
+      [34, 49],
+      [33, 46.8]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "don",
+    "name": "Don",
+    "kind": "river",
+    "rank": 3,
+    "line": [
+      [39.5, 47.3],
+      [42.5, 48.5],
+      [39.5, 50.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "volga",
+    "name": "Volga",
+    "kind": "river",
+    "rank": 2,
+    "line": [
+      [44, 56.2],
+      [49, 55.5],
+      [45.5, 49]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "tigris",
+    "name": "Tigris",
+    "kind": "river",
+    "rank": 3,
+    "line": [
+      [43, 36.3],
+      [44.4, 33.3],
+      [47.4, 31]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "euphrates",
+    "name": "Euphrates",
+    "kind": "river",
+    "rank": 3,
+    "line": [
+      [38.3, 36.5],
+      [41, 34.5],
+      [46, 31]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "amu_darya",
+    "name": "Āmū Daryā (Oxus)",
+    "kind": "river",
+    "rank": 2,
+    "line": [
+      [59.5, 42.5],
+      [63, 39.5],
+      [68, 37.2]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "syr_darya",
+    "name": "Syr Daryā (Jaxartes)",
+    "kind": "river",
+    "rank": 3,
+    "line": [
+      [62, 45.5],
+      [67, 44],
+      [70, 41]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "indus",
+    "name": "Indus",
+    "kind": "river",
+    "rank": 2,
+    "line": [
+      [68, 24.5],
+      [69, 28],
+      [71.5, 33]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "ganges",
+    "name": "Ganges",
+    "kind": "river",
+    "rank": 2,
+    "line": [
+      [79, 28],
+      [83, 25.3],
+      [88, 24.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "brahmaputra",
+    "name": "Brahmaputra",
+    "kind": "river",
+    "rank": 3,
+    "line": [
+      [89.7, 24.5],
+      [91, 26.2],
+      [95, 27.7]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "godavari",
+    "name": "Godavari",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [74, 19.9],
+      [79, 19],
+      [81.8, 16.8]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "irrawaddy",
+    "name": "Ayeyarwady",
+    "kind": "river",
+    "rank": 3,
+    "line": [
+      [95, 17],
+      [95, 21],
+      [97, 24.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "salween",
+    "name": "Salween",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [97.6, 16.6],
+      [98, 20],
+      [98.8, 24]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "mekong",
+    "name": "Mekong",
+    "kind": "river",
+    "rank": 3,
+    "line": [
+      [100.5, 20],
+      [104.5, 17.5],
+      [106, 11.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "red_river",
+    "name": "Red River (Hồng)",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [103.8, 22.6],
+      [105.8, 21.2]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "huang_he",
+    "name": "Yellow River (Huang He)",
+    "kind": "river",
+    "rank": 2,
+    "line": [
+      [108, 40.6],
+      [110.5, 38],
+      [113.6, 34.95]
+    ],
+    "riverCourse": "huang_he",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "yangtze",
+    "name": "Yangtze (Chang Jiang)",
+    "kind": "river",
+    "rank": 2,
+    "line": [
+      [106.5, 29.5],
+      [112, 30],
+      [118, 31]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "amur",
+    "name": "Amur",
+    "kind": "river",
+    "rank": 2,
+    "line": [
+      [121, 53.3],
+      [128, 50],
+      [135, 48.4]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "lena",
+    "name": "Lena",
+    "kind": "river",
+    "rank": 3,
+    "line": [
+      [114, 60],
+      [122, 61],
+      [129.5, 63]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "yenisei",
+    "name": "Yenisei",
+    "kind": "river",
+    "rank": 3,
+    "line": [
+      [87, 67],
+      [89.6, 61.4],
+      [92, 56]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "ob",
+    "name": "Ob",
+    "kind": "river",
+    "rank": 3,
+    "line": [
+      [66, 66],
+      [77, 60.5],
+      [83, 54]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "tarim",
+    "name": "Tarim",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [80, 40.5],
+      [84, 41],
+      [87.5, 40.3]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "murray",
+    "name": "Murray",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [139.5, -35],
+      [142, -34.2],
+      [147, -36]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "mississippi",
+    "name": "Mississippi",
+    "kind": "river",
+    "rank": 2,
+    "line": [
+      [-91, 30.5],
+      [-90, 35],
+      [-91, 40]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "missouri",
+    "name": "Missouri",
+    "kind": "river",
+    "rank": 3,
+    "line": [
+      [-110, 47.6],
+      [-101, 46],
+      [-91, 38.8]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "saint_lawrence",
+    "name": "Saint Lawrence",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [-76, 44.3],
+      [-73.5, 45.5],
+      [-70, 47.3]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "rio_grande",
+    "name": "Rio Grande",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [-106.7, 35],
+      [-104, 29.5],
+      [-98, 26]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "amazon",
+    "name": "Amazon",
+    "kind": "river",
+    "rank": 1,
+    "line": [
+      [-69, -4],
+      [-60, -3.2],
+      [-52, -1.6]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "orinoco",
+    "name": "Orinoco",
+    "kind": "river",
+    "rank": 3,
+    "line": [
+      [-67.5, 6],
+      [-65, 7.7],
+      [-61.5, 8.6]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "parana",
+    "name": "Paraná",
+    "kind": "river",
+    "rank": 3,
+    "line": [
+      [-60, -34],
+      [-59, -29],
+      [-55, -25.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "sao_francisco",
+    "name": "São Francisco",
+    "kind": "river",
+    "rank": 4,
+    "line": [
+      [-44, -15],
+      [-43, -11],
+      [-36.5, -10.4]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "alps",
+    "name": "Alps",
+    "kind": "mountains",
+    "rank": 2,
+    "line": [
+      [6.5, 45],
+      [10, 46.5],
+      [14.5, 47]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "pyrenees",
+    "name": "Pyrenees",
+    "kind": "mountains",
+    "rank": 3,
+    "line": [
+      [-1.5, 43],
+      [0.5, 42.7],
+      [2.5, 42.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "apennines",
+    "name": "Apennines",
+    "kind": "mountains",
+    "rank": 4,
+    "line": [
+      [9.5, 44.5],
+      [13, 42.5],
+      [16, 40]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "carpathians",
+    "name": "Carpathians",
+    "kind": "mountains",
+    "rank": 3,
+    "line": [
+      [18, 49.3],
+      [24, 48.5],
+      [25.5, 45.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "scandinavian_mountains",
+    "name": "Scandinavian Mountains",
+    "kind": "mountains",
+    "rank": 3,
+    "line": [
+      [7.5, 61],
+      [13, 64],
+      [18, 68]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "urals",
+    "name": "Ural Mountains",
+    "kind": "mountains",
+    "rank": 2,
+    "line": [
+      [58, 53],
+      [59.5, 59],
+      [62, 65]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "caucasus",
+    "name": "Caucasus",
+    "kind": "mountains",
+    "rank": 2,
+    "line": [
+      [40, 43.6],
+      [44, 42.7],
+      [48, 41.3]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "zagros",
+    "name": "Zagros Mountains",
+    "kind": "mountains",
+    "rank": 3,
+    "line": [
+      [46, 35],
+      [50, 32],
+      [54, 29]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "alborz",
+    "name": "Alborz",
+    "kind": "mountains",
+    "rank": 4,
+    "line": [
+      [49.5, 36.9],
+      [52, 36.1],
+      [55, 36.6]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "atlas",
+    "name": "Atlas Mountains",
+    "kind": "mountains",
+    "rank": 2,
+    "line": [
+      [-8, 31],
+      [-2, 33.5],
+      [5, 35]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "ethiopian_highlands",
+    "name": "Ethiopian Highlands",
+    "kind": "mountains",
+    "rank": 3,
+    "line": [
+      [37, 8],
+      [38.5, 10.5],
+      [39.3, 13]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "drakensberg",
+    "name": "uKhahlamba (Drakensberg)",
+    "kind": "mountains",
+    "rank": 4,
+    "line": [
+      [27.5, -31],
+      [29, -29.5],
+      [30.5, -25]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "hindu_kush",
+    "name": "Hindu Kush",
+    "kind": "mountains",
+    "rank": 3,
+    "line": [
+      [66, 34.7],
+      [70, 35.8],
+      [73, 36.3]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "tian_shan",
+    "name": "Tian Shan",
+    "kind": "mountains",
+    "rank": 2,
+    "line": [
+      [72, 41],
+      [80, 42.3],
+      [88, 43.2]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "altai",
+    "name": "Altai Mountains",
+    "kind": "mountains",
+    "rank": 3,
+    "line": [
+      [84, 50],
+      [90, 48],
+      [97, 45.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "kunlun",
+    "name": "Kunlun Mountains",
+    "kind": "mountains",
+    "rank": 3,
+    "line": [
+      [78, 36.3],
+      [86, 36],
+      [94, 35.7]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "himalaya",
+    "name": "Himalayas",
+    "kind": "mountains",
+    "rank": 1,
+    "line": [
+      [76, 33],
+      [83, 29],
+      [92, 28]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "great_dividing",
+    "name": "Great Dividing Range",
+    "kind": "mountains",
+    "rank": 2,
+    "line": [
+      [145, -37],
+      [151, -30],
+      [145.5, -18]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "southern_alps",
+    "name": "Kā Tiritiri o te Moana (Southern Alps)",
+    "kind": "mountains",
+    "rank": 4,
+    "line": [
+      [169, -44.3],
+      [171.5, -42.8]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "rockies",
+    "name": "Rocky Mountains",
+    "kind": "mountains",
+    "rank": 1,
+    "line": [
+      [-123, 57],
+      [-113, 48],
+      [-106, 38]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "appalachians",
+    "name": "Appalachian Mountains",
+    "kind": "mountains",
+    "rank": 2,
+    "line": [
+      [-84.5, 35],
+      [-79, 39],
+      [-73, 43.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "sierra_madre_occ",
+    "name": "Sierra Madre Occidental",
+    "kind": "mountains",
+    "rank": 3,
+    "line": [
+      [-108.5, 29],
+      [-106, 25],
+      [-104, 22]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "andes_north",
+    "name": "Andes",
+    "kind": "mountains",
+    "rank": 2,
+    "line": [
+      [-78, -2],
+      [-77.5, -9],
+      [-73, -14]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "andes_south",
+    "name": "Andes",
+    "kind": "mountains",
+    "rank": 2,
+    "line": [
+      [-70, -42],
+      [-70, -33],
+      [-67.5, -23]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "sahara",
+    "name": "Sahara",
+    "kind": "desert",
+    "rank": 1,
+    "line": [
+      [-6, 22],
+      [8, 23],
+      [22, 22]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "namib",
+    "name": "Namib Desert",
+    "kind": "desert",
+    "rank": 4,
+    "line": [
+      [13, -19],
+      [15, -23],
+      [16, -27]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "kalahari",
+    "name": "Kalahari Desert",
+    "kind": "desert",
+    "rank": 2,
+    "line": [
+      [20, -23.5],
+      [23, -23]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "rub_al_khali",
+    "name": "Rubʿ al-Khālī",
+    "kind": "desert",
+    "rank": 2,
+    "line": [
+      [46, 19],
+      [50, 19.5],
+      [54, 20]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "syrian_desert",
+    "name": "Syrian Desert",
+    "kind": "desert",
+    "rank": 3,
+    "line": [
+      [37.5, 33],
+      [40.5, 32.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "karakum",
+    "name": "Qara Qum",
+    "kind": "desert",
+    "rank": 3,
+    "line": [
+      [56, 39.8],
+      [62, 39]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "thar",
+    "name": "Thar Desert",
+    "kind": "desert",
+    "rank": 3,
+    "line": [
+      [70, 26],
+      [73, 27.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "taklamakan",
+    "name": "Taklamakan Desert",
+    "kind": "desert",
+    "rank": 3,
+    "line": [
+      [79, 39],
+      [83, 39],
+      [87, 39.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "gobi",
+    "name": "Gobi",
+    "kind": "desert",
+    "rank": 2,
+    "line": [
+      [100, 42.5],
+      [105, 43.5],
+      [111, 44]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "great_sandy",
+    "name": "Great Sandy Desert",
+    "kind": "desert",
+    "rank": 3,
+    "line": [
+      [122, -20.5],
+      [126, -21]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "western_desert",
+    "name": "Western Desert",
+    "kind": "desert",
+    "rank": 3,
+    "line": [
+      [124, -27],
+      [128, -26]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "simpson",
+    "name": "Munga-Thirri (Simpson Desert)",
+    "kind": "desert",
+    "rank": 4,
+    "line": [
+      [136, -25],
+      [138, -25.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "atacama",
+    "name": "Atacama Desert",
+    "kind": "desert",
+    "rank": 3,
+    "line": [
+      [-70, -20],
+      [-69.3, -24],
+      [-70, -27]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "patagonia",
+    "name": "Patagonia",
+    "kind": "region",
+    "rank": 2,
+    "line": [
+      [-70, -49],
+      [-69, -45],
+      [-67, -42]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "iberia",
+    "name": "Iberia",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [-6, 40],
+      [-2, 40.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "al_andalus",
+    "name": "al-Andalus",
+    "kind": "region",
+    "rank": 4,
+    "line": [
+      [-6, 37.6],
+      [-3, 38]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "francia",
+    "name": "Francia",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [-0.5, 46.5],
+      [2, 46.8],
+      [4.5, 47]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "britain",
+    "name": "Britain",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [-2.5, 52],
+      [-1.5, 54]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "ireland",
+    "name": "Ireland",
+    "kind": "region",
+    "rank": 4,
+    "line": [
+      [-9, 53],
+      [-7, 53.3]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "scandinavia",
+    "name": "Scandinavia",
+    "kind": "region",
+    "rank": 2,
+    "line": [
+      [9, 60.5],
+      [14, 62],
+      [16, 64]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "germania",
+    "name": "German Lands",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [8, 50.5],
+      [11, 51],
+      [13, 51]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "italy",
+    "name": "Italy",
+    "kind": "region",
+    "rank": 4,
+    "line": [
+      [11, 43.8],
+      [13.5, 42.5],
+      [15.5, 40.8]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "rus",
+    "name": "Land of Rus'",
+    "kind": "region",
+    "rank": 2,
+    "line": [
+      [29, 55],
+      [35, 56],
+      [40, 56]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "anatolia",
+    "name": "Anatolia",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [30, 39],
+      [33, 39.3],
+      [36, 39]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "armenia",
+    "name": "Armenian Highland",
+    "kind": "region",
+    "rank": 4,
+    "line": [
+      [40.5, 39.5],
+      [45, 39.8]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "maghreb",
+    "name": "Maghreb",
+    "kind": "region",
+    "rank": 2,
+    "line": [
+      [-6, 33.5],
+      [0, 34],
+      [5, 34]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "egypt",
+    "name": "Egypt",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [27, 28],
+      [29.5, 28.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "nubia",
+    "name": "Nubia",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [29, 19],
+      [31, 19]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "sahel",
+    "name": "Sahel",
+    "kind": "region",
+    "rank": 2,
+    "line": [
+      [-6, 13.5],
+      [5, 13.5],
+      [18, 14]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "west_africa",
+    "name": "West Africa",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [-9, 10],
+      [-3, 10],
+      [3, 9.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "congo_basin",
+    "name": "Congo Basin",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [18, -2],
+      [22, -2.5],
+      [25, -2]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "horn_of_africa",
+    "name": "Horn of Africa",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [43, 6],
+      [46, 7.5],
+      [49, 9]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "swahili_coast",
+    "name": "Swahili Coast",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [37, -10],
+      [38.5, -7],
+      [39, -4.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "arabia",
+    "name": "Arabia",
+    "kind": "region",
+    "rank": 2,
+    "line": [
+      [41, 23.5],
+      [45, 23.5],
+      [49, 23]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "sham",
+    "name": "al-Shām (Levant)",
+    "kind": "region",
+    "rank": 4,
+    "line": [
+      [36, 33],
+      [37.5, 35.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "mesopotamia",
+    "name": "Mesopotamia",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [41, 35.5],
+      [44, 33],
+      [46, 32]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "persia",
+    "name": "Persia",
+    "kind": "region",
+    "rank": 2,
+    "line": [
+      [50, 33],
+      [54, 32.5],
+      [59, 32]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "khurasan",
+    "name": "Khurāsān",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [58, 35.5],
+      [62, 36],
+      [65, 36]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "khwarazm",
+    "name": "Khwārazm",
+    "kind": "region",
+    "rank": 4,
+    "line": [
+      [58, 41.8],
+      [61, 42]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "qipchaq_steppe",
+    "name": "Qipchaq Steppe",
+    "kind": "region",
+    "rank": 2,
+    "line": [
+      [52, 49.5],
+      [62, 50],
+      [74, 49.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "pontic_steppe",
+    "name": "Pontic Steppe",
+    "kind": "region",
+    "rank": 4,
+    "line": [
+      [32, 47.7],
+      [37, 48],
+      [43, 47]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "siberia",
+    "name": "Siberia",
+    "kind": "region",
+    "rank": 1,
+    "line": [
+      [72, 62],
+      [92, 63],
+      [112, 64]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "mongolian_plateau",
+    "name": "Mongolian Plateau",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [97, 47],
+      [104, 47],
+      [112, 47]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "tarim_basin",
+    "name": "Tarim Basin",
+    "kind": "region",
+    "rank": 4,
+    "line": [
+      [78, 40.2],
+      [83, 40.2],
+      [88, 41]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "tibet",
+    "name": "Tibetan Plateau",
+    "kind": "region",
+    "rank": 2,
+    "line": [
+      [82, 33],
+      [88, 32.5],
+      [96, 32.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "hindustan",
+    "name": "Hindustan",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [75, 28.5],
+      [79, 27],
+      [84, 26]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "sindh",
+    "name": "Sindh",
+    "kind": "region",
+    "rank": 4,
+    "line": [
+      [68, 26],
+      [70, 26.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "deccan",
+    "name": "Deccan",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [75.5, 18],
+      [77, 17],
+      [79, 16.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "north_china_plain",
+    "name": "Central Plain (Zhongyuan)",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [113, 35.5],
+      [115, 35.8],
+      [117, 36]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "jiangnan",
+    "name": "Jiangnan",
+    "kind": "region",
+    "rank": 4,
+    "line": [
+      [115, 28.5],
+      [119, 29.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "liaodong",
+    "name": "Liaodong",
+    "kind": "region",
+    "rank": 4,
+    "line": [
+      [121, 41],
+      [124, 41.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "korea",
+    "name": "Korea",
+    "kind": "region",
+    "rank": 4,
+    "line": [
+      [126.5, 36],
+      [128, 38]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "japan",
+    "name": "Japan",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [134, 34.8],
+      [137, 36],
+      [140, 37.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "malay_peninsula",
+    "name": "Malay Peninsula",
+    "kind": "region",
+    "rank": 4,
+    "line": [
+      [99.3, 8],
+      [102, 4.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "nusantara",
+    "name": "Nusantara",
+    "kind": "region",
+    "rank": 2,
+    "line": [
+      [110, 0],
+      [113, 0.5],
+      [116, 0.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "new_guinea",
+    "name": "New Guinea",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [136, -4],
+      [141, -5.5],
+      [146, -6.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "australia",
+    "name": "Australia",
+    "kind": "region",
+    "rank": 1,
+    "line": [
+      [120, -24],
+      [133, -23],
+      [145, -24]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "aotearoa",
+    "name": "Aotearoa",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [170, -44],
+      [176, -38.5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "polynesia",
+    "name": "Polynesia",
+    "kind": "region",
+    "rank": 1,
+    "line": [
+      [-168, -10],
+      [-152, -12],
+      [-138, -10]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "micronesia",
+    "name": "Micronesia",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [140, 8],
+      [152, 9],
+      [165, 8]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "great_plains",
+    "name": "Great Plains",
+    "kind": "region",
+    "rank": 2,
+    "line": [
+      [-104, 47],
+      [-101, 40],
+      [-100, 34]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "mesoamerica",
+    "name": "Mesoamerica",
+    "kind": "region",
+    "rank": 2,
+    "line": [
+      [-102, 20],
+      [-96, 18],
+      [-91, 16]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "yucatan",
+    "name": "Yucatán",
+    "kind": "region",
+    "rank": 4,
+    "line": [
+      [-90, 20],
+      [-88, 20]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "amazonia",
+    "name": "Amazonia",
+    "kind": "region",
+    "rank": 1,
+    "line": [
+      [-70, -7],
+      [-62, -6],
+      [-54, -5]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "gran_chaco",
+    "name": "Gran Chaco",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [-63, -20],
+      [-61, -23],
+      [-60, -26]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  },
+  {
+    "id": "pampas",
+    "name": "Pampas",
+    "kind": "region",
+    "rank": 3,
+    "line": [
+      [-65, -37],
+      [-60, -35]
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] model knowledge - needs verification"
+    }
+  }
+]

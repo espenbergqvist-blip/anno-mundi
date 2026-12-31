@@ -1260,3 +1260,13 @@ All drawn from model knowledge, no source opened `[U]`.
 - **Traits:** the horned headdress of the Nubian eparch, the curtain of the ḥājib and of the Mai of Kanem, the falcon of the Árpáds, the Ifá tray, knotted cords for Polynesian genealogies.
 - **Events:** the long-necked lute in "The rise of Mali", the camp shelters in the Americas and Polynesia, the armillary sphere and astrolabe in most Old World courts.
 - **Soldiers:** dress and arms follow each unit's culture and kind; colours are a guess. Face paint is not shown for the peoples of North America, since no source was opened.
+
+## Map names
+
+File: `data/presentation/place_names.json` (display only). Everything is from model knowledge, no source opened, so every entry is `estimated` and `[U]` - needs verification. That covers the names, the anchor points and the zoom ranks.
+
+- **One set of names for 1000–1500.** Names do not change with the year, so some are later than part of the period or are simply today's usual English name. The Yellow River follows the course in force (`riverCourse`); other rivers use fixed points.
+- **Local forms preferred:** Gariep (Orange), uKhahlamba (Drakensberg), Lake Nyanza (Victoria), Lake Cocibolca, Āmū Daryā, Syr Daryā, Yayïq, Ayeyarwady, Te Tai-o-Rēhua, Raukawa, Kā Tiritiri o te Moana, Munga-Thirri. "Gulf of Siam" is used for the Gulf of Thailand. The forms need checking by someone who knows the languages.
+- **Later or colonial-era names kept for want of a settled alternative** `[U]`: Patagonia, Rocky Mountains, Great Dividing Range, Great Sandy Desert, Western Desert, Great Plains, the Great Lakes' English names, Amazon and Amazonia, Orinoco, Saint Lawrence, Mississippi, Missouri, Australia, Mesoamerica (a modern scholars' term), Hudson Bay, Bering Sea and Strait.
+- **Disputed names:** "Sea of Japan (East Sea)" gives both. "Persian Gulf" is the long-standing usage.
+- **Baked map limits:** Lake Chad and the Aral Sea have very few water tiles, so their labels are tiny lines. The Chao Phraya is left out because the baked map has no river there. Polynesia, Micronesia and Nusantara are named over water.
