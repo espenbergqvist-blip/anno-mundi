@@ -1,6 +1,11 @@
 # PROGRESS
 
 ## Current phase
+**Names on the map** (owner request, 31 December 2026; branch `map-names`, not yet live). Realms carry their names across their land, like an atlas; seas, rivers, ranges, deserts and regions have quieter ones, slanted for water. Display only: no rule, order or save changes.
+  - *How:* the layout is a pure function (`packages/render/src/mapNames.ts`), worked out only when owners, knowledge or a river's course change. The 3D map draws all names in one mesh laid on the ground (`names3d.ts`); the 2D map shows the same layout more simply (`names2d.ts`).
+  - *Knowledge:* no realm or land is named that the player has not heard of, for each player at one computer.
+  - *Settings:* "Names on the map", on at first. Pictures: `docs/mockups/mapnames/`, made with `tools/name-shots.ts`.
+
 **Three faults of the rules** (owner, 30 December 2026: "yes fix those 3 things"; playtest `docs/PLAYTEST_THREE_FIXES_DEC30.md`, notes `docs/ARCHITECTURE.md` §53). They change how a game goes on where such a case comes up. That happens to computer realms too: in both long campaigns the first difference comes within four turns (at turn 150 an army that had been pushed off its way used to take two squares in one step, and now stops). The 100-turn test game is the same but for the version number. **Save format 31**; older saves load.
   - *Vanishing army:* a beaten army forgets the march it was on. It could be joined with itself and deleted.
   - *Stuck siege engines:* slow troops with a full turn's movement may take a hard last step into an army or a garrison; it uses up their turn.
