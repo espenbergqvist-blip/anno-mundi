@@ -16,6 +16,8 @@ import {
   TraitFileSchema,
   CultureFileSchema,
   FactionFileSchema,
+  PlaceNameFileSchema,
+  RealmShortNameFileSchema,
   MapMetaSchema,
   LandBridgeFileSchema,
   RiverCourseFileSchema,
@@ -73,6 +75,8 @@ import claimantsJson from '../../../data/faith/claimants.json';
 import worldEventsJson from '../../../data/events/world_events.json';
 import eventPicturesJson from '../../../data/presentation/event_pictures.json';
 import cinematicsJson from '../../../data/presentation/cinematics.json';
+import placeNamesJson from '../../../data/presentation/place_names.json';
+import realmShortNamesJson from '../../../data/presentation/realm_short_names.json';
 import achievementsJson from '../../../data/presentation/achievements.json';
 
 type Glob = Record<string, unknown>;
@@ -193,6 +197,18 @@ export const gameData = {
   worldEvents: WorldEventFileSchema.parse(worldEventsJson),
   eventPictures: EventPictureFileSchema.parse(eventPicturesJson),
   cinematics: CinematicsFileSchema.parse(cinematicsJson),
+  /** Names on the map (their provenance is read in /data only, and stays out of the page). */
+  placeNames: PlaceNameFileSchema.parse(placeNamesJson).map(
+    ({ id, name, kind, rank, line, riverCourse }) => ({
+      id,
+      name,
+      kind,
+      rank,
+      line,
+      ...(riverCourse ? { riverCourse } : {}),
+    }),
+  ),
+  realmShortNames: RealmShortNameFileSchema.parse(realmShortNamesJson),
   achievementDefs: AchievementsFileSchema.parse(achievementsJson),
   ambitions: files(glob.ambitions).flatMap((f) => AmbitionFileSchema.parse(f)),
   crises: files(glob.crises).flatMap((f) => CrisisFileSchema.parse(f)),

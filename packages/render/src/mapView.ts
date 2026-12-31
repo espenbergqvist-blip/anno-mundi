@@ -31,6 +31,7 @@ import {
   paintUnknown,
   UNCHARTED_RGB,
 } from './minimap.ts';
+import type { PlaceLabel, RealmNames } from './mapNames.ts';
 import { createChartLayer } from './chartLayer.ts';
 import {
   NO_SNOW_LEVELS,
@@ -190,6 +191,14 @@ export interface MapView {
   setTradeRoutes?(routes: readonly TradeRouteView[] | null): void;
   /** 3D map (Phase 10c): owner colour per region, for realm borders drawn at all times. */
   setRealmColors?(regionColors: readonly (string | null)[]): void;
+  /**
+   * Owner request (31 December 2026): the names written across the map: the realms on their land and
+   * seas, rivers, ranges and regions. Call again when a realm, a river or the typeface changes. What
+   * was never known (see `setFog`) is never named.
+   */
+  setNames?(realms: RealmNames, places: readonly PlaceLabel[]): void;
+  /** Shows or hides them (Settings). */
+  setNamesShown?(on: boolean): void;
   /** 3D map: trade routes that always carry travellers (the 2D map ignores it). */
   setTradeTraffic?(routes: readonly TradeRouteView[]): void;
   /** 3D map: the road network (the 2D map ignores it). */

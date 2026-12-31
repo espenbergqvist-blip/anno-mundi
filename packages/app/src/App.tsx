@@ -215,6 +215,7 @@ import {
 import { handleGameKey } from './keyboard.ts';
 import { focusFirstIn, installFocusManager } from './focus.ts';
 import { loadLandShape } from './mapData.ts';
+import { placeLabels, REALM_NAMES } from './mapNames.ts';
 import { mapStandIn } from './mapStandIn.ts';
 import {
   browserClock,
@@ -1783,6 +1784,23 @@ export function App({
     const tinted = political || faithView;
     viewRef.current?.setPolitical(tinted ? colors : null, tinted ? patterns : null);
   }, [ownersKey, political, faithView, faiths, mapReady, is3d, settings.colourBlind]);
+  // Owner request (31 December 2026): the names written across the map: every realm the player has
+  // heard of on its land, and seas, rivers, ranges and regions (display only).
+  const courses = game ? riverTracks.map((r) => courseIn(r, game.year).id).join('|') : '';
+  useEffect(() => {
+    if (!game || !mapReady) return;
+    const unknown = new Set(game.unknown);
+    const realmOf: (string | null)[] = new Array(regions.regions.length + 1).fill(null);
+    for (const id of scenario.settlements) {
+      const idx = regionIndexOf.get(id);
+      const owner = game.owners[id];
+      if (idx && owner && factionById.has(owner) && !unknown.has(id)) realmOf[idx] = owner;
+    }
+    viewRef.current?.setNames?.({ realmOf, names: REALM_NAMES }, placeLabels(game.year));
+  }, [ownersKey, courses, mapReady, settings.readableFont]);
+  useEffect(() => {
+    viewRef.current?.setNamesShown?.(settings.mapNames);
+  }, [settings.mapNames, mapReady]);
   useEffect(() => {
     if (!faithView || !game) return;
     void worker.faithMap().then(setFaiths);

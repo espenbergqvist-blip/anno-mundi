@@ -28,6 +28,23 @@ export {
   PARCHMENT_RGB,
   unchartedGlsl,
 } from './uncharted.ts';
+export {
+  bandOf,
+  isWater,
+  lettersOf,
+  placeNames,
+  realmNames,
+  shownAt,
+  type Advance,
+  type FitCache,
+  type NameStyle,
+  type NearRiver,
+  type PlacedGlyph,
+  type PlacedName,
+  type PlaceKind,
+  type PlaceLabel,
+  type RealmNames,
+} from './mapNames.ts';
 export { atOnce, pacer, painted, pause } from './pause.ts';
 export { sameBytes, sameData, sameRows, sameUnknown } from './same.ts';
 export { Settling } from './settling.ts';

@@ -3052,6 +3052,7 @@
   "chronicle.wonder.damaged.2": "in the sack of {town} its wonder, {what}, was harmed",
   "chronicle.wonder.taken.1": "with {town} its wonder, {what}, passed to {a}",
   "chronicle.wonder.taken.2": "{a} became the keeper of the wonder of {town}, {what}",
+  "settings.mapNames": "Names on the map",
   "settings.wonderMarks": "Mark towns with a wonder on the map",
   "keys.wonders": "Wonders",
   "ambition.need.wonder": "New work finished on the wonder of {town}: {wonder}",

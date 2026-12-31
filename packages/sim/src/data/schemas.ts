@@ -1798,3 +1798,8 @@ export const PlaceNameSchema = z
   .strict();
 export type PlaceName = z.infer<typeof PlaceNameSchema>;
 export const PlaceNameFileSchema = z.array(PlaceNameSchema);
+
+/** What a realm is called on the map where its full name has no room (display only). */
+export const RealmShortNameFileSchema = z.array(
+  z.object({ realm: IdSchema, short: z.string().min(2).max(14) }).strict(),
+);

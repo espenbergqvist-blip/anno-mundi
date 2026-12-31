@@ -62,6 +62,9 @@ export const {
   cinematics,
   /** Phase 16b: achievements (display only). */
   achievementDefs,
+  /** Names on the map (display only). */
+  placeNames,
+  realmShortNames,
   /** Ambitions (Phase 15a). */
   ambitions,
   /** Era crises (Phase 15a). */

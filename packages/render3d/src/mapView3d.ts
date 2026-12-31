@@ -13,6 +13,7 @@ import type {
   MapViewOptions,
   Marker,
   PathPreview,
+  PlacedName,
   SnowLevels,
   TradeRouteView,
   RoadView,
@@ -53,6 +54,7 @@ import { makeSky } from './sky.ts';
 import { swayTime, wholeWorldBall } from './geometry.ts';
 import { buildSmoke, smokeScale, smokeShow, smokeTime } from './smoke.ts';
 import { borderLift, borderSteps, borderWidth, buildBorders } from './borders.ts';
+import { MapNames } from './names3d.ts';
 import { RoadNetwork, roadLift, roadShow, roadWidth } from './roads.ts';
 import { TownSigns } from './townSigns.ts';
 import { Traffic } from './merchants.ts';
@@ -418,6 +420,11 @@ async function buildMapView3D(
     fxRoot.add(mesh, twin);
     mesh.visible = twin.visible = !cinematic;
   }
+  // The names of realms, seas, rivers, ranges and regions (owner request, 31 December 2026).
+  const names = new MapNames(map, field, () => {
+    dirty = true;
+  });
+  fxRoot.add(names.group);
   // Roads and the travellers on the trade routes (owner request).
   await breathe();
   const roads = new RoadNetwork(map, field);
@@ -579,6 +586,7 @@ async function buildMapView3D(
   function applyCinematic(): void {
     labelLayer.style.visibility = cinematic ? 'hidden' : '';
     signs.group.visible = !cinematic;
+    names.setHidden(cinematic !== null);
     // The title shows the bare land; the tour keeps the towns themselves.
     settlementRoot.visible = cinematic !== 'title';
     armyRoot.visible = !cinematic;
@@ -709,6 +717,7 @@ async function buildMapView3D(
       2 ** Math.round(Math.log2(Math.max(0.25, cam.dist * 0.012)));
     borderLift.value = 0.015 + cam.dist * 0.004;
     riverMin.value = cam.dist * 0.0011;
+    names.look(ppt());
     roadWidth.value = Math.min(0.2, Math.max(0.026, cam.dist * 0.0014));
     roadLift.value = 0.01 + cam.dist * 0.003;
     sky.position.copy(camera.position);
@@ -1277,6 +1286,7 @@ async function buildMapView3D(
       smokeMeshes[1]!.position.x = near + (cam.tx - near > cols / 2 ? cols : -cols);
     }
     roads.place(cam.tx);
+    names.place(cam.tx);
     if (borderMeshes.length === 2) {
       // The copy nearest the camera, and the next one on the side the camera looks toward.
       const near = Math.round((cam.tx - cols / 2) / cols) * cols;
@@ -1618,6 +1628,7 @@ async function buildMapView3D(
       dirty ||
       roadsBusy ||
       borderWork !== null ||
+      names.busy ||
       trafficStale ||
       (waysStale && cam.dist < WAYS_DIST);
     const moving =
@@ -1727,6 +1738,13 @@ async function buildMapView3D(
         dirty = true;
       }
     }
+    // (After the borders: a new frontier shows before the names move.)
+    if (
+      names.busy &&
+      !borderWork &&
+      names.step(performance.now() + (settling.covered ? COVERED_MS : Math.max(3, dt * 150)))
+    )
+      dirty = true;
     if (tradeLines.work(performance.now() + Math.max(3, dt * 250))) dirty = true;
     if (trafficStale && now - trafficBuilt > 700) {
       trafficBuilt = now;
@@ -1793,7 +1811,13 @@ async function buildMapView3D(
       if (!f.drawn && f.o.visible && f.o.children.some((o) => o.visible)) f.drawn = true;
     // (While the player looks on, roads and towns come when they are ready, as they always did. A
     // town that its worker still builds is missing too.)
-    const whole = !dirty && !borderWork && photosThere && !roadsBusy && towns.count.waiting === 0;
+    const whole =
+      !dirty &&
+      !borderWork &&
+      !names.busy &&
+      photosThere &&
+      !roadsBusy &&
+      towns.count.waiting === 0;
     if (now - lastMinimap > 250 || (whole && settling.covered)) {
       lastMinimap = now;
       drawMinimap();
@@ -1876,6 +1900,7 @@ async function buildMapView3D(
     tileAt(x: number, y: number): { col: number; row: number } | null;
     debugPath(): number;
     debugTrade(): number;
+    debugNames(): readonly PlacedName[];
     debugArmies(): { id: string; x: number; z: number }[];
     debugAgents(): { id: string; x: number; z: number; walking: boolean }[];
     debugMarches(): number;
@@ -1887,6 +1912,7 @@ async function buildMapView3D(
       clouds?: boolean;
       samples?: number;
       borders?: boolean;
+      names?: boolean;
       water?: boolean;
       terrain?: boolean;
       trees?: boolean;
@@ -1917,6 +1943,7 @@ async function buildMapView3D(
       if (o.post !== undefined) post.setQuality(o.post ? 'high' : 'low');
       if (o.clouds !== undefined) clouds.visible = o.clouds;
       if (o.samples !== undefined) post.setSamples(o.samples);
+      if (o.names !== undefined) names.setHidden(!o.names);
       if (o.borders !== undefined) for (const m of borderMeshes) m.visible = o.borders;
       if (o.water !== undefined) water.mesh.visible = o.water;
       if (o.terrain !== undefined) chunkRoot.visible = o.terrain;
@@ -1971,6 +1998,10 @@ async function buildMapView3D(
         z: o.z,
         walking: o.obj.userData['walking'] === true,
       }));
+    },
+    /** Tests and pictures: the names now written on the map. */
+    debugNames() {
+      return names.placed;
     },
     /** Tests: how many trade routes are drawn. */
     debugTrade() {
@@ -2325,6 +2356,7 @@ async function buildMapView3D(
       wildlife.setTowns(markers);
       roads.relay();
       tradeLines.groundChanged();
+      names.landChanged();
       // Speed pass 4: the map shows sooner than it did, so towns beside such a river may already
       // stand on the ground as it was; they are built again.
       const beside = new Set<number>();
@@ -2453,7 +2485,10 @@ async function buildMapView3D(
         return;
       fogNow = visible;
       const sameLand = !!before && !!visible && sameUnknown(before, visible);
-      if (!sameLand) minimapUnknown = paintUnknown(visible, cols, rows);
+      if (!sameLand) {
+        minimapUnknown = paintUnknown(visible, cols, rows);
+        names.setSight(visible);
+      }
       if (!visible) {
         terrain.uniforms.uFogOn.value = 0;
         water.uniforms.uFogOn.value = 0;
@@ -2589,6 +2624,12 @@ async function buildMapView3D(
       }
       dirty = true;
     },
+    setNames(realms, places) {
+      names.set(realms, places);
+    },
+    setNamesShown(on) {
+      names.setOn(on);
+    },
     setTradeTraffic(routes) {
       trafficRoutes = routes;
       trafficStale = true;
@@ -2662,6 +2703,7 @@ async function buildMapView3D(
       towns.dispose();
       atmosphere.dispose();
       falling.dispose();
+      names.dispose();
       wildlife.dispose();
       wayfarers.dispose();
       ro.disconnect();
@@ -2697,6 +2739,7 @@ async function buildMapView3D(
       'resetStats',
       'debugPath',
       'debugTrade',
+      'debugNames',
       'debugArmies',
       'debugAgents',
       'debugMarches',
