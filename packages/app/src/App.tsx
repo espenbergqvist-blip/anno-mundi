@@ -3435,8 +3435,10 @@ export function App({
     };
   }, [game, worker, settings.advisor, tutorial]);
   useEffect(() => {
-    document.documentElement.style.setProperty('--outliner-w', outlinerOpen ? '248px' : '0px');
-  }, [outlinerOpen]);
+    // (An observer has no outliner.)
+    const w = outlinerOpen && outlineFaction ? '248px' : '0px';
+    document.documentElement.style.setProperty('--outliner-w', w);
+  }, [outlinerOpen, outlineFaction]);
 
   /** Phase 12b: the message ledger of the realm being played. */
   const [ledgerLines, setLedgerLines] = useState<LedgerLineView[]>([]);

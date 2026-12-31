@@ -236,7 +236,12 @@
 }
 .faithLegend {
   composes: legend;
-  max-height: calc(100vh - 330px);
+  /* Beside the list of armies and towns, not over it. */
+  left: calc(16px + var(--outliner-w, 0px));
+  top: calc(var(--topbar-h, 52px) + 8px);
+  bottom: auto;
+  width: 208px;
+  max-height: calc(100vh / var(--ui-scale, 1) - var(--topbar-h, 52px) - 220px);
   overflow: auto;
 }
 .mapKeyNote {
