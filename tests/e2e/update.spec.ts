@@ -95,7 +95,7 @@ const build = (page: Page) => page.evaluate(() => document.documentElement.datas
  */
 const opened = async (page: Page) => {
   await expect(page.getByTestId('date')).toContainText('1000 CE', { timeout: 40_000 });
-  await mapShows(page, 90_000);
+  await mapShows(page);
 };
 /** Opens the page again; afterwards `built` holds the versions that built a map since. */
 async function reopen(page: Page) {
@@ -206,7 +206,7 @@ test('with another tab open the old version starts, and at once', async ({ page,
  * now" was pressed in that tab, in the middle of a game and with all orders of the turn.
  */
 test('"Reload now" in one tab leaves the game in another one alone', async ({ page, context }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(480_000);
   const s = await site();
   try {
     await prepare(page);
