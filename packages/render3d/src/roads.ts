@@ -17,6 +17,7 @@ import { landHeight, riverAt, shoreAt } from './landform.ts';
 import { fineThere } from './fineRelief.ts';
 import { vnoise } from './landCover.ts';
 import { SEASON_GLSL } from './seasons.ts';
+import { RoadFile, type Way } from './roadFile.ts';
 
 /** Ribbon half-width in world units per unit of camera distance, and the lift above ground. */
 export const roadWidth = { value: 0.002 };
@@ -132,10 +133,18 @@ const LAND = [
   'uFxTime',
   'uWeatherShow',
 ] as const;
-/** In the mountains a road looks for its way at so many places to a tile. */
-const STEPS = 5;
-/** And no further than this from the way over the tiles. */
-const ASIDE = 1.5;
+/** How well a road looks for its way through mountains. */
+export interface Search {
+  /** At so many places to a tile. */
+  steps: number;
+  /** No further than this from the way over the tiles. */
+  aside: number;
+  /** A road likes to run along one that is there already, instead of beside it. */
+  join?: boolean;
+}
+/** In the page, where somebody waits; and beforehand, in `npm run bake-roads`. */
+const QUICK: Search = { steps: 5, aside: 1.5 };
+export const THOROUGH: Search = { steps: 8, aside: 3, join: true };
 
 export class RoadNetwork {
   private readonly map: MapInput;
@@ -177,10 +186,17 @@ export class RoadNetwork {
   private readonly from: Int32Array;
   private readonly stamp: Uint32Array;
   private gen = 0;
+  /** The ways that were worked out beforehand. */
+  private readonly file: RoadFile;
 
-  constructor(map: MapInput, f: HeightField) {
+  constructor(
+    map: MapInput,
+    f: HeightField,
+    private readonly search: Search = QUICK,
+  ) {
     this.map = map;
     this.f = f;
+    this.file = new RoadFile(map.roads);
     const n = map.cols * map.rows;
     this.cost = new Uint8Array(n);
     const byId = map.terrainKeys.map((k) => COST[k] ?? 0);
@@ -214,12 +230,16 @@ varying float vEdge;
 varying vec2 vRoadW;
 void main() {
   // side.xy: the direction across the road; side.z: this level's width factor.
-  vec3 p = position + vec3(side.x * uWidth * side.z, uLift, side.y * uWidth * side.z);
+  // (A third wider than the road itself: its dark edges.)
+  float half_ = uWidth * side.z * 1.35;
+  vec3 p = position + vec3(side.x * half_, uLift, side.y * half_);
   vColor = color;
   vEdge = abs(side.x) + abs(side.y) > 0.0 ? 1.0 : 0.0;
   vRoadW = (modelMatrix * vec4(p, 1.0)).xz;
   vec4 e = modelViewMatrix * vec4(p, 1.0);
-  e.xyz *= 0.9965; // (just clear of the ground's coarser mesh)
+  // Drawn nearer to the camera than it lies: clear of the ground's coarser mesh, of the swell of a
+  // slope and of the lowest trees beside it, so that it runs on as one line.
+  e.xyz *= 1.0 - clamp(0.3 / max(1.0, -e.z), 0.0035, 0.05);
   gl_Position = projectionMatrix * e;
 }`,
       fragmentShader: `
@@ -234,24 +254,26 @@ varying vec3 vColor;
 varying float vEdge;
 varying vec2 vRoadW;
 void main() {
-  // Soft verges: the road fades into the land at its edges.
-  // Kept faint (owner request, December 2026): roads should sit in the land, not over it.
-  // Worn unevenly, here bare earth, there half grown over, with wheel ruts close in.
+  // Trodden earth with darker edges: one even line that can be followed on meadow, rock, sand and
+  // snow, and never looks like water. Still quiet (owner request, December 2026): it sits in the
+  // land. Close in the verges are worn unevenly, with wheel ruts.
   vec2 tc = vec2(mod(vRoadW.x, uCols), clamp(vRoadW.y, 0.0, uRows - 0.001));
   float px = length(fwidth(vRoadW));
   float close = 1.0 - smoothstep(0.006, 0.016, px);
   float wear = vnoise(vRoadW * 21.0) * 0.6 + vnoise(vRoadW * 47.0) * 0.4;
-  float worn = vnoise(vRoadW * 2.6 + 11.0);
-  float a = (1.0 - smoothstep(0.25 + 0.55 * wear, 1.0, vEdge)) * (0.56 + 0.26 * worn) * uShow;
-  float ruts = smoothstep(0.16, 0.0, abs(vEdge - 0.42));
-  a *= 1.0 + close * (0.45 * ruts - 0.28 * (1.0 - smoothstep(0.0, 0.3, vEdge)));
-  // Paler in dry lands, where the earth is.
+  float e = vEdge + (wear - 0.5) * 0.3 * close;
+  float w = max(0.1, fwidth(vEdge));
+  float bed = 1.0 - smoothstep(0.66 - w * 0.5, 0.66 + w * 0.5, e);
+  float rim = 1.0 - smoothstep(0.72, 1.0, e);
   float dry = smoothstep(0.35, 0.8, texture(uCover, tc / vec2(uCols, uRows)).g);
-  vec3 earth = vColor * mix(vec3(0.86, 0.9, 0.94), vec3(1.5, 1.75, 2.0), dry) * (0.86 + 0.28 * wear);
-  // Under snow only a trodden line is left.
   float snow = seasonalSnow(tc, vRoadW);
-  earth = mix(earth, vec3(0.36, 0.345, 0.335), snow * 0.6);
-  a *= 1.0 - 0.42 * snow;
+  // (Darker than sand and than snow, paler than grass.)
+  vec3 earth = vColor * mix(vec3(1.16, 1.14, 1.10), vec3(0.98, 0.92, 0.88), dry) * (0.9 + 0.2 * wear);
+  earth *= 1.0 - close * 0.16 * smoothstep(0.16, 0.0, abs(vEdge - 0.3));
+  earth = mix(earth, vec3(0.265, 0.235, 0.205), snow * 0.8);
+  vec3 edge = mix(vec3(0.085, 0.066, 0.042), vec3(0.20, 0.135, 0.075), dry);
+  earth = mix(edge, earth, bed);
+  float a = mix(rim * mix(0.58, 0.66, max(dry, snow)), 0.8, bed) * uShow;
   // Never-known ground (owner request, 6 December 2026): the road fades out just inside the
   // chart's inked edge.
   if (uFogOn > 0.0)
@@ -298,7 +320,9 @@ void main() {
       if (roadLook(was.get(k)) !== roadLook(r.level)) this.relevel(k);
       if (!this.routes.has(k)) {
         this.routes.set(k, null);
-        this.queue.push(r);
+        const ready = this.file.way(r.from, r.to, this.map.cols);
+        if (ready) this.join(r, this.laidOut(ready));
+        else if (ready === undefined) this.queue.push(r);
       }
     }
     for (const k of was.keys()) if (!this.levels.has(k)) this.relevel(k);
@@ -356,24 +380,23 @@ void main() {
    * used to be made anew all the while that the roads were being drawn, though no way had changed.)
    */
   work(budgetMs: number): RoadNews | null {
-    if (!this.queue.length && !this.seaQueue.length && !this.dirtyMesh && !this.pending)
+    if (
+      !this.queue.length &&
+      !this.seaQueue.length &&
+      !this.dirtyMesh &&
+      !this.pending &&
+      !this.newWays
+    )
       return null;
     const news = { ways: false, drawn: false };
     const t0 = performance.now();
     while (this.queue.length && performance.now() - t0 < budgetMs) {
       const r = this.queue.shift()!;
       const pts = this.route(r.from, r.to);
-      const k = this.key(r.a, r.b);
-      if (pts) {
-        this.routes.set(k, { pts, a: r.a, b: r.b });
-        if (!this.graph.has(r.a)) this.graph.set(r.a, new Set());
-        if (!this.graph.has(r.b)) this.graph.set(r.b, new Set());
-        this.graph.get(r.a)!.add(r.b);
-        this.graph.get(r.b)!.add(r.a);
-        this.ways.clear();
-        this.dirtyMesh = news.ways = true;
-      }
+      if (pts) this.join(r, pts);
     }
+    if (this.newWays) news.ways = true;
+    this.newWays = false;
     while (!this.queue.length && this.seaQueue.length && performance.now() - t0 < budgetMs) {
       const r = this.seaQueue.shift()!;
       const [from, to] = r.a < r.b ? [r.from, r.to] : [r.to, r.from];
@@ -391,6 +414,41 @@ void main() {
       news.drawn = true;
     }
     return news;
+  }
+
+  /** A way between two towns is known from now on. */
+  private join(r: RoadView, pts: Way): void {
+    this.routes.set(this.key(r.a, r.b), { pts, a: r.a, b: r.b });
+    if (!this.graph.has(r.a)) this.graph.set(r.a, new Set());
+    if (!this.graph.has(r.b)) this.graph.set(r.b, new Set());
+    this.graph.get(r.a)!.add(r.b);
+    this.graph.get(r.b)!.add(r.a);
+    this.ways.clear();
+    this.dirtyMesh = this.newWays = true;
+  }
+  private newWays = false;
+
+  /** A way from the file, with points close enough together to lie on the ground. */
+  private laidOut(way: Way): Way {
+    const fine = this.f.form?.fine;
+    const out: Way = [way[0]!];
+    for (let i = 1; i < way.length; i++) {
+      const [ax, az] = way[i - 1]!;
+      const [bx, bz] = way[i]!;
+      const close = fine && (fineThere(fine, ax, az) || fineThere(fine, bx, bz)) ? 0.1 : 0.3;
+      const n = Math.ceil(Math.hypot(bx - ax, bz - az) / close);
+      for (let k = 1; k <= n; k++) out.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]);
+    }
+    return out;
+  }
+
+  /** Where roads run already (only when they shall be joined): tiles, and places of the finer net. */
+  private readonly trodden = new Set<number>();
+  private readonly worn = new Set<number>();
+
+  /** The way between two towns, found now (`npm run bake-roads`). */
+  find(from: { col: number; row: number }, to: { col: number; row: number }): Way | null {
+    return this.route(from, to);
   }
 
   /** A* over the tile grid between two settlement tiles, within a box around them. */
@@ -450,7 +508,7 @@ void main() {
     const h = (c: number, r: number) => {
       const dx = Math.abs(c - bc);
       const dy = Math.abs(r - b.row);
-      return (Math.max(dx, dy) + 0.41 * Math.min(dx, dy)) * 10;
+      return (Math.max(dx, dy) + 0.41 * Math.min(dx, dy)) * (this.search.join ? 6 : 10);
     };
     this.g[start] = 0;
     this.stamp[start] = OPEN;
@@ -476,7 +534,7 @@ void main() {
           if (this.stamp[n] === CLOSED) continue;
           const base = n === goal ? 10 : costs[n]!;
           if (!base) continue;
-          const step = base * (dr && dc ? 1.41 : 1);
+          const step = base * (dr && dc ? 1.41 : 1) * (this.trodden.has(n) ? 0.6 : 1);
           const ng = this.g[t]! + step;
           if (this.stamp[n] !== OPEN || ng < this.g[n]!) {
             this.g[n] = ng;
@@ -494,11 +552,25 @@ void main() {
       if (t === start) break;
     }
     tiles.reverse();
+    if (this.search.join && costs === this.cost)
+      for (const [x, z] of tiles) this.trodden.add(idx(Math.floor(x), Math.floor(z)));
     const passes = costs === this.cost ? this.throughHills(tiles) : null;
     if (passes) return passes;
+    // The corners of the net of tiles are worn off over some distance, wherever the land allows it.
+    let even = tiles;
+    if (costs === this.cost)
+      for (let pass = 0; pass < 14; pass++)
+        even = even.map((q, i) => {
+          const [u, v] = [even[i - 1], even[i + 1]];
+          if (!u || !v) return q;
+          const [x, z] = [(u[0] + q[0] * 2 + v[0]) / 4, (u[1] + q[1] * 2 + v[1]) / 4];
+          const here = costs[idx(Math.floor(q[0]), Math.floor(q[1]))]!;
+          const there = costs[idx(Math.floor(x), Math.floor(z))]!;
+          return there && there <= here * 1.3 ? [x, z] : q;
+        });
     // A road never runs ruler-straight: it wanders a little with the lie of the land, then is
     // rounded (corner cutting), keeping its two ends in the towns.
-    let p = tiles.map(([x, z], i): [number, number] => {
+    let p = even.map(([x, z], i): [number, number] => {
       const k = Math.min(1, Math.min(i, tiles.length - 1 - i) / 2) * 0.3;
       return [
         x + k * (Math.sin(z * 1.31 + x * 0.47) + 0.5 * Math.sin(z * 2.9 - x * 1.3)),
@@ -529,6 +601,7 @@ void main() {
     const form = this.f.form;
     if (!form?.fine || tiles.length < 2) return null;
     const fine = form.fine;
+    const { steps: STEPS, aside: ASIDE } = this.search;
     // (Ups and downs on the way: on gentle land the way over the tiles will do.)
     let climbs = 0;
     let last = 0;
@@ -563,6 +636,12 @@ void main() {
             if (cz + dz >= 0 && cz + dz < h && cx + dx >= 0 && cx + dx < w) open[i] = 1;
           }
     }
+    /** The same place for all roads (the nets of all of them lie on one another). */
+    const place = (i: number): number => {
+      const x = Math.round((x0 + (i % w) / STEPS) * STEPS * 2);
+      const all = this.map.cols * STEPS * 2;
+      return Math.round((z0 + Math.floor(i / w) / STEPS) * STEPS * 2) * all + ((x + all) % all);
+    };
     /** Height and what a step costs there, looked up once. */
     const high = new Float32Array(w * h);
     const toll = new Float32Array(w * h);
@@ -580,7 +659,8 @@ void main() {
           : 0.8 +
             1.3 * vnoise(x * 0.9 + 5, z * 0.9 + 90) +
             (riverAt(form, x, z) > 0.94 ? 2.5 : 0) +
-            6 * Math.max(0, y - 0.45);
+            9 * Math.max(0, y - 0.35);
+      if (this.worn.has(place(i))) toll[i]! *= 0.5;
     };
     const at = ([x, z]: readonly [number, number]) =>
       Math.round((z - z0) * STEPS) * w + Math.round((x - x0) * STEPS);
@@ -612,13 +692,18 @@ void main() {
           if (c >= cost[n]!) continue;
           cost[n] = c;
           from[n] = i;
-          putIn(heap, c + (Math.hypot(nx - gx, nz - gz) / STEPS) * 1.1, n);
+          putIn(
+            heap,
+            c + (Math.hypot(nx - gx, nz - gz) / STEPS) * (this.search.join ? 0.6 : 1.1),
+            n,
+          );
         }
     }
     if (!done[goal]) return null;
     let p: [number, number][] = [];
     for (let i = goal; i !== -1; i = from[i]!)
       p.push([x0 + (i % w) / STEPS, z0 + Math.floor(i / w) / STEPS]);
+    if (this.search.join) for (let i = goal; i !== -1; i = from[i]!) this.worn.add(place(i));
     p.reverse();
     // (On level ground nothing bends it: there it wanders by itself, as every other road does.)
     p = p.map(([x, z], i): [number, number] => {
@@ -627,11 +712,30 @@ void main() {
       return [x + k * Math.sin(z * 2.3 + x * 0.9), z + k * Math.sin(x * 2.1 - z * 0.7)];
     });
     // Rounded, and then with points close enough together to lie on the slopes.
-    for (let pass = 0; pass < 6; pass++)
+    for (let pass = 0; pass < (STEPS > 5 ? 4 : 6); pass++)
       p = p.map((q, i) => {
         const [a, b] = [p[i - 1], p[i + 1]];
         return a && b ? [(a[0] + q[0] * 2 + b[0]) / 4, (a[1] + q[1] * 2 + b[1]) / 4] : q;
       });
+    // (On level ground the eight directions of the net would show: there it is worn smooth.)
+    if (STEPS > 5) {
+      const level = p.map(([x, z]) => {
+        const y = landHeight(form, x, z);
+        return [0, 1, 2, 3].every((k) => {
+          const a = (k * Math.PI) / 2 + 0.4;
+          return (
+            Math.abs(landHeight(form, x + Math.cos(a) * 0.3, z + Math.sin(a) * 0.3) - y) < 0.035
+          );
+        });
+      });
+      for (let pass = 0; pass < 70; pass++)
+        p = p.map((q, i) => {
+          const [a, b] = [p[i - 1], p[i + 1]];
+          if (!a || !b || !level[i]) return q;
+          const to: [number, number] = [(a[0] + q[0] * 2 + b[0]) / 4, (a[1] + q[1] * 2 + b[1]) / 4];
+          return pass % 10 === 9 && shoreAt(form, to[0], to[1]) < 0.08 ? q : to;
+        });
+    }
     return p.flatMap((q, i): [number, number][] => {
       const b = p[i + 1];
       return b ? [q, [(q[0] + b[0]) / 2, (q[1] + b[1]) / 2]] : [q];
@@ -763,8 +867,11 @@ void main() {
     for (const s of [1, 0, -1]) {
       const o = m.v++ * 3;
       m.P[o] = x;
+      // (Half on its own ground and half cut level into the slope: the road keeps its width.)
       m.P[o + 1] =
-        slant && s ? Math.max(0.004, groundAt(this.f, x + dz * s * 0.035, z - dx * s * 0.035)) : y;
+        slant && s
+          ? (y + Math.max(0.004, groundAt(this.f, x + dz * s * 0.035, z - dx * s * 0.035))) / 2
+          : y;
       m.P[o + 2] = z;
       m.S[o] = dz * s * dry;
       m.S[o + 1] = -dx * s * dry;

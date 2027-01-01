@@ -33,6 +33,8 @@ export interface MapInput {
   climateKeys?: readonly string[];
   /** The shoreline finer, with the kinds of coast and sea (unpacked shore.bin.gz; January 2027). */
   shore?: Uint8Array;
+  /** The ways of the roads, worked out beforehand (unpacked roads.bin.gz; render3d/src/roadFile.ts). */
+  roads?: Uint8Array;
   /** Where towns stand, so the drawn ground is level and rivers pass outside their walls. */
   /** (`tier`: its size at the start, 1 to 6, for the trodden earth round it.) */
   sites?: readonly { col: number; row: number; great?: boolean; tier?: number }[];
