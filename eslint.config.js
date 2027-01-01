@@ -97,7 +97,7 @@ export default tseslint.config(
               group: [
                 'react',
                 'react-*',
-                'pixi.js',
+                'three',
                 'comlink',
                 'idb',
                 '@anno/render',
@@ -141,7 +141,7 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ['pixi.js', '@anno/sim', '@anno/render'],
+              group: ['three', '@anno/sim', '@anno/render'],
               message: 'ui reads view models only.',
             },
           ],

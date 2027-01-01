@@ -460,9 +460,8 @@ export interface SettingsView {
   /** Phase 12b: Atkinson Hyperlegible instead of the period typefaces. */
   readableFont: boolean;
   pacing: 1 | 2;
-  map: '3d' | '2d';
   graphics: 'auto' | 'high' | 'medium' | 'low';
-  /** Phase 14b: the camera flies to great moments (3D map). */
+  /** Phase 14b: the camera flies to great moments. */
   cinematics: boolean;
   /** Phase 19: a mark on the name of every town with a wonder. */
   wonderMarks: boolean;
@@ -619,23 +618,7 @@ export function SettingsDialog({
           <option value="vellum">{t('settings.themeVellum')}</option>
           <option value="clean">{t('settings.themeClean')}</option>
         </select>
-        <label htmlFor="set-map">{t('settings.map')}</label>
-        <select
-          id="set-map"
-          value={value.map}
-          onChange={(e) => onChange({ ...value, map: e.target.value === '2d' ? '2d' : '3d' })}
-          data-testid="set-map"
-        >
-          <option value="3d">{t('settings.map3d')}</option>
-          <option value="2d">{t('settings.map2d')}</option>
-        </select>
-        {/* (Speed pass 5: on the 2D map too, where a slow computer needs Low the most.) */}
-        <label
-          htmlFor="set-graphics"
-          title={value.map === '2d' ? t('settings.graphics2dHint') : undefined}
-        >
-          {t('settings.graphics')}
-        </label>
+        <label htmlFor="set-graphics">{t('settings.graphics')}</label>
         <select
           id="set-graphics"
           value={value.graphics}
@@ -649,18 +632,14 @@ export function SettingsDialog({
           <option value="medium">{t('settings.graphicsMedium')}</option>
           <option value="low">{t('settings.graphicsLow')}</option>
         </select>
-        {value.map === '3d' && (
-          <>
-            <label htmlFor="set-cinematics">{t('settings.cinematics')}</label>
-            <input
-              id="set-cinematics"
-              type="checkbox"
-              checked={value.cinematics}
-              onChange={(e) => onChange({ ...value, cinematics: e.target.checked })}
-              data-testid="set-cinematics"
-            />
-          </>
-        )}
+        <label htmlFor="set-cinematics">{t('settings.cinematics')}</label>
+        <input
+          id="set-cinematics"
+          type="checkbox"
+          checked={value.cinematics}
+          onChange={(e) => onChange({ ...value, cinematics: e.target.checked })}
+          data-testid="set-cinematics"
+        />
         <label htmlFor="set-map-names">{t('settings.mapNames')}</label>
         <input
           id="set-map-names"

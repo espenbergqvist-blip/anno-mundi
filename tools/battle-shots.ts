@@ -68,7 +68,7 @@ const server = await preview({
   configFile: join(ROOT, 'packages/app/vite.config.ts'),
   preview: { port: 4186, strictPort: true },
 });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--enable-gpu', '--ignore-gpu-blocklist'] });
 const errors: string[] = [];
 
 async function open(theme: string, uiPct: number): Promise<Page> {
@@ -78,7 +78,7 @@ async function open(theme: string, uiPct: number): Promise<Page> {
     ([t, u]) => {
       localStorage.setItem(
         'anno-mundi.settings',
-        JSON.stringify({ map: '2d', theme: t, uiPct: u, scrollPct: 100, pacing: 2 }),
+        JSON.stringify({ theme: t, uiPct: u, scrollPct: 100, pacing: 2 }),
       );
     },
     [theme, uiPct] as const,

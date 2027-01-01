@@ -9,7 +9,7 @@ A browser-hosted, turn-based grand-strategy game set in the whole inhabited worl
 The project owner cannot code and has about 10 hours a week. You make technical decisions and explain them in plain words. Ask the owner only about design, taste and approval. Every instruction to the owner is a numbered copy-paste command or an exact click path, plus what they should see if it worked. Never ask for a technical choice without a recommendation.
 
 ## Architecture rules (non-negotiable)
-1. `packages/sim` imports nothing from the DOM, PixiJS, React or browser APIs. It runs headless in Node.
+1. `packages/sim` imports nothing from the DOM, three.js, React or browser APIs. It runs headless in Node.
 2. Every state change is a serialisable `Command`. The turn processor is pure: `(state, commands, rng) → (state, events, rng)`.
 3. Determinism inside `packages/sim` and `packages/ai`:
    - no `Math.random`, `Date`, `performance.now`, timers, or any decision that depends on elapsed time

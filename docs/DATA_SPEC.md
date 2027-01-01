@@ -440,4 +440,4 @@ Defined in `ARCHITECTURE.md` §13. Validated by a Zod schema on load; failure sh
   - 128 + round(√(h / 8900) × 127) for heights h ≥ 0 m;
   - 127 − round(√(−h / 11000) × 127) below sea level.
   - Display only: the game rules never read it.
-- Settings in the browser gain `map: '3d' | '2d'` (not in saves).
+- Settings in the browser gained `map: '3d' | '2d'` (not in saves); not read any more since 1 January 2027, when the 2D map was removed.

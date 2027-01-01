@@ -1,9 +1,6 @@
-/**
- * The camera's keys, which both maps share. Speed pass 5: apart from the 2D map (mapView.ts), so that
- * the 3D map does not bring the 2D map's drawing library along.
- */
+/** The camera's keys. */
 
-/** Camera actions the map views handle themselves. Turning and tilting are 3D-only. */
+/** Camera actions the map handles itself. */
 export type CameraKey =
   | 'panUp'
   | 'panDown'

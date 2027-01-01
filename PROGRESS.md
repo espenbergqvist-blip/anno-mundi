@@ -1,6 +1,12 @@
 # PROGRESS
 
 ## Current phase
+**The 2D map is removed** (owner, 1 January 2027: "The 2D map has become redundant as the 3d map is now very good. Let's remove it from the game."; branch `remove-2d-map`, not yet live). Display only: no rule, balance or save change; notes `docs/ARCHITECTURE.md` §56.
+  - *Gone:* the choice in Settings, the 2D map's code and its drawing library (PixiJS). Whoever had chosen the 2D map gets the 3D map; saves and all other settings stay as they are. The small map in the corner and the map's views stay.
+  - *Smaller:* scripts and game data 2.40 → 2.22 MB of 3.00 MB.
+  - *When the map cannot be shown* (no 3D graphics, a file that did not come, a graphics chip that the browser took away) a plain message says what helps, with **Try again**, **Save the game**, **Download the game as a file** and a download for every saved game. The game goes on where it was once the map is back.
+  - *Deviation from the brief:* `docs/BRIEF.md` asks for a 2D map drawn with PixiJS. By the owner's decision there is only the 3D map, and a computer without WebGL 2 can no longer play.
+
 **Branch `map-names`: finished and checked, not yet live** (31 December 2026). It holds the four entries below (names, map views, holy buildings, wonders in the landscape). Playtest: `docs/PLAYTEST_MAP_NAMES.md`.
 - *Checks on the finished branch:* data check, lint, types and build pass (2.40 of 3.00 MB); 1674 of 1674 unit tests pass. Browser tests: 110 of 112 passed in the full run; the other 2 passed when run again alone.
 - *Not checked:* approved screenshots (GitHub only; they will need a refresh), Safari and Firefox.

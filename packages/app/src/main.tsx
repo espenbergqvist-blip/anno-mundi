@@ -77,7 +77,7 @@ export function start(
       if (over) return;
       root.render(
         <StrictMode>
-          <App map={map} worker={worker} failed={failed} />
+          <App map={map} worker={worker} />
         </StrictMode>,
       );
     })

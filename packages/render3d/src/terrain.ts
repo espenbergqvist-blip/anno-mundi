@@ -278,7 +278,7 @@ uniform vec3 uGroundMean[8];
 uniform float uGroundOn;
 uniform float uPatternTiles;
 float gW[8];
-// Phase 12b: realm patterns for colour-blind mode, numbered as packages/render/src/patterns.ts.
+// Phase 12b: realm patterns for colour-blind mode, numbered as packages/app/src/colors.ts says.
 // q is in pattern periods; the result is the mark's coverage (0–1), anti-aliased.
 float patBand(float x, float aa) {
   return 1.0 - smoothstep(0.13 - aa, 0.13 + aa, abs(fract(x + 0.5) - 0.5));

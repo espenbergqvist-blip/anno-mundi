@@ -103,11 +103,10 @@ function serviceWorker(): Plugin {
 /**
  * Speed pass 4: the page asked for the map's files only when its own large script had been read and
  * run, and then for one after the other. This small script names them at once, so that they arrive
- * beside it. Who has chosen the 2D map is spared the files of the 3D map. (The names and the kind
- * of request must be those of the later requests, or a file would be fetched twice.)
- * Speed pass 5: so are the large script itself, which the page's small first script asks for, the
- * game's data, which both need before anything else, and the script of the 2D map for those who
- * have chosen it (and for them alone).
+ * beside it. (The names and the kind of request must be those of the later requests, or a file would
+ * be fetched twice.)
+ * Speed pass 5: so are the large script itself, which the page's small first script asks for, and
+ * the game's data, which both need before anything else.
  */
 function earlyFiles(): Plugin {
   return {
@@ -127,8 +126,7 @@ function earlyFiles(): Plugin {
             if (f.type === 'chunk' && f.isDynamicEntry && re.test(f.facadeModuleId ?? '')) return f;
           throw new Error(`early files: no script of its own for ${re}`);
         };
-        const map3d = script(/render3d/);
-        const map2d = script(/render\/src\/mapView\.ts$/);
+        const map = script(/render3d/);
         const main = script(/app\/src\/main\.tsx$/);
         const link = (attrs: Record<string, string | boolean>): HtmlTagDescriptor => ({
           tag: 'link',
@@ -136,24 +134,19 @@ function earlyFiles(): Plugin {
           injectTo: 'head',
         });
         const first = [main.fileName, ...main.imports.filter((f) => f !== ctx.chunk?.fileName)];
-        const always = [find(/tiles\.bin.*\.gz$/)];
-        const for3d = [
+        const mapFiles = [
+          find(/tiles\.bin.*\.gz$/),
           find(/relief\.bin.*\.gz$/),
           find(/coast\.bin.*\.gz$/),
           find(/mountains\.bin.*\.gz$/),
         ];
-        /** A map's script and those it brings along, but for the ones that come in any case. */
-        const scripts = (m: typeof main) =>
-          JSON.stringify(
-            [m.fileName, ...m.imports]
-              .filter((f) => !first.includes(f) && f !== ctx.chunk?.fileName)
-              .map((f) => `./${f}`),
-          );
-        const code = `(()=>{let m;try{m=JSON.parse(localStorage.getItem('anno-mundi.settings')||'{}').map}catch{}
-const add=(h,r)=>{const l=document.createElement('link');l.rel=r;if(r==='preload')l.as='fetch';l.crossOrigin='anonymous';l.fetchPriority='low';l.href=h;document.head.append(l)};
-for(const h of ${JSON.stringify(always)})add(h,'preload');
-if(m!=='2d')for(const h of ${JSON.stringify(for3d)})add(h,'preload');
-for(const h of m==='2d'?${scripts(map2d)}:${scripts(map3d)})add(h,'modulepreload')})()`;
+        /** The map's script and those it brings along, but for the ones that come in any case. */
+        const mapScripts = [map.fileName, ...map.imports]
+          .filter((f) => !first.includes(f) && f !== ctx.chunk?.fileName)
+          .map((f) => `./${f}`);
+        const code = `(()=>{const add=(h,r)=>{const l=document.createElement('link');l.rel=r;if(r==='preload')l.as='fetch';l.crossOrigin='anonymous';l.fetchPriority='low';l.href=h;document.head.append(l)};
+for(const h of ${JSON.stringify(mapFiles)})add(h,'preload');
+for(const h of ${JSON.stringify(mapScripts)})add(h,'modulepreload')})()`;
         return [
           ...first.map((f) => link({ rel: 'modulepreload', href: `./${f}` })),
           link({ rel: 'preload', as: 'fetch', href: find(/assets\/data-.*\.json$/) }),

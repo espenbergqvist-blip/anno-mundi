@@ -1,6 +1,6 @@
 /**
- * Phase 12b: what a key press on the game screen does, through the player's key map. The map views
- * handle the camera keys themselves; this handles everything else.
+ * Phase 12b: what a key press on the game screen does, through the player's key map. The map
+ * handles the camera keys itself; this handles everything else.
  */
 import {
   CAMERA_ACTIONS,

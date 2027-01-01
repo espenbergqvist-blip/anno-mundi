@@ -1,6 +1,6 @@
 /**
  * The typefaces of the names on the map: the game's display face for realms, its book face for
- * places (slanted for water). Shared by the 3D and the 2D map.
+ * places (slanted for water).
  */
 import type { NameStyle } from './mapNames.ts';
 

@@ -113,8 +113,7 @@ export const RUNTIME_CREDITS: CreditRow[] = [
     licence: 'MIT',
     use: 'Windows and panels',
   },
-  { name: 'PixiJS', by: 'PixiJS Team', licence: 'MIT', use: 'Drawing the 2D map' },
-  { name: 'three.js', by: 'three.js authors', licence: 'MIT', use: 'Drawing the 3D map' },
+  { name: 'three.js', by: 'three.js authors', licence: 'MIT', use: 'Drawing the map' },
   { name: 'Zod', by: 'Colin McDonnell', licence: 'MIT', use: 'Checking data and saves' },
   {
     name: 'Comlink',
@@ -169,7 +168,6 @@ export const TOOL_CREDITS: CreditRow[] = [
 export const PACKAGE_CREDIT: Record<string, string> = {
   react: 'React and React DOM',
   'react-dom': 'React and React DOM',
-  'pixi.js': 'PixiJS',
   three: 'three.js',
   zod: 'Zod',
   comlink: 'Comlink',

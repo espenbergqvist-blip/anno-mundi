@@ -1,7 +1,7 @@
 /**
- * npm run measure-play -- [--runs 3] [--late-turns 100] [--2d] [--dist <folder of another build>]
+ * npm run measure-play -- [--runs 3] [--late-turns 100] [--dist <folder of another build>]
  * Speed pass 2: how quickly the game answers while playing, served from dist/ (run `npm run build`
- * first) in Playwright's Chromium with the graphics card, 3D map unless --2d. Each run measures,
+ * first) in Playwright's Chromium with the graphics card. Each run measures,
  * in ms:
  *  - page load until the new-game chooser is ready, and a new game (whole world, Byzantium) until
  *    turn 0 shows;
@@ -36,7 +36,6 @@ const arg = (k: string, d: string) => {
 };
 const runs = Number(arg('runs', '3'));
 const lateTurns = Number(arg('late-turns', '100'));
-const flat = process.argv.includes('--2d');
 
 /**
  * A late game: every realm played by the computer, then Byzantium handed to the player. Also says
@@ -181,10 +180,6 @@ const browser = await chromium.launch({
 const results: Record<string, number | null>[] = [];
 for (let run = 0; run < runs; run++) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  if (flat)
-    await context.addInitScript(() =>
-      localStorage.setItem('anno-mundi.settings', JSON.stringify({ map: '2d' })),
-    );
   const page = await context.newPage();
   const t0 = Date.now();
   await page.goto('http://localhost:4176/?notitle=1');
@@ -257,6 +252,6 @@ for (let run = 0; run < runs; run++) {
 const medians: Record<string, number | null> = {};
 for (const k of Object.keys(results[0]!))
   medians[k] = median(results.map((r) => r[k]).filter((x): x is number => x !== null));
-console.log(JSON.stringify({ median: medians, map: flat ? '2d' : '3d', runs, lateTurns }));
+console.log(JSON.stringify({ median: medians, runs, lateTurns }));
 await browser.close();
 await server.close();

@@ -123,6 +123,8 @@ import {
   TourCaption,
   CinematicCaption,
   LoadingVignette,
+  MapTrouble,
+  type MapTroubleKind,
   t,
   type RealmChoiceView,
   type ChooserStart,
@@ -164,6 +166,7 @@ import {
   install,
   onPwaChange,
   startServiceWorker,
+  startServiceWorkerSoon,
   updateReady,
 } from './pwa.ts';
 import { browserName, buildReport, issueUrl, lastError, onError } from './errorReport.ts';
@@ -220,7 +223,7 @@ import { handleGameKey } from './keyboard.ts';
 import { focusFirstIn, installFocusManager } from './focus.ts';
 import { loadLandShape } from './mapData.ts';
 import { placeLabels, REALM_NAMES } from './mapNames.ts';
-import { mapStandIn } from './mapStandIn.ts';
+import { mapStandIn, type MapStandIn } from './mapStandIn.ts';
 import {
   browserClock,
   GuestSession,
@@ -630,6 +633,28 @@ function randomSeed(): number {
   return Math.floor(Math.random() * 1_000_000_000);
 }
 
+/** Gives the player a save as a file. */
+function downloadSave(bytes: Uint8Array, file: string): void {
+  const url = URL.createObjectURL(
+    new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/gzip' }),
+  );
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = file;
+  a.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+/** A save's name as part of a file's: letters and digits of any script, the rest as hyphens. */
+const fileName = (name: string): string =>
+  name.replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'save';
+
+/** Why the map cannot be shown. */
+interface MapTroubleState {
+  kind: MapTroubleKind;
+  reason: string | null;
+  trying: boolean;
+}
+
 /** Temporary save slot that carries a save across the reload into its own scenario. */
 const RESUME_SLOT = '__scenario_switch';
 
@@ -965,16 +990,7 @@ function PointerNote({
 
 const realmName = (id: string): string => factionById.get(id)?.name ?? id;
 
-export function App({
-  map,
-  worker,
-  failed,
-}: {
-  map: MapInput;
-  worker: Comlink.Remote<WorkerApi>;
-  /** Says that the game cannot go on without a map (main.tsx). */
-  failed: (err: unknown) => void;
-}) {
+export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<WorkerApi> }) {
   // Phase 17c-1 (J1): rivers that change course, as tile edges on this map.
   const riverTracks = useMemo(
     () =>
@@ -991,8 +1007,16 @@ export function App({
   );
   const rallyFlagRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<MapView | null>(null);
-  /** There has been a map: from then on the game goes on without one (speed pass 5). */
+  /** There has been a map on this page. */
   const hadMap = useRef(false);
+  /** Stands in for the map from the start until there is one, however often it has to be tried. */
+  const waitingMap = useRef<MapStandIn | null>(null);
+  /** Where the last map looked when it was put away: the next one begins there. */
+  const lookedAt = useRef<{ col: number; row: number; ppt: number } | null>(null);
+  /** There is no map to show, and why (MapTrouble). `trying`: it is being opened once more. */
+  const [trouble, setTrouble] = useState<MapTroubleState | null>(null);
+  /** Goes up when the map is to be opened once more. */
+  const [mapTry, setMapTry] = useState(0);
   const [game, setGame] = useState<WorkerGameView | null>(null);
   // Emblems follow the calendar (Latin realms take up coats of arms in the 12th century).
   setEmblemYear(game?.year ?? 1000);
@@ -1069,7 +1093,7 @@ export function App({
     setColourBlind(s.colourBlind);
     return s;
   });
-  // Phase 10b: trade routes on the 3D map (R or the top-bar button).
+  // Phase 10b: trade routes on the map (R or the top-bar button).
   const [showTrade, setShowTrade] = useState(false);
   // Owner request: the list of the player's settlements with nothing being built.
   const [showIdle, setShowIdle] = useState(false);
@@ -1321,10 +1345,10 @@ export function App({
     const host = hostRef.current;
     if (!host) return;
     const cp = mapMeta.settlements['constantinople'] ?? { col: 0, row: 0 };
-    const start = { col: cp.col, row: cp.row, ppt: 10 };
+    const start = lookedAt.current ?? { col: cp.col, row: cp.row, ppt: 10 };
     // Speed pass 5: the title shows and can be used before the map is there. What is asked of the
-    // map until then is kept for it.
-    const standIn = mapStandIn(start);
+    // map until then is kept for it (also when the first try to open it has failed).
+    const standIn = (waitingMap.current ??= mapStandIn(start));
     viewRef.current = standIn.view;
     delete host.dataset.map;
     const saved = savedYear();
@@ -1342,10 +1366,14 @@ export function App({
         const a = actionForKey(keyMapRef.current, keyFromEvent(e));
         return a && (CAMERA_ACTIONS as readonly string[]).includes(a) ? (a as CameraKey) : null;
       },
+      onLost: (lost: boolean) => {
+        if (cancelled) return;
+        if (lost) setTrouble({ kind: 'lost', reason: null, trying: false });
+        // (It has come back by itself: the map is as it was.)
+        else setTrouble((now) => (now?.kind === 'lost' && !now.trying ? null : now));
+      },
     };
-    // Phase 10: the 3D map when chosen and the browser can show it; the 2D map otherwise.
-    const want3d =
-      settings.map === '3d' && new URLSearchParams(window.location.search).get('map') !== '2d';
+    let kind: MapTroubleKind = 'failed';
     const make = async (): Promise<MapView> => {
       await painted();
       // The rivers as they run in the year on the map, or behind the title in the year that Continue
@@ -1359,55 +1387,32 @@ export function App({
         map.flagBits.riverEast,
         map.flagBits.riverSouth,
       );
-      if (want3d) {
-        /** What the player is told when it has to be the 2D map after all. */
-        let why = t('settings.no3d');
-        const broken = (err: unknown) => {
-          console.error('3D map failed', err);
-          why = t('settings.failed3d', {
-            reason: err instanceof Error ? err.message : String(err),
-          });
-          return null;
-        };
-        const r3 = await import('@anno/render3d').catch(broken);
-        if (r3?.isWebGL2Available()) {
-          try {
-            const shape = await loadLandShape();
-            const sites = Object.entries(mapMeta.settlements).map(([id, t]) => ({
-              col: t.col,
-              row: t.row,
-              great: settlementById.get(id)?.greatCity ?? false,
-            }));
-            return await r3.createMapView3D(host, {
-              ...viewOpts,
-              map: { ...map, ...shape, reliefPerTile: 2, sites },
-            });
-          } catch (err) {
-            // (The other kind of map has been chosen meanwhile.)
-            if (cancelled) throw err;
-            // Never leave the player without a map: fall back to 2D and say why.
-            broken(err);
-            host.replaceChildren();
-          }
-        }
-        flash(why);
+      const r3 = await import('@anno/render3d');
+      if (!r3.isWebGL2Available()) {
+        kind = 'unsupported';
+        throw new Error('WebGL 2 is missing');
       }
-      // Speed pass 5: a script of its own (it brings a large library that the 3D map has no use for).
-      const { createMapView } = await import('@anno/render/map2d');
-      return createMapView(host, viewOpts);
+      const shape = await loadLandShape();
+      const sites = Object.entries(mapMeta.settlements).map(([id, t]) => ({
+        col: t.col,
+        row: t.row,
+        great: settlementById.get(id)?.greatCity ?? false,
+      }));
+      return r3.createMapView3D(host, {
+        ...viewOpts,
+        map: { ...map, ...shape, reliefPerTile: 2, sites },
+      });
     };
     setMapReady(false);
     const made = make().catch((err: unknown) => {
       // (Firefox breaks off what a page still loads as soon as it is left: nothing has failed then.)
       if (cancelled || leaving) return null;
-      if (!hadMap.current) failed(err);
-      else {
-        // The other kind of map has been chosen in the settings, in the middle of a game perhaps:
-        // that stays, with the stand-in for a map, and the player can choose the first kind again.
-        console.error(err);
-        flash(t('app.loadFailed', { reason: err instanceof Error ? err.message : String(err) }));
-        setMapReady(true);
-      }
+      // The game itself is not touched: it goes on once there is a map (MapTrouble).
+      console.error('the map could not be opened', err);
+      host.replaceChildren();
+      setTrouble({ kind, reason: err instanceof Error ? err.message : String(err), trying: false });
+      // (A newer version of the game may be what helps: it is looked for and stored.)
+      startServiceWorkerSoon();
       return null;
     });
     void made.then((v) => {
@@ -1419,7 +1424,9 @@ export function App({
       view = v;
       viewRef.current = v;
       hadMap.current = true;
+      waitingMap.current = null;
       standIn.handOn(v);
+      setTrouble(null);
       // (The rivers are checked against the year again; a map drawn with them as they are is kept.)
       riverKeyRef.current = '';
       setMapReady(true);
@@ -1484,11 +1491,15 @@ export function App({
     });
     return () => {
       cancelled = true;
-      view?.destroy();
+      if (view) {
+        const { cx, cy, ppt } = view.getCamera();
+        lookedAt.current = { col: cx - 0.5, row: cy - 0.5, ppt };
+        view.destroy();
+      }
       viewRef.current = null;
     };
-    // Rebuilt only when the map data or the kind of map (3D / 2D) changes.
-  }, [map, settings.map]);
+    // Built again only for other map data, or when the player asks for it (MapTrouble).
+  }, [map, mapTry]);
 
   // Markers follow current owners; only the scenario's settlements take part.
   // Phase 17c-3: what the player knows only grows, so the count of unknown towns marks a change.
@@ -1657,8 +1668,7 @@ export function App({
       told.current = { view, towns: '', roads: null, trade: null, shown: false };
     return told.current;
   };
-  // Phase 10b: on the 3D map, towns show how they stand now (refreshed after every change).
-  const is3d = settings.map === '3d';
+  // Phase 10b: towns show how they stand now (refreshed after every change).
   const looksKey = game ? `${game.revision}` : '';
   useEffect(() => {
     if (!game || !mapReady) return;
@@ -1667,16 +1677,10 @@ export function App({
     // Phase 17c-3: towns never heard of are hidden like unsettled ones.
     const dormant = new Set([...game.dormant, ...game.unknown]);
     const capitals = new Set(game.capitals);
-    // (The flat map shows no buildings, only whether a wonder is finished.)
-    const asked = Promise.all([
-      is3d ? worker.townLooks() : ({} as Awaited<ReturnType<WorkerApi['townLooks']>>),
-      is3d ? null : worker.finishedWonders(),
-    ]);
-    void asked.then(([now, finished]) => {
+    void worker.townLooks().then((now) => {
       if (!live) return;
       // Everything the signs below are made from.
       const key = JSON.stringify([
-        is3d,
         game.playerFactionId,
         game.owners,
         game.unknown,
@@ -1691,7 +1695,6 @@ export function App({
         settings.wonderMarks,
         settings.colourBlind,
         now,
-        finished,
       ]);
       const last = toldNow();
       if (last.towns === key) return;
@@ -1723,9 +1726,7 @@ export function App({
               ...(flashes[id] ? { flash: flashes[id] } : {}),
               look: withCapital(liveLook(id, now[id]), capitals.has(id)),
               ...(capitals.has(id) ? { emblem: emblemUrl(owner) } : {}),
-              ...(settings.wonderMarks
-                ? wonderMark(id, finished ? finished.includes(id) : now[id]?.monument?.stage === 3)
-                : {}),
+              ...(settings.wonderMarks ? wonderMark(id, now[id]?.monument?.stage === 3) : {}),
             },
           ];
         }),
@@ -1745,10 +1746,10 @@ export function App({
     settings.colourBlind,
   ]);
 
-  // 3D map: roads, the travellers on every trade route the player can see, and (with the trade
+  // Roads, the travellers on every trade route the player can see, and (with the trade
   // view on, R) the routes themselves.
   useEffect(() => {
-    if (!mapReady || !game || !is3d) return;
+    if (!mapReady || !game) return;
     const view = viewRef.current;
     let live = true;
     void Promise.all([worker.roads(), worker.tradeRoutes()]).then(([roadList, routes]) => {
@@ -1791,7 +1792,7 @@ export function App({
     return () => {
       live = false;
     };
-  }, [showTrade, looksKey, mapReady, game?.turn, worker, is3d]);
+  }, [showTrade, looksKey, mapReady, game?.turn, worker]);
 
   const viewer = game?.playerFactionId ?? null;
   const tiesFrom = mapMode === 'relations' ? tiesOf : null;
@@ -1800,7 +1801,7 @@ export function App({
   /** Which realm holds each region; every independent town stands for itself. */
   const realmAt = useRef<readonly (string | null)[]>([]);
 
-  // Political tint by region owner; on the 3D map, realm borders in the owners' colours always.
+  // Political tint by region owner; realm borders in the owners' colours always.
   useEffect(() => {
     if (!game || !mapReady) return;
     const colors: (string | null)[] = new Array(regions.regions.length + 1).fill(null);
@@ -1849,7 +1850,7 @@ export function App({
       tinted ? patterns : null,
       mapMode !== 'political',
     );
-  }, [ownersKey, mapMode, faiths, shownTies, mapReady, is3d, settings.colourBlind]);
+  }, [ownersKey, mapMode, faiths, shownTies, mapReady, settings.colourBlind]);
   useEffect(() => {
     if (mapMode !== 'faith' || !game) return;
     void worker.faithMap().then((next) => setFaiths((old) => ifNew(old, next)));
@@ -1920,7 +1921,7 @@ export function App({
     );
   }, [mapMode, faiths, shownTies, game, settings.colourBlind]);
 
-  // (Another map, 3D or flat, must be told what is chosen too: hence `mapReady`, as for armies and
+  // (A map opened once more must be told what is chosen too: hence `mapReady`, as for armies and
   // agents above.)
   useEffect(() => {
     viewRef.current?.setSelected(selected);
@@ -2404,7 +2405,7 @@ export function App({
         }
       }
       // Phase 14b: one great moment of the turn, if any, gets a short flight (3D, Settings switch).
-      if (resolved && !r.handover && is3d && settings.cinematics && before)
+      if (resolved && !r.handover && settings.cinematics && before)
         playCinematic(before, r.view, r.events, r.labels, r.wonders[r.view.playerFactionId ?? '']);
       // The autosave follows once the screen has asked for its new picture (speed pass): it used
       // to go first and hold the map, the panels and the End turn button back while it packed.
@@ -2413,7 +2414,7 @@ export function App({
       window.setTimeout(() => void autosave(packed), AUTOSAVE_DELAY_MS);
       void checkOffers();
     },
-    [worker, autosave, is3d, settings.cinematics, playCinematic, flash, checkOffers, dropStops],
+    [worker, autosave, settings.cinematics, playCinematic, flash, checkOffers, dropStops],
   );
 
   const endTurn = useCallback(async () => {
@@ -2556,15 +2557,13 @@ export function App({
     void worker.armies().then((list) => {
       if (live) {
         armiesRef.current = list;
-        // Phase 14b: banners carry the realm's emblem on the 3D map.
+        // Phase 14b: banners carry the realm's emblem.
         viewRef.current?.setArmies(
-          settings.map === '3d'
-            ? list.map((a) => ({
-                ...a,
-                emblem: emblemUrl(a.owner),
-                ...(struckRef.current[a.id] ? { struck: struckRef.current[a.id] } : {}),
-              }))
-            : list,
+          list.map((a) => ({
+            ...a,
+            emblem: emblemUrl(a.owner),
+            ...(struckRef.current[a.id] ? { struck: struckRef.current[a.id] } : {}),
+          })),
         );
       }
     });
@@ -2586,7 +2585,7 @@ export function App({
     return () => {
       live = false;
     };
-  }, [game, mapReady, worker, screen, settings.map]);
+  }, [game, mapReady, worker, screen]);
 
   const openBattle = useCallback(
     async (order: BattleOrder, title: string) => {
@@ -3831,7 +3830,7 @@ export function App({
 
   const doSave = useCallback(
     async (slot: string) => {
-      if (!game) return;
+      if (!game) return null;
       const { bytes, hash, turn, year, season } = await worker.save(__GAME_VERSION__);
       await putSave({
         slot,
@@ -3843,7 +3842,9 @@ export function App({
         bytes,
       });
       setDialog(null);
-      flash(t('status.saved', { slot, turn }));
+      const said = t('status.saved', { slot, turn });
+      flash(said);
+      return said;
     },
     [game, worker, flash],
   );
@@ -4009,20 +4010,70 @@ export function App({
   );
 
   const doExport = useCallback(async () => {
-    if (!game) return;
+    if (!game) return null;
     const { bytes } = await worker.save(__GAME_VERSION__);
     const who = game.playerFactionId ?? 'observer';
     const file = `anno-mundi-${who}-${game.year}${game.season ? `-${game.season}` : ''}.json.gz`;
-    const url = URL.createObjectURL(
-      new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/gzip' }),
-    );
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = file;
-    a.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 10000);
-    flash(t('status.exported', { file }));
+    downloadSave(bytes, file);
+    const said = t('status.exported', { file });
+    flash(said);
+    return said;
   }, [game, worker, flash]);
+
+  // ---- There is no map to show (MapTrouble): the games can still be taken along ----
+  const [troubleSaves, setTroubleSaves] = useState<SaveRow[]>([]);
+  const [troubleSaid, setTroubleSaid] = useState<string | null>(null);
+  const inTrouble = trouble !== null;
+  useEffect(() => {
+    setTroubleSaid(null);
+    if (!inTrouble) return;
+    let live = true;
+    void listSaves()
+      .then((rows) => live && setTroubleSaves(rows))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [inTrouble]);
+  const tellInTrouble = (work: Promise<string | null>) =>
+    void work
+      .catch((e: unknown) =>
+        t('mapTrouble.notSaved', { reason: e instanceof Error ? e.message : String(e) }),
+      )
+      .then(setTroubleSaid);
+  const tryMapAgain = () => {
+    // Nothing is under way on this page yet, and a file that did not come may be one that the website
+    // has in a newer version only: the page is loaded afresh.
+    if (!hadMap.current && !gameShown && !netRef.current) return window.location.reload();
+    setTrouble((now) => now && { ...now, trying: true });
+    setMapTry((n) => n + 1);
+  };
+  const saveInTrouble = () =>
+    tellInTrouble(
+      (async () => {
+        if (!game) return null;
+        const realm = game.playerFactionId ? nameOfFaction(game.playerFactionId) : null;
+        const season = game.season ? t(`top.season.${game.season}`) : null;
+        const said = await doSave(defaultSaveName(game.year, season, realm, await saveNames()));
+        setTroubleSaves(await listSaves());
+        return said;
+      })(),
+    );
+  const exportInTrouble = () => tellInTrouble(doExport());
+  const downloadInTrouble = (row: SaveRow) =>
+    tellInTrouble(
+      (async () => {
+        const stored = await getListed(row);
+        if (!stored) throw new Error('missing');
+        const name = slotLabel(
+          row.slot,
+          troubleSaves.map((s) => s.slot),
+        );
+        const file = `anno-mundi-${fileName(name)}-${row.year}-turn-${row.turn}.json.gz`;
+        downloadSave(stored.bytes, file);
+        return t('status.exported', { file });
+      })(),
+    );
 
   const doDelete = useCallback(async (row: SaveRow) => {
     await deleteListed(row);
@@ -4202,7 +4253,8 @@ export function App({
     // (Speed pass 5: a loading picture stays until the map has drawn the game. The game behind it
     // is there already, and must not take an impatient key for an order.)
     // (Nor behind the hand-over card: it would be the next player's, who has seen nothing yet.)
-    if (screenRef.current !== 'game' || loading || handover) return;
+    // (Nor behind the message that there is no map.)
+    if (screenRef.current !== 'game' || loading || handover || trouble) return;
     // Phase 12b: Escape closes an open tooltip card before anything else.
     if (e.key === 'Escape' && closeTopTip()) return;
     // Review Q18: Escape closes the Idle list too, once nothing is selected.
@@ -4293,7 +4345,7 @@ export function App({
     const text = buildReport(err, {
       version: __GAME_VERSION__,
       browser: browserName(navigator.userAgent),
-      map: `${settings.map} · ${settings.graphics}`,
+      map: `3d · ${settings.graphics}`,
       scenario: scenario.id,
       seed: game?.seed ?? null,
       pacing: game?.pacing ?? null,
@@ -4302,7 +4354,7 @@ export function App({
       stateHash: hash,
     });
     setProblem({ text, url: issueUrl(err, text) });
-  }, [game, worker, settings.map, settings.graphics]);
+  }, [game, worker, settings.graphics]);
 
   const helpKeys = useMemo(
     () => Object.fromEntries(ACTION_IDS.map((id) => [id, keyLabel(keyMap[id])])),
@@ -4696,6 +4748,8 @@ export function App({
     // Nothing has come of it: a save that cannot be read leaves the title as it was, and a host who
     // cannot begin the game leaves the lobby.
     if (!gameShown) return settling.done();
+    // There is no map: the message that says so is in front, and no picture stays for ever.
+    if (trouble && !trouble.trying) return settling.done();
     if (!mapReady) return;
     let live = true;
     // (The map may build in bigger pieces from here on: nobody sees it.)
@@ -4714,7 +4768,7 @@ export function App({
     return () => {
       live = false;
     };
-  }, [settling, gameShown, mapReady, worker]);
+  }, [settling, gameShown, mapReady, worker, trouble]);
   // A new map comes in softly (global.css) once it has drawn a whole picture, with the borders of
   // the first game on it. That game is not waited for long: the map is worth seeing without it.
   const gameThere = game !== null;
@@ -5213,7 +5267,7 @@ export function App({
   }, []);
   useEffect(() => {
     // (Not behind the loading picture: the player sees it from its first step.)
-    if (screen !== 'tour' || !tour || loading) return;
+    if (screen !== 'tour' || !tour || loading || trouble) return;
     const stop = tour.stops[tour.index];
     const tile = stop ? mapMeta.settlements[stop.settlement] : undefined;
     if (tile)
@@ -5229,7 +5283,7 @@ export function App({
       else endTour();
     }, 10_000);
     return () => window.clearTimeout(id);
-  }, [screen, tour, endTour, loading]);
+  }, [screen, tour, endTour, loading, trouble]);
   const inGame = screen === 'game';
 
   // The card of a finished wonder comes after the turn's alarms and the camera's visits.
@@ -5266,8 +5320,10 @@ export function App({
   useEffect(() => {
     // Each player's clock starts when they take the computer (after the hand-over screen), and the
     // first one's when the game can be seen (speed pass 5: it is there behind the loading picture).
-    setLocalStart(localLimit && inGame && !waitingHandover && !loading ? Date.now() : null);
-  }, [localKey, localLimit, inGame, waitingHandover, loading]);
+    setLocalStart(
+      localLimit && inGame && !waitingHandover && !loading && !trouble ? Date.now() : null,
+    );
+  }, [localKey, localLimit, inGame, waitingHandover, loading, trouble]);
   const timeUpFor = useRef('');
   const localTimeUp = () => {
     if (localStart === null || timeUpFor.current === localKey) return;
@@ -5306,7 +5362,7 @@ export function App({
   // (Speed pass 5: the game is there behind a loading picture before it can be seen. None of its
   // buttons can be reached with the keyboard until then.)
   const page = (
-    <div className="app" inert={loading !== null}>
+    <div className="app" inert={loading !== null || trouble !== null}>
       <div className="mapHost" ref={hostRef} />
       {rallyFlag && (
         <div className="rallyFlag" ref={rallyFlagRef} key={rallyFlag.key} data-testid="rally-flag">
@@ -5491,7 +5547,7 @@ export function App({
               culture: helpKeys['cultureMap'],
               trade: helpKeys['trade'],
             },
-            ...(is3d && me ? { trade: showTrade, onTrade: () => setShowTrade((v) => !v) } : {}),
+            ...(me ? { trade: showTrade, onTrade: () => setShowTrade((v) => !v) } : {}),
           }}
           busy={busy}
           onEndTurn={() => void endTurn()}
@@ -5589,7 +5645,7 @@ export function App({
           onReady={() => {
             setSummary(handover.summary);
             setHandover(null);
-            if (game && is3d && settings.cinematics)
+            if (game && settings.cinematics)
               setVisits(wonderStops(game, lastTurn.current?.wonders[game.playerFactionId ?? '']));
           }}
         />
@@ -6119,6 +6175,18 @@ export function App({
     <DrawnFrom value={drawnFrom}>
       {page}
       {loading && <LoadingVignette v={loading} message={t('front.loading')} />}
+      {trouble && (
+        <MapTrouble
+          {...trouble}
+          onTry={tryMapAgain}
+          game={
+            game && gameShown ? { onSave: saveInTrouble, onDownload: exportInTrouble } : undefined
+          }
+          saves={troubleSaves}
+          onDownload={downloadInTrouble}
+          said={troubleSaid}
+        />
+      )}
     </DrawnFrom>
   );
 }

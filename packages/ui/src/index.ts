@@ -139,6 +139,7 @@ export {
   type OnlineChooserProps,
   type VignetteView,
 } from './FrontDoor.tsx';
+export { MapTrouble, type MapTroubleKind, type MapTroubleProps } from './MapTrouble.tsx';
 export * from './Multiplayer.tsx';
 export { CreditsRoll, type CreditsRollSection } from './CreditsRoll.tsx';
 export { HallWindow, type HallRowView } from './Hall.tsx';

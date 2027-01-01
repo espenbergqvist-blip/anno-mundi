@@ -67,7 +67,7 @@ const NATIVE: [RegExp, string][] = [
 function kindOfFile(file: string, fn: string, worker: boolean): string {
   if (/node_modules\/(three|postprocessing|@types\/three)/.test(file)) return 'map drawing';
   if (/packages\/render3d\//.test(file)) return 'map drawing';
-  if (/packages\/render\/|node_modules\/(pixi\.js|@pixi|pixi)/.test(file)) return '2D map drawing';
+  if (/packages\/render\//.test(file)) return 'map drawing';
   if (/node_modules\/(react|react-dom|scheduler)\//.test(file)) return 'React';
   if (/node_modules\/zod\//.test(file)) return 'checking data';
   if (/node_modules\/comlink\//.test(file)) return 'copying';

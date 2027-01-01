@@ -24,13 +24,12 @@ const throttle = throttleArg > 0 ? Number(process.argv[throttleArg + 1]) : 1;
 const headed = process.argv.includes('--headed');
 const cap60 = process.argv.includes('--60hz');
 // Phase 12b: --colour-blind measures with colour-blind mode on (patterns on the political map);
-// --2d measures the 2D map instead of the 3D one; --political pans over the political map.
+// --political pans over the political map.
 const political = process.argv.includes('--political');
 // --shot <file.png>: a picture of the map after the first pan, to check what was measured.
 const shotArg = process.argv.indexOf('--shot');
 const shot = shotArg > 0 ? process.argv[shotArg + 1] : undefined;
 const colourBlind = process.argv.includes('--colour-blind');
-const map2d = process.argv.includes('--2d');
 const engineArg = process.argv.indexOf('--engine');
 const engine = engineArg > 0 ? process.argv[engineArg + 1]! : 'chromium';
 const tierArg = process.argv.indexOf('--tier');
@@ -58,10 +57,10 @@ const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 const consoleErrors: string[] = [];
 page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()));
 page.on('pageerror', (e) => consoleErrors.push(e.message));
-if (colourBlind || map2d || tier) {
+if (colourBlind || tier) {
   await page.addInitScript(
     (v) => window.localStorage.setItem('anno-mundi.settings', v),
-    JSON.stringify({ colourBlind, map: map2d ? '2d' : '3d', ...(tier ? { graphics: tier } : {}) }),
+    JSON.stringify({ colourBlind, ...(tier ? { graphics: tier } : {}) }),
   );
 }
 if (throttle > 1 && isChromium) {
@@ -123,7 +122,7 @@ for (const [label, ppt] of [
   );
 }
 console.log(
-  `${engine}${tier ? ` · ${tier} graphics` : ''} · GPU: ${renderer} · CPU throttle ×${throttle} · ${cap60 ? 'capped at 60 fps like a 60 Hz display' : 'uncapped frame rate'} · ${map2d ? '2D' : '3D'} map${political ? ' · political view' : ''}${colourBlind ? ' · colour-blind mode' : ''}`,
+  `${engine}${tier ? ` · ${tier} graphics` : ''} · GPU: ${renderer} · CPU throttle ×${throttle} · ${cap60 ? 'capped at 60 fps like a 60 Hz display' : 'uncapped frame rate'}${political ? ' · political view' : ''}${colourBlind ? ' · colour-blind mode' : ''}`,
 );
 // Measured last: closing this second page tears down its WebGL context, which can
 // stall the main page if done right before a pan. First load over an emulated

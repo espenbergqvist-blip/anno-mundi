@@ -16,9 +16,7 @@ export interface Settings {
   readableFont: boolean;
   /** Pacing preselected in the New game window. */
   pacing: 1 | 2;
-  /** Phase 10: the 3D map, or the 2D map as a fallback. */
-  map: '3d' | '2d';
-  /** Map graphics (graphics pass): automatic, or a fixed level; the 2D map knows only "low". */
+  /** Map graphics (graphics pass): automatic, or a fixed level. */
   graphics: 'auto' | 'high' | 'medium' | 'low';
   /** Phase 14b: the camera flies to great moments (owner decision: on by default). */
   cinematics: boolean;
@@ -42,7 +40,6 @@ export const DEFAULT_SETTINGS: Settings = {
   colourBlind: false,
   readableFont: false,
   pacing: 2,
-  map: '3d',
   graphics: 'auto',
   cinematics: true,
   wonderMarks: true,
@@ -57,6 +54,7 @@ export function loadSettings(): Settings {
   try {
     const raw = window.localStorage.getItem(KEY);
     if (!raw) return DEFAULT_SETTINGS;
+    // (Settings stored before 2027 may also name a kind of map, `map`: there is only one now.)
     const v = JSON.parse(raw) as Partial<Settings>;
     return {
       scrollPct:
@@ -65,7 +63,6 @@ export function loadSettings(): Settings {
       colourBlind: v.colourBlind === true,
       readableFont: v.readableFont === true,
       pacing: v.pacing === 1 ? 1 : 2,
-      map: v.map === '2d' ? '2d' : '3d',
       graphics:
         (['auto', 'high', 'medium', 'low'] as const).find((x) => x === v.graphics) ?? 'auto',
       cinematics: v.cinematics !== false,

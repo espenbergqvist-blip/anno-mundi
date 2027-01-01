@@ -41,8 +41,8 @@ const SAFE = [
 /**
  * Phase 12b: patterns drawn over the political map in colour-blind mode, so realms are told apart
  * by more than colour: rising and falling diagonals, horizontal and vertical lines, dots, a grid,
- * diamonds and large dots. The renderers draw them by number (packages/render/src/patterns.ts and
- * the 3D terrain shader); the count must match theirs.
+ * diamonds and large dots. The map draws them by number (the terrain
+ * shader, packages/render3d/src/terrain.ts); the count must match.
  */
 export const PATTERN_COUNT = 8;
 

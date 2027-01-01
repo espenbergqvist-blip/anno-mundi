@@ -1,8 +1,8 @@
 /**
  * npm run measure-download — Phase 16a (Build Prompt v3, Pillar G item 6): what a player
- * downloads, per map and graphics level, served from dist/ (run `npm run build` first).
- * - "To play": an empty browser opens the world and plays for 15 seconds on the 2D map and on
- *   the 3D map at Low, Medium and High. Counted as sent over the network (compressed), sorted
+ * downloads, per graphics level, served from dist/ (run `npm run build` first).
+ * - "To play": an empty browser opens the world and plays for 15 seconds with the map at Low,
+ *   Medium and High. Counted as sent over the network (compressed), sorted
  *   into code, game data, map data, fonts, pictures, ground textures, sound and other.
  * - "Offline store": what the offline store adds afterwards, once (the files listed in sw.js).
  * Counted where it is sent, so that what the game's worker asks for is in it too.
@@ -68,11 +68,10 @@ server.httpServer.prependListener('request', (req: IncomingMessage, res: ServerR
 });
 const browser = await chromium.launch({ args: ['--enable-gpu', '--ignore-gpu-blocklist'] });
 const rows: string[] = [];
-for (const [label, map, graphics] of [
-  ['2D map', '2d', 'auto'],
-  ['3D map, Low', '3d', 'low'],
-  ['3D map, Medium', '3d', 'medium'],
-  ['3D map, High', '3d', 'high'],
+for (const [label, graphics] of [
+  ['Low', 'low'],
+  ['Medium', 'medium'],
+  ['High', 'high'],
 ] as const) {
   // The offline store is left out here and counted on its own below.
   const ctx = await browser.newContext({
@@ -81,7 +80,7 @@ for (const [label, map, graphics] of [
   });
   await ctx.addInitScript(
     (v) => window.localStorage.setItem('anno-mundi.settings', v),
-    JSON.stringify({ map, graphics }),
+    JSON.stringify({ graphics }),
   );
   const page = await ctx.newPage();
   sent = [];

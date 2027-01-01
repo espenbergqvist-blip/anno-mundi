@@ -1,5 +1,5 @@
 /**
- * npx tsx tools/name-shots.ts [--out dir] [--only a,b] [--port n] [--realm id] [--map 2d] —
+ * npx tsx tools/name-shots.ts [--out dir] [--only a,b] [--port n] [--realm id] —
  * pictures of the names on the map (owner request, 31 December 2026) in the real game, watched by
  * an observer who knows the whole world, or played as one realm (`--realm`), who does not. Run
  * `npm run build` first.
@@ -18,7 +18,6 @@ const OUT = arg('out') ?? join(ROOT, 'docs/mockups/mapnames');
 const ONLY = arg('only')?.split(',');
 const PORT = Number(arg('port') ?? 4275);
 const REALM = arg('realm');
-const MAP = arg('map') ?? '3d';
 
 /** Name, longitude, latitude, pixels per tile, political view, turn of the camera. */
 const SHOTS: [string, number, number, number, boolean?, number?][] = [
@@ -74,10 +73,6 @@ try {
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
   page.on('pageerror', (e) => console.error('page error:', e.message));
   page.on('console', (m) => m.type() === 'error' && console.error('console:', m.text()));
-  if (MAP === '2d')
-    await page.addInitScript(() =>
-      localStorage.setItem('anno-mundi.settings', JSON.stringify({ map: '2d' })),
-    );
   await page.goto(`http://localhost:${PORT}/?notitle=1`);
   await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
   await page.getByTestId(REALM ? `faction-${REALM}` : 'faction-observe').check();

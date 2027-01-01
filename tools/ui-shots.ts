@@ -4,7 +4,6 @@
  *   npx tsx tools/ui-shots.ts [outDir] [--themes lacquer,vellum,clean] [--ui 75,200]
  * Phase 12b: --ui photographs each look at the given interface sizes (file names gain _75 etc.);
  * --readable switches the readable font on (file names gain _readable).
- * Uses the 2D map so headless machines without WebGL 2 give the same pictures.
  */
 import { chromium, type Page } from '@playwright/test';
 import { preview } from 'vite';
@@ -27,7 +26,7 @@ const server = await preview({
   configFile: join(ROOT, 'packages/app/vite.config.ts'),
   preview: { port: 4183, strictPort: true },
 });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--enable-gpu', '--ignore-gpu-blocklist'] });
 const errors: string[] = [];
 
 async function shot(page: Page, name: string) {
@@ -44,7 +43,6 @@ for (const [th, uiPct] of themes.flatMap((t) => sizes.map((u) => [t, u] as const
       localStorage.setItem(
         'anno-mundi.settings',
         JSON.stringify({
-          map: '2d',
           theme: t,
           uiPct: u,
           readableFont: r,

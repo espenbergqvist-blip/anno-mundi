@@ -1,5 +1,5 @@
 /**
- * npx tsx tools/view-shots.ts [--out dir] [--only a,b] [--port n] [--map 2d] [--colour-blind] —
+ * npx tsx tools/view-shots.ts [--out dir] [--only a,b] [--port n] [--colour-blind] —
  * pictures of the map's views (owner request, 31 December 2026) in the real game: realms, relations,
  * faiths and cultures, the realm under the pointer lit up, and the list of views. Run
  * `npm run build` first.
@@ -17,9 +17,8 @@ const arg = (name: string) => {
 const OUT = arg('out') ?? join(ROOT, 'docs/mockups/mapnames');
 const ONLY = arg('only')?.split(',');
 const PORT = Number(arg('port') ?? 4275);
-const MAP = arg('map') ?? '3d';
 const colourBlind = process.argv.includes('--colour-blind');
-const tag = `${MAP === '2d' ? '2d_' : ''}${colourBlind ? 'colourblind_' : ''}`;
+const tag = colourBlind ? 'colourblind_' : '';
 
 /** Name, longitude, latitude, pixels per tile, the view's key, where the pointer rests, a click. */
 const SHOTS: {
@@ -62,7 +61,6 @@ try {
   page.on('pageerror', (e) => console.error('page error:', e.message));
   page.on('console', (m) => m.type() === 'error' && console.error('console:', m.text()));
   await page.addInitScript((s) => localStorage.setItem('anno-mundi.settings', JSON.stringify(s)), {
-    map: MAP,
     colourBlind,
   });
   await page.goto(`http://localhost:${PORT}/?notitle=1`);

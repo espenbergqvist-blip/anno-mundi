@@ -17,14 +17,21 @@ export interface MapInput {
   equatorRow: number;
   /** Region index per tile (0 = water or unclaimed). */
   region: Uint16Array;
-  /** 3D map only (Phase 10): elevation and depth, `reliefPerTile` samples per tile edge (see tools/bake-relief.ts). */
+  /** Phase 10: elevation and depth, `reliefPerTile` samples per tile edge (see tools/bake-relief.ts). */
   relief?: Uint8Array;
   reliefPerTile?: number;
-  /** 3D map only (Phase 18a): the drawn shoreline (tools/bake-coast.ts) and mountain detail. */
+  /** Phase 18a: the drawn shoreline (tools/bake-coast.ts) and mountain detail. */
   coast?: Uint8Array;
   mountains?: Uint8Array;
   /** Where towns stand, so the drawn ground is level and rivers pass outside their walls. */
   sites?: readonly { col: number; row: number; great?: boolean }[];
+}
+
+/** How far the snow lies now. */
+export interface SnowLevels {
+  /** Highest snow tier shown in the northern hemisphere; -1 = none. */
+  north: number;
+  south: number;
 }
 
 export type TownMood = 'content' | 'riot';

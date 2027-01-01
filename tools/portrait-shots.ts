@@ -1,7 +1,7 @@
 /**
  * npx tsx tools/portrait-shots.ts — photographs the portraits in the game (Phase 13a): the
  * realm chooser, the family window and the diplomacy window. Run `npm run build` first.
- * Writes docs/mockups/phase13a/{chooser,family,diplomacy}_portraits.png. Uses the 2D map.
+ * Writes docs/mockups/phase13a/{chooser,family,diplomacy}_portraits.png.
  */
 import { chromium, type Page } from '@playwright/test';
 import { preview } from 'vite';
@@ -16,14 +16,14 @@ const server = await preview({
   configFile: join(ROOT, 'packages/app/vite.config.ts'),
   preview: { port: 4184, strictPort: true },
 });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--enable-gpu', '--ignore-gpu-blocklist'] });
 const errors: string[] = [];
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
 page.on('pageerror', (e) => errors.push(e.message));
 await page.addInitScript(() => {
   localStorage.setItem(
     'anno-mundi.settings',
-    JSON.stringify({ map: '2d', theme: 'lacquer', uiPct: 100, scrollPct: 100, pacing: 2 }),
+    JSON.stringify({ theme: 'lacquer', uiPct: 100, scrollPct: 100, pacing: 2 }),
   );
 });
 

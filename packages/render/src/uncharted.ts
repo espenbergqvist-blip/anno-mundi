@@ -1,7 +1,7 @@
 /**
  * Never-known land and sea drawn as an old chart (owner request, 6 December 2026): aged parchment
  * behind a smooth inked edge with faint offset lines, and drawn sea creatures, ships, compass
- * roses and "Terra incognita" scattered over it. Shared by the 3D and 2D maps.
+ * roses and "Terra incognita" scattered over it.
  *
  * - `knownField`: what the realm knows, one byte per tile, softened so that the edge, drawn where
  *   the field crosses one half, runs in smooth curves instead of tile steps.
@@ -504,7 +504,7 @@ export function beastAtlas(): HTMLCanvasElement {
  * `uBeastAtlas`. `uncharted(col, t, cover)` returns the colour at map point t (in tiles, x already
  * wrapped into 0–cols) with the parchment, edge and drawings laid over `col`; `cover` is how much
  * of it is parchment or ink (the 3D sea uses it as opacity). `unchartedLayer(t)` is the same layer
- * on its own, premultiplied (the 2D map draws it over the map).
+ * on its own, premultiplied.
  */
 export function unchartedGlsl(linear: boolean): string {
   const c = (rgb: readonly number[]) =>

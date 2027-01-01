@@ -15,7 +15,7 @@ it('the shape of the land is loaded once, and asked for again when that has fail
     return new Response(new Uint8Array([1, 2, 3]));
   });
   await expect(loadLandShape()).rejects.toThrow('Failed to fetch');
-  // The line is there again, and the player chooses the 3D map in the settings.
+  // The line is there again, and the player asks for the map once more.
   down = false;
   const shape = await loadLandShape();
   expect([shape.relief.length, shape.coast.length, shape.mountains.length]).toEqual([3, 3, 3]);

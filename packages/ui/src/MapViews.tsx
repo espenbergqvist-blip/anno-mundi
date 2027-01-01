@@ -118,7 +118,7 @@ export function MapMenu({ mode, onMode, keys, trade, onTrade }: MapMenuProps) {
   );
 }
 
-/** The marks of the eight patterns of colour-blind mode, as on the maps (render/src/patterns.ts). */
+/** The marks of the eight patterns of colour-blind mode, as on the map (render3d/src/terrain.ts). */
 const MARKS: readonly string[] = [
   'M-1 5L5-1M3 13L17-1M11 13L17 7',
   'M-1 7L5 13M-1-1L13 13M11-1L17 5',

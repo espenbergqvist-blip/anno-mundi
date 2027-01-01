@@ -1,7 +1,7 @@
 /**
  * Names written across the map, as in an atlas (owner request, 31 December 2026): where the letters
  * of each realm's name and of each sea, river, range, desert and region go. Pure geometry in tiles
- * (x east, y south): the maps only draw what comes out. Nothing here knows about fonts but the
+ * (x east, y south): the map only draws what comes out. Nothing here knows about fonts but the
  * width of each letter, given by the caller in ems.
  *
  * The work is cut into steps (generators), as it is done between two pictures while the game runs.
@@ -98,7 +98,7 @@ export function bandOf(
   return [a, b, c, Math.max(c * 1.2, Math.min(pptOut[1], pxOut[1] / size))];
 }
 
-/** How much of a name shows at a zoom, 0 to 1. */
+/** How much of a name shows at a zoom, 0 to 1 (names3d.ts eases the same band in its shader). */
 export function shownAt(b: Band, ppt: number): number {
   const up = Math.min(1, Math.max(0, (ppt - b[0]) / (b[1] - b[0])));
   const down = Math.min(1, Math.max(0, (b[3] - ppt) / (b[3] - b[2])));

@@ -110,9 +110,9 @@ body,
 }
 
 /* Interface size (Phase 8 settings): every panel and window scales; the map does not. (The loading
-   picture stands beside the page, not in it: what lies behind it is out of reach meanwhile.) */
+   picture, and the message that there is no map, stand beside the page, not in it: what lies behind it is out of reach meanwhile.) */
 .app > :not(.mapHost):not(.rallyFlag),
-.app + * {
+.app ~ * {
   zoom: var(--ui-scale, 1);
 }
 /* Owner request (Phase 17c-3): the flag where a town's rally point was just set; the pole's foot

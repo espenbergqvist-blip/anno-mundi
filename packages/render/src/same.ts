@@ -1,5 +1,5 @@
 /**
- * Speed pass 4: after every order the maps are told everything again. These tell whether anything is
+ * Speed pass 4: after every order the map is told everything again. These tell whether anything is
  * new, so that an order which changes nothing on the map costs next to nothing there.
  */
 

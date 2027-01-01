@@ -39,7 +39,7 @@ export type SacredId =
 
 /** What the camera sees, measured by the app each half second. */
 export interface Listener {
-  /** Zoom in screen pixels per map tile (3D and 2D maps report the same measure). */
+  /** Zoom in screen pixels per map tile. */
   ppt: number;
   /** Share (0–1) of the tiles near the centre of the view by kind. */
   land: {

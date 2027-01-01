@@ -73,7 +73,7 @@ export function loadLandShape(): Promise<LandShape> {
       loadBytes(coastUrl, 'coast data'),
       loadBytes(mountainsUrl, 'mountain data'),
     ]).then(([relief, coast, mountains]) => ({ relief, coast, mountains }));
-    // What failed is asked for again when the 3D map is chosen the next time.
+    // What failed is asked for again when the map is tried the next time.
     shapePromise.catch(() => (shapePromise = null));
   }
   return shapePromise;

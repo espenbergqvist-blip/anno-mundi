@@ -1,6 +1,6 @@
 /**
- * The 3D map (Phase 10). Implements the same MapView interface as the 2D map, so the game's
- * screens work unchanged. The world is a flat campaign map one unit per tile that wraps
+ * The 3D map (Phase 10), the only one since 1 January 2027: what the game's screens ask of it is in
+ * packages/render/src/mapView.ts. The world is a flat campaign map one unit per tile that wraps
  * east–west; the camera looks at a target point from a distance, a pitch and a yaw.
  */
 import * as THREE from 'three';
@@ -100,6 +100,8 @@ const SMALL_DIST = 16;
 const WAYS_DIST = 45;
 /** The first picture waits no longer than this for its shaders (ms). */
 const SHADERS_LIMIT_MS = 6000;
+/** A graphics chip that the browser has taken away is waited for so long (ms). */
+const LOST_LIMIT_MS = 4000;
 
 function smoothstep(a: number, b: number, x: number): number {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -1184,12 +1186,33 @@ async function buildMapView3D(
     });
   }
   // If the browser takes the graphics chip away (a sleeping laptop), towns are made afresh after.
+  // It mostly gives it back at once (three.js asks for that, and fills it again). If it does not, the
+  // page is told, or the player would look at a map that stands still for good.
+  let lostWait: ReturnType<typeof setTimeout> | undefined;
+  let toldLost = false;
+  const waitForChip = () => {
+    clearTimeout(lostWait);
+    lostWait = setTimeout(() => {
+      // (It may come back only once somebody looks at the page again.)
+      if (document.hidden) return waitForChip();
+      toldLost = true;
+      opts.onLost?.(true);
+    }, LOST_LIMIT_MS);
+  };
   const onLost = () => {
     for (const [, o] of markerObjs) towns.drop(o);
     dirty = true;
+    waitForChip();
+  };
+  const onRestored = () => {
+    clearTimeout(lostWait);
+    rhythm.call();
+    if (toldLost) opts.onLost?.(false);
+    toldLost = false;
   };
   canvas.addEventListener('webglcontextlost', onLost, { signal: gone.signal });
-  canvas.addEventListener('webglcontextrestored', () => rhythm.call(), { signal: gone.signal });
+  canvas.addEventListener('webglcontextrestored', onRestored, { signal: gone.signal });
+  gone.signal.addEventListener('abort', () => clearTimeout(lostWait));
   /** Shows famous buildings as they stood in the year now shown. */
   function restage(before: number): void {
     const now = debugYear ?? year;

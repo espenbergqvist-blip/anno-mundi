@@ -147,6 +147,54 @@ describe('what a 3D map holds', () => {
   });
 });
 
+describe('a graphics chip that the browser takes away', () => {
+  afterEach(() => vi.useRealTimers());
+  async function losing() {
+    const told: boolean[] = [];
+    const map = await open({ onLost: (lost) => told.push(lost) });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const canvas = page.canvasOf(host);
+    canvas.fire('webglcontextlost');
+    return { told, map, canvas };
+  }
+
+  it('and gives back at once is nothing to speak of', async () => {
+    const { told, map, canvas } = await losing();
+    vi.advanceTimersByTime(3000);
+    canvas.fire('webglcontextrestored');
+    vi.advanceTimersByTime(60_000);
+    expect(told).toEqual([]);
+    map.destroy();
+  });
+
+  it('is told of when it does not come back, and when it then does', async () => {
+    const { told, map, canvas } = await losing();
+    vi.advanceTimersByTime(4000);
+    expect(told).toEqual([true]);
+    canvas.fire('webglcontextrestored');
+    expect(told).toEqual([true, false]);
+    map.destroy();
+  });
+
+  it('is waited for as long as nobody looks at the page', async () => {
+    const { told, map } = await losing();
+    Object.assign(document, { hidden: true });
+    vi.advanceTimersByTime(60_000);
+    expect(told).toEqual([]);
+    Object.assign(document, { hidden: false });
+    vi.advanceTimersByTime(4000);
+    expect(told).toEqual([true]);
+    map.destroy();
+  });
+
+  it('is not spoken of any more once the map is put away', async () => {
+    const { told, map } = await losing();
+    map.destroy();
+    vi.advanceTimersByTime(60_000);
+    expect(told).toEqual([]);
+  });
+});
+
 describe('the keys of the 3D map', () => {
   type Key = Partial<Record<'code' | 'metaKey' | 'ctrlKey' | 'altKey' | 'preventDefault', unknown>>;
   const press = (key: string, code: string, x: Key = {}) =>

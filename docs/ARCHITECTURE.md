@@ -23,8 +23,7 @@ Checked against the npm registry on 28 November 2026; each version is the newest
 | Vite | 8.3.8 | 8.4.0 is under 14 days old |
 | @vitejs/plugin-react | 6.3.0 | |
 | React / React DOM | 19.3.1 | Brief v2 allows current stable |
-| PixiJS | 8.23.0 | the 2D map (Phase 10: the fallback) |
-| three / @types/three | 0.186.1 / 0.186.0 | the 3D map (Phase 10, owner decision; released 24 September 2026) |
+| three / @types/three | 0.186.1 / 0.186.0 | the map (Phase 10, owner decision; released 24 September 2026). PixiJS, which drew the 2D map, went with it on 1 January 2027 (§56) |
 | Comlink | 4.4.2 | |
 | Zod | 4.6.7 | |
 | idb | 8.0.4 | |
@@ -56,19 +55,22 @@ graph TD
   sim --> app
   ai --> app["packages/app<br/>worker + saves + wiring"]
   app --> ui["packages/ui<br/>React panels"]
-  app --> render["packages/render<br/>PixiJS map"]
+  app --> render["packages/render<br/>map interface, names, minimap"]
+  app --> render3d["packages/render3d<br/>three.js map"]
+  render --> render3d
   ui -.reads view models.-> app
-  render -.reads view models.-> app
+  render3d -.reads view models.-> app
 ```
 
 Dependency rules, enforced by ESLint `import/no-restricted-paths` equivalents in config:
 
 | Package | May import | Must not import |
 |---|---|---|
-| `sim` | `data` types, its own modules | DOM, PixiJS, React, `ai`, `app`, `ui`, `render` |
-| `ai` | `sim` (read-only views and command constructors) | DOM, PixiJS, React, `app`, `ui`, `render` |
-| `render` | PixiJS, view-model types from `app` | `sim` internals, React |
-| `ui` | React, view-model types from `app` | `sim` internals, PixiJS |
+| `sim` | `data` types, its own modules | DOM, three.js, React, `ai`, `app`, `ui`, `render` |
+| `ai` | `sim` (read-only views and command constructors) | DOM, three.js, React, `app`, `ui`, `render` |
+| `render` | its own modules (what the page and the map share) | `sim`, `ui`, React |
+| `render3d` | three.js, `render` | `sim` internals, React |
+| `ui` | React, view-model types from `app` | `sim` internals, three.js, `render` |
 | `app` | everything above | — |
 | `tools` | Node APIs, geo libraries, `sim` schemas | browser APIs |
 
@@ -79,7 +81,7 @@ Dependency rules, enforced by ESLint `import/no-restricted-paths` equivalents in
 ```mermaid
 graph LR
   subgraph Main thread
-    R["render: PixiJS canvas"]
+    R["render3d: three.js canvas"]
     U["ui: React panels"]
     VM[view-model cache]
   end
@@ -254,12 +256,9 @@ Rules from the brief (island rule, 400 km open ocean, region types, row widths) 
 
 ## 11. Rendering
 
-- The world texture is split into **64 × 64-tile chunks** (12 × 4 = 48 chunks). Each chunk is drawn once into a PixiJS `RenderTexture` at the current level of detail and reused until the data changes (ownership overlay changes redraw only affected chunks).
-- **Levels of detail:** far (2 px per tile, flat colours), mid (6 px, terrain texture), near (16 px, terrain glyphs, grid, river edges).
-- **East–west wrap:** chunk sprites are positioned at `x mod worldWidth` and duplicated at ±worldWidth when the view straddles the seam.
-- **Overlays** (political, religion, trade routes, fog, movement range) are separate containers drawn from small typed arrays.
-- **Markers** (settlements, armies, agents) are pooled sprites with view culling; labels use bitmap text.
-- Target: 50 fps during pan on Iris Xe class graphics. If missed, drop the near LOD glyphs first.
+The campaign map is the 3D map, `packages/render3d` (§27 and the later sections about it). `packages/render` holds what the map and the page share: the `MapView` interface (`mapView.ts`), the view models (`types.ts`), the layout of the names, the minimap's ground, the old chart over unknown land, the camera's keys. Where the map cannot be shown, the page says so (§56). There is no second map.
+
+Until 1 January 2027 there was also a 2D map, drawn with PixiJS in chunks of 64 × 64 tiles. The dated notes below (§§17–55) still describe it where they speak of "the 2D map", "both maps", `names2d.ts`, `chartLayer.ts`, `chunkPainter.ts` or `@anno/render/map2d`; none of that is in the game any more.
 
 ---
 
@@ -335,7 +334,7 @@ GitHub Actions workflows:
 /data/      balance.json sources.json factions/ settlements/ cultures/ religions/
             units/ buildings/ traits/ events/ tech/ map/
 /locales/   en.json
-/packages/  sim/ ai/ render/ ui/ app/
+/packages/  sim/ ai/ render/ render3d/ ui/ app/ audio/ relay/
 /tools/     bake-map.ts bake-regions.ts validate.ts provenance-report.ts longrun.ts
 /tests/     sim/ e2e/ fixtures/
 /spike/     the pre-Phase-0 map prototype (Python bake + HTML), kept for reference
@@ -916,7 +915,7 @@ No game rule changed: `packages/sim`, `packages/ai` and `/data` are untouched, t
 
 **Measuring tools.**
 - `npm run measure-startup [-- --engine firefox|webkit] [--slow-net] [--runs N]`: 5 cold and 5 warm starts. Warm starts wait until the offline store is active. It reports when the loading picture and the title were first drawn (watched in the page) and when the page answers again.
-- `npm run measure-download`: what a new player downloads on the 2D map and on 3D Low/Medium/High (Chromium, by kind), plus the offline store.
+- `npm run measure-download`: what a new player downloads with the map at Low, Medium and High (Chromium, by kind), plus the offline store.
 - `npm run measure-pan -- --engine firefox|webkit --tier high|medium|low`. The test-only 60 fps cap (`?maxfps=`) in `mapView3d.ts` keeps a steady schedule (`due`, `FRAME_CAP_SLACK_MS`). It used to drop frames that came a millisecond early, which read as about 45 fps on a 120 Hz screen.
 
 **Other browsers.** `npm run e2e:browsers` (`ALL_BROWSERS=1`) runs the smoke, save, front-door and offline tests in Playwright's Firefox and WebKit. They also run in the long-run workflow (`browsers` job; alone with `gh workflow run nightly.yml --ref <branch> -f only=browsers`), not on every push. WebKit reports pictures and music that cannot load offline as page errors; the offline test allows exactly those two messages.
@@ -1165,3 +1164,13 @@ Display only: no rule, command or save change. The only addition to `packages/si
 - **Signs of towns far out** (`townSigns.ts`): `signRole` says what a town is to the map (urgent, great, own, town, village) and `signShare` how much of its sign is left at a camera distance; at 0 it is neither drawn nor picked. The rings of a siege, a riot, a capture and of the chosen town grow with the signs. `Marker.mine` marks the towns of the player who looks. 3D map only; the 2D map keeps all its dots.
 - **Holy buildings:** `data/presentation/sacred_places.json` gives each building its town, years (`from`, `until`), place and form, and, where it came with a conquest, the faiths under which it shows. `packages/render3d/src/sacredPlaces.ts` picks what stands in the year. A finished wonder takes the place of its scenery, so both never show. They are not buildings of the game. `packages/app/sacredPlacesPlugin.ts` leaves names and provenance out of the published download.
 - **Wonders in the landscape:** `packages/render3d/src/monuments/ground.ts` replaces the plate under a model on the map (the gallery keeps it): the surroundings follow the land, and a bank coloured like the ground carries the main building. Only towns with a wonder draw this ground.
+
+## 56. One map: the 2D map removed (1 January 2027)
+
+Owner decision: "The 2D map has become redundant as the 3d map is now very good. Let's remove it from the game." Display only: no rule, command, balance or save change.
+
+- **Gone:** `createMapView` with its layers, its tests and the package PixiJS (with the eleven packages that only it brought along); *Settings → Map*; the worker's `finishedWonders`. A stored `map: '2d'` in the settings is not read any more, and `?map=2d` in the address means nothing: both get the 3D map.
+- **When there is no map** (`MapTrouble.tsx`; the state `trouble` in `App.tsx`) a message covers the page, the loading picture too. Three kinds: `unsupported` (no WebGL 2), `failed` (a file did not come, or building the map failed) and `lost`. It says what helps and offers *Try again*, the game under way as a save or a file, and every stored save as a file. The game itself stays in the worker, untouched: after *Try again* the map is opened anew in place (`mapTry`), looks where the last one looked, and is told everything again (`mapReady`). Only where no map has stood on the page and no game is shown is the page loaded afresh instead, which also helps when the website has newer files.
+- **What is asked of the map meanwhile** is kept by one stand-in (`waitingMap`) until there is a map, however many tries that takes.
+- **A graphics chip taken away** (`webglcontextlost`): three.js asks for it back and fills it again. If it has not come back after 4 seconds in which the page can be seen (`LOST_LIMIT_MS`), the map calls `onLost(true)` and the message appears; if it comes back later, `onLost(false)` takes the message away.
+- While the message shows, the page behind it is `inert`, no game key works, and the turn clock of a game on one computer stands still. An online game goes on: the others play.
