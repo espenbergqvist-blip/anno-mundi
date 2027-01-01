@@ -702,6 +702,12 @@ if (uFogOn > 0.0) {
     float stand_ = mix(0.5, vnoise(turned * 1.7 + 31.0), 1.0 - smoothstep(0.05, 0.14, px)) * 0.5 + vnoise(turned * 0.45 + 3.0) * 0.5;
     leaf *= mix(vec3(1.0), mix(vec3(0.8, 1.04, 0.95), vec3(1.2, 0.94, 0.9), smoothstep(0.3, 0.7, stand_)), seasonHere(latN).z * 0.8);
     leaf *= (0.69 + 0.38 * canopy) * (0.86 + 0.28 * stand_) * mix(vec3(1.0), shift, 0.5);
+    // (From afar, where single crowns are too small to see: taller and lower stands, lighter and darker.)
+    float far_ = smoothstep(0.018, 0.05, px);
+    if (far_ > 0.0) {
+      float stands = vnoise(turned * 0.95 + 17.0) * 0.45 + mix(0.5, vnoise(turned * 2.6 + 9.0), 1.0 - smoothstep(0.08, 0.25, px)) * 0.35 + mix(0.5, vnoise(turned * 6.1 + 43.0), 1.0 - smoothstep(0.035, 0.1, px)) * 0.2;
+      leaf *= mix(vec3(1.0), (0.45 + 1.1 * stands) * mix(vec3(0.92, 1.0, 1.06), vec3(1.1, 1.02, 0.86), stands), far_);
+    }
     diffuseColor.rgb = mix(diffuseColor.rgb, leaf, woods);
     canopy *= woods * mid;
   }
