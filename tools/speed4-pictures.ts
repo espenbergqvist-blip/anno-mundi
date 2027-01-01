@@ -2,7 +2,7 @@
  * Speed search 4: do two builds draw the same pictures? Loads the same save in both, stops the
  * map's clock, photographs the same places and counts the points that differ.
  *   npx tsx tools/speed4-pictures.ts --save file.json.gz --old folder --new folder --to folder
- *     [--map 2d] [--graphics high] [--view trade] [--only home-wide,alps]
+ *     [--graphics high] [--view trade] [--only home-wide,alps]
  */
 import { chromium, type Page } from '@playwright/test';
 import { preview } from 'vite';
@@ -17,7 +17,6 @@ const arg = (k: string, d: string) => {
 };
 const save = resolve(arg('save', ''));
 const to = resolve(arg('to', '.'));
-const map = arg('map', '3d');
 const graphics = arg('graphics', 'high');
 const only = arg('only', '');
 /** The keys of the map views (political, faith, trade). */
@@ -72,7 +71,7 @@ async function shoot(name: string, dist: string, port: number): Promise<Record<s
   });
   await c.addInitScript(
     (s) => localStorage.setItem('anno-mundi.settings', s),
-    JSON.stringify({ map, graphics, advisor: false }),
+    JSON.stringify({ graphics, advisor: false }),
   );
   const page = await c.newPage();
   const problems: string[] = [];

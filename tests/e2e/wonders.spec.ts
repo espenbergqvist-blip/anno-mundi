@@ -23,7 +23,7 @@ test('a wonder is restored from the town window and found in the Wonders window'
   await win.getByTestId('wonders-state').selectOption('mine');
   const tile = win.getByTestId('wonder-tile-great_pyramid');
   await expect(tile).toBeVisible();
-  await expect(tile.locator('img')).toBeVisible({ timeout: 15_000 });
+  await expect(tile.locator('img')).toBeVisible({ timeout: 30_000 });
   await win.getByTestId('wonders-region').selectOption('europe');
   await expect(tile).toHaveCount(0);
   await win.getByTestId('wonders-region').selectOption('all');
@@ -35,7 +35,7 @@ test('a wonder is restored from the town window and found in the Wonders window'
   // The town window leads with its card. There is not enough coin yet: the card says so.
   const card = page.getByTestId('wonder-great_pyramid');
   await expect(card).toBeVisible();
-  await expect(card.locator('img')).toBeVisible({ timeout: 15_000 });
+  await expect(card.locator('img')).toBeVisible({ timeout: 30_000 });
   await expect(card.getByTestId('wonder-state')).toContainText('Stands since long ago');
   await expect(card.getByTestId('wonder-build')).toBeDisabled();
   await expect(card.getByTestId('wonder-why')).toContainText('enough coin');
@@ -55,7 +55,7 @@ test('a wonder is restored from the town window and found in the Wonders window'
   );
   const moment = page.getByTestId('wonder-moment');
   await expect(moment).toContainText('Leaning Tower');
-  await expect(moment.locator('img')).toBeVisible({ timeout: 15_000 });
+  await expect(moment.locator('img')).toBeVisible({ timeout: 30_000 });
   await page.keyboard.press('Escape');
   await expect(moment).toHaveCount(0);
   expect(errors).toEqual([]);

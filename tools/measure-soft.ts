@@ -29,7 +29,7 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 await page.addInitScript('globalThis.__name = (f) => f');
 page.setDefaultTimeout(120_000);
 await page.addInitScript(
-  (g) => localStorage.setItem('anno-mundi.settings', JSON.stringify({ map: '3d', graphics: g })),
+  (g) => localStorage.setItem('anno-mundi.settings', JSON.stringify({ graphics: g })),
   graphics,
 );
 await page.goto(`http://localhost:${port}/?scenario=regional_slice&notitle=1`);

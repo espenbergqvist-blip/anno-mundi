@@ -16,7 +16,7 @@ test('the advisor speaks, can be dismissed and switched off', async ({ page }) =
   await expect(page.getByTestId('status')).toContainText(`seed ${seed})`, { timeout: 30_000 });
 
   const card = page.getByTestId('advisor');
-  await expect(card).toBeVisible({ timeout: 15_000 });
+  await expect(card).toBeVisible({ timeout: 30_000 });
   const first = await page.getByTestId('advisor-hint').textContent();
   expect(first?.length).toBeGreaterThan(10);
   if (process.env['PHASE15_SHOTS']) {

@@ -54,6 +54,16 @@ describe('how often the 3D map is drawn (speed pass 5)', () => {
     expect(watch(r, 10_000, 11_000, 60, { moving: () => true }).length).toBe(60);
   });
 
+  it('rests longer for a test that asks for it, and still answers at once', () => {
+    const r = new Rhythm(200, 1000);
+    watch(r, 0, 5000);
+    expect(watch(r, 5000, 15_000).length).toBe(10);
+    r.touch();
+    const next = watch(r, 15_500, 16_500);
+    expect(next[0]! - 15_500).toBeLessThan(1000 / 60);
+    expect(next.length).toBe(6); // (that one, and then five a second)
+  });
+
   it('draws 15 pictures a second behind a veil, and all while a hand is on the map', () => {
     const r = new Rhythm(0);
     watch(r, 0, 500);

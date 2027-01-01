@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
+import { LIGHT, mapShows } from './light.ts';
 import { startGame } from './startGame.ts';
 
 const TYPES: Record<string, string> = {
@@ -75,10 +76,10 @@ async function site() {
   return s;
 }
 
-/** The 2D map, and a note in the tab of every version of the game that builds a map in it. */
+/** The map drawn lightly (this site is not the one of the configuration), and a note in the tab of every version of the game that builds a map in it. */
 const prepare = (page: Page) =>
-  page.addInitScript(() => {
-    localStorage.setItem('anno-mundi.settings', JSON.stringify({ map: '2d', pacing: 2 }));
+  page.addInitScript((light) => {
+    for (const { name, value } of light) localStorage.setItem(name, value);
     new MutationObserver((_, watch) => {
       if (!document.querySelector('.mapHost canvas')) return;
       watch.disconnect();
@@ -86,10 +87,16 @@ const prepare = (page: Page) =>
       const now = document.documentElement.dataset['build'] ?? '';
       sessionStorage.setItem('built', JSON.stringify([...before, now]));
     }).observe(document, { childList: true, subtree: true });
-  });
+  }, LIGHT);
 const build = (page: Page) => page.evaluate(() => document.documentElement.dataset['build']);
-const opened = (page: Page) =>
-  expect(page.getByTestId('date')).toContainText('1000 CE', { timeout: 40_000 });
+/**
+ * The game is there, and its map: only then does the page look for a newer version at once, and only
+ * from then on may a game be under way in it (pwa.ts).
+ */
+const opened = async (page: Page) => {
+  await expect(page.getByTestId('date')).toContainText('1000 CE', { timeout: 40_000 });
+  await mapShows(page, 90_000);
+};
 /** Opens the page again; afterwards `built` holds the versions that built a map since. */
 async function reopen(page: Page) {
   await page.evaluate(() => sessionStorage.removeItem('built'));
@@ -115,7 +122,7 @@ const waits = (page: Page) =>
 test('the stored game opens on a dead-slow network, and updates itself in the background', async ({
   page,
 }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   const s = await site();
   try {
     await prepare(page);
@@ -155,7 +162,7 @@ test('the stored game opens on a dead-slow network, and updates itself in the ba
 
 /** Speed pass 5: a page whose newer version stays back must not wait for it. */
 test('with another tab open the old version starts, and at once', async ({ page, context }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   const s = await site();
   try {
     await prepare(page);
@@ -199,7 +206,7 @@ test('with another tab open the old version starts, and at once', async ({ page,
  * now" was pressed in that tab, in the middle of a game and with all orders of the turn.
  */
 test('"Reload now" in one tab leaves the game in another one alone', async ({ page, context }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   const s = await site();
   try {
     await prepare(page);
@@ -250,7 +257,7 @@ test('"Reload now" in one tab leaves the game in another one alone', async ({ pa
  * new files. Stored together, they made a game that never opened again.
  */
 test('a new version is not stored with the page of the version before', async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   const s = await site();
   /** Has the browser look for a new version, and says what came of it. */
   const update = () =>

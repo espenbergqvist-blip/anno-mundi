@@ -87,6 +87,25 @@ export function saveSettings(s: Settings): void {
   }
 }
 
+/**
+ * For the browser tests, and nowhere offered to players (1 January 2027): machines without a
+ * graphics chip draw a big 3D picture for seconds. With `light` stored under this name the map is
+ * drawn with little work (`MapViewOptions.light`); `tests/e2e/light.ts` stores it. `?maxfps=` in the
+ * address sets how many pictures a second there are at most.
+ */
+export function testDrawing(): { maxFps: number; light: boolean } {
+  let light = false;
+  try {
+    light = window.localStorage.getItem('anno-mundi.testDrawing') === 'light';
+  } catch {
+    // Storage blocked: as for everybody.
+  }
+  return {
+    maxFps: Number(new URLSearchParams(window.location.search).get('maxfps')) || 0,
+    light,
+  };
+}
+
 /** Phase 11: sound settings, kept in this browser beside the others (never in saves). */
 const AUDIO_KEY = 'anno-mundi.audio';
 const pct = (v: unknown, d: number) =>

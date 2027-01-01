@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { mapScript, mapShows } from './light.ts';
 
 /**
  * Multiplayer (19 December 2026): three browsers play one online game through the stand-in relay
@@ -47,7 +48,11 @@ const mend = (page: Page) =>
   });
 
 async function newPage(browser: Browser): Promise<Page> {
-  const ctx = await browser.newContext();
+  // (Two or three pages at once on one machine: small, and the title's camera stands still.)
+  const ctx = await browser.newContext({
+    viewport: { width: 1280, height: 800 },
+    reducedMotion: 'reduce',
+  });
   await ctx.addInitScript(() => {
     const net: Net = { cut: false, got: [], lines: [] };
     const Native = window.WebSocket;
@@ -100,10 +105,11 @@ test('three players host, join and play an online game in step', async ({ browse
     await g.getByTestId('mp-name').fill(name);
     await g.getByTestId('mp-join-go').click();
     await expect(g.getByTestId('mp-lobby')).toBeVisible({ timeout: 30_000 });
+    await mapShows(g);
     guests.push(g);
   }
   const [bea, cid] = guests as [Page, Page];
-  await expect(host.getByTestId('mp-seats')).toContainText('Cid', { timeout: 15_000 });
+  await expect(host.getByTestId('mp-seats')).toContainText('Cid', { timeout: 30_000 });
 
   // The host sets a time limit; the guests see it but cannot change it.
   await host.getByTestId('chooser-turn-limit').selectOption('120');
@@ -299,7 +305,7 @@ test('a guest whose map is not there when the host begins waits behind the loadi
   const code = (await host.getByTestId('mp-invite-code').textContent({ timeout: 30_000 }))!.trim();
   let bringMap = () => {};
   const gate = new Promise<void>((go) => (bringMap = go));
-  await guest.route(/\/assets\/mapView-[^/]+\.js$/, async (route) => {
+  await guest.route(mapScript(), async (route) => {
     await gate;
     await route.continue();
   });
@@ -359,6 +365,7 @@ test('three players answer one holy war, each for their own realm', async ({ bro
     await g.getByTestId('mp-name').fill(name);
     await g.getByTestId('mp-join-go').click();
     await expect(g.getByTestId('mp-lobby')).toBeVisible({ timeout: 30_000 });
+    await mapShows(g);
     guests.push(g);
   }
   const [bea, cid] = guests as [Page, Page];
@@ -462,7 +469,8 @@ test('who opens a game of their own leaves the online game', async ({ browser })
 
   const ada = await newPage(browser);
   errors.push(...collectErrors(ada));
-  await ada.goto(BASE);
+  // (A fixed start: in some games another realm's offer comes just then, over what is clicked.)
+  await ada.goto(`${BASE}&seed=8`);
   await ada.getByTestId('title-multiplayer').click({ timeout: 60_000 });
   await ada.getByTestId('mp-host').click();
   await ada.getByTestId('mp-host-name').fill('Ada');
@@ -474,6 +482,7 @@ test('who opens a game of their own leaves the online game', async ({ browser })
     await expect(bea.getByTestId('mp-code')).toHaveValue(code, { timeout: 90_000 });
     await bea.getByTestId('mp-name').fill('Bea');
     await bea.getByTestId('mp-join-go').click();
+    await mapShows(bea);
   };
   await join();
   await bea.getByTestId('realm-fatimids').click();

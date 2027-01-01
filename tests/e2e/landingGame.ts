@@ -5,7 +5,7 @@ import { loadWorld } from '../../tools/lib/world.ts';
 
 /**
  * Owner report (1 January 2027): troops put ashore stood on the map while their ship was still
- * sailing there. Shared by the tests on both maps: a fleet with an army aboard is sent to a
+ * sailing there. A fleet with an army aboard is sent to a
  * distant shore, which lands the army there by the same right-click.
  */
 interface Point {

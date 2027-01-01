@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test';
+import { settings } from './light.ts';
 
 /**
  * Phase 12b (accessibility): the interface stays usable at 75% and 200% on a 1600 × 900 screen.
@@ -26,12 +27,10 @@ for (const uiPct of [75, 200]) {
     test.setTimeout(240_000);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.addInitScript((u) => {
-      localStorage.setItem(
-        'anno-mundi.settings',
-        JSON.stringify({ map: '2d', uiPct: u, scrollPct: 100, pacing: 2 }),
-      );
-    }, uiPct);
+    await page.addInitScript(
+      ({ name, value }) => localStorage.setItem(name, value),
+      settings({ uiPct, cinematics: false }),
+    );
 
     // Title: every menu entry can be reached (the menu scrolls if it must).
     await page.goto('/?scenario=regional_slice');

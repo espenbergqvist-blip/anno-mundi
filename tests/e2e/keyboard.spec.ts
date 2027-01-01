@@ -213,7 +213,7 @@ test('an army can be picked and marched with the keyboard', async ({ page }) => 
     await page.keyboard.press('Enter');
   };
   await goTo('Thessaloniki', 'thessaloniki');
-  await expect(army).not.toContainText('100%', { timeout: 15_000 });
+  await expect(army).not.toContainText('100%', { timeout: 30_000 });
 
   // Troops straight out of a garrison, the same way: to the nearest town.
   await page.keyboard.press('Escape');

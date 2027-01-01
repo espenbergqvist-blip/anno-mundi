@@ -2,7 +2,7 @@
  * Speed search 4: times the waits a player feels, one at a time, in Chromium with the graphics
  * card, and (with --trace) splits each into kinds of work.
  *   npx tsx tools/speed4-waits.ts --part <name> [--save file.json.gz] [--rounds 3] [--turns 6]
- *     [--dist folder] [--trace] [--count] [--cpu 4] [--map 2d] [--graphics low] [--out file.json]
+ *     [--dist folder] [--trace] [--count] [--cpu 4] [--graphics low] [--out file.json]
  * Parts: open, newgame, load, select, orders, windows, endturn, battle, map, still, hotseat,
  *        online, session.
  * Wall times come from a normal build without --trace; --trace needs the readable build of
@@ -37,7 +37,6 @@ const turns = Number(arg('turns', '6'));
 const trace = has('trace');
 const count = has('count');
 const cpu = Number(arg('cpu', '1'));
-const mapKind = arg('map', '3d');
 const graphics = arg('graphics', 'auto');
 const dsf = Number(arg('dsf', '2'));
 const only = arg('only', '');
@@ -103,7 +102,7 @@ async function newContext(settings: Record<string, unknown> = {}): Promise<Brows
       if (!localStorage.getItem('anno-mundi.settings'))
         localStorage.setItem('anno-mundi.settings', s);
     },
-    JSON.stringify({ map: mapKind, graphics, ...settings }),
+    JSON.stringify({ graphics, ...settings }),
   );
   if (count) await c.addInitScript('window.__s4.count = true');
   return c;
@@ -1252,7 +1251,7 @@ async function stretch(page: Page, name: string, act: () => Promise<void>, ms: n
     round: 0,
     ms: null,
     settledMs: null,
-    extra: { ...g, ...(load ? { heat: load } : {}), map: mapKind, graphics },
+    extra: { ...g, ...(load ? { heat: load } : {}), graphics },
   };
   if (trace) {
     const t = readTrace(await browser.stopTracing(), dist, 'page');
@@ -1834,7 +1833,7 @@ try {
   // The middle of the rounds, wait by wait.
   const names = [...new Set(rows.filter((r) => r.ms !== null).map((r) => r.name))];
   console.log(
-    `\n${part} · ${gameName} · ${mapKind} · ${graphics}${cpu > 1 ? ` · processor ÷${cpu}` : ''}${trace ? ' · recorded (slower than life)' : ''}`,
+    `\n${part} · ${gameName} · ${graphics}${cpu > 1 ? ` · processor ÷${cpu}` : ''}${trace ? ' · recorded (slower than life)' : ''}`,
   );
   for (const n of names) {
     const of = rows.filter((r) => r.name === n && r.ms !== null);

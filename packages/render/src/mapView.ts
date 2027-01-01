@@ -51,6 +51,12 @@ export interface MapViewOptions {
   /** Frame-rate cap; used by measurements to emulate a 60 Hz display. 0 = the display's own rate. */
   maxFps?: number | undefined;
   /**
+   * Browser tests only: the map is drawn with a sixteenth of its points and without its woods, at
+   * most five times a second, and once a second when nothing happens on it. Places, clicks and
+   * everything else on the page stay as they are.
+   */
+  light?: boolean | undefined;
+  /**
    * Phase 12b: the camera action a key press stands for (the player's key map). Without it the
    * keys are WASD and the arrows, + and −, [ and ], Page Up and Page Down.
    */

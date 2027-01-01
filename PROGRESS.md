@@ -14,6 +14,9 @@
   - *Smaller:* scripts and game data 2.40 → 2.22 MB of 3.00 MB.
   - *When the map cannot be shown* (no 3D graphics, a file that did not come, a graphics chip that the browser took away) a plain message says what helps, with **Try again**, **Save the game**, **Download the game as a file** and a download for every saved game. The game goes on where it was once the map is back.
   - *Deviation from the brief:* `docs/BRIEF.md` asks for a 2D map drawn with PixiJS. By the owner's decision there is only the 3D map, and a computer without WebGL 2 can no longer play.
+  - *Browser tests:* all 114 run on the 3D map. Two complete runs on the owner's Mac with GitHub's settings: each time 113 passed and 1 passed only at the second try. A hidden switch that only the tests set draws their map lightly (§56); the tests of the map itself keep the full picture. Gone with the 2D map: its own landing test, its sharpness on Low, its picture test and its layer counters. New: no 3D graphics, a map lost in the middle of a game, and a stored "2D map".
+  - *Open:* twice, in some hundreds of openings on a busy machine without a graphics chip, the map did not appear within 90 to 120 seconds, though the page answered. Not explained: some 460 openings made only to find it did not show it again. The tests now tell what the page was doing then.
+  - *Not checked:* Safari, Firefox, the approved pictures (GitHub only; Settings and the credits will need a refresh), real times on GitHub.
 
 **Branch `map-names`: finished and checked, not yet live** (31 December 2026). It holds the four entries below (names, map views, holy buildings, wonders in the landscape). Playtest: `docs/PLAYTEST_MAP_NAMES.md`.
 - *Checks on the finished branch:* data check, lint, types and build pass (2.40 of 3.00 MB); 1674 of 1674 unit tests pass. Browser tests: 110 of 112 passed in the full run; the other 2 passed when run again alone.

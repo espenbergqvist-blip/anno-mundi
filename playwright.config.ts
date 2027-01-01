@@ -1,28 +1,18 @@
 import { defineConfig, devices } from '@playwright/test';
+import { LIGHT, settings } from './tests/e2e/light.ts';
 
 /** The ports of the page and of the stand-in relay (others, so that two working copies can test at once). */
 const PORT = Number(process.env['E2E_PORT'] ?? 4173);
 const RELAY_PORT = Number(process.env['E2E_RELAY_PORT'] ?? 8788);
 
-/** Browser storage that chooses the map (Phase 10 settings). */
-function mapSetting(map: '2d' | '3d') {
+/** What the browser has stored when a test begins: the map drawn lightly, or as players see it. */
+function stored(drawing: 'light' | 'full') {
   return {
     cookies: [],
     origins: [
       {
         origin: `http://localhost:${PORT}`,
-        localStorage: [
-          {
-            name: 'anno-mundi.settings',
-            value: JSON.stringify({
-              scrollPct: 100,
-              uiPct: 100,
-              colourBlind: false,
-              pacing: 2,
-              map,
-            }),
-          },
-        ],
+        localStorage: drawing === 'light' ? LIGHT : [settings()],
       },
     ],
   };
@@ -41,8 +31,10 @@ const otherEngines = process.env['ALL_BROWSERS']
       use: {
         ...devices[name === 'firefox' ? 'Desktop Firefox' : 'Desktop Safari'],
         viewport: { width: 1920, height: 1080 },
-        storageState: mapSetting('2d'),
-        launchOptions: {},
+        storageState: stored('light'),
+        // (The map needs WebGL 2. Without a graphics chip Firefox offers it only when told to.)
+        launchOptions:
+          name === 'firefox' ? { firefoxUserPrefs: { 'webgl.force-enabled': true } } : {},
       },
     }))
   : [];
@@ -65,7 +57,7 @@ const visual = process.env['VISUAL']
         use: {
           ...devices['Desktop Chrome'],
           viewport: { width: 1280, height: 800 },
-          storageState: mapSetting('2d'),
+          storageState: stored('light'),
           reducedMotion: 'reduce' as const,
         },
       },
@@ -77,11 +69,12 @@ export default defineConfig({
   // A test.only left behind would silently leave out the other tests of its machine.
   forbidOnly: !!process.env['CI'],
   // The bigger world (Phase 9) takes seconds to load, more so with several tests in parallel or
-  // on slow CI machines: checks wait up to 15 s on CI (10 s locally); each test may take 2 minutes
+  // on slow CI machines: checks wait up to 30 s on CI (10 s locally; without a graphics chip the
+  // map's shaders alone hold a page up for seconds when it opens); each test may take 2 minutes
   // (4 on CI: a limit costs nothing when a test passes, and one hit near the end of a long test
   // makes the whole test run again).
   timeout: process.env['CI'] ? 240_000 : 120_000,
-  expect: { timeout: process.env['CI'] ? 15_000 : 10_000 },
+  expect: { timeout: process.env['CI'] ? 30_000 : 10_000 },
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
@@ -97,8 +90,7 @@ export default defineConfig({
       args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--enable-webgl'],
     },
   },
-  // Phase 10: the game suite runs on the 2D map (the fallback, and fast in a software-rendered
-  // test browser); tests named *.3d.spec.ts run on the 3D map.
+  // The game suite runs on a lightly drawn map; tests named *.3d.spec.ts see it as players do.
   projects: [
     {
       name: 'chromium',
@@ -106,7 +98,7 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1920, height: 1080 },
-        storageState: mapSetting('2d'),
+        storageState: stored('light'),
       },
     },
     {
@@ -115,7 +107,7 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1920, height: 1080 },
-        storageState: mapSetting('3d'),
+        storageState: stored('full'),
       },
     },
     ...otherEngines,
