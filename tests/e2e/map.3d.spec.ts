@@ -196,7 +196,8 @@ test('the 3D map: political view, trade routes, cinematics, graphics levels, the
         window as unknown as { __anno: { view: { debugTrade(): number } } }
       ).__anno.view.debugTrade(),
     );
-  await expect.poll(routes, { timeout: 15_000 }).toBeGreaterThan(0);
+  // (A busy machine draws one picture in 2.5 s, and the routes come from the worker between two.)
+  await expect.poll(routes, { timeout: 60_000 }).toBeGreaterThan(0);
   await trade.click();
   await expect(trade).toHaveAttribute('aria-checked', 'false');
   await expect.poll(routes).toBe(0);
@@ -219,6 +220,8 @@ test('the 3D map: political view, trade routes, cinematics, graphics levels, the
     ),
   );
   await expect(page.getByTestId('cinematic')).toBeVisible();
+  // (For its first moment it hears no clicks, on purpose: App.tsx, CINE_DEAF_MS.)
+  await page.waitForTimeout(600);
   await page.getByTestId('cinematic').click();
   await expect(page.getByTestId('cinematic')).toHaveCount(0);
   // The Settings switch is there and on by default.
