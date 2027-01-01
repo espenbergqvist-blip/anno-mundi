@@ -6,6 +6,7 @@
   "mapTrouble.unsupported": "This browser or computer cannot draw the map. The map needs 3D graphics (WebGL 2), and here they are missing or switched off.",
   "mapTrouble.failed": "Something went wrong while the map was being opened.",
   "mapTrouble.lost": "The computer has stopped drawing the map. This can happen after it has been asleep, or when its graphics chip is busy with something else.",
+  "mapTrouble.slow": "The map is taking much longer to open than it should. It may still come: then this message goes away by itself.",
   "mapTrouble.safe": "Your game is not lost. It waits behind this message and goes on as soon as the map is back. Save it before you close or reload this page, or the orders given since the last autosave are gone.",
   "mapTrouble.what": "What you can do",
   "mapTrouble.again": "Try again with the button below. Often that is enough.",

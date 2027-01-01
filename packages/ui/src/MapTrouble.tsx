@@ -5,9 +5,9 @@ import type { SaveSlotView } from './views.ts';
 
 /**
  * Why there is no map: the browser has no 3D graphics, opening the map failed, or the browser took
- * the graphics chip away and has not given it back.
+ * the graphics chip away and has not given it back, or the map has neither come nor failed.
  */
-export type MapTroubleKind = 'unsupported' | 'failed' | 'lost';
+export type MapTroubleKind = 'unsupported' | 'failed' | 'lost' | 'slow';
 
 export interface MapTroubleProps<T extends SaveSlotView> {
   kind: MapTroubleKind;
