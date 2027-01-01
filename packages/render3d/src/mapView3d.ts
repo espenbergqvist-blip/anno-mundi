@@ -66,7 +66,7 @@ import { RoadNetwork, roadLift, roadShow, roadWidth } from './roads.ts';
 import { signRole, signShare, TownSigns, type SignRole } from './townSigns.ts';
 import { Traffic } from './merchants.ts';
 import { Wildlife } from './wildlife.ts';
-import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds.ts';
+import { calmOver, cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds.ts';
 import { siegeRing } from './townModel.ts';
 import { townCovering, townRadius } from './townSize.ts';
 import { Towns, type Town } from './towns.ts';
@@ -434,6 +434,15 @@ async function buildMapView3D(
   let markers: Marker[] = [];
   const markerObjs = new Map<string, Town>();
   let armies: ArmyMarker[] = [];
+  /** The clouds thin out over whoever stands on the map now (clouds.ts). */
+  let calmFor = '';
+  const calmClouds = () => {
+    const at = [...markers, ...armies].map((m) => ({ col: m.col, row: m.row }));
+    const key = at.map((m) => m.row * map.cols + m.col).join();
+    if (key === calmFor) return;
+    calmFor = key;
+    calmOver(at, map.cols, map.rows);
+  };
   const armyObjs = new Map<string, { obj: THREE.Object3D; x: number; z: number; y: number }>();
   /** The map has been told of armies before (a map just opened shows them all in place). */
   let armiesTold = false;
@@ -787,7 +796,7 @@ async function buildMapView3D(
     borderLift.value = 0.015 + cam.dist * 0.004;
     riverMin.value = cam.dist * 0.0011;
     names.look(ppt());
-    roadWidth.value = Math.min(0.2, Math.max(0.026, cam.dist * 0.0014));
+    roadWidth.value = Math.min(0.2, Math.max(0.026, cam.dist * 0.0017));
     roadLift.value = 0.01 + cam.dist * 0.003;
     sky.position.copy(camera.position);
     sky.scale.setScalar(camera.far * 0.9);
@@ -796,7 +805,8 @@ async function buildMapView3D(
     clouds.position.z = cam.tz;
     // Clouds from the middle zoom outward; thin enough far out to read the map through them.
     // Far out the map becomes the parchment atlas; the clouds clear away for it.
-    paperMix.value = smoothstep(215, 320, cam.dist);
+    // (Over a long stretch, so that it is never the whole picture that changes at once.)
+    paperMix.value = smoothstep(165, 335, cam.dist);
     roadShow.value = 1 - smoothstep(90, 180, cam.dist);
     cloudShow.value = politicalOn
       ? 0
@@ -2250,6 +2260,7 @@ async function buildMapView3D(
       rebuildSmoke(list);
       wildlife.setTowns(list);
       markers = [...list];
+      calmClouds();
       waysStale = true;
       const keep = new Set(list.map((m) => m.id));
       for (const [id, o] of markerObjs)
@@ -2370,6 +2381,7 @@ async function buildMapView3D(
     setArmies(list) {
       pendingHover ??= resting;
       armies = [...list];
+      calmClouds();
       const now = performance.now() / 1000;
       const keep = new Set(list.map((a) => a.id));
       for (const [id, o] of armyObjs) {
