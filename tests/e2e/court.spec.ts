@@ -4,6 +4,7 @@ interface AnnoHooks {
   screenPositionOf: (id: string) => { x: number; y: number } | null;
   screenPositionOfAgent: (id: string) => { x: number; y: number } | null;
   centerOn: (id: string) => void;
+  view: { centerOn: (col: number, row: number, ppt: number) => void };
 }
 
 async function start(page: Page, seed: number) {
@@ -108,6 +109,12 @@ test('the family tree, a governor, an agent and the turn summary', async ({ page
   // (Every realm's agents finish training together: its number is not known beforehand.)
   await page.getByRole('button', { name: /Merchant · Constantinople/ }).click();
   const merchant = await page.getByTestId('agent-panel').getAttribute('data-agent');
+  // (The town's name lies close below those who stand before it, and means the town: from this
+  // height they are clear of it.)
+  await page.evaluate(() =>
+    (window as unknown as { __anno: AnnoHooks }).__anno.view.centerOn(835, 124, 20),
+  );
+  await page.waitForTimeout(600);
   const pos = await page
     .waitForFunction(
       (id) => (window as unknown as { __anno: AnnoHooks }).__anno.screenPositionOfAgent(id!),
@@ -118,7 +125,7 @@ test('the family tree, a governor, an agent and the turn summary', async ({ page
   expect(pos).not.toBeNull();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('agent-panel')).toHaveCount(0);
-  await page.mouse.click(pos!.x, pos!.y);
+  await page.mouse.click(pos!.x, pos!.y - 6);
   await expect(page.getByTestId('agent-panel')).toContainText('Merchant');
 
   // Owner request (26 December 2026): a priest at work shows as a pull in the town's Faiths card,

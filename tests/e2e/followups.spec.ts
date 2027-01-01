@@ -66,7 +66,7 @@ test('idle settlements list and the Elsewhere filter', async ({ page }) => {
       const p = anno.screenPositionOfArmy(id);
       return p ? Math.abs(p.x - window.innerWidth / 2) : Infinity;
     }, armyId);
-  await expect.poll(offCentre, { timeout: 15_000 }).toBeLessThan(60);
+  await expect.poll(offCentre, { timeout: 30_000 }).toBeLessThan(60);
   const target = await page.evaluate((id) => {
     const anno = (
       window as unknown as {

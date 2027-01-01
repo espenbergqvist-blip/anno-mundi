@@ -50,86 +50,81 @@ const begin = async (page: Page, faction: string, second?: string) => {
  * Owner request (31 December 2026): the realm under the pointer lights up, and the map can be
  * coloured by relations and by cultures besides realms and faiths, all from one button.
  */
-for (const map of ['3d', '2d'] as const)
-  test(`the views of the ${map} map: one list, relations, cultures, and the realm that lights up`, async ({
-    page,
-  }) => {
-    test.setTimeout(400_000);
-    await page.addInitScript(
-      (m) => localStorage.setItem('anno-mundi.settings', JSON.stringify({ map: m })),
-      map,
-    );
-    const errors = await begin(page, 'byzantium');
-    const menu = page.getByTestId('map-menu');
-    const note = page.getByTestId('map-note');
-    await look(page, 30, 40, 9);
+test('the views of the 3D map: one list, relations, cultures, and the realm that lights up', async ({
+  page,
+}) => {
+  test.setTimeout(400_000);
+  const errors = await begin(page, 'byzantium');
+  const menu = page.getByTestId('map-menu');
+  const note = page.getByTestId('map-note');
+  await look(page, 30, 40, 9);
 
-    // The land as it is: the realm lights up without a note; at sea and on unknown land nothing.
-    await expect
-      .poll(async () => (await point(page, 33, 39), lit(page)), { timeout: 60_000 })
-      .toBe('byzantium');
-    await expect(note).toHaveCount(0);
-    await expect.poll(async () => (await point(page, 34, 43), lit(page))).toBeNull();
+  // The land as it is: the realm lights up without a note; at sea and on unknown land nothing.
+  await expect
+    .poll(async () => (await point(page, 33, 39), lit(page)), { timeout: 60_000 })
+    .toBe('byzantium');
+  await expect(note).toHaveCount(0);
+  await expect.poll(async () => (await point(page, 34, 43), lit(page))).toBeNull();
 
-    // Realms, by the key: the note names the realm and what it is to the player.
-    await page.keyboard.press('p');
-    await expect(menu).toHaveAttribute('data-mode', 'political');
-    await point(page, 21.5, 42);
-    await expect(note).toContainText('Bulgarian Tsardom');
-    await expect(note).toContainText('At war');
-    expect(await lit(page)).toBe('bulgaria');
+  // Realms, by the key: the note names the realm and what it is to the player.
+  await page.keyboard.press('p');
+  await expect(menu).toHaveAttribute('data-mode', 'political');
+  await point(page, 21.5, 42);
+  await expect(note).toContainText('Bulgarian Tsardom');
+  await expect(note).toContainText('At war');
+  expect(await lit(page)).toBe('bulgaria');
 
-    // Relations, from the list, with the keyboard alone.
-    await menu.click();
-    await expect(page.getByTestId('map-political')).toHaveAttribute('aria-checked', 'true');
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('Enter');
-    await expect(menu).toHaveAttribute('data-mode', 'relations');
-    await expect(page.getByTestId('map-relations')).toHaveCount(0);
-    const relations = page.getByTestId('relations-legend');
-    await expect(relations).toContainText('Relations: Byzantine Empire');
-    await expect(page.getByTestId('relations-key-war')).toContainText('(1)');
+  // Relations, from the list, with the keyboard alone.
+  await menu.click();
+  await expect(page.getByTestId('map-political')).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(menu).toHaveAttribute('data-mode', 'relations');
+  await expect(page.getByTestId('map-relations')).toHaveCount(0);
+  const relations = page.getByTestId('relations-legend');
+  await expect(relations).toContainText('Relations: Byzantine Empire');
+  await expect(page.getByTestId('relations-key-war')).toContainText('(1)');
 
-    // A click on another realm shows its relations, and there is a way back.
-    const p = await point(page, 21.5, 42);
-    await page.mouse.click(p.x, p.y);
-    await expect(relations).toContainText('Relations: Bulgarian Tsardom');
-    await point(page, 33, 39);
-    await expect(note).toContainText('At war · to Bulgarian Tsardom');
-    await page.getByTestId('relations-back').click();
-    await expect(relations).toContainText('Relations: Byzantine Empire');
+  // A click on another realm shows its relations, and there is a way back.
+  const p = await point(page, 21.5, 42);
+  await page.mouse.click(p.x, p.y);
+  await expect(relations).toContainText('Relations: Bulgarian Tsardom');
+  await point(page, 33, 39);
+  await expect(note).toContainText('At war · to Bulgarian Tsardom');
+  await page.getByTestId('relations-back').click();
+  await expect(relations).toContainText('Relations: Byzantine Empire');
 
-    // Cultures; the names of the realms stay on the map in every view.
-    await page.keyboard.press('2');
-    const cultures = page.getByTestId('culture-legend');
-    await expect(cultures).toContainText('Greek');
-    await expect(cultures).not.toContainText('Maya');
-    await point(page, 33, 39);
-    await expect(note).toContainText('Greek');
-    // (Worked out a little in each picture: without a graphics chip that takes a while.)
-    await expect
-      .poll(
-        () =>
-          page.evaluate(() =>
-            (window as unknown as { __anno: Hooks }).__anno.view.debugNames().map((n) => n.id),
-          ),
-        { timeout: 60_000 },
-      )
-      .toContain('byzantium');
-    await page.getByTestId('culture-map-off').click();
-    await expect(menu).toHaveAttribute('data-mode', 'land');
+  // Cultures; the names of the realms stay on the map in every view.
+  await page.keyboard.press('2');
+  const cultures = page.getByTestId('culture-legend');
+  await expect(cultures).toContainText('Greek');
+  await expect(cultures).not.toContainText('Maya');
+  await point(page, 33, 39);
+  await expect(note).toContainText('Greek');
+  // (Worked out a little in each picture: without a graphics chip that takes a while.)
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() =>
+          (window as unknown as { __anno: Hooks }).__anno.view.debugNames().map((n) => n.id),
+        ),
+      { timeout: 60_000 },
+    )
+    .toContain('byzantium');
+  await page.getByTestId('culture-map-off').click();
+  await expect(menu).toHaveAttribute('data-mode', 'land');
 
-    // While an order is being aimed no realm lights up; afterwards it does again.
-    await page.getByTestId('outliner').getByText('Basil II').click();
-    await expect(page.getByTestId('army-panel')).toBeVisible();
-    await look(page, 30, 40, 9);
-    await point(page, 33, 39);
-    await expect.poll(() => lit(page)).toBeNull();
-    await page.keyboard.press('Escape');
-    await point(page, 32, 39);
-    await expect.poll(() => lit(page)).toBe('byzantium');
-    expect(errors).toEqual([]);
-  });
+  // While an order is being aimed no realm lights up; afterwards it does again.
+  await page.getByTestId('outliner').getByText('Basil II').click();
+  await expect(page.getByTestId('army-panel')).toBeVisible();
+  await look(page, 30, 40, 9);
+  await point(page, 33, 39);
+  await expect.poll(() => lit(page)).toBeNull();
+  await page.keyboard.press('Escape');
+  await point(page, 32, 39);
+  await expect.poll(() => lit(page)).toBe('byzantium');
+  expect(errors).toEqual([]);
+});
 
 test('two players at one computer: the relations of the one whose turn it is', async ({ page }) => {
   test.setTimeout(400_000);

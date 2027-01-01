@@ -1,6 +1,6 @@
 /** Settings that an older version of the game has stored are kept, but for the kind of map. */
 import { afterEach, expect, it, vi } from 'vitest';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './settings.ts';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, testDrawing } from './settings.ts';
 
 const KEY = 'anno-mundi.settings';
 function storage(stored?: string): Map<string, string> {
@@ -37,4 +37,14 @@ it('without any, or with unreadable ones, they are the usual ones', () => {
   expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
   storage('{');
   expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
+});
+
+it('the map is drawn in full unless a browser test has stored otherwise', () => {
+  const ask = (stored: string | null, search = '') => {
+    vi.stubGlobal('window', { localStorage: { getItem: () => stored }, location: { search } });
+    return testDrawing();
+  };
+  for (const other of [null, '', 'true', '{}'])
+    expect(ask(other)).toEqual({ maxFps: 0, light: false });
+  expect(ask('light', '?maxfps=1')).toEqual({ maxFps: 1, light: true });
 });

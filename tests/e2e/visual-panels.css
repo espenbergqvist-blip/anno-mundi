@@ -1,5 +1,7 @@
 /* Phase 16b screenshot tests: windows are pictured without the map or the title globe behind them,
-   so a picture changes only when the window does. */
-canvas {
+   so a picture changes only when the window does. (The names of towns are no part of the canvas:
+   they lie over it.) */
+canvas,
+.mapHost * {
   visibility: hidden !important;
 }

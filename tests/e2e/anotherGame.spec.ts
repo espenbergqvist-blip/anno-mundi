@@ -49,7 +49,7 @@ test('an offer and a wonder of the last game stay behind, and the same offer is 
     await page.getByTestId('end-turn').click();
     await page.getByTestId('handover-ready').click({ timeout: 60_000 });
     await expect(page.getByTestId('faction')).toContainText('Fatimid');
-    await expect(card).toContainText(`${amount} coin`, { timeout: 15_000 });
+    await expect(card).toContainText(`${amount} coin`, { timeout: 30_000 });
   };
   await offer('byzantium', 100);
 

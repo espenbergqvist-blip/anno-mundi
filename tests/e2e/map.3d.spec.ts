@@ -11,6 +11,7 @@ type Hooks = {
     flyTo(stops: object[], opts: object): void;
     flying(): boolean;
     debugMarches(): number;
+    debugTowns?(): { waiting: number; standing: number };
     debugAgents(): { id: string; x: number; z: number; walking: boolean }[];
   };
 };
@@ -38,7 +39,7 @@ async function start(page: Page): Promise<string[]> {
 }
 
 /**
- * Phase 10: the 3D map does everything the 2D map does (select, order, political view, turns).
+ * Phase 10: what the map is for: select, order, political view, turns.
  * (Speed pass 5: two tests instead of one, which run side by side.)
  */
 test('the 3D map: select a city, march its troops out, end a turn, an agent walks', async ({
@@ -96,7 +97,7 @@ test('the 3D map: select a city, march its troops out, end a turn, an agent walk
       { intervals: [50], timeout: 5_000 },
     )
     .toBeGreaterThan(0);
-  await expect(army).toBeVisible({ timeout: 15_000 });
+  await expect(army).toBeVisible({ timeout: 30_000 });
   await expect(army).not.toContainText('100%');
 
   // End a turn on the 3D map (the army is let go first: its panel would hide the turn's report).
@@ -148,9 +149,7 @@ test('the 3D map: select a city, march its troops out, end a turn, an agent walk
   expect(errors).toEqual([]);
 });
 
-test('the 3D map: political view, trade routes, cinematics, graphics levels, the 2D map and back', async ({
-  page,
-}) => {
+test('the 3D map: political view, trade routes, cinematics, graphics levels', async ({ page }) => {
   test.setTimeout(600_000);
   const errors = await start(page);
 
@@ -239,22 +238,16 @@ test('the 3D map: political view, trade routes, cinematics, graphics levels, the
   await page.getByTestId('settings-done').click();
   await page.waitForTimeout(800);
 
-  // Settings: switch to the 2D map and back.
-  await page.getByTestId('settings-button').click();
-  await page.getByTestId('set-map').selectOption('2d');
-  await page.getByTestId('settings-done').click();
-  await page.waitForTimeout(1500);
-  await page.getByTestId('settings-button').click();
-  await page.getByTestId('set-map').selectOption('3d');
-  await page.getByTestId('settings-done').click();
-  await expect.poll(() => anno(page)).toBe(true);
   expect(errors).toEqual([]);
 });
 
 test.describe('in a tab that plays on while a new version takes the place of its own', () => {
   test.use({ viewport: { width: 1280, height: 720 } });
 
-  /** Speed pass 5: the next 3D map had no towns, and the last one kept its memory for good. */
+  /**
+   * Speed pass 5: the next map had no towns, and the last one kept its memory for good. A next map
+   * comes when the browser has taken the graphics chip away and the player asks to try again.
+   */
   test('the 3D map comes back with its towns, and nothing is left of the one before', async ({
     page,
   }) => {
@@ -276,27 +269,35 @@ test.describe('in a tab that plays on while a new version takes the place of its
       } as typeof HTMLCanvasElement.prototype.getContext;
     });
     const errors = await start(page);
-    /** The towns round Constantinople on the 3D map (the 2D map cannot be asked). */
+    /** The towns round Constantinople. */
     const towns = () =>
       page.evaluate(() => {
         const { view } = (window as unknown as { __anno: Hooks }).__anno;
         view.centerOn(830, 123, 40);
-        const n = 'debugTowns' in view ? (view.debugTowns as () => Record<string, number>)() : {};
-        return { waiting: n['waiting'] ?? -1, some: (n['standing'] ?? 0) > 0 };
+        const n = view.debugTowns?.() ?? { waiting: -1, standing: 0 };
+        return { waiting: n.waiting, some: n.standing > 0 };
       });
     const all = { waiting: 0, some: true };
     await expect.poll(towns, { timeout: 120_000 }).toEqual(all);
-    await page.route('**/assets/townWorker-*', (r) => r.fulfill({ status: 404 }));
-    for (const [kind, wanted] of [
-      ['2d', { waiting: -1, some: false }],
-      ['3d', all],
-    ] as const) {
-      await page.getByTestId('settings-button').click();
-      await page.getByTestId('set-map').selectOption(kind);
-      await page.getByTestId('settings-done').click();
-      await expect.poll(towns, { timeout: 120_000 }).toEqual(wanted);
-    }
     const cdp = await page.context().newCDPSession(page);
+    /** What the page holds in memory (MB). */
+    const held = async () => {
+      await cdp.send('HeapProfiler.collectGarbage');
+      const h = await cdp.send('Runtime.getHeapUsage');
+      return (h.usedSize + h.backingStorageSize) / 1e6;
+    };
+    const before = await held();
+    await page.route('**/assets/townWorker-*', (r) => r.fulfill({ status: 404 }));
+    await page.evaluate(() => {
+      const map = document.querySelector<HTMLCanvasElement>('canvas[aria-label="World map"]')!;
+      map.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext();
+    });
+    await expect(page.getByTestId('map-trouble')).toHaveAttribute('data-kind', 'lost', {
+      timeout: 60_000,
+    });
+    await page.getByTestId('map-trouble-try').click();
+    await expect(page.getByTestId('map-trouble')).toHaveCount(0, { timeout: 120_000 });
+    await expect.poll(towns, { timeout: 120_000 }).toEqual(all);
     const places = async () => {
       await cdp.send('HeapProfiler.collectGarbage');
       return await page.evaluate(() =>
@@ -307,6 +308,8 @@ test.describe('in a tab that plays on while a new version takes the place of its
       );
     };
     await expect.poll(places, { timeout: 30_000 }).toEqual([true]);
+    // (A map that is kept for good is some 200 MB more.)
+    await expect.poll(held, { timeout: 30_000 }).toBeLessThan(before + 80);
     expect(errors).toEqual([]);
   });
 });

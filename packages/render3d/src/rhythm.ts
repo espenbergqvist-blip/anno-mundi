@@ -54,8 +54,14 @@ export class Rhythm {
   /** When the last picture was due. */
   private at = -Infinity;
 
-  /** `cap`: the least time between two pictures that a test asks for (0: none). */
-  constructor(private readonly cap: number) {}
+  /**
+   * `cap`: the least time between two pictures that a test asks for (0: none); `idle`: the same at
+   * rest.
+   */
+  constructor(
+    private readonly cap: number,
+    private readonly idle = 0,
+  ) {}
 
   /** The app has changed what the map shows: that is drawn in the next picture. */
   call(): void {
@@ -87,7 +93,7 @@ export class Rhythm {
       else if (now - this.wokenAt >= AWAKE_MS) rest = REST_MS;
     }
     this.resting = rest > 0;
-    const gap = Math.max(this.cap, rest);
+    const gap = Math.max(this.cap, rest, rest > 0 ? this.idle : 0);
     if (gap > 0) {
       // (A tool that stops the clock may also have set it back.)
       if (this.at > now + AWAKE_MS) this.at = now - gap;

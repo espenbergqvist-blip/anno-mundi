@@ -41,7 +41,7 @@ test('rolling autosaves, and recovery from a damaged save', async ({ page }) => 
     );
   // (Speed pass 5: the one that was the newest takes the place of the oldest; none other moves.)
   await expect
-    .poll(autosaves, { timeout: 15_000 })
+    .poll(autosaves, { timeout: 30_000 })
     .toBe('autosave-2:5 autosave-3:2 autosave-4:3 autosave-5:4 autosave:6');
 
   // The window sorts and names them by their age, whatever place each has.

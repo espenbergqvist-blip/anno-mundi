@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { startGame } from './startGame.ts';
 
 /** Phase 8: settings apply at once and are remembered by this browser. */
 test('settings: interface size and colour-blind palette are remembered', async ({ page }) => {
@@ -48,34 +49,37 @@ test('settings: interface size and colour-blind palette are remembered', async (
   expect(errors).toEqual([]);
 });
 
-/** Speed pass 5: the graphics level Low is for the 2D map too, and works at once. */
-test.describe('on a sharp screen', () => {
-  test.use({ deviceScaleFactor: 2, viewport: { width: 1280, height: 800 } });
-  test('Low draws the 2D map with one point per screen point, High with four', async ({ page }) => {
-    test.setTimeout(120_000);
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/?scenario=regional_slice&notitle=1');
-    await page.getByTestId('start-game').click();
-    await expect(page.getByTestId('end-turn')).toBeVisible({ timeout: 30_000 });
-    const points = () =>
-      page
-        .locator('canvas[aria-label="World map"]')
-        .evaluate((c) => (c as HTMLCanvasElement).width / c.clientWidth);
-    // (The test browser has no graphics chip: Automatic is Low.)
-    await expect.poll(points).toBe(1);
-    await page.getByTestId('settings-button').click();
-    for (const [level, want] of [
-      ['high', 2],
-      ['low', 1],
-      ['medium', 2],
-      ['auto', 1],
-    ] as const) {
-      await page.getByTestId('set-graphics').selectOption(level);
-      await expect.poll(points).toBe(want);
-    }
-    expect(errors).toEqual([]);
+/** Every graphics level can be chosen in a game; the map goes on, and the choice is remembered. */
+test('each graphics level draws the map, and the choice is remembered', async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
   });
+  await page.goto('/?scenario=regional_slice&notitle=1');
+  await startGame(page);
+  const map = page.locator('canvas[aria-label="World map"]');
+  await expect(map).toBeVisible({ timeout: 60_000 });
+  for (const level of ['high', 'medium', 'low', 'auto', 'low']) {
+    await page.getByTestId('settings-button').click();
+    await page.getByTestId('set-graphics').selectOption(level);
+    await page.getByTestId('settings-done').click();
+    // (Two pictures at the new level.)
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    );
+    await page.waitForTimeout(500);
+    await expect(map).toHaveCount(1);
+  }
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await startGame(page);
+  await page.getByTestId('settings-button').click();
+  await expect(page.getByTestId('set-graphics')).toHaveValue('low');
+  // There is one map: nothing to choose.
+  await expect(page.getByTestId('set-map')).toHaveCount(0);
+  await expect(page.getByTestId('map-trouble')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });
 
 /** Phase 8: the shortcut list (H) and the credits with every licensed asset and library. */
@@ -98,12 +102,12 @@ test('keyboard shortcut list and credits with licence texts', async ({ page, req
   await expect(credits).toContainText('Köppen');
   await expect(credits).toContainText('CC BY 4.0');
   await expect(credits).toContainText('Natural Earth');
-  await expect(credits).toContainText('PixiJS');
+  await expect(credits).toContainText('three.js');
   const href = await page.getByTestId('licence-texts').getAttribute('href');
   const res = await request.get(new URL(href!, page.url()).toString());
   expect(res.ok()).toBe(true);
   const text = await res.text();
-  for (const lib of ['comlink', 'fflate', 'idb', 'pixi.js', 'react', 'react-dom', 'zod'])
+  for (const lib of ['comlink', 'fflate', 'idb', 'react', 'react-dom', 'three', 'zod'])
     expect(text).toContain(`${lib} `);
   expect(errors).toEqual([]);
 });
