@@ -28,13 +28,18 @@ import { CARD, frameOf, impostorMaterials, type VariantName } from './treeImpost
  * of a typical one in tile units. Reeds keep their modelled shape.
  */
 export const PHOTO = {
-  conifer: { variants: ['spruce_a', 'spruce_b'], height: 0.176 },
+  conifer: { variants: ['spruce_a', 'spruce_b', 'spruce_a', 'scots_pine'], height: 0.176 },
   cypress: { variants: ['cypress'], height: 0.167 },
   pine: { variants: ['stone_pine'], height: 0.15 },
-  broadleaf: { variants: ['oak_a', 'oak_b', 'beech', 'oak_a'], height: 0.145 },
+  broadleaf: {
+    variants: ['oak_a', 'oak_c', 'beech', 'oak_b', 'lime', 'ash', 'oak_c'],
+    height: 0.145,
+  },
   birch: { variants: ['birch', 'beech'], height: 0.145 },
   olive: { variants: ['olive'], height: 0.097 },
-  jungle: { variants: ['jungle_a', 'jungle_b'], height: 0.176 },
+  jungle: { variants: ['jungle_a', 'jungle_b', 'jungle_d', 'jungle_a', 'jungle_d'], height: 0.165 },
+  /** The giants that stand out of the rainforest. */
+  giant: { variants: ['jungle_c'], height: 0.27 },
   acacia: { variants: ['acacia'], height: 0.128 },
   palm: { variants: ['palm'], height: 0.158 },
   bush: { variants: ['shrub_a', 'shrub_b', 'shrub_d'], height: 0.06 },
@@ -89,16 +94,16 @@ const STAND: Record<WoodKey, [Kind, number][]> = {
     ['pine', 0.2],
   ],
   TAI: [
-    ['conifer', 0.92],
-    ['birch', 0.08],
+    ['conifer', 0.9],
+    ['birch', 0.1],
   ],
   LAR: [
     ['conifer', 0.7],
     ['birch', 0.3],
   ],
   JUN: [
-    ['jungle', 0.94],
-    ['palm', 0.06],
+    ['jungle', 0.91],
+    ['palm', 0.09],
   ],
   MSF: [
     ['jungle', 0.8],
@@ -291,11 +296,14 @@ export function* forestSteps(
           0.999,
           Math.max(0, (clump - 0.5) * 1.7 + 0.5 + (lot(i, k, 3) - 0.5) * 0.35),
         );
-        const kind = stand.find((e) => which < e[1])?.[0] ?? stand[0]![0];
+        let kind = stand.find((e) => which < e[1])?.[0] ?? stand[0]![0];
+        // (A few giants stand out of the rainforest, each by itself.)
+        if (kind === 'jungle' && lot(i, k, 3) > 0.95 && Math.abs(map.equatorRow - z) < 92)
+          kind = 'giant';
         // Many middling trees, a few great ones; smaller at the edges of the woods.
         const own2 = lot(i, k, 4);
         const size =
-          (0.5 + 0.62 * own2 * own2 + 0.16 * lot(i, k, 5)) *
+          (0.48 + 0.5 * own2 * own2 + 0.42 * own2 ** 9 + 0.16 * lot(i, k, 5)) *
           (0.78 + 0.22 * share) *
           (few ? 1.3 : 1);
         plants.add(
@@ -305,7 +313,8 @@ export function* forestSteps(
           z,
           size,
           0.78 + lot(i, k, 6) * 0.44,
-          lot(i, k, 7),
+          // (Neighbours are often of one family.)
+          (vnoise(x * 3.7 + 13, z * 3.7 + 13) * 1.6 + lot(i, k, 7) * 0.45) % 1,
           lot(i, k, 8),
           lot(i, k, 9),
         );

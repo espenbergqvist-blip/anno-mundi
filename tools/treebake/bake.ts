@@ -32,6 +32,8 @@ export interface BakeResult {
   normal: string;
   /** Per variant: half-size of the frame and the frame centre's height, as fractions of height. */
   frames: { half: number; centre: number; height: number }[];
+  /** Per variant: the mean colour of what is covered (linear light). */
+  means: [number, number, number][];
   /** For checking by eye: colours cut out by coverage, on a light background. */
   preview: string;
 }
@@ -105,8 +107,117 @@ export interface Species {
   green: [number, number, number];
   vary?: number;
   trunk: { height: number; radius: number; colour: [number, number, number]; lean?: number };
+  /** A tree without leaves (January 2027): its limbs fork this often, inside the crown masses. */
+  bare?: { forks: number; limbs: number; twig: number };
+}
+/**
+ * A bare winter tree: limbs leave the trunk at a slant and fork again and again, each fork shorter
+ * and thinner, leaning out and a little up, until the twigs fill the crown's outline.
+ */
+function growBare(sp: Species): THREE.Group {
+  const rnd = seq(sp.seed);
+  const P: number[] = [];
+  const N: number[] = [];
+  const C: number[] = [];
+  const bark = new THREE.Color().setRGB(
+    sp.trunk.colour[0] / 255,
+    sp.trunk.colour[1] / 255,
+    sp.trunk.colour[2] / 255,
+    THREE.SRGBColorSpace,
+  );
+  const twigs = new THREE.Color().setRGB(
+    sp.green[0] / 255,
+    sp.green[1] / 255,
+    sp.green[2] / 255,
+    THREE.SRGBColorSpace,
+  );
+  const colour = new THREE.Color();
+  const stick = (a: THREE.Vector3, b: THREE.Vector3, ra: number, rb: number, t: number) => {
+    const way = b.clone().sub(a).normalize();
+    const u = new THREE.Vector3(way.y, way.z, way.x).cross(way).normalize();
+    const v = way.clone().cross(u);
+    const sides = ra > 0.12 ? 7 : 4;
+    colour.copy(bark).lerp(twigs, t);
+    for (let i = 0; i < sides; i++) {
+      const at = (k: number, p: THREE.Vector3, r: number) => {
+        const d = (k / sides) * Math.PI * 2;
+        const n = u.clone().multiplyScalar(Math.cos(d)).addScaledVector(v, Math.sin(d));
+        return { p: p.clone().addScaledVector(n, r), n };
+      };
+      const q = [at(i, a, ra), at(i + 1, a, ra), at(i + 1, b, rb), at(i, b, rb)];
+      for (const k of [0, 1, 2, 0, 2, 3]) {
+        const { p, n } = q[k]!;
+        P.push(p.x, p.y, p.z);
+        N.push(n.x, n.y, n.z);
+        C.push(colour.r, colour.g, colour.b);
+      }
+    }
+  };
+  const inside = (p: THREE.Vector3): boolean =>
+    sp.crown.some(
+      ([x, y, z, rx, ry, rz]) =>
+        ((p.x - x) / rx) ** 2 + ((p.y - y) / ry) ** 2 + ((p.z - z) / rz) ** 2 < 1,
+    );
+  const { forks, limbs, twig } = sp.bare!;
+  const branch = (
+    from: THREE.Vector3,
+    way: THREE.Vector3,
+    len: number,
+    r: number,
+    left: number,
+  ) => {
+    // Two bent pieces, then the fork.
+    const bend = () =>
+      new THREE.Vector3(rnd() - 0.5, rnd() - 0.42, rnd() - 0.5).multiplyScalar(0.38);
+    const mid = from.clone().addScaledVector(way.clone().add(bend()).normalize(), len * 0.5);
+    const end = mid.clone().addScaledVector(way.clone().add(bend()).normalize(), len * 0.5);
+    const t = 1 - left / forks;
+    const thin = Math.max(twig, r * 0.72);
+    stick(from, mid, r, (r + thin) / 2, t);
+    stick(mid, end, (r + thin) / 2, thin, t);
+    if (left <= 0) return;
+    const n = left > 2 ? 3 : left > 0 ? 3 : 2;
+    for (let i = 0; i < n; i++) {
+      const out = new THREE.Vector3(rnd() - 0.5, rnd() * 0.75 - 0.2, rnd() - 0.5).multiplyScalar(
+        1.5,
+      );
+      const next = way.clone().add(out).normalize();
+      const size = len * (0.62 + rnd() * 0.24);
+      const start = i ? mid.clone().lerp(end, rnd()) : end;
+      if (!inside(start.clone().addScaledVector(next, size * 0.8)) && left < forks - 1) {
+        // (A branch that would leave the crown ends as a short twig.)
+        stick(start, start.clone().addScaledVector(next, size * 0.35), thin, twig, 1);
+        continue;
+      }
+      branch(start, next, size, Math.max(twig, thin * (i ? 0.66 : 0.82)), left - 1);
+    }
+  };
+  const t = sp.trunk;
+  const foot = new THREE.Vector3(0, 0, 0);
+  const top = new THREE.Vector3(t.lean ?? 0, t.height, 0);
+  stick(foot, top, t.radius * 1.3, t.radius * 0.8, 0);
+  const crownTop = Math.max(...sp.crown.map((c) => c[1] + c[4]));
+  for (let i = 0; i < limbs; i++) {
+    const a = (i / limbs) * Math.PI * 2 + rnd() * 0.8;
+    const rise = 0.55 + rnd() * 0.9;
+    const way = new THREE.Vector3(Math.cos(a), rise, Math.sin(a)).normalize();
+    const start = foot.clone().lerp(top, 0.62 + 0.38 * rnd());
+    branch(start, way, (crownTop - t.height) * 0.42, t.radius * 0.55, forks - 1);
+  }
+  branch(top, new THREE.Vector3(0, 1, 0), (crownTop - t.height) * 0.45, t.radius * 0.8, forks);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((P.length / 3) * 2), 2));
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  mat.name = 'grown_twigs';
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(geo, mat));
+  return g;
 }
 function grow(sp: Species): THREE.Group {
+  if (sp.bare) return growBare(sp);
   const rnd = seq(sp.seed);
   const g = new THREE.Group();
   const P: number[] = [];
@@ -490,8 +601,23 @@ async function bake(variants: BakeVariant[], frame: number): Promise<BakeResult>
       }
     }
   }
+  const means = variants.map((_, vi): [number, number, number] => {
+    const sum = [0, 0, 0, 0] as [number, number, number, number];
+    const from = vi * frame * W;
+    for (let i = from; i < from + frame * W; i++) {
+      const c = cover[i]!;
+      if (c < 0.5) continue;
+      sum[3] += c;
+      for (let k = 0; k < 3; k++) {
+        const v = colour[i * 3 + k]! / 255;
+        sum[k]! += c * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+      }
+    }
+    return [sum[0] / sum[3], sum[1] / sum[3], sum[2] / sum[3]];
+  });
   bleed(colour, shape, cover, W, H);
   return {
+    means,
     albedo: encode(colour, null, W, H),
     normal: encode(shape, cover, W, H),
     frames,

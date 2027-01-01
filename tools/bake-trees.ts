@@ -177,6 +177,133 @@ const VARIANTS: Variant[] = [
     ],
     trunk: { height: 4, radius: 0.32, colour: [112, 96, 78] },
   }),
+  // More shapes, so that no wood is one crown over and over (January 2027).
+  grown('oak_c', {
+    seed: 131,
+    leaves: 6400,
+    leaf: 0.34,
+    green: [84, 114, 50],
+    crown: [
+      [0.2, 6.3, 0, 3.2, 2.0, 3.0],
+      [3.1, 5.2, 0.6, 2.2, 1.5, 2.0],
+      [-3.0, 5.5, -0.5, 2.3, 1.6, 2.2],
+      [0.6, 5.0, 2.9, 2.1, 1.4, 1.9],
+      [-0.7, 5.3, -2.8, 2.2, 1.5, 1.9],
+      [1.2, 7.8, -0.6, 1.9, 1.3, 1.8],
+    ],
+    trunk: { height: 4, radius: 0.5, colour: [104, 82, 62] },
+  }),
+  grown('lime', {
+    seed: 137,
+    leaves: 5200,
+    leaf: 0.29,
+    green: [98, 128, 54],
+    crown: [
+      [0, 4.3, 0, 1.9, 2.3, 1.8],
+      [0.3, 6.8, 0.1, 1.6, 2.4, 1.6],
+      [-0.2, 8.6, -0.1, 1.0, 1.6, 1.0],
+    ],
+    trunk: { height: 2.6, radius: 0.28, colour: [108, 94, 78] },
+  }),
+  grown('ash', {
+    seed: 139,
+    leaves: 4200,
+    leaf: 0.3,
+    green: [110, 134, 62],
+    vary: 0.3,
+    crown: [
+      [0.4, 7.9, 0, 1.9, 1.8, 1.8],
+      [-1.7, 6.4, 0.7, 1.7, 1.3, 1.6],
+      [2.0, 5.6, -0.8, 1.6, 1.3, 1.5],
+      [-0.4, 4.7, -1.7, 1.5, 1.1, 1.4],
+      [0.9, 4.4, 1.6, 1.3, 1.0, 1.3],
+    ],
+    trunk: { height: 6.4, radius: 0.26, colour: [126, 116, 100], lean: 0.3 },
+  }),
+  grown('scots_pine', {
+    seed: 149,
+    leaves: 3600,
+    leaf: 0.3,
+    green: [66, 92, 62],
+    crown: [
+      [0.2, 8.6, 0, 1.6, 1.3, 1.5],
+      [-1.2, 7.3, 0.5, 1.4, 0.8, 1.3],
+      [1.3, 6.7, -0.4, 1.4, 0.8, 1.3],
+      [-0.2, 5.5, -0.9, 1.3, 0.6, 1.2],
+    ],
+    trunk: { height: 8, radius: 0.2, colour: [150, 98, 66], lean: 0.25 },
+  }),
+  grown('jungle_c', {
+    seed: 151,
+    leaves: 5600,
+    leaf: 0.36,
+    green: [84, 122, 54],
+    crown: [
+      [0, 8.7, 0, 3.6, 1.1, 3.5],
+      [2.1, 8.0, 1.1, 2.2, 1.0, 2.0],
+      [-2.2, 8.1, -0.8, 2.3, 1.0, 2.2],
+      [0.3, 9.3, -0.3, 2.0, 0.7, 2.0],
+    ],
+    trunk: { height: 8, radius: 0.34, colour: [158, 148, 128] },
+  }),
+  grown('jungle_d', {
+    seed: 157,
+    leaves: 5600,
+    leaf: 0.38,
+    green: [52, 90, 42],
+    crown: [
+      [0.3, 5.6, 0.2, 2.0, 1.7, 1.9],
+      [-2.1, 6.8, 0.6, 1.7, 1.4, 1.6],
+      [2.2, 7.4, -0.5, 1.6, 1.5, 1.6],
+      [0.1, 8.6, 1.2, 1.3, 1.3, 1.3],
+      [-0.6, 4.6, -2.0, 1.7, 1.3, 1.6],
+      [1.3, 4.2, 1.9, 1.6, 1.2, 1.5],
+    ],
+    trunk: { height: 5.6, radius: 0.3, colour: [112, 98, 82] },
+  }),
+  // The same broadleaved trees in winter.
+  grown('bare_oak', {
+    seed: 211,
+    leaves: 0,
+    leaf: 0,
+    green: [136, 112, 92],
+    crown: [
+      [0, 6.2, 0, 3.9, 3.7, 3.9],
+      [0, 5.0, 0, 4.4, 2.3, 4.4],
+    ],
+    trunk: { height: 3, radius: 0.4, colour: [92, 74, 60] },
+    bare: { forks: 6, limbs: 6, twig: 0.042 },
+  }),
+  grown('bare_beech', {
+    seed: 223,
+    leaves: 0,
+    leaf: 0,
+    green: [150, 124, 104],
+    crown: [[0, 6.1, 0, 2.7, 4.0, 2.7]],
+    trunk: { height: 3.2, radius: 0.3, colour: [122, 110, 98] },
+    bare: { forks: 6, limbs: 6, twig: 0.04 },
+  }),
+  grown('bare_lime', {
+    seed: 227,
+    leaves: 0,
+    leaf: 0,
+    green: [128, 102, 84],
+    crown: [
+      [0, 5.4, 0, 2.2, 3.6, 2.2],
+      [0, 8.0, 0, 1.3, 2.1, 1.3],
+    ],
+    trunk: { height: 2.6, radius: 0.26, colour: [96, 80, 66] },
+    bare: { forks: 6, limbs: 6, twig: 0.04 },
+  }),
+  grown('bare_birch', {
+    seed: 229,
+    leaves: 0,
+    leaf: 0,
+    green: [122, 92, 82],
+    crown: [[0, 6.4, 0, 1.9, 3.7, 1.9]],
+    trunk: { height: 4.6, radius: 0.17, colour: [206, 200, 190] },
+    bare: { forks: 6, limbs: 7, twig: 0.038 },
+  }),
   { name: 'palm', model: 'proc:palm', nodes: [], tint: [1.25, 1.2, 1.1] },
   { name: 'shrub_a', model: 'searsia_lucida', nodes: ['searsia_lucida_b_LOD0'] },
   { name: 'shrub_b', model: 'searsia_lucida', nodes: ['searsia_lucida_c_LOD0'] },
@@ -211,7 +338,7 @@ const server = await createServer({
   root: join(ROOT, 'tools/treebake'),
   configFile: false,
   logLevel: 'error',
-  server: { port: 4199, strictPort: true, fs: { allow: [ROOT] } },
+  server: { port: 4299, strictPort: true, fs: { allow: [ROOT] } },
 });
 await server.listen();
 const browser = await chromium.launch();
@@ -220,7 +347,7 @@ try {
   page.on('console', (m) => {
     if (m.type() === 'error') console.error('page:', m.text());
   });
-  await page.goto('http://localhost:4199/index.html');
+  await page.goto('http://localhost:4299/index.html');
   await page.waitForFunction(() => (window as unknown as { ready?: boolean }).ready === true);
   const specs: BakeVariant[] = VARIANTS.map((v) => ({
     url: v.model.startsWith('grow:')
@@ -263,6 +390,7 @@ try {
       name: v.name,
       half: Math.round(res.frames[i]!.half * 1000) / 1000,
       centre: Math.round(res.frames[i]!.centre * 1000) / 1000,
+      mean: res.means[i]!.map((v) => Math.round(v * 10000) / 10000),
     })),
   };
   writeFileSync(

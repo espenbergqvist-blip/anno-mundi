@@ -37,30 +37,36 @@ export function frameOf(name: VariantName): [number, number, number] {
 export const VARIANT_NAMES: readonly VariantName[] = sheet.variants.map((v) => v.name);
 
 /**
- * What the plants of each row are: 1 evergreen, 2 sheds its leaves, 0 keeps its own colour (stones,
- * dry bushes); and the mean colour of its photographs (linear, measured on the sheets), by which the
- * photograph becomes light and shade on the colour that the land gives its woods.
+ * What the plants of each row are: 1 evergreen, 2 sheds its leaves, 3 stands bare (the winter look of
+ * those), 0 keeps its own colour (stones, dry bushes). The mean colour of each row's photographs is in
+ * the sheet's index: by it the photograph becomes light and shade on the colour that the land gives
+ * its woods.
  */
-const ROW: Record<VariantName, [kind: 0 | 1 | 2, r: number, g: number, b: number]> = {
-  spruce_a: [1, 0.0251, 0.0495, 0.0218],
-  spruce_b: [1, 0.031, 0.0561, 0.0204],
-  stone_pine: [1, 0.0685, 0.1208, 0.0304],
-  cypress: [1, 0.0261, 0.0532, 0.0208],
-  oak_a: [2, 0.0862, 0.1556, 0.0281],
-  oak_b: [2, 0.0645, 0.1288, 0.024],
-  beech: [2, 0.1115, 0.1909, 0.0325],
-  birch: [2, 0.1799, 0.2449, 0.0554],
-  olive: [1, 0.156, 0.1908, 0.0871],
-  acacia: [1, 0.1298, 0.1564, 0.0351],
-  jungle_a: [1, 0.0361, 0.1074, 0.0231],
-  jungle_b: [1, 0.0595, 0.1474, 0.021],
-  palm: [1, 0.0348, 0.0571, 0.0082],
-  shrub_a: [1, 0.083, 0.0878, 0.0356],
-  shrub_b: [1, 0.0864, 0.0928, 0.0365],
-  shrub_d: [1, 0.0822, 0.0834, 0.0374],
-  dry_bush: [0, 0.1189, 0.1127, 0.0309],
-  rock_a: [0, 0.1416, 0.0944, 0.06],
-  rock_b: [0, 0.1261, 0.0769, 0.0449],
+const KIND: Partial<Record<VariantName, 0 | 2 | 3>> = {
+  oak_a: 2,
+  oak_b: 2,
+  oak_c: 2,
+  beech: 2,
+  lime: 2,
+  ash: 2,
+  birch: 2,
+  bare_oak: 3,
+  bare_beech: 3,
+  bare_lime: 3,
+  bare_birch: 3,
+  dry_bush: 0,
+  rock_a: 0,
+  rock_b: 0,
+};
+/** How a tree that sheds its leaves looks without them. */
+const BARE: Partial<Record<VariantName, VariantName>> = {
+  oak_a: 'bare_oak',
+  oak_b: 'bare_oak',
+  oak_c: 'bare_oak',
+  beech: 'bare_beech',
+  lime: 'bare_lime',
+  ash: 'bare_lime',
+  birch: 'bare_birch',
 };
 /** How each kind differs from the colour of its wood: spruce darker and bluer, birch lighter. */
 const TINT: Partial<Record<VariantName, [number, number, number]>> = {
@@ -70,6 +76,14 @@ const TINT: Partial<Record<VariantName, [number, number, number]>> = {
   beech: [1.06, 1.04, 0.95],
   birch: [1.14, 1.12, 1.0],
   olive: [1.25, 1.18, 1.35],
+  lime: [1.08, 1.06, 0.92],
+  ash: [1.16, 1.1, 1.02],
+  oak_b: [0.9, 0.95, 0.94],
+  oak_c: [0.94, 0.96, 0.9],
+  scots_pine: [0.95, 0.98, 1.12],
+  jungle_b: [1.06, 1.05, 0.92],
+  jungle_c: [1.3, 1.16, 1.1],
+  jungle_d: [0.78, 0.9, 0.9],
   palm: [1.08, 1.06, 0.9],
 };
 
@@ -153,12 +167,12 @@ const rows = {
   uRow: {
     value: VARIANT_NAMES.map((v) => {
       const [, half, centre] = frameOf(v);
-      return new THREE.Vector3(half, centre, ROW[v]![0]);
+      return new THREE.Vector4(half, centre, KIND[v] ?? 1, BARE[v] ? INDEX.get(BARE[v])! : -1);
     }),
   },
   uRowMean: {
     value: VARIANT_NAMES.map((v) => {
-      const [, r, g, b] = ROW[v]!;
+      const [r, g, b] = sheet.variants[INDEX.get(v)!]!.mean as [number, number, number];
       const t = TINT[v] ?? [1, 1, 1];
       // (Held against its brightness, mostly: a little of the photograph's own hue stays.)
       const l = 0.3 * r + 0.59 * g + 0.11 * b;
@@ -194,8 +208,10 @@ function textures(): void {
 const VERT_PARS = /* glsl */ `
   uniform vec3 uClear[${CLEARINGS}];
   uniform int uClearN;
-  uniform vec3 uRow[${ROWS}];
+  uniform vec4 uRow[${ROWS}];
   uniform vec3 uEye;
+  uniform vec4 uSeasonW;
+  uniform float uEquatorRow;
   attribute vec4 aPlace;
   attribute vec4 aLook;
   flat varying vec2 vBbRow;
@@ -207,7 +223,16 @@ const VERT_PARS = /* glsl */ `
 const VERT_PROJECT = /* glsl */ `
   vec4 bbBase = modelMatrix * vec4(aPlace.xyz, 1.0);
   float bbRow = floor(aLook.z * 255.0 + 0.5);
-  vec3 bbFrame = uRow[int(bbRow)];
+  vec4 bbFrame = uRow[int(bbRow)];
+  // Broadleaved trees stand bare in winter: each loses its leaves on a day of its own.
+  if (bbFrame.w >= 0.0) {
+    float bbLat = (uEquatorRow - bbBase.z) / 4.0;
+    vec4 bbYear = mix(uSeasonW.zwxy, uSeasonW, smoothstep(-3.0, 3.0, bbLat));
+    if (bbYear.w * smoothstep(24.0, 32.0, abs(bbLat)) > 0.15 + 0.7 * fract(aLook.y * 7.31)) {
+      bbRow = bbFrame.w;
+      bbFrame = uRow[int(bbRow)];
+    }
+  }
   // Thinned out with the distance: a tree shrinks away as the share drawn falls below its rank.
   float bbFar = distance(bbBase.xyz, uEye);
   float bbShown = treesShown(bbFar);
@@ -257,7 +282,8 @@ function patchVertex(s: THREE.WebGLProgramParametersWithUniforms): void {
 const COVERAGE = /* glsl */ `
   vec4 bbShape = texture2D(uShape, vBbUv);
   float bbCov = (bbShape.b - 0.5) / max(fwidth(bbShape.b), 0.0001) + 0.5;
-  if (bbCov < 0.5) discard;
+  // (Twigs are finer than a picture point from a little way off: there they are a thin haze.)
+  if (vBbRow.y > 2.5) bbCov = bbShape.b * 1.9;
 `;
 
 /** The lit material for the cards, and its shadow (depth) partner. */
@@ -266,7 +292,11 @@ export function impostorMaterials(): {
   depth: THREE.MeshDepthMaterial;
 } {
   textures();
-  const material = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0 });
+  const material = new THREE.MeshStandardMaterial({
+    roughness: 0.92,
+    metalness: 0,
+    alphaToCoverage: true,
+  });
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
     patchVertex(s);
@@ -297,34 +327,28 @@ ${COVER_GLSL}`,
   if (tuftK > 0.0) tuft = mix(tuft, vec2(vnoise(tuftAt) * 0.55 + vnoise(tuftAt * 2.3 + 9.0) * 0.45, vnoise(tuftAt.yx + 31.0) * 0.55 + vnoise(tuftAt.yx * 2.3 + 77.0) * 0.45), tuftK);
   vec2 tc = vec2(mod(vBbWorld.x, uCols), clamp(vBbWorld.z, 0.0, uRows - 0.001));
   float latN = (uEquatorRow - tc.y) / 4.0;
-  // (Broadleaved trees stand bare in winter: much sky between their branches.)
-  float bareK = vBbRow.y > 1.5 ? seasonHere(latN).w * smoothstep(24.0, 32.0, abs(latN)) : 0.0;
-  // Bare crowns: branches that fan out from the trunk, forking as they go, with sky between them.
-  float twig = 0.5;
-  if (bareK > 0.0) {
-    vec2 from = vBbTree.zw - vec2(0.0, -0.3);
-    float far_ = length(from);
-    float round_ = atan(from.x, from.y) + (vnoise(vBbTree.zw * 3.0 + vBbTree.xy * 60.0) - 0.5) * 1.1;
-    float fork = mix(vnoise(vec2(round_ * 3.4 + vBbTree.x * 90.0, far_ * 1.6)), vnoise(vec2(round_ * 7.0 + vBbTree.y * 90.0, far_ * 2.6)), smoothstep(0.15, 0.6, far_));
-    twig = mix(0.5, fork, 1.0 - smoothstep(0.16, 0.4, fwidth(vBbTree.w)));
-  }
-${COVERAGE.replace('(bbShape.b - 0.5)', '(min(bbShape.b * 4.0 - 1.0, bbShape.b - 0.5 + (ruffle - 0.6) * (0.85 + 0.5 * bareK) + (tuft.x - 0.5) * 0.7 + bareK * ((twig - 0.5) * 2.4 - 0.22)))')}
+  bool bare = vBbRow.y > 2.5;
+${COVERAGE.replace('(bbShape.b - 0.5)', '(min(bbShape.b * 4.0 - 1.0, bbShape.b - 0.5 + (ruffle - 0.6) * 0.85 + (tuft.x - 0.5) * 0.7))')}
+  // (Each of a picture point's samples is covered or not, so the edges of the crowns are soft.)
+  if (bbCov < 0.2) discard;
+  diffuseColor.a = clamp(bbCov, 0.0, 1.0);
   vec3 bbCol = texture2D(uColour, vBbUv).rgb;
-  if (vBbRow.y > 0.5) {
+  if (bare) {
+    // Bark and twigs: warm grey-brown, no two trees quite alike; the upper twigs catch the light.
+    bbCol *= (0.8 + 0.5 * vBbTree.x) * mix(vec3(1.08, 0.98, 0.9), vec3(0.94, 0.98, 1.04), vBbTree.y) * (1.0 + 0.35 * vBbTree.w);
+  } else if (vBbRow.y > 0.5) {
     // The photograph is the light and shade of the crown; its colour is that of the wood here.
     vec3 leaf = climeAt(4, vBbWorld.xz / vec2(uCols, uRows), latN);
     bbCol = leaf * mix(vec3(1.0), clamp(bbCol * uRowMean[int(vBbRow.x + 0.5)], vec3(0.1), vec3(2.6)), 0.8) * (0.62 + 0.72 * ruffle);
     // (Crowns shade themselves and each other; so much lighter they match the canopy in the ground.)
     bbCol *= vBbRow.y > 1.5 ? 1.55 : 1.5;
-    bbCol *= (0.84 + 0.32 * vBbTree.x) * mix(vec3(0.93, 1.0, 1.03), vec3(1.08, 1.0, 0.97), vBbTree.y);
-    // (Bare branches: grey-brown, not the brown of dead leaves.)
-    bbCol = mix(bbCol, vec3(dot(bbCol, vec3(0.3, 0.59, 0.11))) * vec3(1.02, 0.86, 0.74), bareK * 0.7) * (1.0 - 0.35 * bareK);
+    bbCol *= (0.78 + 0.44 * vBbTree.x) * mix(vec3(0.93, 1.0, 1.03), vec3(1.08, 1.0, 0.97), vBbTree.y);
     // (In autumn no two broadleaved trees turn on the same day: green, yellow, rust.)
     if (vBbRow.y > 1.5) bbCol *= mix(vec3(1.0), mix(vec3(0.68, 1.06, 0.9), vec3(1.32, 0.86, 0.8), vBbTree.y), seasonHere(latN).z * 0.8);
   }
   // (The photographed stones are brown; most rock is grey.)
   if (vBbRow.x > ${(ROWS - 2.5).toFixed(1)}) bbCol = mix(bbCol, vec3(dot(bbCol, vec3(0.3, 0.59, 0.11))) * vec3(1.55, 1.5, 1.4), 0.8);
-  bbCol *= 0.55 + 0.9 * smoothstep(0.2, 0.8, tuft.x);
+  if (!bare) bbCol *= 0.55 + 0.9 * smoothstep(0.2, 0.8, tuft.x);
   diffuseColor.rgb *= bbCol;`,
       )
       .replace(
@@ -343,9 +367,9 @@ ${COVERAGE.replace('(bbShape.b - 0.5)', '(min(bbShape.b * 4.0 - 1.0, bbShape.b -
       float up = dot(normal, normalize(mat3(viewMatrix) * vec3(0.0, 1.0, 0.0)));
       float flake = vnoise(vBbWorld.xz * 40.0 + vBbWorld.y * 23.0);
       // On the lit tops of the branches; the dark hollows inside the crown stay dark.
-      float lit = smoothstep(0.02, 0.09, dot(bbCol, vec3(0.3, 0.59, 0.11)));
+      float lit = bare ? 1.0 : smoothstep(0.02, 0.09, dot(bbCol, vec3(0.3, 0.59, 0.11)));
       float lying = snow * smoothstep(0.35, 0.9, up + (flake - 0.5) * 0.9) * lit;
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.66, 0.73), lying * (0.7 - 0.45 * bareK));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.66, 0.73), lying * (bare ? 0.35 : 0.5));
     }
   }
   // Fog of war, as on the terrain: unseen land is muted, cooler and a little darker.
@@ -368,9 +392,9 @@ ${COVERAGE.replace('(bbShape.b - 0.5)', '(min(bbShape.b * 4.0 - 1.0, bbShape.b -
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nuniform sampler2D uShape;\nvarying vec2 vBbUv;\nvarying vec3 vBbWorld;',
+        '#include <common>\nuniform sampler2D uShape;\nvarying vec2 vBbUv;\nvarying vec3 vBbWorld;\nflat varying vec2 vBbRow;',
       )
-      .replace('void main() {', `void main() {\n${COVERAGE}`);
+      .replace('void main() {', `void main() {\n${COVERAGE}\n  if (bbCov < 0.5) discard;`);
   };
   depth.customProgramCacheKey = () => 'tree-impostor-depth';
   return { material, depth };

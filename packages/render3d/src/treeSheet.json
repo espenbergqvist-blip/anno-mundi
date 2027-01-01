@@ -6,97 +6,176 @@
     {
       "name": "spruce_a",
       "half": 0.589,
-      "centre": 0.5
+      "centre": 0.5,
+      "mean": [0.0262, 0.0516, 0.0229]
     },
     {
       "name": "spruce_b",
       "half": 0.64,
-      "centre": 0.5
+      "centre": 0.5,
+      "mean": [0.0325, 0.0586, 0.0214]
     },
     {
       "name": "stone_pine",
       "half": 0.746,
-      "centre": 0.5
+      "centre": 0.5,
+      "mean": [0.069, 0.1143, 0.0295]
     },
     {
       "name": "cypress",
       "half": 0.528,
-      "centre": 0.5
+      "centre": 0.5,
+      "mean": [0.0253, 0.0506, 0.0201]
     },
     {
       "name": "oak_a",
       "half": 0.807,
-      "centre": 0.5
+      "centre": 0.5,
+      "mean": [0.0824, 0.1466, 0.027]
     },
     {
       "name": "oak_b",
       "half": 0.725,
-      "centre": 0.5
+      "centre": 0.5,
+      "mean": [0.0617, 0.1208, 0.0231]
     },
     {
       "name": "beech",
       "half": 0.645,
-      "centre": 0.5
+      "centre": 0.5,
+      "mean": [0.1051, 0.1779, 0.0315]
     },
     {
       "name": "birch",
       "half": 0.562,
-      "centre": 0.5
+      "centre": 0.5,
+      "mean": [0.171, 0.2283, 0.0559]
     },
     {
       "name": "olive",
       "half": 0.837,
-      "centre": 0.5
+      "centre": 0.5,
+      "mean": [0.1491, 0.18, 0.0823]
     },
     {
       "name": "acacia",
       "half": 0.913,
-      "centre": 0.5
+      "centre": 0.5,
+      "mean": [0.1269, 0.1505, 0.0339]
     },
     {
       "name": "jungle_a",
       "half": 0.824,
-      "centre": 0.5
+      "centre": 0.5,
+      "mean": [0.0372, 0.1034, 0.0235]
     },
     {
       "name": "jungle_b",
       "half": 0.729,
-      "centre": 0.5
+      "centre": 0.5,
+      "mean": [0.0573, 0.1391, 0.0207]
+    },
+    {
+      "name": "oak_c",
+      "half": 0.96,
+      "centre": 0.5,
+      "mean": [0.0654, 0.1201, 0.0239]
+    },
+    {
+      "name": "lime",
+      "half": 0.582,
+      "centre": 0.5,
+      "mean": [0.0889, 0.1541, 0.0278]
+    },
+    {
+      "name": "ash",
+      "half": 0.704,
+      "centre": 0.5,
+      "mean": [0.1164, 0.1742, 0.0377]
+    },
+    {
+      "name": "scots_pine",
+      "half": 0.614,
+      "centre": 0.5,
+      "mean": [0.0546, 0.0862, 0.039]
+    },
+    {
+      "name": "jungle_c",
+      "half": 0.79,
+      "centre": 0.5,
+      "mean": [0.0854, 0.1687, 0.0387]
+    },
+    {
+      "name": "jungle_d",
+      "half": 0.743,
+      "centre": 0.5,
+      "mean": [0.0284, 0.0773, 0.0188]
+    },
+    {
+      "name": "bare_oak",
+      "half": 0.767,
+      "centre": 0.5,
+      "mean": [0.155, 0.102, 0.068]
+    },
+    {
+      "name": "bare_beech",
+      "half": 0.726,
+      "centre": 0.5,
+      "mean": [0.1998, 0.1406, 0.1013]
+    },
+    {
+      "name": "bare_lime",
+      "half": 0.738,
+      "centre": 0.5,
+      "mean": [0.1153, 0.0747, 0.0508]
+    },
+    {
+      "name": "bare_birch",
+      "half": 0.62,
+      "centre": 0.5,
+      "mean": [0.2776, 0.2278, 0.1987]
     },
     {
       "name": "palm",
       "half": 0.658,
-      "centre": 0.5
+      "centre": 0.5,
+      "mean": [0.0344, 0.0535, 0.0079]
     },
     {
       "name": "shrub_a",
       "half": 0.728,
-      "centre": 0.5
+      "centre": 0.5,
+      "mean": [0.0838, 0.0865, 0.037]
     },
     {
       "name": "shrub_b",
       "half": 0.768,
-      "centre": 0.5
+      "centre": 0.5,
+      "mean": [0.0867, 0.0912, 0.0373]
     },
     {
       "name": "shrub_d",
       "half": 0.759,
-      "centre": 0.5
+      "centre": 0.5,
+      "mean": [0.0834, 0.0828, 0.0389]
     },
     {
       "name": "dry_bush",
       "half": 0.791,
-      "centre": 0.5
+      "centre": 0.5,
+      "mean": [0.1183, 0.11, 0.0317]
     },
     {
       "name": "rock_a",
       "half": 1.218,
-      "centre": 0.5
+      "centre": 0.5,
+      "mean": [0.1456, 0.0965, 0.0619]
     },
     {
       "name": "rock_b",
       "half": 1.672,
-      "centre": 0.5
+      "centre": 0.5,
+      "mean": [0.1361, 0.0819, 0.047]
     }
   ]
 }
