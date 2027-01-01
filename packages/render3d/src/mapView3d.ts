@@ -66,6 +66,7 @@ import { RoadNetwork, roadLift, roadShow, roadWidth } from './roads.ts';
 import { signRole, signShare, TownSigns, type SignRole } from './townSigns.ts';
 import { Traffic } from './merchants.ts';
 import { Wildlife } from './wildlife.ts';
+import { askShaders, laterShaders } from './warmup.ts';
 import { calmOver, cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds.ts';
 import { siegeRing } from './townModel.ts';
 import { townCovering, townRadius } from './townSize.ts';
@@ -214,7 +215,9 @@ async function buildMapView3D(
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   setTone(renderer);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // (Not the soft kind: three.js no longer has it and takes this one from its first picture on, so
+  // every shader with shadows that had been prepared for the soft one was made a second time in play.)
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   const canvas = renderer.domElement;
   canvas.style.display = 'block';
   canvas.setAttribute('aria-label', 'World map');
@@ -778,7 +781,13 @@ async function buildMapView3D(
     sc.near = 1;
     sc.far = 220;
     sc.updateProjectionMatrix();
-    sun.castShadow = cam.dist < 60;
+    // (Shadows fade out with the distance. They used to be switched off at 60, and every shader of the
+    // map was made anew for it: a fifth of a second, in the middle of a zoom.)
+    sun.castShadow = true;
+    sun.shadow.intensity = 1 - THREE.MathUtils.smoothstep(cam.dist, 48, 60);
+    // (Out there every place lies outside the shadows' picture, so that none is looked up in it. It
+    // gets its real place back with the next shadows drawn.)
+    if (cam.dist >= 60) sun.shadow.matrix.makeScale(0, 0, 0).setPosition(9, 9, 9);
     (scene.fog as THREE.Fog).near = cam.dist * 2.2;
     (scene.fog as THREE.Fog).far = cam.dist * 6 + 200;
     water.uniforms.uHazeNear.value = cam.dist * 2.2;
@@ -1453,7 +1462,7 @@ async function buildMapView3D(
       smokeMeshes[0]!.position.x = near;
       smokeMeshes[1]!.position.x = near + (cam.tx - near > cols / 2 ? cols : -cols);
     }
-    roads.place(cam.tx);
+    roads.place(cam.tx, cam.tz);
     names.place(cam.tx);
     if (borderMeshes.length === 2) {
       // The copy nearest the camera, and the next one on the side the camera looks toward.
@@ -1998,7 +2007,8 @@ async function buildMapView3D(
       !sun.shadow.map
     ) {
       lastShadows = now;
-      sun.shadow.needsUpdate = true;
+      // (Beyond that nothing of them is seen, see `updateCamera`.)
+      sun.shadow.needsUpdate = cam.dist < 60 || !sun.shadow.map;
     }
     if (dirty) {
       // Cleared first: the steps below may ask for another pass (work spread over frames).
@@ -3008,8 +3018,13 @@ async function buildMapView3D(
   // (The level is known from the start, so that the first shaders are the right ones.)
   applyGraphics();
   setTimeout(beginDrawing, SHADERS_LIMIT_MS);
+  // (With those of what comes later: asked for in the middle of the game they held it up, warmup.ts.)
+  const first = [chunks[0]!.far, water.mesh, sky, laterShaders(), ...(isLow() ? [] : [cloudGroup])];
   void post
-    .prepare([chunks[0]!.far, water.mesh, sky, ...(isLow() ? [] : [cloudGroup])])
+    .prepare(first)
+    .then(() => {
+      if (!gone.signal.aborted) askShaders(renderer, first);
+    })
     .catch((e: unknown) => console.warn('shaders not prepared', e))
     .then(beginDrawing);
   return view;
