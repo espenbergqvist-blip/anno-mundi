@@ -6,7 +6,9 @@
  * - the valleys of the rivers (rivers.ts), and level ground under the towns.
  * Display only: which tile is land or sea, and what a click means, still comes from the tiles.
  */
+import type { MapInput } from '@anno/render';
 import { FINE_PER, fineLift, fineThere, type FineRelief } from './fineRelief.ts';
+import { coarsen, dryTowns, shoreLineAt, shoreSteps, type ShoreData } from './shoreData.ts';
 
 /** Samples of the drawn shoreline per tile edge. */
 export const COAST_PER = 4;
@@ -43,6 +45,8 @@ export interface Landform {
   amp: Uint8Array;
   /** Shoreline, COAST_PER samples per tile edge: 128 the shore, 255 firmly land, 0 firmly sea. */
   coast: Uint8Array;
+  /** The same line finer, and what kind of coast lies where (shoreData.ts; none in small tests). */
+  shore?: ShoreData;
   /** Nearness to a river on the same grid (0 far, 255 in the river's bed). */
   river: Uint8Array;
   /** Mountain tile heights (MOUNT_SIZE square, 0–255). */
@@ -111,8 +115,30 @@ function sampleSmooth(g: Float32Array, w: number, h: number, per: number, x: num
 
 /** The shoreline at a point: above 0 land, below 0 sea, ±1 well clear of the shore. */
 export function shoreAt(l: Landform, x: number, z: number): number {
+  const fine = l.shore ? shoreLineAt(l.shore, x, z) : null;
+  if (fine !== null) return fine;
   const v = sampleGrid(l.coast, l.cols * COAST_PER, l.rows * COAST_PER, COAST_PER, x, z);
   return (v - 128) / 127;
+}
+
+/**
+ * Lays the finer shoreline over the coarse one, once the land is there (in steps, between which the
+ * page can paint). Without it, in small tests, the coarse line says all.
+ */
+export function* fineShoreSteps(
+  map: Pick<MapInput, 'shore' | 'sites'>,
+  l: Landform,
+): Generator<void, void> {
+  if (!map.shore) return;
+  const coarse = l.coast;
+  const far = (x: number, z: number): number =>
+    sampleGrid(coarse, l.cols * COAST_PER, l.rows * COAST_PER, COAST_PER, x, z);
+  const shore = yield* shoreSteps(map.shore, far);
+  dryTowns(shore, map.sites ?? [], (x, z) => far(x, z) < 128);
+  l.shore = shore;
+  yield;
+  // The coarse line says the same as the fine one wherever there is one (round the towns it changed).
+  coarsen(shore, l.coast, COAST_PER);
 }
 
 export function riverAt(l: Landform, x: number, z: number): number {
@@ -145,11 +171,13 @@ export function landHeight(l: Landform, x: number, z: number, detail = true): nu
     return -0.004 - 0.03 * Math.min(1, -s / STRAND) - d * smooth(0.1, 0.95, -s);
   }
   const strand = 0.002 + 0.01 * Math.min(1, s / STRAND);
-  const inland = smooth(STRAND * 0.5, 0.95, s);
+  const amp = (sampleGrid(l.amp, w, h, l.per, x, z) / 255) * AMP_MAX;
+  // (Mountains and hills go down to the water's edge; low land rises slowly behind its strand.)
+  const steep = smooth(0.12, 0.55, amp);
+  const inland = smooth(STRAND * 0.5 * (1 - 0.85 * steep), 0.95 - 0.62 * steep, s);
   if (inland <= 0) return strand;
   let y = sampleSmooth(l.land, w, h, l.per, x, z);
   const rv = riverAt(l, x, z);
-  const amp = (sampleGrid(l.amp, w, h, l.per, x, z) / 255) * AMP_MAX;
   // (A river in high mountains runs in a narrow gorge, in low country in a broad vale.)
   const bed = smooth(0.05 + 0.67 * Math.min(1, amp * 1.4), 0.75 + 0.2 * Math.min(1, amp * 1.4), rv);
   if (detail) {

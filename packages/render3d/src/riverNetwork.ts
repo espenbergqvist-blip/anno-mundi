@@ -2,11 +2,12 @@
  * The rivers as networks (Phase 18a, G3). The map marks rivers on tile edges; here the edges are
  * followed upstream from the sea, so each river knows which way it flows and how much water has
  * joined it. Main streams run unbroken from spring to mouth, tributaries join them, and each line
- * is rounded, wanders a little and keeps clear of the towns' walls. Display only: crossing a
+ * is rounded, loops in flat country and keeps clear of the towns' walls. Display only: crossing a
  * river in the game still depends on the tile edges alone.
  */
 import { atOnce, type MapInput } from '@anno/render';
-import { COAST_PER, type Landform } from './landform.ts';
+import { AMP_MAX, COAST_PER, type Landform } from './landform.ts';
+import { riverColour } from './riverColour.ts';
 
 export interface River {
   /** Points from spring to mouth: x, z (x unwrapped along the line). */
@@ -15,6 +16,10 @@ export interface River {
   half: number[];
   /** Distance along the river at each point, in tiles. */
   along: number[];
+  /** Colour of the water at each point: red, green, blue (linear light), one after the other. */
+  hue: number[];
+  /** Tile edges of river whose water has gathered where it ends. */
+  water: number;
   /** It ends in the sea, a lake or beyond the map (not in another river). */
   mouth: boolean;
 }
@@ -24,14 +29,24 @@ const WATER = new Set(['deep_ocean', 'shallow_sea', 'coastal_water', 'lake']);
 export const TOWN_CLEAR = 1.12;
 export const CITY_CLEAR = 1.3;
 /** Points drawn per tile edge. */
-const FINE = 4;
+const FINE = 8;
 /** Rivers drawn, or valleys pressed into the ground, in one step. */
-export const RIVERS_AT_ONCE = 24;
+export const RIVERS_AT_ONCE = 16;
+/** Loops never leave the rounded line by more than this (the line itself follows the tile edges). */
+export const LOOP_MAX = 0.17;
 
-/** Half-width of a river that has gathered `n` tile edges of water. */
+/** Half-width of a river that has gathered `n` tile edges of water: brooks are threads. */
 export function riverHalf(n: number): number {
-  return Math.min(0.105, 0.012 + 0.0098 * Math.sqrt(n));
+  return Math.min(0.13, 0.0055 + 0.0054 * Math.pow(n, 0.68));
 }
+
+const between = (a: number, b: number, x: number): number => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+/** Slow noise along a river, 0–1, different for every river. */
+const slow = (x: number): number =>
+  0.5 + 0.28 * Math.sin(x * 1.7) + 0.22 * Math.sin(x * 0.73 + 1.3) * Math.sin(x * 2.9);
 
 /** Moves a point that lies inside a town's walls to just outside them. */
 function clearTowns(
@@ -55,6 +70,27 @@ export function buildRivers(map: MapInput): River[] {
   return atOnce(riverSteps(map));
 }
 
+/**
+ * Two great rivers whose stretches on the tiles stop a little short of the sea. Without the gap
+ * closed all their water ran off another way, over the links between river basins: the Amazon into
+ * the Orinoco, the Congo through Cameroon, and their own last stretch was drawn as a brook.
+ */
+const LAST_MILES: readonly (readonly [lon: number, lat: number])[][] = [
+  [
+    [-52.75, -1.5],
+    [-52.5, -1.5],
+    [-52.25, -1.5],
+    [-52.25, -1.75],
+  ],
+  [
+    [13.25, -6],
+    [13, -6],
+    [12.75, -6],
+    [12.5, -6],
+    [12.25, -6],
+  ],
+];
+
 /** The same in steps, between which the page can paint and answer clicks (speed pass 5). */
 export function* riverSteps(map: MapInput): Generator<void, River[]> {
   const { cols, rows } = map;
@@ -73,6 +109,16 @@ export function* riverSteps(map: MapInput): Generator<void, River[]> {
       if (fl & riverSouth) link(key(c, r + 1), key(c + 1, r + 1));
     }
   if (!links.size) return [];
+  // (Only to draw: the game's own tiles and crossings stay as they are.)
+  if (cols === 1440)
+    for (const way of LAST_MILES) {
+      const ks = way.map(([lon, lat]) =>
+        key(Math.round((lon + 180) * 4), Math.round((72 - lat) * 4)),
+      );
+      if (!links.has(ks[0]!)) continue;
+      for (let i = 1; i < ks.length; i++)
+        if (!links.get(ks[i - 1]!)!.includes(ks[i]!)) link(ks[i - 1]!, ks[i]!);
+    }
   yield;
   const wet = map.terrainKeys.map((k) => WATER.has(k));
   const isWet = (k: number): boolean => {
@@ -95,6 +141,22 @@ export function* riverSteps(map: MapInput): Generator<void, River[]> {
     map.relief
       ? map.relief[Math.min(rows * per - 1, Math.floor(k / W) * per) * cols * per + (k % W) * per]!
       : 0;
+  /** How flat the country round a corner of tiles is (0 mountains, 1 plain). */
+  const flatAt = (k: number): number => {
+    if (!map.relief) return 1;
+    const x = (k % W) * per;
+    const z = Math.floor(k / W) * per;
+    let [lo, hi] = [255, 0];
+    for (let dz = -2 * per; dz < 2 * per; dz++)
+      for (let dx = -2 * per; dx < 2 * per; dx++) {
+        const zz = Math.min(rows * per - 1, Math.max(0, z + dz));
+        const b = map.relief[zz * cols * per + ((x + dx + cols * per) % (cols * per))]!;
+        lo = Math.min(lo, Math.max(128, b));
+        hi = Math.max(hi, b);
+      }
+    const metres = (b: number) => ((b - 128) / 127) ** 2 * 8900;
+    return 1 - between(90, 420, metres(hi) - metres(lo));
+  };
   // Follow the water upstream from every mouth; rivers that reach no sea end at their lowest point.
   const nodes = [...links.keys()].sort((a, b) => a - b);
   const down = new Map<number, number>();
@@ -155,6 +217,8 @@ export function* riverSteps(map: MapInput): Generator<void, River[]> {
   }
   // Main streams first, so tributaries can end on their drawn line.
   const drawn = new Map<number, [number, number]>();
+  /** Where on which stream that is, so that a tributary can turn downstream as it joins. */
+  const on = new Map<number, { pts: [number, number][]; i: number }>();
   const springs = order.filter((n) => !main.has(n));
   const lines = springs
     .map((s) => {
@@ -214,31 +278,39 @@ export function* riverSteps(map: MapInput): Generator<void, River[]> {
       round(4);
       // A gentle wandering of its own.
       p = p.map(([x, z], i): [number, number] => {
-        const loose = Math.min(1, i / 2) * 0.24;
+        // (Not where it meets the sea: the coast opens exactly there.)
+        const loose = Math.min(1, i / 2, l.mouth ? (n - 1 - i) / 2 : 1) * 0.24;
         return [x + loose * Math.sin(x * 2.1 + z * 1.3), z + loose * Math.sin(z * 2.4 - x * 1.7)];
       });
       round(3);
+      // A tributary ends a little way down the stream it joins, turning into its direction.
+      let after: [number, number] | null = null;
       if (!l.mouth) {
         const [x, z] = drawn.get(l.ks.at(-1)!)!;
-        p[n - 1] = [x + Math.round((p[n - 1]![0] - x) / cols) * cols, z];
+        const shift = Math.round((p[n - 1]![0] - x) / cols) * cols;
+        p[n - 1] = [x + shift, z];
+        const at = on.get(l.ks.at(-1)!);
+        const end = at?.pts[Math.min(at.pts.length - 1, at.i + 2)];
+        const past = at?.pts[Math.min(at.pts.length - 1, at.i + 5)];
+        if (end && past) {
+          p[n - 1] = [end[0] + shift, end[1]];
+          after = [past[0] + shift, past[1]];
+        }
       }
       if (l.arm && drawn.has(l.ks[0]!)) {
         const [x, z] = drawn.get(l.ks[0]!)!;
         p[0] = [x + Math.round((p[0]![0] - x) / cols) * cols, z];
       }
-      l.ks.forEach((k, i) => {
-        if (!drawn.has(k)) drawn.set(k, p[i]!);
-      });
       // Fine points on a smooth curve through them (Catmull-Rom).
-      const pts: [number, number][] = [];
-      const half: number[] = [];
-      const g = (i: number) => p[Math.min(n - 1, Math.max(0, i))]!;
+      const raw: [number, number][] = [];
+      const thin: number[] = [];
+      const flats = l.ks.map(flatAt);
+      const flat: number[] = [];
+      const g = (i: number) => (i >= n && after ? after : p[Math.min(n - 1, Math.max(0, i))]!);
       const wide = (i: number) => {
         const k = l.ks[Math.min(n - 1, i)]!;
         const own = i === n - 1 && !l.mouth ? water.get(l.ks[n - 2]!)! : water.get(k)!;
-        const w = riverHalf(own) * (l.arm ? 1 : Math.min(1, 0.25 + i * 0.25));
-        // The last stretch to the sea opens out.
-        return l.mouth ? w * (1 + 0.7 * Math.max(0, 1 - (n - 1 - i) / 2)) : w;
+        return riverHalf(own) * (l.arm ? 1 : Math.min(1, 0.3 + i * 0.3));
       };
       for (let i = 0; i < n - 1; i++)
         for (let s = 0; s < (i === n - 2 ? FINE + 1 : FINE); s++) {
@@ -250,15 +322,67 @@ export function* riverSteps(map: MapInput): Generator<void, River[]> {
               (c[q]! - a[q]!) * t +
               (2 * a[q]! - 5 * b[q]! + 4 * c[q]! - d[q]!) * t * t +
               (3 * b[q]! - a[q]! - 3 * c[q]! + d[q]!) * t * t * t);
-          pts.push(clearTowns(cr(0), cr(1), cols, near));
-          half.push(wide(i) * (1 - t) + wide(i + 1) * t);
+          raw.push([cr(0), cr(1)]);
+          thin.push(wide(i) * (1 - t) + wide(i + 1) * t);
+          flat.push(flats[i]! * (1 - t) + flats[i + 1]! * t);
         }
+      // In flat country it swings from side to side: loops about twelve widths long, of a height
+      // that suits them, with quiet stretches between, fewer and lower in the hills. Near its two ends it runs as it must.
+      const own = l.ks[0]! * 0.37;
+      const pts: [number, number][] = [];
+      const half: number[] = [];
+      const tail = raw.length - 1;
+      let turn = own;
+      let run = 0;
+      let total = 0;
+      for (let i = 1; i <= tail; i++)
+        total += Math.hypot(raw[i]![0] - raw[i - 1]![0], raw[i]![1] - raw[i - 1]![1]);
+      for (let i = 0; i <= tail; i++) {
+        const [x, z] = raw[i]!;
+        const [ax, az] = raw[Math.max(0, i - 1)]!;
+        const [bx, bz] = raw[Math.min(tail, i + 1)]!;
+        const step = i ? Math.hypot(x - ax, z - az) : 0;
+        run += step;
+        const w = thin[i]!;
+        const wave = Math.max(1.1, 24 * w) * (0.5 + 1.5 * slow(run * 0.7 + own));
+        turn += (step * 2 * Math.PI) / wave;
+        const ends = between(0, 1, run) * between(0, l.mouth ? 0.9 : 0.5, total - run);
+        const size =
+          Math.min(LOOP_MAX, 0.05 + 3.2 * w) *
+          (0.12 + 0.88 * flat[i]!) *
+          (0.15 + 0.95 * between(0.3, 0.75, slow(run * 0.38 + own * 2))) *
+          ends;
+        const len = Math.hypot(bx - ax, bz - az) || 1;
+        const [tx, tz] = [(bx - ax) / len, (bz - az) / len];
+        const off = size * Math.sin(turn);
+        // (Pushed on downstream where it comes back: real loops are bulbs, not waves.)
+        const on_ = -0.45 * size * Math.sin(turn * 2);
+        pts.push(clearTowns(x - tz * off + tx * on_, z + tx * off + tz * on_, cols, near));
+        // The last stretch to the sea opens out into an estuary.
+        const sea = l.mouth
+          ? 1 + 1.5 * Math.min(1, w / 0.05) * (1 - between(0, 0.8, total - run))
+          : 1;
+        half.push(w * sea);
+      }
+      l.ks.forEach((k, i) => {
+        if (drawn.has(k)) return;
+        const at = Math.min(tail, i * FINE);
+        drawn.set(k, pts[at]!);
+        on.set(k, { pts, i: at });
+      });
       const along = [0];
       for (let i = 1; i < pts.length; i++)
         along.push(
           along[i - 1]! + Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![1] - pts[i - 1]![1]),
         );
-      out.push({ pts, half, along, mouth: l.mouth });
+      out.push({
+        pts,
+        half,
+        along,
+        hue: pts.flatMap(([x, z], i) => riverColour(map, x, z, half[i]!, flat[i]!)),
+        water: water.get(l.ks[l.mouth ? n - 1 : n - 2]!)!,
+        mouth: l.mouth,
+      });
       if (out.length % RIVERS_AT_ONCE === 0) yield;
     }
     // (Every waiting tributary has a longer stream to join, so this always moves on.)
@@ -272,12 +396,21 @@ export function* riverSteps(map: MapInput): Generator<void, River[]> {
 export function stampRivers(rivers: readonly River[], l: Landform): void {
   const W = l.cols * COAST_PER;
   const H = l.rows * COAST_PER;
-  for (const r of rivers)
-    for (let i = 0; i < r.pts.length; i++) {
+  for (const r of rivers) {
+    // (Every other point is near enough: the valley is far wider than the steps between them.)
+    const end = r.pts.length - 1;
+    for (let i = 0; i <= end; i += i === end - 1 ? 1 : 2) {
       const [x, z] = r.pts[i]!;
-      const bed = r.half[i]! + 0.1;
+      // (In high mountains the floor is wider than the water needs, so that the corners of the
+      // ground's mesh fall into it and no rock stands across the river.)
+      const ax = ((Math.floor(x * l.per) % (l.cols * l.per)) + l.cols * l.per) % (l.cols * l.per);
+      const az = Math.min(l.rows * l.per - 1, Math.max(0, Math.floor(z * l.per)));
+      const high = Math.min(1, (l.amp[az * l.cols * l.per + ax]! / 255) * AMP_MAX * 1.4);
+      const bed = r.half[i]! + 0.1 + 0.09 * high;
       const reach = 0.55 + r.half[i]! * 4;
       const n = Math.ceil(reach * COAST_PER);
+      // (Where a stream begins in flat country its green banks begin with it, little by little.)
+      const fresh = Math.min(1, 0.35 + 0.65 * Math.min(1, i / 20) + high);
       const cx = Math.floor(x * COAST_PER);
       const cz = Math.floor(z * COAST_PER);
       for (let dz = -n; dz <= n; dz++) {
@@ -294,9 +427,10 @@ export function stampRivers(rivers: readonly River[], l: Landform): void {
           const about = 1 - (Math.sqrt(ex * ex + ez * ez) - bed) / reach;
           if (255 * Math.min(1, about) < now + 0.4) continue;
           const d = Math.hypot(ex, ez);
-          const v = Math.round(255 * Math.min(1, 1 - (d - bed) / reach));
+          const v = Math.round(255 * fresh * Math.min(1, 1 - (d - bed) / reach));
           if (v > now) l.river[k] = v;
         }
       }
     }
+  }
 }

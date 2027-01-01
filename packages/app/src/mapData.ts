@@ -4,6 +4,7 @@ import type { MapInput } from '@anno/render';
 import tilesUrl from '../../../data/map/tiles.bin.gz?url';
 import reliefUrl from '../../../data/map/relief.bin.gz?url';
 import coastUrl from '../../render3d/assets/terrain/coast.bin.gz?url';
+import shoreUrl from '../../render3d/assets/terrain/shore.bin.gz?url';
 import mountainsUrl from '../../render3d/assets/terrain/mountains.bin.gz?url';
 import fineUrl from '../../render3d/assets/terrain/fine.bin.gz?url';
 import { balanceNumber, mapMeta } from './staticData.ts';
@@ -58,6 +59,7 @@ export async function loadMap(): Promise<MapInput> {
 export interface LandShape {
   relief: Uint8Array;
   coast: Uint8Array;
+  shore: Uint8Array;
   mountains: Uint8Array;
   /** The real ridges and valleys (fineRelief.ts). */
   fine: Uint8Array;
@@ -77,8 +79,15 @@ export function loadLandShape(): Promise<LandShape> {
       loadBytes(reliefUrl, 'relief data'),
       loadBytes(coastUrl, 'coast data'),
       loadBytes(mountainsUrl, 'mountain data'),
+      loadBytes(shoreUrl, 'shoreline data'),
       loadBytes(fineUrl, 'finer relief data'),
-    ]).then(([relief, coast, mountains, fine]) => ({ relief, coast, mountains, fine }));
+    ]).then(([relief, coast, mountains, shore, fine]) => ({
+      relief,
+      coast,
+      mountains,
+      shore,
+      fine,
+    }));
     // What failed is asked for again when the map is tried the next time.
     shapePromise.catch(() => (shapePromise = null));
   }

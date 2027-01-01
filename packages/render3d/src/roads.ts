@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import type { MapInput, RoadView } from '@anno/render';
 import { wholeWorldBall } from './geometry.ts';
 import { groundAt, type HeightField } from './heights.ts';
+import { shoreAt } from './landform.ts';
 
 /** Ribbon half-width in world units per unit of camera distance, and the lift above ground. */
 export const roadWidth = { value: 0.002 };
@@ -553,13 +554,15 @@ void main() {
     dx /= len;
     dz /= len;
     const y = Math.max(0.004, groundAt(this.f, x, z));
+    // (Where a fjord or a cove cuts across, the road ends at the water: there a boat takes over.)
+    const dry = !this.f.form || shoreAt(this.f.form, x, z) > -0.04 ? 1 : 0;
     for (const s of [1, 0, -1]) {
       const o = m.v++ * 3;
       m.P[o] = x;
       m.P[o + 1] = y;
       m.P[o + 2] = z;
-      m.S[o] = dz * s;
-      m.S[o + 1] = -dx * s;
+      m.S[o] = dz * s * dry;
+      m.S[o + 1] = -dx * s * dry;
     }
   }
 

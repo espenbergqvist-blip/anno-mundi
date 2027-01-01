@@ -31,6 +31,8 @@ export interface MapInput {
    */
   climate?: Uint8Array;
   climateKeys?: readonly string[];
+  /** The shoreline finer, with the kinds of coast and sea (unpacked shore.bin.gz; January 2027). */
+  shore?: Uint8Array;
   /** Where towns stand, so the drawn ground is level and rivers pass outside their walls. */
   sites?: readonly { col: number; row: number; great?: boolean }[];
 }

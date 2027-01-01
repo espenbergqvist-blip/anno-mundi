@@ -43,6 +43,7 @@ import {
   makeTerrainMaterial,
 } from './terrain.ts';
 import { makeDepthTexture, makeWater, waveTexture } from './water.ts';
+import { fineShoreSteps } from './landform.ts';
 import { makeLandTextures, refreshLandTextures } from './shore.ts';
 import { fineAtlasSteps } from './fineRelief.ts';
 import { reliefSteps } from './relief.ts';
@@ -195,6 +196,7 @@ async function buildMapView3D(
   // anything (see "in the page" below); from there on it is one piece.
   const { breathe, inSteps } = pacer(opts.stopped);
   const field: HeightField = await inSteps(heightSteps(map));
+  await inSteps(fineShoreSteps(map, field.form!));
 
   // ---- renderer, scene, lights ----
   const renderer = new THREE.WebGLRenderer({
@@ -316,6 +318,7 @@ async function buildMapView3D(
     sun: sunDir,
     cols: map.cols,
     rows: map.rows,
+    equatorRow: map.equatorRow,
   });
   linkTreeSeasons(terrain.uniforms);
   linkTownSeasons(terrain.uniforms as unknown as Record<string, unknown>);
@@ -381,7 +384,14 @@ async function buildMapView3D(
   await breathe();
   const depthTex = makeDepthTexture(field);
   await breathe();
-  const water = makeWater(map, depthTex, overlays, terrain.uniforms.uNoise.value, landTex);
+  const water = makeWater(
+    map,
+    depthTex,
+    overlays,
+    terrain.uniforms.uNoise.value,
+    landTex,
+    field.form!.shore,
+  );
   water.uniforms.uSun.value.copy(sunDir);
   terrain.uniforms.uSunDir.value.copy(sunDir);
   const clouds = makeClouds(terrain.uniforms.uNoise.value, sunDir);
@@ -1113,6 +1123,10 @@ async function buildMapView3D(
     let budget = most;
     buildBegan = performance.now();
     built = 0;
+    // (Further out more land is in sight, and no river may end in the middle of it. On the atlas,
+    // where they have faded away, none are wanted.)
+    const riverDist = paperMix.value >= 1 ? 0 : Math.max(NEAR_LOD * 1.8, cam.dist * 1.75);
+    const banksShown = cam.dist < 110;
     for (const c of chunks) {
       const centerX = wrapX(c.cx * CHUNK + CHUNK / 2);
       const centerZ = c.cy * CHUNK + CHUNK / 2;
@@ -1161,7 +1175,7 @@ async function buildMapView3D(
           }
         }
       }
-      if (!c.rivers && d < NEAR_LOD * 1.8 && timeToBuild() && budget > 0) {
+      if (!c.rivers && d < riverDist && timeToBuild() && budget > 0) {
         budget--;
         built++;
         // An empty group marks a chunk without rivers, so it is not checked again.
@@ -1214,7 +1228,7 @@ async function buildMapView3D(
         (wantClose && !c.close) ||
         (wantTrees && !c.trees) ||
         (wantUnder && !c.under) ||
-        (!c.rivers && d < NEAR_LOD * 1.8)
+        (!c.rivers && d < riverDist)
       )
         dirty = true; // more to build next frame
       moveTo(c.far, offset);
@@ -1229,7 +1243,9 @@ async function buildMapView3D(
       }
       if (c.rivers) {
         moveTo(c.rivers, offset);
-        c.rivers.visible = d < NEAR_LOD * 1.8;
+        c.rivers.visible = d < riverDist;
+        // (Their banks are thinner than a picture point from far off.)
+        if (c.rivers.children[0]) c.rivers.children[0].visible = banksShown;
       }
       if (c.trees) moveTo(c.trees, offset);
       if (c.under) moveTo(c.under, offset);

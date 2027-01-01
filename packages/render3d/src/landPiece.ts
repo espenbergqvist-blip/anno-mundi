@@ -14,6 +14,7 @@ import { colorCache } from './groundColour.ts';
 import { cutFine, layFine, narrowFine, type FinePiece } from './fineRelief.ts';
 import type { HeightField } from './heights.ts';
 import { COAST_PER, MOUNT_SIZE } from './landform.ts';
+import { SHORE_BLOCK, SHORE_CELL } from './shoreData.ts';
 
 /** Tiles across a piece, and from top to bottom. */
 export const PIECE = 16;
@@ -30,6 +31,8 @@ type Numbers = Uint8Array<ArrayBuffer> | Float32Array<ArrayBuffer>;
 
 /** What is the same for every town. */
 export interface LandBase {
+  /** The page has the finer shoreline (shoreData.ts): then every piece brings its part of it. */
+  shore?: boolean;
   /** The world's height in tiles, and samples to a tile. */
   rows: number;
   per: number;
@@ -45,6 +48,41 @@ export interface LandPiece {
   top: number;
   grids: (Numbers | null)[];
   fine: FinePiece | null;
+  /** The blocks of the finer shoreline: for each its place in the narrow land, one after the other. */
+  shore?: {
+    at: Int32Array<ArrayBuffer>;
+    has: Uint8Array<ArrayBuffer>;
+    data: Uint8Array<ArrayBuffer>;
+  };
+}
+
+/** Blocks of the finer shoreline across the narrow land, and the numbers of one. */
+const ACROSS = PIECE / SHORE_BLOCK;
+const BLOCK = SHORE_CELL * SHORE_CELL;
+
+/** Cuts out the blocks of the finer shoreline that a builder may ask for. */
+function cutShore(f: HeightField, col: number, row: number): LandPiece['shore'] {
+  const s = f.form?.shore;
+  if (!s) return undefined;
+  const nx = s.cols / SHORE_BLOCK;
+  const from = Math.floor((col - 6) / SHORE_BLOCK);
+  const to = Math.floor((col + 7) / SHORE_BLOCK);
+  const top = Math.max(0, Math.floor((row - 6) / SHORE_BLOCK));
+  const end = Math.min(s.rows / SHORE_BLOCK - 1, Math.floor((row + 7) / SHORE_BLOCK));
+  const n = (to - from + 1) * (end - top + 1);
+  const at = new Int32Array(n);
+  const has = new Uint8Array(n);
+  const data = new Uint8Array(n * BLOCK);
+  let i = 0;
+  for (let bz = top; bz <= end; bz++)
+    for (let bx = from; bx <= to; bx++, i++) {
+      at[i] = bz * ACROSS + round(bx, ACROSS);
+      const k = s.index[bz * nx + round(bx, nx)]!;
+      if (!k) continue;
+      has[i] = 1;
+      data.set(s.data.subarray((k - 1) * BLOCK, k * BLOCK), i * BLOCK);
+    }
+  return { at, has, data };
 }
 
 /** The grids a town is built on: their samples to a tile, and the numbers of each sample. */
@@ -65,6 +103,7 @@ function grids(
 
 export function landBase(f: HeightField): LandBase {
   return {
+    shore: Boolean(f.form?.shore),
     rows: f.h / f.per,
     per: f.per,
     mount: f.form ? new Uint8Array(f.form.mount.subarray(0, MOUNT_SIZE * MOUNT_SIZE)) : null,
@@ -78,9 +117,11 @@ const round = (a: number, n: number): number => ((a % n) + n) % n;
 export function cutLand(f: HeightField, col: number, row: number): LandPiece {
   const rows = f.h / f.per;
   const top = Math.max(0, Math.min(rows - PIECE, row - BEFORE));
+  const shore = cutShore(f, col, row);
   return {
     top,
     fine: f.form?.fine ? cutFine(f.form.fine, col - BEFORE, top, PIECE) : null,
+    ...(shore ? { shore } : {}),
     grids: grids(f).map(([grid, per, k]) => {
       if (!grid) return null;
       const n = PIECE * per;
@@ -105,6 +146,7 @@ export function cutLand(f: HeightField, col: number, row: number): LandPiece {
 export const pieceBuffers = (p: LandPiece): ArrayBuffer[] => [
   ...p.grids.flatMap((g) => (g ? [g.buffer] : [])),
   ...(p.fine ? [p.fine.codes.buffer, p.fine.floor.buffer, p.fine.tiles.buffer] : []),
+  ...(p.shore ? [p.shore.at.buffer, p.shore.has.buffer, p.shore.data.buffer] : []),
 ];
 
 /** The worker's own land, as high as the world and PIECE tiles wide. */
@@ -134,6 +176,18 @@ export class NarrowLand {
               mount: base.mount,
               ...(base.fine ? { fine: narrowFine(PIECE, rows) } : {}),
               per,
+              ...(base.shore
+                ? {
+                    shore: {
+                      cols: PIECE,
+                      rows,
+                      index: new Uint16Array((ACROSS * rows) / SHORE_BLOCK),
+                      data: new Uint8Array(((ACROSS * rows) / SHORE_BLOCK) * BLOCK),
+                      kinds: new Uint8Array(0),
+                      seas: new Uint8Array(0),
+                    },
+                  }
+                : {}),
             },
           }
         : { y: new Float32Array(w * h) }),
@@ -150,6 +204,13 @@ export class NarrowLand {
       if (grid && cut) grid.set(cut, p.top * per * PIECE * per * k);
     });
     if (f.form?.fine && p.fine) layFine(f.form.fine, p.fine);
+    const line = f.form?.shore;
+    if (line && p.shore)
+      p.shore.at.forEach((to, i) => {
+        line.index[to] = p.shore!.has[i] ? to + 1 : 0;
+        if (p.shore!.has[i])
+          line.data.set(p.shore!.data.subarray(i * BLOCK, (i + 1) * BLOCK), to * BLOCK);
+      });
     return f;
   }
 }

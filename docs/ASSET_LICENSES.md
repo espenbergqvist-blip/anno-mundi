@@ -54,7 +54,7 @@ Skipped on purpose: objects whose display may be sensitive to the communities th
 
 ## Phase 18a (26 December 2026)
 
-No new outside material. The drawn coastline (`coast.bin.gz`) is worked out from NOAA ETOPO 2022 and our own tiles; the mountain detail (`mountains.bin`) is made by our own erosion program; the new trees are grown by our own program from the Poly Haven bark and leaf textures already listed above. The finer relief of ridges and valleys (`fine.bin.gz`, January 2027) is also worked out from NOAA ETOPO 2022.
+No new outside material. The drawn coastline (`coast.bin.gz`, and since January 2027 `shore.bin.gz`) is worked out from NOAA ETOPO 2022 and our own tiles; the mountain detail (`mountains.bin`) is made by our own erosion program; the new trees are grown by our own program from the Poly Haven bark and leaf textures already listed above. The finer relief of ridges and valleys (`fine.bin.gz`, January 2027) is also worked out from NOAA ETOPO 2022.
 
 ## Sound recordings (Phase 11)
 

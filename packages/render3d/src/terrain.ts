@@ -17,7 +17,7 @@ import { heightAt, type HeightField } from './heights.ts';
 import { COVER_GLSL, METRES_MAX, noiseBytes, type CoverTextures } from './landCover.ts';
 import { FINE_GLSL, fineThere } from './fineRelief.ts';
 import { landHeight } from './landform.ts';
-import { MOUNT_GLSL, SHORE_GLSL, type LandTextures } from './shore.ts';
+import { MOUNT_GLSL, SHORE_GLSL, STRAND_GLSL, type LandTextures } from './shore.ts';
 import { placeholderGround } from './groundTextures.ts';
 import { CLOUD_GLSL, CLOUD_HEIGHT, cloudShade, cloudTime, paperMix } from './clouds.ts';
 import { fxTime, SEASON_GLSL, seasonW, weatherShow, weatherTime } from './seasons.ts';
@@ -304,6 +304,7 @@ float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); 
 // Value noise from a small tiling texture (one filtered fetch; mipmaps calm it far away).
 float vnoise(vec2 p) { return texture(uNoise, (p + 0.5) / 256.0).r; }
 ${SHORE_GLSL}
+${STRAND_GLSL}
 ${MOUNT_GLSL}
 ${FINE_GLSL}
 ${unchartedGlsl(true)}
@@ -435,7 +436,9 @@ if (uFogOn > 0.0) {
   vec4 rel = texture(uRelief, vec2(vWPos.x / uCols, uv.y));
   float amp = rel.a * AMP_MAX;
   vec4 md = mountDetail(vWPos.xz);
-  float open_ = smoothstep(0.1, 0.6, S) * (1.0 - smoothstep(0.05 + 0.67 * min(1.0, amp * 1.4), 0.75 + 0.2 * min(1.0, amp * 1.4), rv));
+  // (Mountains may stand right at the sea.)
+  float steepShore = smoothstep(0.12, 0.55, amp);
+  float open_ = smoothstep(0.1 * (1.0 - 0.85 * steepShore), 0.6 - 0.45 * steepShore, S) * (1.0 - smoothstep(0.05 + 0.67 * min(1.0, amp * 1.4), 0.75 + 0.2 * min(1.0, amp * 1.4), rv));
   amp *= open_;
   // The real ridges and valleys (height fr.w above or below the smooth land).
   vec4 fr = fineRelief(vWPos.xz, px);
@@ -574,17 +577,13 @@ if (uFogOn > 0.0) {
     canopy *= woods * mid;
   }
   vec3 base0 = diffuseColor.rgb;
-  // Beaches and pale shallows along the coast; dark wet sand at the waterline.
-  // (Land never sits below LAND_MIN, 0.025, so only the slope down to the sea is beach.)
-  float shore = 1.0 - smoothstep(0.05, 0.2, S + (n - 0.5) * 0.16);
-  float latDeg = abs(tc.y - uEquatorRow) / 4.0;
-  vec3 sand = mix(vec3(0.78, 0.68, 0.48), vec3(0.5, 0.49, 0.46), smoothstep(52.0, 60.0, latDeg)) * (0.92 + 0.16 * n);
-  diffuseColor.rgb = mix(diffuseColor.rgb, sand, shore * 0.7 * (1.0 - smoothstep(0.6, 0.9, slope0())));
-  diffuseColor.rgb *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.06, S));
+  // What lies along the water, by the kind of coast (shore.ts).
+  float shore;
+  diffuseColor.rgb = strand(diffuseColor.rgb, S, tc, vWPos.xz, n, slope0(), shore);
   // Under the water: sand, then darker with depth.
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.2, 0.17), smoothstep(0.0, 0.5, -S));
-  // Damp, silty banks beside a river.
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.165, 0.1) * (0.8 + 0.4 * n), smoothstep(0.8, 0.98, rv) * 0.55 * mid * gLand);
+  // Damp banks beside a river: the meadow's own green, darker.
+  diffuseColor.rgb *= mix(vec3(1.0), vec3(0.80, 0.92, 0.80), smoothstep(0.35, 0.85, rv + (n - 0.5) * 0.5) * (1.0 - smoothstep(0.1, 0.4, amp)) * gLand);
   float alt = smoothstep(0.6, 1.5, vWPos.y);
   // Mountains: ridged, gullied rock that catches the light (crags, scree, ridgelines).
   float mtn = smoothstep(0.3, 0.85, amp);
