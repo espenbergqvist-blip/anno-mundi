@@ -35,8 +35,9 @@ test('a town’s rally point is set with a right-click and cleared on the town',
   await page.mouse.click(p.x - 120, p.y - 30, { button: 'right' });
   await expect(page.getByTestId('rally-flag')).toHaveCount(1);
   await expect(rally).toContainText('New troops march to');
-  // The flag is only a moment's sign.
-  await expect(page.getByTestId('rally-flag')).toHaveCount(0, { timeout: 5_000 });
+  // The flag is only a moment's sign. (It goes with a picture of the map, which on a busy machine
+  // can be a long time coming: 5 s was too short on GitHub.)
+  await expect(page.getByTestId('rally-flag')).toHaveCount(0, { timeout: 30_000 });
   const q = await at();
   await page.mouse.click(q.x, q.y, { button: 'right' });
   await expect(rally).toContainText('stay in the garrison');

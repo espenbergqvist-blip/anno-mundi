@@ -874,7 +874,7 @@ async function buildMapView3D(
       for (const [id, o] of objs) {
         // A merged army walking to the one it joined cannot be picked (Phase 17a).
         // (Nor can troops still aboard the ship that is sailing in.)
-        if (o.obj.userData['ghost'] || !o.obj.visible) continue;
+        if (o.obj.userData['ghost'] || (kind === 'army' && !o.obj.visible)) continue;
         if (kind === 'settlement' && thinnedOut(id)) continue;
         const s = project(o.x, o.y + lift * o.obj.scale.y, o.z);
         if (!s.on) continue;
