@@ -1,6 +1,14 @@
 # PROGRESS
 
 ## Current phase
+**Every army next to a town fights for it** (owner request, 1 January 2027: "every soldier adjecent to the besieged city should be involved the battle"; branch `siege-neighbours`, to go live with the landscape update). A change of the rules; saves load unchanged (format 31). Notes: `docs/ARCHITECTURE.md` §31.
+  - *Storming a town and sallying out:* all armies within one square of the town take part, on both sides: the realm's own and its allies' that are at war with the enemy. There is no limit on their number. An army inside the town marches out with the garrison. The same goes for towns without walls or without a siege.
+  - *Walls* help only the defenders behind them: the bonus is shared out by how many of the men stand inside.
+  - *Afterwards:* winners stay where they are; beaten armies fall back. Defenders beside the town are not lost with it.
+  - *Shown:* the attack window counts everybody and says so; the siege hourglass counts siege engines of all armies there; the battle page names who joined each side; a player whose army was drawn into the defence of an ally's town gets a card. The computer players weigh the same armies.
+  - *Mended on the way:* the battle page of a failed sally said that the besiegers held the town.
+  - *Checks:* data check, types, lint and 1680 of 1680 unit tests pass; the 100-turn test game is unchanged. Not run yet: browser tests. If you play online, everybody must reload the page first.
+
 **The 2D map is removed** (owner, 1 January 2027: "The 2D map has become redundant as the 3d map is now very good. Let's remove it from the game."; branch `remove-2d-map`, not yet live). Display only: no rule, balance or save change; notes `docs/ARCHITECTURE.md` §56.
   - *Gone:* the choice in Settings, the 2D map's code and its drawing library (PixiJS). Whoever had chosen the 2D map gets the 3D map; saves and all other settings stay as they are. The small map in the corner and the map's views stay.
   - *Smaller:* scripts and game data 2.40 → 2.22 MB of 3.00 MB.

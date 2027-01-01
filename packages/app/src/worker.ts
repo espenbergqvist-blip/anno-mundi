@@ -45,6 +45,7 @@ import {
   applyCommands,
   calmBpOf,
   battleInputs,
+  canSally,
   buildOptions,
   findPath,
   currentSnow,
@@ -1343,7 +1344,7 @@ function settlementDetail(id: string) {
           ...siegeFood(st.siege),
           ...stormCountdown(s, id),
           byYou: st.siege.by === playerFaction(),
-          canSally: mine && st.garrison.length > 0,
+          canSally: mine && canSally(world, s, id),
         }
       : null,
     recruitQueue: st.recruitQueue.map((q) => ({
@@ -1901,13 +1902,6 @@ function battlePreview(o: BattleOrder) {
         : null;
     return g ? (s.characters[g]?.name ?? null) : null;
   };
-  const attackerArmy = o.kind === 'sally' ? undefined : o.armyId;
-  const defenderArmy =
-    o.kind === 'army'
-      ? o.targetArmyId
-      : o.kind === 'sally'
-        ? (st?.siege?.armyId ?? undefined)
-        : undefined;
   const leaderOf = (
     side: { leaderPct?: number; command: number; moraleBonus?: number } | undefined,
     name: string | null,
@@ -1954,7 +1948,7 @@ function battlePreview(o: BattleOrder) {
           : unitRows(s.armies[o.armyId]?.units ?? []),
       leader: leaderOf(
         inp?.attacker,
-        o.kind === 'sally' ? leaderName(undefined, o.settlementId) : leaderName(attackerArmy),
+        leaderName(inp?.attackerArmy ?? undefined, o.kind === 'sally' ? o.settlementId : undefined),
       ),
     },
     defender: {
@@ -1979,16 +1973,16 @@ function battlePreview(o: BattleOrder) {
               ]),
       leader: leaderOf(
         inp?.defender,
-        defenderArmy
-          ? leaderName(defenderArmy)
-          : o.kind === 'settlement'
-            ? leaderName(undefined, o.settlementId)
-            : null,
+        leaderName(
+          inp?.defenderArmy ?? undefined,
+          o.kind === 'settlement' ? o.settlementId : undefined,
+        ),
       ),
     },
     terrain: inp?.field.terrain ?? null,
     river: inp?.field.riverCrossing ?? false,
-    wallPct,
+    // What the walls are worth in this battle: less when part of the defenders stand outside them.
+    wallPct: inp && o.kind === 'settlement' ? inp.field.wallPct : wallPct,
     walled: wallPct > 100,
     siege: st?.siege ? siegeFood(st.siege) : null,
     odds,

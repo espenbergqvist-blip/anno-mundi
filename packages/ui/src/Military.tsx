@@ -367,6 +367,11 @@ export function BattleDialog({
             </>
           )}
         </p>
+        {target.kind !== 'army' && !besiegeOnly && p.battle && (
+          <p className={styles.note} data-testid="all-beside">
+            {t('battle.allBeside')}
+          </p>
+        )}
         {isTown && p.walled && p.stormOnly && !blocked && (
           <p className={styles.note} data-testid="storm-only">
             {t('battle.stormAfterSiege')}

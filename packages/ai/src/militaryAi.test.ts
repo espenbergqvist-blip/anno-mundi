@@ -3,7 +3,7 @@
  * front, opportunism, difficulty thresholds, and armies acting more than once a turn.
  */
 import { describe, expect, it } from 'vitest';
-import { MAP_COLS, type GameState } from '@anno/sim';
+import { MAP_COLS, pairKey, relationOf, type GameState } from '@anno/sim';
 import { SETTLEMENT_ROW, balance, testGame, testWorld } from '../../sim/src/testing/fixtures.ts';
 import { Budget } from './budget.ts';
 import {
@@ -251,6 +251,66 @@ describe('armies act more than once a turn (Phase 13a)', () => {
     const a = planMilitary(world, raid(), 'alpha', base, budgets());
     const b = planMilitary(world, raid(), 'alpha', base, budgets());
     expect(b.commands).toEqual(a.commands);
+  });
+});
+
+describe('armies next to a town count in its battles (owner request, January 2027)', () => {
+  const army = (id: string, owner: string, tile: number, n: number) => ({
+    id,
+    owner,
+    tile,
+    units: levies('lw_levy', n),
+    captain: { command: 1 },
+    general: null,
+    landed: false,
+    movement: 1200,
+  });
+  const beside = (col: number, row: number) => T(col) + row * MAP_COLS;
+  const withArmies = (s: GameState, list: ReturnType<typeof army>[]): GameState => ({
+    ...s,
+    armies: Object.fromEntries(list.map((a) => [a.id, a])),
+  });
+  const orders = (s: GameState) =>
+    planMilitary(world, s, 'alpha', { ...base, armyActionsPerTurn: [1, 1, 1, 1] }, budgets())
+      .commands;
+
+  it('storms a town together that one army alone would leave', () => {
+    const s = { ...border(1, 5, 1), wars: ['alpha|beta'] };
+    const a1 = army('a1', 'alpha', T(119), 4);
+    const stormed = (list: ReturnType<typeof army>[]) =>
+      orders(withArmies(s, list)).some((c) => c.type === 'AttackSettlement' && c.armyId === 'a1');
+    expect(stormed([a1])).toBe(false);
+    expect(stormed([a1, army('a2', 'alpha', beside(119, 1), 12)])).toBe(true);
+  });
+
+  /** alpha's bb, with a garrison of `mine` levies, besieged by beta's b1 of `theirs`. */
+  const besieged = (mine: number, theirs: number, more: ReturnType<typeof army>[] = []) => {
+    const s = border(mine, 1, 1);
+    const bb = {
+      ...s.settlements['bb']!,
+      siege: { armyId: 'b1', by: 'beta', suppliesLeft: 4, equipment: 0 },
+    };
+    const ally = { ...relationOf(s, 'alpha', 'gamma'), stance: 'alliance' as const };
+    return withArmies(
+      {
+        ...s,
+        wars: ['alpha|beta', 'beta|gamma'],
+        relations: { [pairKey('alpha', 'gamma')]: ally },
+        settlements: { ...s.settlements, bb },
+      },
+      [army('b1', 'beta', T(111), theirs), ...more],
+    );
+  };
+  const sallies = (s: GameState) => orders(s).some((c) => c.type === 'Sally');
+
+  it('sallies when an ally beside the town makes it strong enough', () => {
+    expect(sallies(besieged(3, 6))).toBe(false);
+    expect(sallies(besieged(3, 6, [army('g1', 'gamma', beside(109, 1), 12)]))).toBe(true);
+  });
+
+  it('does not sally against one besieger when a second one stands beside the town', () => {
+    expect(sallies(besieged(8, 2))).toBe(true);
+    expect(sallies(besieged(8, 2, [army('b2', 'beta', beside(111, 1), 14)]))).toBe(false);
   });
 });
 
