@@ -5,7 +5,8 @@
  * pans, 30 steps each, and lays the pictures out as contact sheets, with a second sheet of the
  * differences between neighbours. Each difference is measured at the same places on the ground (the
  * map says where they are in both pictures), so the movement itself counts for nothing, and a place
- * that changes its looks from one step to the next stands out. Such jumps are flagged as pops.
+ * that changes its looks from one step to the next stands out. Such jumps are flagged as pops, and so
+ * is a step in which the picture changes twice as much as in the steps beside it.
  *
  * Every picture is whole before it is taken and the clock stands still, so this finds what changes
  * with the camera (distances at which something is switched). What appears late because it is still
@@ -196,6 +197,14 @@ const ALWAYS = 14;
 /** And the picture as a whole, which many small things that change at once add up in. */
 const LEAST_MEAN = 1.5;
 const TIMES_MEAN = 1.5;
+/**
+ * A step that changes twice as much as the steps right beside it: much of the picture changes its
+ * detail at one distance, though each place may change only a little. (Smaller changes than these
+ * are not seen.)
+ */
+const TWICE = 2;
+const LEAST_BESIDE = 4;
+const LEAST_MEAN_BESIDE = 1;
 
 const median = (l: number[]) => [...l].sort((a, b) => a - b)[l.length >> 1] ?? 0;
 
@@ -286,6 +295,10 @@ async function judge(desk: Page, m: Move, steps: Step[]): Promise<Jump[]> {
         .filter((d) => d !== measured[i])
         .map((d) => d[of]),
     );
+  const beside = (i: number, of: 'most' | 'mean') => {
+    const [a, b] = [measured[i - 1], measured[i + 1]];
+    return a && b ? (a[of] + b[of]) / 2 : Infinity;
+  };
   const jumps = measured.map((d, i): Jump => ({
     step: i + 2,
     dist: Math.round(steps[i + 1]!.dist * 10) / 10,
@@ -296,6 +309,8 @@ async function judge(desk: Page, m: Move, steps: Step[]): Promise<Jump[]> {
       !m.overview &&
       (d.most > ALWAYS ||
         (d.most > LEAST && d.most > TIMES * Math.max(1, usual(i, 'most'))) ||
+        (d.most > LEAST_BESIDE && d.most >= TWICE * beside(i, 'most')) ||
+        (d.mean > LEAST_MEAN_BESIDE && d.mean >= TWICE * beside(i, 'mean')) ||
         (d.mean > LEAST_MEAN && d.mean > TIMES_MEAN * Math.max(0.3, usual(i, 'mean')))),
   }));
   for (const kind of ['pictures', 'differences'] as const) {
