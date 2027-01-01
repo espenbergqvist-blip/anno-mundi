@@ -29,6 +29,8 @@ import {
   sameBytes,
   sameUnknown,
   Settling,
+  Landings,
+  type Landing,
 } from '@anno/render';
 import { groundAt, heightAt, heightSteps, setRivers, type HeightField } from './heights.ts';
 import {
@@ -382,6 +384,11 @@ async function buildMapView3D(
   let armiesTold = false;
   /** Troops whose walk out of their town has been shown, as long as the game still tells of it. */
   const walkedOut = new Set<string>();
+  /** Troops kept from view until their ship has sailed in. */
+  const landings = new Landings();
+  /** Whether the ship they came on is still sailing in (it may sail on afterwards). */
+  const sailingIn = (s: Landing) =>
+    marches.ahead(s.fleet, performance.now() / 1000).some((p) => p.tile === s.row * cols + s.col);
   let agents: AgentMarker[] = [];
   const agentObjs = new Map<string, { obj: THREE.Object3D; x: number; z: number; y: number }>();
   /** Each agent's place on its tile, so that several at a town do not stand in one another. */
@@ -866,7 +873,8 @@ async function buildMapView3D(
     ) => {
       for (const [id, o] of objs) {
         // A merged army walking to the one it joined cannot be picked (Phase 17a).
-        if (o.obj.userData['ghost']) continue;
+        // (Nor can troops still aboard the ship that is sailing in.)
+        if (o.obj.userData['ghost'] || !o.obj.visible) continue;
         if (kind === 'settlement' && thinnedOut(id)) continue;
         const s = project(o.x, o.y + lift * o.obj.scale.y, o.z);
         if (!s.on) continue;
@@ -1319,7 +1327,8 @@ async function buildMapView3D(
         : selected
           ? markerObjs.get(selected)
           : undefined;
-    selRing.visible = !!selObj;
+    // (None round troops still aboard.)
+    selRing.visible = !!selObj && (!selectedArmy || selObj.obj.visible);
     if (selObj) {
       selRing.position.set(wrapX(selObj.x), selObj.y + 0.06, selObj.z);
       const sc = selectedArmy || selectedAgent ? 0.6 : 1.1 * ringScale();
@@ -1732,6 +1741,13 @@ async function buildMapView3D(
       if (marches.active) dirty = true;
       marches.update(now / 1000, smokeScale.value);
       marches.group.position.x = Math.round((cam.tx - cols / 2) / cols) * cols;
+    }
+    // Troops whose ship has just come in step ashore.
+    for (const id of landings.ids()) {
+      if (landings.waits(id, sailingIn)) continue;
+      const o = armyObjs.get(id);
+      if (o) o.obj.visible = true;
+      dirty = true;
     }
     if (settling.covered) atmosphere.finish(now);
     atmosphere.update(
@@ -2277,6 +2293,7 @@ async function buildMapView3D(
           row: 0,
           trail: undefined,
           setOut: undefined,
+          ashore: undefined,
           emblem: undefined,
         })}`;
       // Owner request (30 December 2026): troops new from a garrison come out of their town, at the
@@ -2305,6 +2322,7 @@ async function buildMapView3D(
         armyRoot.add(obj);
         armyObjs.set(a.id, { obj, x: at.x, z: at.z, y });
       }
+      const first = !armiesTold;
       armiesTold = true;
       for (const a of list) {
         const old = armyObjs.get(a.id);
@@ -2382,12 +2400,17 @@ async function buildMapView3D(
           marches.start(a.id, obj, entry, pts, !!a.fleet, now);
         }
       }
+      // (After the ships have set off: who came off one waits for it.)
+      landings.told(list, first, sailingIn);
+      for (const [id, o] of armyObjs) o.obj.visible = !landings.waits(id, sailingIn);
       dirty = true;
     },
     forgetWalks() {
       // (Who is only there while they walk is taken off the map at the end of the walk.)
       for (const id of [...armyObjs.keys(), ...agentObjs.keys()]) marches.stop(id);
       walkedOut.clear();
+      landings.forget();
+      for (const o of armyObjs.values()) o.obj.visible = true;
       // (The next list is the first of its game: whoever is in it is already there.)
       armiesTold = false;
       dirty = true;
@@ -2746,7 +2769,7 @@ async function buildMapView3D(
     },
     screenPositionOfArmy(id) {
       const o = armyObjs.get(id);
-      if (!o) return null;
+      if (!o?.obj.visible) return null;
       const s = project(o.x, o.y + 0.08 * o.obj.scale.y, o.z);
       return s.on ? { x: s.x, y: s.y } : null;
     },

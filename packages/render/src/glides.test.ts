@@ -66,4 +66,13 @@ describe('armies and agents on the 2D map', () => {
     g.clear();
     expect(g.on('b', 400)).toBe(false);
   });
+
+  it('have yet to come to the squares still before them, not to those behind', () => {
+    const g = new Glides(100);
+    g.start('a', { col: 10, row: 5 }, row(10, 11, 12, 13, 14), 0);
+    const to = (col: number) => g.nears('a', { col, row: 5 }, 600); // (between 12 and 13)
+    expect([10, 12, 13, 14, 15].map(to)).toEqual([false, false, true, true, false]);
+    expect(g.nears('a', { col: 14, row: 5 }, 1000)).toBe(false);
+    expect(g.nears('nobody', { col: 14, row: 5 }, 600)).toBe(false);
+  });
 });

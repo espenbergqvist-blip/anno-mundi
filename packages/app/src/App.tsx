@@ -2571,8 +2571,8 @@ export function App({
     void worker.agents().then((list) => {
       if (!live) return;
       viewRef.current?.setAgents(list);
-      // Speed pass 5: online, walks are added up until the map has drawn them.
-      if (netRef.current) void worker.mapShown();
+      // Speed pass 5: walks are added up until the map has drawn them.
+      void worker.mapShown();
     });
     void worker.fog().then((vis) => {
       // Phase 11: the title screen and the realm choice show the whole world.
