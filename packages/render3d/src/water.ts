@@ -27,15 +27,19 @@ export function makeDepthTexture(f: HeightField): THREE.DataTexture {
   return t;
 }
 
-/** Where the sea freezes in winter: west, east, south and north (general knowledge). */
-const ICE: readonly [number, number, number, number, number?][] = [
+/**
+ * Where the sea freezes in winter: west, east, south and north (general knowledge), how much at most,
+ * and over how many degrees of longitude it thins out (to the south half as many). Where it ends in the
+ * open sea that is a long way, or the ice would be cut off along a straight line. East may be past 180.
+ */
+const ICE: readonly [number, number, number, number, number?, number?][] = [
   [16, 31, 60, 66.5], // Gulfs of Bothnia and Finland
   [30, 45, 62.5, 69], // White Sea
-  [48, 180, 66.5, 74],
-  [-180, -155, 62, 74],
-  [-130, -58, 60, 74], // the Arctic bays of America
+  [38, 300, 64, 80, 1, 20], // the Arctic Ocean
+  [163, 207, 57, 72, 1, 10], // Bering Sea
+  [-136, -50, 60, 76, 1, 12], // the Arctic bays of America
   [-96, -76, 50.5, 66], // Hudson Bay
-  [135, 165, 54, 63], // Sea of Okhotsk
+  [132, 166, 51.5, 65, 1, 9], // Sea of Okhotsk
   [44, 54, 45.3, 48], // the north of the Caspian
   [27, 42, 58, 63], // Ladoga, Onega and the lakes round them
   [103, 112, 51, 57], // Lake Baikal
@@ -45,6 +49,10 @@ const ICE: readonly [number, number, number, number, number?][] = [
   [-124, -92, 48, 62], // those of Canada's plains and shield
   [-93, -75, 45.6, 51, 0.8], // the north of the Great Lakes
 ];
+
+/** How far inside a stretch of longitudes a place lies, also over the date line. */
+const east = (lon: number, a: number, b: number): number =>
+  Math.max(Math.min(lon - a, b - lon), Math.min(lon + 360 - a, b - lon - 360));
 
 /**
  * The colours of the seas, one sample for 2 × 2 tiles: three pictures one above the other (at the
@@ -64,11 +72,17 @@ export function seaTexture(s: ShoreData | undefined): THREE.DataTexture {
       const lon = ((x + 0.5) / w) * 360 - 180;
       const lat = 72 - ((y + 0.5) * SHORE_BLOCK) / 4;
       let ice = 0;
-      for (const [a, b, c, e, most = 1] of s ? ICE : [])
+      for (const [a, b, c, e, most = 1, far = 1.5] of s ? ICE : []) {
+        const low = Math.max(1.5, far / 2);
         ice = Math.max(
           ice,
-          most * Math.min(1, Math.max(0, Math.min(lon - a, b - lon, lat - c, e - lat) / 1.5)),
+          most *
+            Math.min(
+              1,
+              Math.max(0, Math.min(east(lon, a, b) / far, (lat - c) / low, (e - lat) / 1.5)),
+            ),
         );
+      }
       d[(y * w + x) * 4 + 3] = Math.round(ice * 255);
     }
   const t = new THREE.DataTexture(d, w, h * 3, THREE.RGBAFormat);
@@ -363,9 +377,10 @@ void main() {
   float iced = 0.0;
   if (frost > 0.02) {
     // One calm sheet, thin and broken only at its rim; cracks and floes show from close by.
-    float sheet = frost * 1.3 - 0.27 * (1.0 - nearLand) + (vnoise(vW.xz * 0.31 + 5.0) * 0.6 + n1 * 0.4 - 0.5) * 0.75;
-    iced = smoothstep(0.46, 0.74, sheet);
     float fineIce = 1.0 - smoothstep(0.03, 0.09, px);
+    float rim = vnoise(vW.xz * 0.31 + 5.0) * 0.45 + vnoise(vW.xz * 0.09 + 31.0) * 0.3 + mix(vnoise(vW.xz * 0.8 + 9.0), n1, fineIce) * 0.25;
+    float sheet = frost * 1.3 - 0.27 * (1.0 - nearLand) + (rim - 0.5) * 0.9;
+    iced = smoothstep(0.46, 0.74, sheet);
     float crack = smoothstep(0.0, 0.03, abs(vnoise(vW.xz * 2.3 + 60.0) - 0.5)) * 0.5 + 0.5 * smoothstep(0.0, 0.05, abs(vnoise(vW.xz * 5.9 + 20.0) - 0.47));
     float floes = smoothstep(0.35, 0.55, vnoise(vW.xz * 3.4) * 0.6 + vnoise(vW.xz * 9.0) * 0.4 + iced - 0.5);
     iced *= mix(1.0, floes * mix(0.72, 1.0, crack), fineIce);
