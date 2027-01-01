@@ -41,8 +41,13 @@ function riverMap(sites: MapInput['sites'] = []): MapInput {
 
 describe('rivers on the 3D map', () => {
   it('run from spring to sea as one stream, with tributaries joining it', () => {
-    const rivers = buildRivers(riverMap());
+    const all = buildRivers(riverMap());
+    const rivers = all.filter((r) => !r.brook);
     expect(rivers).toHaveLength(2);
+    // And its springs: brooks that run down to where the two rivers begin.
+    const brooks = all.filter((r) => r.brook);
+    expect(brooks.length).toBeGreaterThan(3);
+    for (const b of brooks) expect(b.half[0]!).toBeLessThan(b.half.at(-1)!);
     const [main, side] = [rivers.find((r) => r.mouth)!, rivers.find((r) => !r.mouth)!];
     // Downstream: from the west to the coast at x = 20.
     expect(main.pts[0]).toEqual([2, 10]);

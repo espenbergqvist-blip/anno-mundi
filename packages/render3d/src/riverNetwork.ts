@@ -22,6 +22,8 @@ export interface River {
   water: number;
   /** It ends in the sea, a lake or beyond the map (not in another river). */
   mouth: boolean;
+  /** One of the brooks that gather into a river at its source: drawn only, no river of the map. */
+  brook?: true;
 }
 
 const WATER = new Set(['deep_ocean', 'shallow_sea', 'coastal_water', 'lake']);
@@ -102,11 +104,17 @@ export function* riverSteps(map: MapInput): Generator<void, River[]> {
     (links.get(b) ?? links.set(b, []).get(b)!).push(a);
   };
   const { riverEast, riverSouth } = map.flagBits;
+  // (Where a stretch runs along a shore, between a tile of water and one of land, there is the sea
+  // or the lake already: drawn as well, it was a second, ruler-straight shore.)
+  const water_ = map.terrainKeys.map((k) => WATER.has(k));
+  const dry = (c: number, r: number): boolean =>
+    r >= rows || !water_[map.terrain[r * cols + ((c + cols) % cols)]!];
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < cols; c++) {
       const fl = map.flags[r * cols + c]!;
-      if (fl & riverEast) link(key(c + 1, r), key(c + 1, r + 1));
-      if (fl & riverSouth) link(key(c, r + 1), key(c + 1, r + 1));
+      if (!(fl & (riverEast | riverSouth)) || !dry(c, r)) continue;
+      if (fl & riverEast && dry(c + 1, r)) link(key(c + 1, r), key(c + 1, r + 1));
+      if (fl & riverSouth && dry(c, r + 1)) link(key(c, r + 1), key(c + 1, r + 1));
     }
   if (!links.size) return [];
   // (Only to draw: the game's own tiles and crossings stay as they are.)
@@ -136,6 +144,14 @@ export function* riverSteps(map: MapInput): Generator<void, River[]> {
     }
     return false;
   };
+  const lake = map.terrainKeys.indexOf('lake');
+  const byLake = (k: number): boolean =>
+    [0, 1].some((j) =>
+      [0, 1].some((i) => {
+        const r = Math.floor(k / W) - j;
+        return r >= 0 && r < rows && map.terrain[r * cols + (((k % W) - i + cols) % cols)] === lake;
+      }),
+    );
   const per = map.reliefPerTile ?? 2;
   const high = (k: number): number =>
     map.relief
@@ -243,6 +259,7 @@ export function* riverSteps(map: MapInput): Generator<void, River[]> {
     );
   yield;
   const out: River[] = [];
+  const sprung = new Set<River>();
   // Several passes: a tributary waits until the stream it joins has been drawn.
   let left = lines;
   while (left.length) {
@@ -337,6 +354,7 @@ export function* riverSteps(map: MapInput): Generator<void, River[]> {
       let total = 0;
       for (let i = 1; i <= tail; i++)
         total += Math.hypot(raw[i]![0] - raw[i - 1]![0], raw[i]![1] - raw[i - 1]![1]);
+      const inLake = l.mouth && byLake(l.ks[n - 1]!);
       for (let i = 0; i <= tail; i++) {
         const [x, z] = raw[i]!;
         const [ax, az] = raw[Math.max(0, i - 1)]!;
@@ -349,8 +367,8 @@ export function* riverSteps(map: MapInput): Generator<void, River[]> {
         const ends = between(0, 1, run) * between(0, l.mouth ? 0.9 : 0.5, total - run);
         const size =
           Math.min(LOOP_MAX, 0.05 + 3.2 * w) *
-          (0.12 + 0.88 * flat[i]!) *
-          (0.15 + 0.95 * between(0.3, 0.75, slow(run * 0.38 + own * 2))) *
+          (0.34 + 0.66 * flat[i]!) *
+          (0.5 + 0.6 * between(0.3, 0.75, slow(run * 0.38 + own * 2))) *
           ends;
         const len = Math.hypot(bx - ax, bz - az) || 1;
         const [tx, tz] = [(bx - ax) / len, (bz - az) / len];
@@ -360,7 +378,7 @@ export function* riverSteps(map: MapInput): Generator<void, River[]> {
         pts.push(clearTowns(x - tz * off + tx * on_, z + tx * off + tz * on_, cols, near));
         // The last stretch to the sea opens out into an estuary.
         const sea = l.mouth
-          ? 1 + 1.5 * Math.min(1, w / 0.05) * (1 - between(0, 0.8, total - run))
+          ? 1 + (inLake ? 0.4 : 1.5) * Math.min(1, w / 0.05) * (1 - between(0, 0.8, total - run))
           : 1;
         half.push(w * sea);
       }
@@ -375,19 +393,88 @@ export function* riverSteps(map: MapInput): Generator<void, River[]> {
         along.push(
           along[i - 1]! + Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![1] - pts[i - 1]![1]),
         );
-      out.push({
+      const river: River = {
         pts,
         half,
         along,
         hue: pts.flatMap(([x, z], i) => riverColour(map, x, z, half[i]!, flat[i]!)),
         water: water.get(l.ks[l.mouth ? n - 1 : n - 2]!)!,
         mouth: l.mouth,
-      });
+      };
+      out.push(river);
+      // (An arm of another river, or the outflow of a lake, has no source.)
+      if (l.arm || isWet(l.ks[0]!)) sprung.add(river);
       if (out.length % RIVERS_AT_ONCE === 0) yield;
     }
     // (Every waiting tributary has a longer stream to join, so this always moves on.)
     if (wait.length === left.length) break;
     left = wait;
+  }
+  yield;
+  const brooks: River[] = [];
+  // (No springs in the desert, and none at the head of a mere stump of a river.)
+  const arid = new Set(['desert', 'steppe'].map((k) => map.terrainKeys.indexOf(k)));
+  for (const r of out) {
+    if (sprung.has(r) || r.along.at(-1)! < 3) continue;
+    const [x, z] = r.pts[0]!;
+    const c = Math.floor(((x % cols) + cols) % cols);
+    if (arid.has(map.terrain[Math.min(rows - 1, Math.floor(z)) * cols + c]!)) continue;
+    brooks.push(...headwaters(r, map, near));
+  }
+  return [...out, ...brooks];
+}
+
+/**
+ * A river does not begin at a point: two or three brooks come down to its first corner, forked like
+ * twigs, each from nothing.
+ */
+function headwaters(
+  river: River,
+  map: MapInput,
+  near: Map<number, { x: number; z: number; r: number }[]>,
+): River[] {
+  const [x0, z0] = river.pts[0]!;
+  const ahead = river.pts[Math.min(river.pts.length - 1, 10)]!;
+  const back = Math.atan2(z0 - ahead[1], x0 - ahead[0]);
+  const own = Math.abs(Math.sin(x0 * 12.9 + z0 * 78.2)) * 6.28;
+  const wet = (x: number, z: number): boolean => {
+    const c = Math.floor(((x % map.cols) + map.cols) % map.cols);
+    const r = Math.min(map.rows - 1, Math.max(0, Math.floor(z)));
+    return WATER.has(map.terrainKeys[map.terrain[r * map.cols + c]!]!);
+  };
+  const out: River[] = [];
+  const twigs: [at: number, turn: number, long: number][] = [
+    [0, 0.25 + 0.3 * Math.sin(own), 1.5],
+    [0, -0.75 - 0.25 * Math.cos(own), 0.95],
+    [6, 1.0, 0.8],
+  ];
+  for (const [k, [at, turn, long]] of twigs.entries()) {
+    const [sx, sz] = river.pts[Math.min(at, river.pts.length - 1)]!;
+    const wide = river.half[Math.min(at, river.half.length - 1)]! * 0.85;
+    const n = Math.round(long * 12);
+    // From the river upwards, then turned round, for the water runs down.
+    const up: [number, number][] = [[sx, sz]];
+    let a = back + turn * 1.3;
+    for (let i = 1; i <= n; i++) {
+      a += 0.16 * Math.sin(i * 0.9 + own + k * 2) - turn * 0.035;
+      const [x, z] = up[i - 1]!;
+      const next = clearTowns(x + Math.cos(a) / 12, z + Math.sin(a) / 12, map.cols, near);
+      if (wet(next[0], next[1])) break;
+      up.push(next);
+    }
+    if (up.length < 6) continue;
+    const pts = up.reverse();
+    const end = pts.length - 1;
+    const half = pts.map((_, i) => wide * Math.min(1, 0.06 + (1.1 * i) / end));
+    out.push({
+      pts,
+      half,
+      along: pts.map((_, i) => i / 12),
+      hue: pts.flatMap(([x, z], i) => riverColour(map, x, z, half[i]!, 0.3)),
+      water: 0,
+      mouth: false,
+      brook: true,
+    });
   }
   return out;
 }
