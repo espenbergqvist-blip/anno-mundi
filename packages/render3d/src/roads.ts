@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import type { MapInput, RoadView } from '@anno/render';
 import { wholeWorldBall } from './geometry.ts';
 import { groundAt, type HeightField } from './heights.ts';
-import { riverAt, shoreAt } from './landform.ts';
+import { landHeight, riverAt, shoreAt } from './landform.ts';
 import { fineThere } from './fineRelief.ts';
 import { vnoise } from './landCover.ts';
 import { SEASON_GLSL } from './seasons.ts';
@@ -39,29 +39,40 @@ const COST: Record<string, number> = {
   ice: 60,
 };
 
-/** A heap of places by what the way over them costs at least. */
-function putIn(heap: [number, number][], cost: number, place: number): void {
+/**
+ * A heap of places by what the way over them costs at least. Cost and place are one number, so that
+ * nothing is made anew for each of two million places.
+ */
+const PLACES = 2 ** 20;
+const COST_PER = 2 ** 10;
+function putIn(heap: number[], cost: number, place: number): void {
+  const v = Math.round(cost * COST_PER) * PLACES + place;
   let i = heap.length;
-  heap.push([cost, place]);
+  heap.push(v);
   while (i > 0) {
     const p = (i - 1) >> 1;
-    if (heap[p]![0] <= heap[i]![0]) break;
-    [heap[p], heap[i]] = [heap[i]!, heap[p]!];
+    if (heap[p]! <= v) break;
+    heap[i] = heap[p]!;
     i = p;
   }
+  heap[i] = v;
 }
-function takeLeast(heap: [number, number][]): number {
-  const top = heap[0]![1];
+function takeLeast(heap: number[]): number {
+  const top = heap[0]! % PLACES;
   const last = heap.pop()!;
-  if (!heap.length) return top;
-  heap[0] = last;
-  for (let i = 0; ;) {
-    let m = i;
-    for (const c of [2 * i + 1, 2 * i + 2]) if (c < heap.length && heap[c]![0] < heap[m]![0]) m = c;
-    if (m === i) return top;
-    [heap[m], heap[i]] = [heap[i]!, heap[m]!];
-    i = m;
+  const n = heap.length;
+  if (!n) return top;
+  let i = 0;
+  for (;;) {
+    let c = 2 * i + 1;
+    if (c >= n) break;
+    if (c + 1 < n && heap[c + 1]! < heap[c]!) c++;
+    if (heap[c]! >= last) break;
+    heap[i] = heap[c]!;
+    i = c;
   }
+  heap[i] = last;
+  return top;
 }
 
 interface Route {
@@ -124,7 +135,7 @@ const LAND = [
 /** In the mountains a road looks for its way at so many places to a tile. */
 const STEPS = 5;
 /** And no further than this from the way over the tiles. */
-const ASIDE = 1.7;
+const ASIDE = 1.5;
 
 export class RoadNetwork {
   private readonly map: MapInput;
@@ -539,6 +550,7 @@ void main() {
     z0 -= 2;
     const w = Math.round((x1 + 2 - x0) * STEPS) + 1;
     const h = Math.round((z1 + 2 - z0) * STEPS) + 1;
+    if (w * h >= PLACES) return null;
     const open = new Uint8Array(w * h);
     const r = Math.ceil(ASIDE * STEPS);
     for (const [x, z] of tiles) {
@@ -557,7 +569,8 @@ void main() {
     const look = (i: number): void => {
       const x = x0 + (i % w) / STEPS;
       const z = z0 + Math.floor(i / w) / STEPS;
-      const y = groundAt(this.f, x, z);
+      // (The true curve, not the mesh over it as for what stands there: a third of the work.)
+      const y = Math.max(0, landHeight(form, x, z));
       high[i] = y;
       // Dear: in the water, in a river's bed, up in the snow. Cheap, here more and there less: the
       // rest, so that the road wanders on level ground as well.
@@ -576,7 +589,8 @@ void main() {
     const cost = new Float32Array(w * h).fill(Infinity);
     const from = new Int32Array(w * h).fill(-1);
     const done = new Uint8Array(w * h);
-    const heap: [number, number][] = [[0, start]];
+    const heap: number[] = [];
+    putIn(heap, 0, start);
     cost[start] = 0;
     look(start);
     while (heap.length) {
@@ -594,11 +608,11 @@ void main() {
           if (!toll[n]) look(n);
           const len = (dx && dz ? Math.SQRT2 : 1) / STEPS;
           const climb = (high[n]! - high[i]!) / len;
-          const c = cost[i]! + len * (toll[n]! + 9 * climb * climb);
+          const c = cost[i]! + len * (toll[n]! + 12 * climb * climb);
           if (c >= cost[n]!) continue;
           cost[n] = c;
           from[n] = i;
-          putIn(heap, c + (Math.hypot(nx - gx, nz - gz) / STEPS) * 0.8, n);
+          putIn(heap, c + (Math.hypot(nx - gx, nz - gz) / STEPS) * 1.1, n);
         }
     }
     if (!done[goal]) return null;
