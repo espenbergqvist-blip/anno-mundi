@@ -7,9 +7,11 @@ import {
   AT_WALL,
   COVER_GLSL,
   coverAt,
+  drainAt,
   foothold,
   landCover,
   riverEdge,
+  roundNoise,
   SHEETS,
   TOWN_REACH,
   townNear,
@@ -28,6 +30,7 @@ import {
   linear,
   snowLine,
   srgb,
+  tillOf,
   treeLine,
   WOOD,
   woodOf,
@@ -143,6 +146,55 @@ describe('the colours of the land', () => {
           .map((v) => srgb(v).toString(16).padStart(2, '0'))
           .join(''),
       ).toBe(hex);
+  });
+});
+
+describe('open land', () => {
+  const at = (o: Partial<Place>): Place => ({
+    code: 'Cfa',
+    terrain: 'plains',
+    metres: 50,
+    lat: 34,
+    lon: 115,
+    ...o,
+  });
+  it('is ploughed in the old farming plains, and eases out of them', () => {
+    expect(tillOf(at({}))).toBeGreaterThan(0.5);
+    expect(tillOf(at({ terrain: 'mountains' }))).toBe(0);
+    expect(tillOf(at({ code: 'BWh', lat: 24, lon: 5 }))).toBeLessThan(0.1);
+    // (No line across the plain: step by step along a meridian and a parallel.)
+    for (let i = 0; i < 80; i++) {
+      const [a, b] = [i, i + 1].map((k) => tillOf(at({ lat: 24 + k * 0.25 })));
+      expect(Math.abs(a! - b!)).toBeLessThan(0.2);
+      const [c, d] = [i, i + 1].map((k) => tillOf(at({ lon: 104 + k * 0.25 })));
+      expect(Math.abs(c! - d!)).toBeLessThan(0.2);
+    }
+  });
+  it('has dry river beds: thin, and never everywhere', () => {
+    let beds = 0;
+    for (let i = 0; i < 200; i++)
+      for (let j = 0; j < 200; j++) {
+        const [x, z] = [700 + i * 0.13, 190 + j * 0.13];
+        const d = drainAt(x, z);
+        expect(d).toBeGreaterThanOrEqual(0);
+        expect(d).toBeLessThanOrEqual(1);
+        expect(roundNoise(x, z)).toBeGreaterThanOrEqual(0);
+        if (d > 0.3) beds++;
+      }
+    expect(beds / 40000).toBeGreaterThan(0.003);
+    expect(beds / 40000).toBeLessThan(0.12);
+  });
+  it('bears a copse here and there where there is some wood, and none where there is none', () => {
+    let [copse, bare] = [0, 0];
+    for (let i = 0; i < 80; i++)
+      for (let j = 0; j < 80; j++) {
+        const [x, z] = [i * 0.31, j * 0.29];
+        expect(woodShare(x, z, 0, 0)).toBe(0);
+        if (woodShare(x, z, 0.12, 0) > 0.3) copse++;
+        else bare++;
+      }
+    expect(copse).toBeGreaterThan(40);
+    expect(bare).toBeGreaterThan(copse * 3);
   });
 });
 

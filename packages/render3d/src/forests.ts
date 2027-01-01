@@ -12,6 +12,7 @@ import { riverAt, shoreAt } from './landform.ts';
 import { mergeParts, part } from './geometry.ts';
 import {
   coverAt,
+  drainAt,
   foothold,
   riverEdge,
   landCover,
@@ -222,6 +223,8 @@ export function* forestSteps(
   const read = placeReader(map);
   const here: Place = { code: '', terrain: '', lat: 0, lon: 0, metres: 0 };
   const across = few ? ACROSS_LOW : ACROSS;
+  // (Where the shore is known the low plains bear trees too: many of them lie under 45 metres.)
+  const low = f.form ? 0.001 : 0.015;
   /** What grows on a tile: shares adding up, kind by kind. */
   const standOf = (i: number, metres: number): [Kind, number][] => {
     const list: [Kind, number][] = [];
@@ -253,21 +256,26 @@ export function* forestSteps(
           [0.1, 0.5, 0.9].map((v) => coverAt(cover, c + u, r + v, 0)),
         ),
       );
-      if (wood < 0.012) continue;
+      // (On the steppe single trees stand in the gullies, by their water; in the desert very few.)
+      const arid = coverAt(cover, c + 0.5, r + 0.5, 1);
+      const lone = arid < 0.3 || inTown(c + 0.5, r + 0.5) ? 0 : arid < 0.7 ? 1 : 0.18;
+      if (wood < 0.012 && !lone) continue;
       for (let k = 0; k < across * across; k++) {
         const own = lot(i, k, 0);
         const x = c + ((k % across) + own) / across;
         const z = r + (Math.floor(k / across) + lot(i, k, 1)) / across;
         const dry = coverAt(cover, x, z, 1);
         const closed = coverAt(cover, x, z, 0);
-        const share = woodShare(x, z, closed, dry);
+        let share = woodShare(x, z, closed, dry);
         // (Two numbers of its own: whether it stands here at all, and when it fades with distance.)
         const luck = lot(i, k, 2);
+        if (lone && luck >= share && luck < 0.3 * lone)
+          share = lone * Math.max(0.004, 0.3 * drainAt(x, z));
         if (luck >= share) continue;
         if (f.form && (shoreAt(f.form, x, z) < 0.22 || riverAt(f.form, x, z) > riverEdge(closed)))
           continue;
         const y = groundAt(f, x, z);
-        if (y <= 0.015) continue;
+        if (y <= low) continue;
         // (In the mountains: how high it really is here, and how steep.)
         let metres = coverAt(cover, x, z, 3) * METRES_MAX;
         const fine = f.form?.fine;
@@ -358,9 +366,13 @@ function small(
   if (key === 'hills') list.push('rock', 'bush', hs < 0.5 ? 'rock' : 'bush');
   else if (key === 'mountains' || key === 'high_mountains') list.push('rock', 'rock', 'rock');
   else if (key === 'tundra') list.push('rock', 'dryBush');
-  else if (key === 'steppe') list.push('dryBush', 'dryBush', hs < 0.3 ? 'rock' : 'dryBush');
-  else if (key === 'desert') {
-    if (hs < 0.35) list.push('rock', 'dryBush');
+  else if (key === 'steppe') {
+    // (Shrubs in loose companies, here many, there none.)
+    const many = Math.floor(9 * Math.max(0, vnoise(c * 0.37 + 9, r * 0.37 + 9) - 0.3) + hs);
+    for (let k = 0; k < many; k++) list.push(k % 3 ? 'bush' : 'dryBush');
+    list.push('dryBush', hs < 0.25 ? 'rock' : 'dryBush');
+  } else if (key === 'desert') {
+    if (hs < 0.35) list.push('rock', 'rock', 'dryBush');
   } else if (key === 'plains' || key === 'grassland') {
     if (hs < 0.6) list.push('bush');
   } else if (key === 'marsh') list.push('reed', 'reed', 'reed', 'bush');
@@ -370,7 +382,7 @@ function small(
     const x = c + 0.08 + hash(i * 29 + k * 7 + 1) * 0.84;
     const z = r + 0.08 + hash(i * 31 + k * 5 + 2) * 0.84;
     const y = groundAt(f, x, z);
-    if (y <= 0.015 || inTown(x, z)) return;
+    if (y <= (f.form ? 0.001 : 0.015) || inTown(x, z)) return;
     // (Small: they are stones and shrubs, not boulders beside the towns.)
     const size = (0.7 + hash(i * 37 + k) * 0.8) * 0.5;
     const turn = hash(i * 41 + k);

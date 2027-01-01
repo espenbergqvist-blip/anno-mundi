@@ -161,6 +161,7 @@ if (vSurf < -2.5) {
   float damp = clamp(0.5 + 0.9 * (1.0 - rel.b) + 0.16 * pole + 0.55 * region + 0.3 * (vnoise(q * 0.9 + 5.0) - 0.5), 0.0, 1.0);
   vec3 shift = damp < 0.5 ? mix(vec3(1.1, 1.02, 0.92), vec3(1.0), damp * 2.0) : mix(vec3(1.0), vec3(0.82, 0.93, 0.84), damp * 2.0 - 1.0);
   vec3 c = climeAt(0, at, lat) * mix(vec3(1.0), shift, 1.0 - 0.6 * dry) * (1.0 + 0.1 * region) * (0.9 + 0.2 * n);
+  c = openLand(c, q, cov.g, px);
   float tuft = vnoise(q * 38.0) * 0.6 + vnoise(q * 83.0 + 5.0) * 0.4;
   float soil = smoothstep(0.62, 0.78, vnoise(q * 9.0 + 3.0) * 0.6 + vnoise(q * 19.0) * 0.4) * (1.0 - dry * 0.5);
   c = mix(c, c * mix(vec3(0.82, 0.9, 0.76), vec3(1.12, 1.08, 0.9), tuft), green * fine * 0.9);
@@ -174,7 +175,7 @@ if (vSurf < -2.5) {
   if (uPolitical > 0.0) {
     vec2 rg = texelFetch(uRegion, ivec2(int(mod(q.x, uCols)), int(q.y)), 0).rg;
     vec4 owner = texelFetch(uPalette, ivec2(int(rg.r * 255.0 + 0.5) + int(rg.g * 255.0 + 0.5) * 256, 0), 0);
-    c = mix(c, owner.rgb, owner.a * uPoliticalCover * uPolitical);
+    c = tinted(c, owner, uPoliticalCover, uPolitical, 0.0);
   }
   if (uPoliticalLit > 0.5) {
     vec2 rg = texelFetch(uRegion, ivec2(int(mod(q.x, uCols)), int(q.y)), 0).rg;

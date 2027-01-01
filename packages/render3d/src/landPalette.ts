@@ -114,6 +114,8 @@ const SAND_SEAS: [lon: number, lat: number, rx: number, ry: number, key: GroundK
   [8, 31, 9, 7, 'ERG'],
   [-3, 26, 12, 6, 'ERG'],
   [13, 25, 6, 4, 'ERG'],
+  [7.6, 27.4, 9, 3, 'ERG'],
+  [7.5, 26.5, 4, 3, 'ERG'],
   [25, 27, 6, 9, 'ERG'],
   [-7, 22, 9, 5, 'ERG'],
   [11, 18.5, 9, 4, 'ERG'],
@@ -146,7 +148,10 @@ export function sandAt(p: Place): [number, GroundKey] {
 }
 
 const monsoon = (p: Place): number =>
-  inside(p.lon, 68, 122, 2) * inside(p.lat, 8, 28, 1) * (p.terrain === 'jungle' ? 0 : 1);
+  inside(p.lon, 68, 122, 2) *
+  smooth(7, 9, p.lat) *
+  (1 - smooth(23, 31, p.lat)) *
+  (p.terrain === 'jungle' ? 0 : 1);
 
 /** The open ground of a tile; an empty list where nothing fits (the neighbours decide). */
 export function groundOf(p: Place): Mix<GroundKey> {
@@ -188,7 +193,7 @@ export function groundOf(p: Place): Mix<GroundKey> {
       ['TUN', Math.max(0, 1 - plateau - turf)],
     ];
   }
-  const loess = inside(p.lon, 103, 122, 2) * inside(p.lat, 33, 42, 1);
+  const loess = inside(p.lon, 103, 122, 2) * smooth(30, 37, p.lat) * (1 - smooth(41, 43, p.lat));
   const two = (a: GroundKey, b: GroundKey, k: number): Mix<GroundKey> => [
     [a, 1 - k],
     [b, k],
@@ -200,8 +205,13 @@ export function groundOf(p: Place): Mix<GroundKey> {
   if (code === 'Aw') return two('SAV', 'MON', monsoon(p));
   if (code === 'Af' || code === 'Am') return two('RFC', 'MON', monsoon(p));
   if (code === 'Cwb' || code === 'Cwc') return [['HTR', 1]];
-  if (code === 'Cwa') return two('HUM', 'MON', monsoon(p));
-  if (code === 'Cfa') return [['HUM', 1]];
+  // (The green south of China pales into the dry north over seven degrees, whatever the climate's line.)
+  if (code === 'Cwa' || code === 'Cfa')
+    return [
+      ['LOE', loess],
+      ['MON', (1 - loess) * (code === 'Cwa' ? monsoon(p) : 0)],
+      ['HUM', (1 - loess) * (code === 'Cwa' ? 1 - monsoon(p) : 1)],
+    ];
   // (No line on the map parts Atlantic from central Europe: one turns slowly into the other.)
   if (code === 'Cfb' || code === 'Cfc')
     return two('ATL', 'CEF', p.lat > 0 ? smooth(1, 10, p.lon) * (1 - smooth(60, 70, p.lon)) : 0);
@@ -437,6 +447,54 @@ export function farmOf(p: Place): number {
       : FARM.plots;
   if (lon < 65 && lat > 46.3 && /^[CD]/.test(code)) return FARM.strips;
   return FARM.plots;
+}
+
+/**
+ * The old farmlands, where field lies beside field from town to town: middle, half-size in degrees,
+ * and how much is under the plough. (From general knowledge; display only.)
+ */
+const PLOUGHLANDS: [lon: number, lat: number, rx: number, ry: number, share: number][] = [
+  [116, 35.5, 4.5, 4.5, 0.95], // the North China plain
+  [109, 34.5, 2.6, 0.9, 0.8], // the Wei
+  [104.6, 30.6, 2, 1.8, 0.85], // Sichuan
+  [119.6, 31.6, 2.6, 2, 0.9], // the lower Yangtze
+  [112.8, 29.8, 3, 1.6, 0.7],
+  [113.1, 22.9, 1.3, 0.8, 0.7], // Canton
+  [106, 20.7, 1.1, 0.9, 0.85], // the Red River
+  [105.4, 11, 2, 1.4, 0.5], // the lower Mekong
+  [100.5, 15, 1, 1.5, 0.6],
+  [82, 26.4, 7, 2, 0.9], // the Ganges
+  [89.2, 23.8, 2.4, 2.2, 0.8], // Bengal
+  [74.5, 31, 3, 2, 0.6], // the Punjab
+  [79.3, 11, 1, 1.2, 0.7], // the Kaveri
+  [81, 16.5, 1, 0.9, 0.6],
+  [80.5, 7.6, 0.8, 1, 0.5],
+  [95.3, 20.5, 0.9, 1.8, 0.55], // upper Burma
+  [110.5, -7.4, 4, 0.9, 0.7], // Java
+  [115.2, -8.5, 0.5, 0.4, 0.7],
+  [139.8, 36, 0.9, 0.7, 0.6], // Kanto
+  [135.5, 34.8, 1, 0.6, 0.7], // the country round Kyoto
+  [126.9, 36.3, 0.9, 1.7, 0.5],
+  [10.4, 45.1, 3.2, 0.9, 0.8], // the Po
+  [2.8, 49.4, 3.4, 1.9, 0.6], // the Paris basin and Flanders
+  [-0.8, 52, 1.7, 1.5, 0.5],
+  [7.4, 50.6, 1.6, 2.2, 0.45],
+  [11, 52, 2.5, 0.9, 0.45],
+  [-5, 37.6, 1.6, 0.6, 0.6], // the Guadalquivir
+  [14, 37.5, 1.3, 0.6, 0.5],
+  [-99, 19.4, 0.9, 0.8, 0.6], // the valley of Mexico
+  [-91.5, 31.5, 1, 3, 0.25],
+];
+/** How much of a place is under the plough, towns apart (0–1). */
+export function tillOf(p: Place): number {
+  const { code, terrain, lat, lon } = p;
+  if (farmOf(p) === FARM.none || farmOf(p) === FARM.canals) return 0;
+  let most = lon < -30 || lat < -11 ? 0.05 : /^[CD][fw][ab]|^Cs/.test(code) ? 0.22 : 0.1;
+  for (const [x, z, rx, ry, k] of PLOUGHLANDS)
+    most = Math.max(most, k * (1 - smooth(0.7, 1.35, Math.hypot((lon - x) / rx, (lat - z) / ry))));
+  const ease =
+    terrain === 'plains' || terrain === 'grassland' ? 1 : terrain === 'hills' ? 0.45 : 0.25;
+  return terrain === 'mountains' || terrain === 'high_mountains' ? 0 : most * ease;
 }
 
 /** sRGB (hex) to linear light. */

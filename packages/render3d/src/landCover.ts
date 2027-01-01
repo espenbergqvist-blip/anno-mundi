@@ -8,7 +8,8 @@
  * - `clime`, one sample to a tile, eight sheets: the open ground in the local spring, summer, autumn
  *   and winter, then the woods in the same four (landPalette.ts). In the fourth number of the first
  *   five: where the trees end and where the snow never melts (255 = METRES_MAX), and the red, green
- *   and blue of the bare rock; in the sixth how the fields are laid out there (FARM, by 60).
+ *   and blue of the bare rock; in the sixth how the fields are laid out there (FARM, by 60), in the
+ *   seventh the wood without the clearings round the towns, in the eighth how much is under the plough.
  *
  * (Before this the shader guessed sand, wood and grass from the ground's colour, so no colour could
  * be changed without moving the dunes and the woods.) Display only: what a tile is in the game, and
@@ -32,6 +33,7 @@ import {
   sandAt,
   smooth,
   snowLine,
+  tillOf,
   srgb,
   treeLine,
   WOOD,
@@ -96,6 +98,7 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
   const sand = new Float32Array(n);
   const on = new Float32Array(n);
   const farms = new Uint8Array(n);
+  const till = new Float32Array(n);
   /** Tree line, snow line and the colour of the rock: what goes into the sheets' fourth numbers. */
   const high = Array.from({ length: 5 }, () => new Float32Array(n));
   const p: Place = { code: '', terrain: '', lat: 0, lon: 0, metres: 0 };
@@ -111,6 +114,7 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
     dry[i] = drynessOf(p);
     sand[i] = sandAt(p)[0];
     farms[i] = farmOf(p) * 60;
+    till[i] = tillOf(p);
     high[0]![i] = treeLine(p.lat, p.code) / METRES_MAX;
     high[1]![i] = snowLine(p.lat, p.code) / METRES_MAX;
     rockAt(p).forEach((v, j) => (high[2 + j]![i] = v));
@@ -233,6 +237,10 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
   }) as [Float32Array, Float32Array, Float32Array];
   // (The woods without the clearings round the towns: from afar those would be stains.)
   for (let i = 0; i < n; i++) clime[(6 * n + i) * 4 + 3] = 255 * Math.min(1, woodS[i]!);
+  const tilled = boxBlur(till, cols, rows, 1);
+  for (let i = 0; i < n; i++)
+    clime[(7 * n + i) * 4 + 3] =
+      shares[i]! > 0.001 ? 255 * Math.min(1, tilled[i]! / shares[i]!) : 0;
   yield;
   // No wood inside the walls; around them it is cleared as far as the plough went, here more, there
   // less (no round plates).
@@ -250,12 +258,15 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
         const d = Math.hypot(x - x0, z - z0) / per;
         const [px, pz] = [x / per, z / per];
         const ragged = vnoise(px * 0.8 + 7, pz * 0.8 + 7) * 0.6 + vnoise(px * 1.7, pz * 1.7) * 0.4;
-        const near = t.great ? 1.35 : 1;
+        // (Long tongues of it along the lowlands, and the wood close by elsewhere: no discs.)
+        const tongue =
+          vnoise(px * 0.43 + 19, pz * 0.43 + 41) * 0.65 + vnoise(px * 1.3 + 3, pz * 1.3) * 0.35;
+        const near = Math.max(wall + 0.5, (t.great ? 1.35 : 1) + (tongue - 0.5) * 0.9);
         towns[i] = Math.max(towns[i]!, townNear(d - wall));
         open[i] = Math.min(
           open[i]!,
           smooth(near - 0.1, near + 0.35, d) *
-            (0.45 + 0.55 * smooth(near, R, d + (ragged - 0.5) * 2.6)),
+            (0.45 + 0.55 * smooth(near, R, d + (ragged - 0.5) * 2 + (tongue - 0.5) * 2.4)),
         );
       }
   }
@@ -411,10 +422,45 @@ export function woodShare(x: number, z: number, wood: number, dry: number): numb
   let n = 0;
   for (const [f, o, k] of SHAPE) n += vnoise(x * f + o, z * f + o) * k;
   n = Math.min(1, Math.max(0, (n - 0.5) * 2 + 0.5));
-  const block = smooth(-0.11, 0.11, wood * 1.24 - 0.12 - n);
+  const block = Math.max(
+    smooth(-0.11, 0.11, wood * 1.24 - 0.12 - n),
+    copse(x, z) * smooth(0.02, 0.1, wood),
+  );
   const apart = Math.min(1, wood * (0.35 + 1.3 * n));
   const k = smooth(0.15, 0.32, dry);
   return block * (1 - k) + apart * k;
+}
+
+/** Open farmland is not bare: small copses, and single trees between them (0–1). */
+const copse = (x: number, z: number): number =>
+  0.022 + 0.6 * smooth(0.75, 0.84, vnoise(x * 2.7 + 133, z * 2.7 + 133));
+
+/** The noise without its corners, turned out of the map's own lines. */
+export function roundNoise(x: number, z: number): number {
+  const a = 0.79 * x + 0.61 * z;
+  const b = 0.79 * z - 0.61 * x;
+  const [i, j] = [Math.floor(a), Math.floor(b)];
+  const [u, v] = [a - i, b - j];
+  return vnoise(i + u * u * (3 - 2 * u), j + v * v * (3 - 2 * v));
+}
+/**
+ * The dry river beds of the deserts and the grassy gullies of the steppe (0–1): thin winding lines
+ * that come and go. The shader has the same.
+ */
+export function drainAt(x: number, z: number): number {
+  const wx =
+    x + 1.5 * vnoise(x * 0.55 + 11, z * 0.55 + 11) + 0.4 * vnoise(x * 2.1 + 5, z * 2.1 + 5);
+  const wz =
+    z + 1.5 * vnoise(x * 0.55 + 83, z * 0.55 + 83) + 0.4 * vnoise(x * 2.1 + 47, z * 2.1 + 47);
+  const goes = smooth(0.38, 0.6, vnoise(x * 0.21 + 151, z * 0.21 + 151));
+  const trunk = Math.abs(roundNoise(wx * 0.33 + 23, wz * 0.33 + 23) - 0.5);
+  const branch = Math.abs(roundNoise(wx * 0.9 + 71, wz * 0.9 + 71) - 0.5);
+  return (
+    Math.max(
+      1 - smooth(0.006, 0.02 * goes + 0.006, trunk),
+      0.8 * (1 - smooth(0.008, 0.022 * goes + 0.008, branch + 0.25 * trunk)),
+    ) * smooth(0, 0.3, goes)
+  );
 }
 
 /** The real height where the trees end, at a place. */
@@ -463,16 +509,58 @@ const num = (v: number) => (Number.isInteger(v) ? v.toFixed(1) : String(v));
 export const COVER_GLSL = /* glsl */ `
 uniform sampler2D uCover;
 uniform highp sampler2DArray uClime;
+float bits(ivec2 c, int k) { return texelFetch(uNoise, (c + ivec2(37, 91) * k) & 255, 0).r; }
+// (Turned out of the grid and eased between its samples, or hills and rock would look like brickwork.)
+float roundNoise(vec2 p) {
+  p = mat2(0.79, -0.61, 0.61, 0.79) * p;
+  vec2 f = fract(p);
+  return vnoise(floor(p) + f * f * (3.0 - 2.0 * f));
+}
+// Dry river beds in the desert, grassy gullies on the steppe (drainAt).
+float drainAt(vec2 p, float px) {
+  vec2 w = p + 1.5 * vec2(vnoise(p * 0.55 + 11.0), vnoise(p * 0.55 + 83.0)) + 0.4 * vec2(vnoise(p * 2.1 + 5.0), vnoise(p * 2.1 + 47.0));
+  float goes = smoothstep(0.38, 0.6, vnoise(p * 0.21 + 151.0));
+  float trunk = abs(roundNoise(w * 0.33 + 23.0) - 0.5);
+  float branch = abs(roundNoise(w * 0.9 + 71.0) - 0.5);
+  return max(1.0 - smoothstep(0.006, 0.02 * goes + 0.006 + px * 0.12, trunk), 0.8 * (1.0 - smoothstep(0.008, 0.022 * goes + 0.008 + px * 0.3, branch + 0.25 * trunk))) * smoothstep(0.0, 0.3, goes) * (1.0 - smoothstep(0.05, 0.12, px));
+}
+// The land under the colour of its realm or faith (owner: colour and strength). The land is calmed
+// first: dark woods and pale fields made two colours of one realm.
+vec3 tinted(vec3 c, vec4 owner, float cover, float on, float paper) {
+  float calm = dot(c, vec3(0.3, 0.6, 0.1));
+  vec3 quiet = mix(c, vec3(calm), 0.5) * mix(1.0, 0.16 / max(0.04, calm), 0.4);
+  c = mix(c, quiet, owner.a * on * (1.0 - paper));
+  return mix(c, owner.rgb, owner.a * (cover + 0.08 - 0.18 * paper) * on);
+}
+// Open dry land is a patchwork too: on the steppe and in the savanna taller and shorter, greener and
+// strawier grass and bare places; in the desert darker gravel and paler clay. g: the dryness there.
+vec3 openLand(vec3 c, vec2 p, float g, float px) {
+  float grassy = smoothstep(0.1, 0.24, g) * (1.0 - smoothstep(0.55, 0.8, g));
+  float stony = smoothstep(0.6, 0.85, g);
+  if (grassy + stony < 0.01) return c;
+  float small = 1.0 - smoothstep(0.03, 0.11, px);
+  float a = roundNoise(p * 0.43 + 7.0) * 0.62 + mix(0.5, roundNoise(p * 1.37 + 31.0), 1.0 - smoothstep(0.1, 0.3, px)) * 0.26 + mix(0.5, vnoise(p * 5.3 + 3.0), small) * 0.12;
+  float b = roundNoise(p * 0.71 + 90.0) * 0.55 + mix(0.5, roundNoise(p * 2.3 + 57.0), small) * 0.3 + mix(0.5, vnoise(p * 8.7 + 21.0), small) * 0.15;
+  vec3 grass = mix(vec3(0.82, 0.94, 0.80), vec3(1.0), smoothstep(0.33, 0.47, a));
+  grass = mix(grass, vec3(1.12, 1.07, 0.98), smoothstep(0.52, 0.66, a));
+  grass *= mix(vec3(1.0), vec3(0.89, 0.95, 1.04), smoothstep(0.56, 0.66, b) * 0.8);
+  grass = mix(grass, vec3(1.18, 1.06, 0.98), (1.0 - smoothstep(0.27, 0.37, b)) * 0.6);
+  vec3 stones = mix(vec3(0.8, 0.77, 0.76), vec3(1.0), smoothstep(0.36, 0.5, a));
+  stones = mix(stones, vec3(1.13, 1.12, 1.12), smoothstep(0.6, 0.68, b));
+  return c * mix(vec3(1.0), grass, grassy) * mix(vec3(1.0), stones, stony);
+}
 vec3 climeAt(int first, vec2 uv, float lat) {
   vec4 w = seasonHere(lat);
   vec3 c = vec3(0.0);
   for (int k = 0; k < 4; k++) if (w[k] > 0.004) c += w[k] * textureLod(uClime, vec3(uv, float(first + k)), 0.0).rgb;
   return c;
 }
-float woodShare(vec2 p, float wood, float dry) {
+// (copses: how much of them the ground shows; from afar they would be dark scraps.)
+float woodShare(vec2 p, float wood, float dry, float copses) {
   float n = ${SHAPE.map(([f, o, k]) => `vnoise(p * ${num(f)} + ${num(o)}) * ${num(k)}`).join(' + ')};
   n = clamp((n - 0.5) * 2.0 + 0.5, 0.0, 1.0);
-  float block = smoothstep(-0.11, 0.11, wood * 1.24 - 0.12 - n);
+  float copse = (0.022 + 0.6 * smoothstep(0.75, 0.84, vnoise(p * 2.7 + 133.0))) * copses;
+  float block = max(smoothstep(-0.11, 0.11, wood * 1.24 - 0.12 - n), copse * smoothstep(0.02, 0.1, wood));
   float apart = min(1.0, wood * (0.35 + 1.3 * n));
   return mix(block, apart, smoothstep(0.15, 0.32, dry));
 }
