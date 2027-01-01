@@ -26,6 +26,7 @@ import { FINE_GLSL, fineThere } from './fineRelief.ts';
 import { landHeight } from './landform.ts';
 import { MOUNT_GLSL, SHORE_GLSL, STRAND_GLSL, type LandTextures } from './shore.ts';
 import { placeholderGround } from './groundTextures.ts';
+import { ATLAS_LAND_GLSL, POLAR_GLSL } from './atlas.ts';
 import { CLOUD_GLSL, CLOUD_HEIGHT, cloudShade, cloudTime, paperMix } from './clouds.ts';
 import { fxTime, SEASON_GLSL, seasonW, weatherShow, weatherTime } from './seasons.ts';
 
@@ -315,6 +316,8 @@ ${STRAND_GLSL}
 ${MOUNT_GLSL}
 ${FINE_GLSL}
 ${unchartedGlsl(true)}
+${POLAR_GLSL}
+${ATLAS_LAND_GLSL}
 uniform float uCloudTime, uCloudShade, uPaper;
 uniform vec3 uSunDir;
 ${CLOUD_GLSL}
@@ -428,6 +431,11 @@ int regionAt(vec2 tc) {
       .replace(
         '#include <dithering_fragment>',
         `#include <dithering_fragment>
+// The top of the map lies in mist (atlas.ts).
+{
+  float mistP = polarMist(vWPos.xz);
+  if (mistP > 0.0) gl_FragColor.rgb = mix(gl_FragColor.rgb, polarTone(vWPos.xz), mistP);
+}
 // Never-known land is an old chart (owner request, 6 December 2026): parchment after the light,
 // so neither the relief nor the coast shows, behind a smooth inked edge, with drawings on it (the
 // sea draws the same, water.ts; render/src/uncharted.ts).
@@ -781,25 +789,11 @@ if (uFogOn > 0.0) {
       }
     }
   }
-  // The parchment atlas, far out: the land as a hand-drawn map. Paper with a faint wash of the
-  // land's own colour, relief shaded in sepia ink, hatched mountains, and inked coasts.
+  // The atlas, far out: the land as a hand-painted page (atlas.ts).
   if (uPaper > 0.0) {
-    float grain = vnoise(vWPos.xz * 1.7) * 0.6 + vnoise(vWPos.xz * 7.0) * 0.4;
-    float blot = vnoise(vWPos.xz * 0.06 + 3.0);
-    vec3 parchment = vec3(0.80, 0.70, 0.50) * (0.9 + 0.12 * grain) * (0.92 + 0.12 * blot);
-    vec3 wash = mix(parchment, diffuseColor.rgb, 0.3);
-    // Hill shading in ink: slopes away from the light darken.
-    // (By the landscape's own sun, so that no ridge turns inside out on the way.)
-    float lit = dot(gReliefN, uSunDir) + 0.11;
-    float shadeInk = smoothstep(0.95, 0.55, lit) * gLand;
-    wash *= 1.0 - 0.42 * shadeInk;
-    // Mountains hatched with short strokes across the slope.
-    vec2 hp = vWPos.xz * 5.5;
-    float hatch = smoothstep(0.55, 0.95, sin(hp.x * 1.6 + hp.y * 2.4 + vnoise(hp * 0.3) * 4.0) * 0.5 + 0.5);
-    wash = mix(wash, vec3(0.36, 0.26, 0.16), hatch * smoothstep(0.25, 0.8, amp) * 0.4 * gLand);
-    // Coast: an inked line where land meets sea.
-    float coastInk = 1.0 - smoothstep(0.0, 0.3, abs(S));
-    wash = mix(wash, vec3(0.25, 0.18, 0.11), coastInk * 0.8);
+    vec2 far_ = (textureLod(uRelief, vec2(vWPos.x / uCols, uv.y), 1.0).rg * 255.0 - 128.0) / 31.75;
+    vec2 broad_ = (textureLod(uRelief, vec2(vWPos.x / uCols, uv.y), 3.0).rg * 255.0 - 128.0) / 31.75;
+    vec3 wash = atlasLand(diffuseColor.rgb, vWPos.xz, far_, broad_, amp, woods, max(peak, snowAmt), S, uSunDir);
     diffuseColor.rgb = mix(diffuseColor.rgb, wash, uPaper);
   }
   // Political tint and borders.
