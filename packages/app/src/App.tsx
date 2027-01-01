@@ -905,6 +905,11 @@ const LOADING_LEAST_MS = 400;
 const LOADING_MOST_MS = 20_000;
 /** A new map waits this long for the first game before it is shown without one. */
 const FIRST_GAME_MS = 1500;
+/**
+ * A map that has neither come nor failed after so many seconds in view: the player is told. (Counted
+ * in seconds that somebody looks at the page: a computer that sleeps has not been waiting.)
+ */
+const SLOW_MAP_S = 90;
 /** How near the map shows the realm that is chosen, and the game begun from there. */
 const REALM_PPT = 8;
 type Screen = 'title' | 'choose' | 'tour' | 'game' | 'mp' | 'mpHost' | 'mpJoin';
@@ -4778,12 +4783,26 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (!mapReady || !host || !view) return;
     const show = () =>
       void view.settled(false).then(() => {
-        if (viewRef.current === view) host.dataset.map ??= 'softly';
+        if (viewRef.current !== view) return;
+        host.dataset.map ??= 'softly';
+        setTrouble((now) => (now?.kind === 'slow' ? null : now));
       });
     if (gameThere) return show();
     const limit = setTimeout(show, FIRST_GAME_MS);
     return () => clearTimeout(limit);
   }, [mapReady, gameThere]);
+  // Nothing may stay dark without a word: a map that hangs is told of as one that failed is.
+  const mapAwaited = trouble === null || trouble.trying;
+  useEffect(() => {
+    if (!mapAwaited) return;
+    let waited = 0;
+    const beat = setInterval(() => {
+      if (document.hidden) return;
+      waited = hostRef.current?.dataset.map ? 0 : waited + 1;
+      if (waited >= SLOW_MAP_S) setTrouble({ kind: 'slow', reason: null, trying: false });
+    }, 1000);
+    return () => clearInterval(beat);
+  }, [mapAwaited, mapTry]);
 
   const beginChronicle = useCallback(
     async (c: ChooserStart) => {
