@@ -415,18 +415,13 @@ void main() {
       const done = this.drawSome(m, t0 + budgetMs);
       // (A map without roads shows the first ones as soon as it can: laying all the roads of the
       // world takes some seconds, a little in each picture.)
-      // They are sent to the graphics chip twice, then and when all are laid: sent bit by bit, the chip
-      // copied the whole long list for every bit, and the map ran at half its speed meanwhile.
-      if (this.shown !== m && (done || (!this.mesh && m.next >= FIRST_ROADS))) {
+      // They are sent to the graphics chip twice, then and when all are laid, each time as a new
+      // shape: written over the one that is being drawn, road by road or all at once, the chip had to
+      // wait for itself, and the map with it.
+      if (done || (!this.mesh && m.next >= FIRST_ROADS)) {
         this.showMesh(m);
-        news.drawn = true;
-      } else if (done && this.mesh) {
-        const g = this.mesh.geometry;
-        for (const a of [...Object.values(g.attributes), g.index!] as THREE.BufferAttribute[]) {
-          a.clearUpdateRanges();
-          a.needsUpdate = true;
-        }
         m.unsent.clear();
+        news.drawn = true;
       }
       if (done) {
         m.list = [];
