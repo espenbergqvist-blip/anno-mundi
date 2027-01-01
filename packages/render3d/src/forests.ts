@@ -5,7 +5,7 @@
  * Placement is fixed (a hash), so the same forest grows every time.
  */
 import * as THREE from 'three';
-import type { MapInput } from '@anno/render';
+import { atOnce, type MapInput } from '@anno/render';
 import { groundAt, type HeightField } from './heights.ts';
 import { riverAt, shoreAt } from './landform.ts';
 import { mergeParts, part } from './geometry.ts';
@@ -52,9 +52,9 @@ const TREE_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness:
 const lot = (i: number, k: number, s: number): number => hash(Math.imul(i, 1009) + k * 10 + s);
 
 /** Places for trees on a tile: so many rows of so many, each tree anywhere within its own cell. */
-const ACROSS = 11;
+const ACROSS = 9;
 /** The same on the Low graphics level (half as many trees, a little taller). */
-const ACROSS_LOW = 7;
+const ACROSS_LOW = 6;
 /** What grows in each kind of wood: kinds and their shares, adding up to 1. */
 type Kind = keyof typeof PHOTO | 'reed';
 const STAND: Record<WoodKey, [Kind, number][]> = {
@@ -104,7 +104,6 @@ const STAND: Record<WoodKey, [Kind, number][]> = {
 class Plants {
   private readonly place: number[] = [];
   private readonly look: number[] = [];
-  private readonly rank: number[] = [];
 
   add(
     kind: Kind,
@@ -123,17 +122,20 @@ class Plants {
         Math.min(photo.variants.length - 1, Math.floor(pick * photo.variants.length))
       ]!;
     this.place.push(x, y, z, photo.height * size);
-    this.look.push((wide - 0.5) * 255, turn * 255, frameOf(v)[0], rank * 255);
-    this.rank.push(rank);
+    const byte = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
+    this.look.push(byte((wide - 0.5) * 255), byte(turn * 255), frameOf(v)[0], byte(rank * 255));
   }
 
   /** The cards, those drawn furthest away first (see `thinOut`). */
   mesh(shadow: boolean): THREE.Mesh | null {
-    const n = this.rank.length;
+    const n = this.look.length / 4;
     if (!n) return null;
-    const order = Uint32Array.from({ length: n }, (_, i) => i).sort(
-      (a, b) => this.rank[a]! - this.rank[b]!,
-    );
+    // (Sorted by counting: a rank is one of 256.)
+    const starts = new Uint32Array(257);
+    for (let i = 0; i < n; i++) starts[this.look[i * 4 + 3]! + 1]!++;
+    for (let i = 0; i < 256; i++) starts[i + 1]! += starts[i]!;
+    const order = new Uint32Array(n);
+    for (let i = 0; i < n; i++) order[starts[this.look[i * 4 + 3]!]!++] = i;
     const place = new Float32Array(n * 4);
     const look = new Uint8Array(n * 4);
     const ranks = new Float32Array(n);
@@ -142,9 +144,9 @@ class Plants {
     order.forEach((from, to) => {
       for (let j = 0; j < 4; j++) {
         place[to * 4 + j] = this.place[from * 4 + j]!;
-        look[to * 4 + j] = Math.max(0, Math.min(255, Math.round(this.look[from * 4 + j]!)));
+        look[to * 4 + j] = this.look[from * 4 + j]!;
       }
-      ranks[to] = this.rank[from]!;
+      ranks[to] = this.look[from * 4 + 3]! / 255;
       box.expandByPoint(p.fromArray(place, to * 4));
     });
     const geo = new THREE.InstancedBufferGeometry();
@@ -186,7 +188,8 @@ export function thinOut(trees: THREE.Object3D, shown: number): void {
   }
 }
 
-export function forestFor(
+/** The woods of a chunk in steps (a row of tiles each), between which the map can draw a picture. */
+export function* forestSteps(
   map: MapInput,
   f: HeightField,
   cx: number,
@@ -196,7 +199,7 @@ export function forestFor(
   undergrowth = false,
   /** Fewer trees (the Low graphics level). */
   few = false,
-): THREE.Group {
+): Generator<void, THREE.Group> {
   const group = new THREE.Group();
   const plants = new Plants();
   const reeds: number[] = [];
@@ -221,7 +224,8 @@ export function forestFor(
   const inTown = (x: number, z: number) =>
     near.some((t) => (t.col + 0.5 - x) ** 2 + (t.row + 0.5 - z) ** 2 < 1.44);
   const stands = new Map<number, [Kind, number][]>();
-  for (let r = cy * chunk; r < Math.min(map.rows, (cy + 1) * chunk); r++)
+  for (let r = cy * chunk; r < Math.min(map.rows, (cy + 1) * chunk); r++) {
+    if (r > cy * chunk) yield;
     for (let c = cx * chunk; c < Math.min(map.cols, (cx + 1) * chunk); c++) {
       const i = r * map.cols + c;
       if (undergrowth) {
@@ -286,6 +290,8 @@ export function forestFor(
         );
       }
     }
+  }
+  yield;
   const cards = plants.mesh(!undergrowth);
   if (cards) group.add(cards);
   if (reeds.length) {
@@ -301,6 +307,10 @@ export function forestFor(
 const M = new THREE.Matrix4();
 const Q = new THREE.Quaternion();
 const UP = new THREE.Vector3(0, 1, 0);
+/** The same in one piece. */
+export const forestFor = (...a: Parameters<typeof forestSteps>): THREE.Group =>
+  atOnce(forestSteps(...a));
+
 /** Undergrowth, stones and reeds on a tile: small things that give the land texture up close. */
 function small(
   map: MapInput,

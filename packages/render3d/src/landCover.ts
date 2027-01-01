@@ -322,14 +322,15 @@ export function woodShare(x: number, z: number, wood: number, dry: number): numb
 }
 
 /** Trees show up to this far from the camera, fewer and fewer from the nearer distance on. */
-export const TREES_FULL = 30;
-export const TREES_GONE = 68;
+export const TREES_FULL = 16;
+export const TREES_GONE = 64;
 /** The share of the trees that is drawn so far from the camera. */
-export const treesShown = (d: number): number => 1 - smooth(TREES_FULL, TREES_GONE, d);
+export const treesShown = (d: number): number =>
+  (1 - Math.min(1, Math.max(0, (d - TREES_FULL) / (TREES_GONE - TREES_FULL)))) ** 2;
 
 /** GLSL for the trees and the ground: how many trees show at a distance. */
 export const SHOWN_GLSL = /* glsl */ `
-float treesShown(float d) { return 1.0 - smoothstep(${TREES_FULL.toFixed(1)}, ${TREES_GONE.toFixed(1)}, d); }
+float treesShown(float d) { float t = clamp((${TREES_GONE.toFixed(1)} - d) / ${(TREES_GONE - TREES_FULL).toFixed(1)}, 0.0, 1.0); return t * t; }
 `;
 const num = (v: number) => (Number.isInteger(v) ? v.toFixed(1) : String(v));
 /**

@@ -210,8 +210,10 @@ const VERT_PROJECT = /* glsl */ `
   vec3 bbFrame = uRow[int(bbRow)];
   // Thinned out with the distance: a tree shrinks away as the share drawn falls below its rank.
   float bbFar = distance(bbBase.xyz, uEye);
-  float bbLeft = clamp((treesShown(bbFar) * 1.15 - aLook.w) / 0.15, 0.0, 1.0);
-  float bbH = aPlace.w * sqrt(bbLeft);
+  float bbShown = treesShown(bbFar);
+  float bbLeft = clamp((bbShown * 1.15 - aLook.w) / 0.15, 0.0, 1.0);
+  // (Those that stay grow a little, to cover the ground of those that went.)
+  float bbH = aPlace.w * sqrt(bbLeft) * (1.0 + 0.45 * (1.0 - bbShown));
   vBbRow = vec2(bbRow, bbFrame.z);
   float bbRot = aLook.y * 6.2831853;
   vec3 bbCentre = bbBase.xyz + vec3(0.0, bbFrame.y * bbH, 0.0);
@@ -303,6 +305,8 @@ ${COVERAGE.replace('(bbShape.b - 0.5)', '(bbShape.b - 0.5 + (ruffle - 0.62) * (0
     // The photograph is the light and shade of the crown; its colour is that of the wood here.
     vec3 leaf = climeAt(4, vBbWorld.xz / vec2(uCols, uRows), latN);
     bbCol = leaf * mix(vec3(1.0), clamp(bbCol * uRowMean[int(vBbRow.x + 0.5)], vec3(0.1), vec3(2.6)), 0.8) * (0.62 + 0.72 * ruffle);
+    // (Crowns shade themselves and each other; so much lighter they match the canopy in the ground.)
+    bbCol *= vBbRow.y > 1.5 ? 1.55 : 1.5;
     bbCol *= (0.8 + 0.4 * vBbTree.x) * mix(vec3(0.88, 1.0, 1.05), vec3(1.16, 1.0, 0.95), vBbTree.y);
     // (In autumn no two broadleaved trees turn on the same day: green, yellow, rust.)
     if (vBbRow.y > 1.5) bbCol *= mix(vec3(1.0), mix(vec3(0.68, 1.06, 0.9), vec3(1.32, 0.86, 0.8), vBbTree.y), seasonHere(latN).z * 0.8);
@@ -328,7 +332,7 @@ ${COVERAGE.replace('(bbShape.b - 0.5)', '(bbShape.b - 0.5 + (ruffle - 0.62) * (0
       // On the lit tops of the branches; the dark hollows inside the crown stay dark.
       float lit = smoothstep(0.02, 0.09, dot(bbCol, vec3(0.3, 0.59, 0.11)));
       float lying = snow * smoothstep(0.35, 0.9, up + (flake - 0.5) * 0.9) * lit;
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.66, 0.73), lying * 0.62);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.66, 0.73), lying * 0.7);
     }
   }
   // Fog of war, as on the terrain: unseen land is muted, cooler and a little darker.

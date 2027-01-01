@@ -484,7 +484,7 @@ if (uFogOn > 0.0) {
     canopy = smoothstep(0.25, 0.75, crowns);
     float stand_ = mix(0.5, vnoise(turned * 1.7 + 31.0), 1.0 - smoothstep(0.05, 0.14, px)) * 0.5 + vnoise(turned * 0.45 + 3.0) * 0.5;
     leaf *= mix(vec3(1.0), mix(vec3(0.8, 1.04, 0.95), vec3(1.2, 0.94, 0.9), smoothstep(0.3, 0.7, stand_)), seasonHere(latN).z * 0.8);
-    leaf *= (0.78 + 0.44 * canopy) * (0.86 + 0.28 * stand_) * mix(vec3(1.0), shift, 0.5);
+    leaf *= (0.69 + 0.38 * canopy) * (0.86 + 0.28 * stand_) * mix(vec3(1.0), shift, 0.5);
     diffuseColor.rgb = mix(diffuseColor.rgb, leaf, woods);
     canopy *= woods * mid;
   }
@@ -533,7 +533,7 @@ if (uFogOn > 0.0) {
     gW[7] = max(gW[7], snowAmt * 1.5);
     // Snow lies thinner under woods (the dark canopy shows through) and on steep rock.
     // (Where the trees are drawn it lies white between them; from afar the crowns hide it.)
-    float cover = (0.94 - 0.3 * smoothstep(0.4, 0.7, slope)) * (1.0 - mix(0.62, 0.25, shown) * woods);
+    float cover = (0.94 - 0.3 * smoothstep(0.4, 0.7, slope)) * (1.0 - mix(0.68, 0.25, shown) * woods);
     diffuseColor.rgb = mix(diffuseColor.rgb, SNOW, cover * snowAmt);
   }
   // Photographed ground materials, by the landscape: grass, dry grass, forest floor, fields, rock,

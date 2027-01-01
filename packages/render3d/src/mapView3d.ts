@@ -69,7 +69,7 @@ import { setClearings, treeEye } from './treeImpostors.ts';
 import { agentLook, COMPANY_DIST, dressAgent } from './agentFigures.ts';
 import { lazyArmy } from './armies.ts';
 import { agentPlace, besideTown, clearOfWalls, takeSlots, wayOut } from './standing.ts';
-import { forestFor, thinOut } from './forests.ts';
+import { forestFor, forestSteps, thinOut } from './forests.ts';
 import { coverSteps, coverTextures, treesShown, TREES_GONE } from './landCover.ts';
 import { setTone, SKY, SUN } from './tone.ts';
 import { linkTreeFog, linkTreeSeasons } from './treeImpostors.ts';
@@ -124,6 +124,8 @@ interface Chunk {
   far: THREE.Mesh;
   near: THREE.Mesh | null;
   trees: THREE.Object3D | null;
+  /** The woods while they are being planted, a row of tiles at a time. */
+  planting: Generator<void, THREE.Group> | null;
   under: THREE.Object3D | null;
   rivers: THREE.Object3D | null;
 }
@@ -320,7 +322,16 @@ async function buildMapView3D(
       far.receiveShadow = true;
       still(far);
       chunkRoot.add(far);
-      chunks.push({ cx, cy, far, near: null, trees: null, under: null, rivers: null });
+      chunks.push({
+        cx,
+        cy,
+        far,
+        near: null,
+        trees: null,
+        planting: null,
+        under: null,
+        rivers: null,
+      });
     }
   const nearCache: Chunk[] = [];
   const treeCache: Chunk[] = [];
@@ -1114,10 +1125,16 @@ async function buildMapView3D(
       const wantTrees = !treesOff && nearest < TREES_GONE;
       if (wantTrees && !c.trees && timeToBuild() && budget-- > 0) {
         built++;
-        c.trees = forestFor(map, field, c.cx, c.cy, CHUNK, false, isLow());
-        still(c.trees);
-        chunkRoot.add(c.trees);
-        treeCache.push(c);
+        c.planting ??= forestSteps(map, field, c.cx, c.cy, CHUNK, false, isLow());
+        let step = c.planting.next();
+        while (!step.done && timeToBuild()) step = c.planting.next();
+        if (step.done) {
+          c.planting = null;
+          c.trees = step.value;
+          still(c.trees);
+          chunkRoot.add(c.trees);
+          treeCache.push(c);
+        }
         // Woods left far behind are let go (Phase 18a), so a long journey never fills the memory.
         for (let i = 0; treeCache.length > 48 && i < treeCache.length; i++) {
           const old = treeCache[i]!;
@@ -1129,6 +1146,7 @@ async function buildMapView3D(
           treeCache.splice(i--, 1);
         }
       }
+      if (!wantTrees) c.planting = null;
       if (c.trees) {
         c.trees.visible = wantTrees;
         if (wantTrees) thinOut(c.trees, treesShown(nearest));
@@ -2474,7 +2492,8 @@ async function buildMapView3D(
       // the valleys move with the rivers, so the ground near the camera is built again too.
       if (!setRivers(map, field)) return;
       refreshLandTextures(landTex, field.form!);
-      for (const c of chunks)
+      for (const c of chunks) {
+        c.planting = null;
         for (const k of ['rivers', 'near', 'trees', 'under'] as const) {
           const o = c[k];
           if (!o) continue;
@@ -2483,6 +2502,7 @@ async function buildMapView3D(
           else if (k === 'trees' || k === 'under') freeWoods(o);
           c[k] = null;
         }
+      }
       nearCache.length = 0;
       wildlife.forgetTowns();
       wildlife.setTowns(markers);

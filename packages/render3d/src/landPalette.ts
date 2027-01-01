@@ -69,7 +69,7 @@ export const WOOD = {
   /** Monsoon forest. */
   MSF: ['63693a', '4a6033', '6c6a3c', '847346'],
   /** Crowns of the savanna. */
-  ACA: ['646d3c', '59683a', '71733f', '7f7a4b'],
+  ACA: ['646d3c', '59683a', '6b6f3f', '70713f'],
 } satisfies Record<string, Four>;
 
 export type GroundKey = keyof typeof GROUND;
