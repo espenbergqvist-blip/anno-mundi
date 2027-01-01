@@ -132,6 +132,7 @@ test('highlighted troops march with a right-click, twenty at most, and board a f
   ))!;
   await page.mouse.move(far.x, far.y, { steps: 3 });
   await expect.poll(() => arrow(page)).toBeGreaterThan(3);
+  await page.waitForTimeout(600); // (the arrow follows the pointer a little later)
   const steps = await arrow(page);
   const name = (await page
     .locator('.mapHost span', { hasText: /^Philippopolis$/ })
