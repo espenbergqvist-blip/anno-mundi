@@ -208,7 +208,8 @@ export function withTownSurfaces(
 attribute float surf;
 varying float vSurf;
 varying float vSnowed;
-varying float vVeil;${LAND_GLSL}`,
+varying float vVeil;
+uniform highp sampler2DArray uClime;${LAND_GLSL}`,
       )
       .replace(
         '#include <begin_vertex>',
@@ -220,7 +221,18 @@ vSurf = surf;
   // Fog of war, as on the land: fields fade with it, buildings a little less.
   float vis = texture(uFog, vec2(mod(tw.x, uCols), tw.z) / vec2(uCols, uRows)).r;
   vVeil = uFogOn > 0.0 ? (1.0 - smoothstep(0.45, 0.95, vis)) * (surf < -0.5 ? 1.0 : 0.6) : 0.0;
-  if (surf < -0.5 && surf > -1.5) vColor.rgb = seasonGrade(vColor.rgb, 72.0 - tw.z / 4.0, 1.0, 0.0, 0.5);
+  if (surf < -0.5 && surf > -1.5) {
+    float lat = (uEquatorRow - tw.z) / 4.0;
+    vColor.rgb = seasonGrade(vColor.rgb, lat, 1.0, 0.0, 0.5);
+    // Fields lie in the land, not on it: each takes most of its colour from the ground of its country.
+    vec4 w = seasonHere(lat);
+    vec3 own = vec3(0.0);
+    for (int k = 0; k < 4; k++) own += w[k] * textureLod(uClime, vec3(mod(tw.x, uCols) / uCols, tw.z / uRows, float(k)), 0.0).rgb;
+    // (By the desert rivers they are green with the water led to them.)
+    own = mix(own, vec3(0.145, 0.195, 0.060), 0.6 * step(0.85, texelFetch(uClime, ivec3(ivec2(mod(tw.x, uCols), clamp(tw.z, 0.0, uRows - 1.0)), 5), 0).a));
+    float light = dot(vColor.rgb, vec3(0.3, 0.59, 0.11));
+    vColor.rgb = mix(vColor.rgb * 0.82, own * mix(0.75, 1.2, smoothstep(0.12, 0.42, light)), 0.66 * smoothstep(0.08, 0.16, light));
+  }
 }`,
       );
     s.fragmentShader = s.fragmentShader
@@ -280,8 +292,9 @@ if (uTownOn > 0.5 && vSurf > 0.5) {
   }
 }
 if (vSnowed > 0.0) {
-  // Snow lies on roofs, wall tops and fields; walls and trodden streets show through.
-  float lie = vSurf < -2.5 ? vSnowed : vSnowed * smoothstep(0.35, 0.75, vWN.y) * (vWN.y > 0.985 && vSurf > -0.5 ? 0.55 : 0.8);
+  // Snow lies on roofs, wall tops and fields; walls and trodden streets show through. (Thin enough
+  // on warm roofs that a snowed-in town keeps its colours and does not fade into the land.)
+  float lie = vSurf < -2.5 ? vSnowed : vSnowed * smoothstep(0.35, 0.75, vWN.y) * (vWN.y > 0.985 && vSurf > -0.5 ? 0.38 : vSurf > -0.5 ? 0.46 : 0.74);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.64, 0.68, 0.75), lie);
 }
 if (vVeil > 0.0) {

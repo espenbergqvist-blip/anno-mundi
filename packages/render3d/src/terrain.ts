@@ -14,7 +14,14 @@ import {
   type MapInput,
 } from '@anno/render';
 import { heightAt, type HeightField } from './heights.ts';
-import { COVER_GLSL, METRES_MAX, noiseBytes, type CoverTextures } from './landCover.ts';
+import {
+  AT_WALL,
+  COVER_GLSL,
+  METRES_MAX,
+  TOWN_REACH,
+  noiseBytes,
+  type CoverTextures,
+} from './landCover.ts';
 import { FINE_GLSL, fineThere } from './fineRelief.ts';
 import { landHeight } from './landform.ts';
 import { MOUNT_GLSL, SHORE_GLSL, STRAND_GLSL, type LandTextures } from './shore.ts';
@@ -336,6 +343,17 @@ vec3 gullies(vec2 p, vec2 across) {
   }
   return sum / all;
 }
+// The worked land. Fields lie in blocks (w by h tiles) like laid bricks, a little bent and uneven.
+// cell: the block's number; at: where in it (0-1); mid: how far its middle lies from here.
+void fieldBlock(vec2 p, vec2 size, out vec2 cell, out vec2 at, out vec2 mid) {
+  vec2 q = mat2(0.94, -0.34, 0.34, 0.94) * p;
+  q += (vec2(vnoise(p * 0.8 + 61.0), vnoise(p * 0.8 + 23.0)) - 0.5) * 0.7 + (vec2(vnoise(p * 2.9 + 9.0), vnoise(p * 2.9 + 47.0)) - 0.5) * 0.11;
+  float row = floor(q.y / size.y);
+  float x = q.x / (size.x * (0.75 + 0.6 * h21(vec2(row, 3.0)))) + h21(vec2(row, 8.0)) * 5.0;
+  cell = vec2(floor(x), row);
+  at = vec2(fract(x), fract(q.y / size.y));
+  mid = vec2(0.94 * (0.5 - at.x) * size.x - 0.34 * (0.5 - at.y) * size.y, 0.34 * (0.5 - at.x) * size.x + 0.94 * (0.5 - at.y) * size.y);
+}
 float slope0() { return 1.0 - clamp(vWNormal.y, 0.0, 1.0); }
 // The region a point is painted as: the tiles round it vote by nearness, so realms and provinces
 // meet along slanting, rounded lines, never further than half a tile from the true edge. margin
@@ -528,18 +546,72 @@ if (uFogOn > 0.0) {
     treeEnd = textureLod(uClime, vec3(cuv0, 0.0), 0.0).a * METRES;
     snowAt = textureLod(uClime, vec3(cuv0, 1.0), 0.0).a * METRES;
   }
-  float woods = foothold(high - treeEnd, steep) * woodShare(xz, cov.r, cov.g) * smoothstep(0.1, 0.25, S) * (1.0 - smoothstep(0.83, 0.91, rv) * (1.0 - smoothstep(0.03, 0.065, px)));
-  float lowland = flat0 * (1.0 - smoothstep(900.0, 1800.0, metres)) * (1.0 - smoothstep(0.08, 0.25, amp)) * gLand * mid * lush * (1.0 - smoothstep(0.05, 0.4, woods)) * (1.0 - smoothstep(0.5, 0.75, cov.r));
-#ifdef LITE
-  lowland = 0.0;
-#endif
-  if (lowland > 0.01) {
-    vec2 cell = floor(xz * vec2(5.0, 7.0) + vec2(vnoise(xz * 0.7) * 3.0, 0.0));
-    float pick = h21(cell);
-    float farm = lowland * smoothstep(0.45, 0.7, vnoise(xz * 0.35 + 9.0));
-    gW[3] = farm;
-    vec3 crop = pick < 0.33 ? vec3(1.14, 1.07, 0.84) : pick < 0.66 ? vec3(0.88, 1.0, 0.84) : vec3(1.07, 0.95, 0.84);
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * crop, farm * 0.6);
+  float woods = foothold(high - treeEnd, steep) * woodShare(xz, cov.r, cov.g) * smoothstep(0.1, 0.25, S) * (1.0 - smoothstep(-0.07, 0.01, rv - 0.9 - 0.07 * smoothstep(0.8, 0.95, cov.r)) * (1.0 - smoothstep(0.03, 0.065, px)));
+  // The worked land: fields round every town, thinner and thinner away from it, and here and there a
+  // hamlet's own on good soil. Their kind and their colours are those of the country and the season.
+  float town_ = max(0.0, 1.0 - cov.b * 2.0);
+  float fromWall = ${TOWN_REACH.toFixed(1)} - town_ * ${(TOWN_REACH / AT_WALL).toFixed(3)};
+  float farm = 0.0;
+  float ridged = 0.0;
+  float arable = (1.0 - smoothstep(0.35, 0.75, steep)) * (1.0 - smoothstep(-900.0, -100.0, high - treeEnd)) * smoothstep(0.12, 0.3, S) * gLand * (1.0 - woods) * (1.0 - smoothstep(0.86, 0.95, rv));
+  if (arable > 0.02 && px < 0.2 && (town_ > 0.0 || lush > 0.1 || watered > 0.1)) {
+    int kind = int(texelFetch(uClime, ivec3(ivec2(mod(tc.x + way.x, uCols), clamp(tc.y + way.y, 0.0, uRows - 1.0)), 5), 0).a * 4.25 + 0.5);
+    if (kind > 0) {
+      vec2 size = kind == 1 ? vec2(0.40, 0.25) : kind == 2 ? vec2(0.19, 0.14) : kind == 3 ? vec2(0.13, 0.10) : vec2(0.15, 0.07);
+      vec2 cell, at, mid_;
+      fieldBlock(xz, size, cell, at, mid_);
+      float pick = h21(cell), worth = h21(cell + 31.0);
+      // (Judged at the block's middle, so that fields come and go whole.)
+      float near = max(0.0, 1.0 - textureLod(uCover, vec2((vWPos.x + mid_.x) / uCols, (tc.y + mid_.y) / uRows), 0.0).b * 2.0);
+      // (By the desert rivers only as far as the water is led.)
+      float share = smoothstep(0.02, 0.85, near) * (kind == 4 ? 0.3 + 0.75 * watered : 1.05) + (kind == 4 ? watered * 0.9 : lush * 0.5 * smoothstep(0.52, 0.72, vnoise(xz * 0.33 + 9.0)));
+      float seen = 1.0 - smoothstep(0.35, 0.9, px / size.y);
+      float edge = min(min(at.x, 1.0 - at.x) * size.x, min(at.y, 1.0 - at.y) * size.y);
+      float line = min(0.012, size.y * 0.08);
+      // (From afar the blocks melt into one tone.)
+      farm = arable * mix(min(1.0, share), smoothstep(-0.06, 0.06, share - worth), seen);
+      if (farm > 0.01) {
+        vec4 sg = seasonHere(latN);
+        vec3 grain = sg.x * vec3(0.90, 1.05, 0.76) + sg.y * vec3(1.34, 1.13, 0.90) + sg.z * vec3(1.24, 1.07, 0.90) + sg.w * vec3(0.84, 1.02, 0.74);
+        vec3 leafy = sg.x * vec3(0.82, 1.02, 0.72) + sg.y * vec3(0.76, 0.97, 0.70) + sg.z * vec3(1.00, 0.95, 0.80) + sg.w * vec3(1.05, 0.98, 0.84);
+        vec3 tilled = sg.x * vec3(1.06, 0.86, 0.74) + sg.y * vec3(1.14, 0.93, 0.82) + sg.z * vec3(0.96, 0.77, 0.66) + sg.w * vec3(0.90, 0.75, 0.66);
+        vec3 soil = open0;
+        float strip = 0.5;
+        if (kind == 1) {
+          // Long strips side by side, this block's one way, the next one's the other.
+          bool along = h21(cell + 5.0) < 0.55;
+          float s = (along ? at.y * size.y : at.x * size.x) / 0.031 + 0.35 * sin((along ? at.x : at.y) * 3.1);
+          float shows = 1.0 - smoothstep(0.011, 0.022, px);
+          strip = mix(0.5, h21(vec2(floor(s), dot(cell, vec2(7.0, 13.0)))), shows);
+          float furrow = abs(fract(s) - 0.5) * 2.0;
+          ridged = (1.0 - furrow * furrow) * shows;
+          line = 0.008;
+        } else if (kind == 3) {
+          // Rice: under water in spring, green in the rains, gold when ripe.
+          soil = open0 * 0.45 + 0.55 * (sg.x * vec3(0.20, 0.29, 0.25) + sg.y * vec3(0.165, 0.230, 0.078) + sg.z * vec3(0.40, 0.31, 0.10) + sg.w * vec3(0.27, 0.22, 0.13));
+          grain = vec3(1.08, 1.04, 0.95);
+          leafy = vec3(0.92, 0.98, 0.92);
+          tilled = mix(vec3(1.0), vec3(0.95, 1.05, 1.35), sg.x + 0.5 * sg.y);
+        } else if (kind == 4) {
+          soil = mix(open0, vec3(0.145, 0.195, 0.060), 0.55 + 0.35 * max(watered, near));
+        }
+        float c = fract(pick + (strip - 0.5) * 0.9);
+        vec3 crop = c < 0.36 ? grain : c < 0.7 ? leafy : tilled;
+        vec3 mean_ = (grain + leafy + tilled) / 3.0;
+        vec3 field = soil * mix(mean_, crop * (0.93 + 0.14 * strip), seen) * (0.94 + 0.12 * n);
+        // Balks and ditches between the blocks, darker and greener.
+        field *= mix(vec3(1.0), vec3(0.74, 0.82, 0.70), (1.0 - smoothstep(line * 0.5, line + px * 0.7, edge)) * seen * (1.0 - smoothstep(0.012, 0.035, px)));
+        diffuseColor.rgb = mix(diffuseColor.rgb, field, farm * 0.9);
+      }
+    }
+  }
+  gW[3] = farm * 0.8;
+  // Trodden earth: at the foot of the walls and between the houses, with a ragged edge.
+  float trod = 0.0;
+  if (fromWall < 0.35 && town_ > 0.0) {
+    trod = smoothstep(0.17, 0.0, fromWall + (vnoise(xz * 6.5 + 2.0) * 0.6 + vnoise(xz * 17.0) * 0.4 - 0.5) * 0.24) * gLand;
+    diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.235, 0.18, 0.105), open0 * 0.92, dry) * (0.86 + 0.28 * n), trod * 0.72);
+    farm *= 1.0 - trod;
   }
   // Sand dunes in the deserts: seas of sand alternate with flat gravel plains.
   float dune = 0.0;
@@ -550,7 +622,7 @@ if (uFogOn > 0.0) {
     // shimmer into rings.)
     dune = 0.5 + 0.5 * sin(dot(xz, vec2(0.8, 2.6)) * 3.2 + warp * 3.0);
     dune = pow(dune, 2.5);
-    float erg = smoothstep(0.35, 0.65, cov.b + (fbm(xz * 0.45 + 3.0) - 0.5) * 0.7);
+    float erg = smoothstep(0.35, 0.65, max(0.0, cov.b * 2.0 - 1.0) + (fbm(xz * 0.45 + 3.0) - 0.5) * 0.7);
     gW[5] = dry * erg * flat0;
     gW[6] = dry * (1.0 - erg);
     dunes = dry * flat0 * mid * erg;
@@ -593,6 +665,7 @@ if (uFogOn > 0.0) {
   gTerrainH = bumps * mid
     + mtn * mid * (vnoise(vWPos.xz * 13.0) * 0.6 + vnoise(vWPos.xz * 29.0) * 0.4) * 0.022
     + tuft * 0.0025 * fine
+    + ridged * farm * 0.0022
     + canopy * 0.035
     + dune * dunes * 0.01;
   // Bare rock: on cliffs, and between the last turf and the snow; ribs first, gullies last.
@@ -615,12 +688,14 @@ if (uFogOn > 0.0) {
   gW[7] = peak * 1.5;
   diffuseColor.rgb = mix(diffuseColor.rgb, SNOW, peak);
   // Seasonal snow (the simulation's climate rule, by hemisphere; seasons.ts), blending in and out.
-  float snowAmt = S > 0.0 ? seasonalSnow(tc, vWPos.xz) : 0.0;
+  float snowAmt = S > 0.0 ? seasonalSnow(tc, vWPos.xz, clamp(fr.w * 6.0 + rs.y * sign(latN) * 0.25 + woods * 0.5, -1.0, 1.0)) : 0.0;
   if (snowAmt > 0.0) {
     gW[7] = max(gW[7], snowAmt * 1.5);
     // Snow lies thinner under woods (the dark canopy shows through) and on steep rock.
     // (Where the trees are drawn it lies white between them; from afar the crowns hide it.)
-    float cover = (0.94 - 0.66 * smoothstep(1.2, 2.3, steep + rib * 0.6)) * (1.0 - mix(0.68, 0.25, shown) * woods);
+    float cover = (0.94 - 0.66 * smoothstep(1.2, 2.3, steep + rib * 0.6)) * (1.0 - mix(0.46, 0.25, shown) * woods);
+    // Ploughed ridges show through as thin lines, and round a town it is trodden to slush.
+    cover *= 1.0 - farm * (0.10 + 0.22 * ridged) - trod * 0.5;
     diffuseColor.rgb = mix(diffuseColor.rgb, SNOW, cover * snowAmt);
   }
   // Photographed ground materials, by the landscape: grass, dry grass, forest floor, fields, rock,
@@ -691,8 +766,10 @@ if (uFogOn > 0.0) {
       if (cool > 0.01) {
         if (rv > 0.01) {
           float drift = vnoise(vWPos.xz * 0.9 + vec2(uFxTime * 0.05, uFxTime * 0.015)) * 0.6 + vnoise(vWPos.xz * 2.3 - uFxTime * 0.03) * 0.4;
-          float mist = rv * cool * smoothstep(0.3, 0.7, drift) * (1.0 - smoothstep(0.35, 0.9, vWPos.y));
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.84, 0.87, 0.9), mist * 0.45 * wsh);
+          // (A breath over the water on low ground, and none over a town: a thick one looked like
+          // snow or frost along every river.)
+          float mist = smoothstep(0.45, 1.0, rv) * cool * smoothstep(0.4, 0.75, drift) * (1.0 - smoothstep(0.08, 0.16, vWPos.y)) * (1.0 - smoothstep(0.3, 0.7, town_)) * (1.0 - smoothstep(0.025, 0.045, px));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.66, 0.70), mist * 0.16 * wsh);
         }
       }
       // Heat haze: hot deserts shimmer pale in the summer sun.

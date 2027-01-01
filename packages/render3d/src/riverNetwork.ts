@@ -406,8 +406,10 @@ export function stampRivers(rivers: readonly River[], l: Landform): void {
       const ax = ((Math.floor(x * l.per) % (l.cols * l.per)) + l.cols * l.per) % (l.cols * l.per);
       const az = Math.min(l.rows * l.per - 1, Math.max(0, Math.floor(z * l.per)));
       const high = Math.min(1, (l.amp[az * l.cols * l.per + ax]! / 255) * AMP_MAX * 1.4);
-      const bed = r.half[i]! + 0.1 + 0.09 * high;
-      const reach = 0.55 + r.half[i]! * 4;
+      // (And a brook's meadow is narrower than a great river's: otherwise it shows from afar as a
+      // green band with a thread of water in it.)
+      const bed = r.half[i]! + 0.045 + 0.055 * Math.min(1, r.half[i]! / 0.05) + 0.09 * high;
+      const reach = 0.42 + 0.13 * high + r.half[i]! * 5.5;
       const n = Math.ceil(reach * COAST_PER);
       // (Where a stream begins in flat country its green banks begin with it, little by little.)
       const fresh = Math.min(1, 0.35 + 0.65 * Math.min(1, i / 20) + high);

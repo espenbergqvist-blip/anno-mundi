@@ -140,6 +140,7 @@ function earlyFiles(): Plugin {
           find(/coast\.bin.*\.gz$/),
           find(/shore\.bin.*\.gz$/),
           find(/mountains\.bin.*\.gz$/),
+          find(/fine\.bin.*\.gz$/),
         ];
         /** The map's script and those it brings along, but for the ones that come in any case. */
         const mapScripts = [map.fileName, ...map.imports]

@@ -4,11 +4,15 @@ import type { MapInput } from '@anno/render';
 import { buildHeights } from './heights.ts';
 import { forestFor, thinOut } from './forests.ts';
 import {
+  AT_WALL,
   COVER_GLSL,
   coverAt,
   foothold,
   landCover,
+  riverEdge,
   SHEETS,
+  TOWN_REACH,
+  townNear,
   TREES_FULL,
   TREES_GONE,
   treesShown,
@@ -17,6 +21,8 @@ import {
 } from './landCover.ts';
 import {
   coverOf,
+  FARM,
+  farmOf,
   GROUND,
   groundOf,
   linear,
@@ -81,6 +87,38 @@ describe('the colours of the land', () => {
     expect(share(11)).toBe(1);
     for (let lon = 0; lon < 11; lon += 0.25)
       expect(share(lon + 0.25) - share(lon)).toBeLessThan(0.06);
+  });
+
+  it('lays the fields out in the way of each country', () => {
+    const at = (code: string, lat: number, lon: number, terrain = 'plains') =>
+      farmOf(place({ code, lat, lon, terrain }));
+    expect(at('Cfb', 49, 2)).toBe(FARM.strips);
+    expect(at('Cfa', 45, 10)).toBe(FARM.plots);
+    expect(at('Csa', 37, -5)).toBe(FARM.plots);
+    expect(at('BWh', 29, 31)).toBe(FARM.canals);
+    expect(at('Cfa', 30, 120)).toBe(FARM.paddies);
+    expect(at('Dwa', 37, 115)).toBe(FARM.plots);
+    expect(at('Af', -7, 110)).toBe(FARM.paddies);
+    // None on the ice, in the tundra, on the steppe of the herders.
+    for (const [code, lat, lon, land] of [
+      ['EF', 75, -40, 'ice'],
+      ['ET', 70, 60, 'tundra'],
+      ['BSk', 48, 70, 'steppe'],
+      ['none', 48, 2, 'plains'],
+    ] as const)
+      expect(at(code, lat, lon, land)).toBe(FARM.none);
+  });
+
+  it('feels a town to the end of its fields', () => {
+    expect(townNear(-0.5)).toBe(1);
+    expect(townNear(0)).toBeCloseTo(AT_WALL, 6);
+    expect(townNear(TOWN_REACH)).toBe(0);
+    expect(townNear(9)).toBe(0);
+  });
+
+  it('lets closed forest come down to the river, and keeps a meadow elsewhere', () => {
+    expect(riverEdge(0.3)).toBeCloseTo(0.9, 6);
+    expect(riverEdge(1)).toBeCloseTo(0.97, 6);
   });
 
   it('lets the trees end lower towards the poles', () => {
@@ -214,6 +252,14 @@ describe('the woods on the map', () => {
     expect(coverAt(cover, 30, 6, 0)).toBeGreaterThan(0.8);
     // Cleared round the town, and nothing inside it.
     expect(coverAt(cover, 36.5, 16.5, 0)).toBeLessThan(0.02);
+  });
+
+  it('marks the town and its fields for the ground', () => {
+    // (Below the middle of the scale: a town is near. The sheet of fields is the sixth.)
+    expect(coverAt(cover, 36.5, 16.5, 2)).toBeLessThan(0.1);
+    expect(coverAt(cover, 2, 2, 2)).toBeGreaterThan(0.49);
+    const i = 5 * COLS * ROWS + 16 * COLS + 36;
+    expect(Object.values(FARM).map((v) => v * 60)).toContain(cover.clime[i * 4 + 3]);
   });
 
   it('puts trees exactly where the ground shows wood', () => {

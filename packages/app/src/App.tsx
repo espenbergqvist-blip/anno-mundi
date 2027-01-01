@@ -1397,6 +1397,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         col: t.col,
         row: t.row,
         great: settlementById.get(id)?.greatCity ?? false,
+        tier: settlementById.get(id)?.tier ?? 2,
       }));
       return r3.createMapView3D(host, {
         ...viewOpts,

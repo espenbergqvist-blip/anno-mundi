@@ -13,6 +13,7 @@ import { mergeParts, part } from './geometry.ts';
 import {
   coverAt,
   foothold,
+  riverEdge,
   landCover,
   METRES_MAX,
   treeLineAt,
@@ -253,11 +254,13 @@ export function* forestSteps(
         const x = c + ((k % across) + own) / across;
         const z = r + (Math.floor(k / across) + lot(i, k, 1)) / across;
         const dry = coverAt(cover, x, z, 1);
-        const share = woodShare(x, z, coverAt(cover, x, z, 0), dry);
+        const closed = coverAt(cover, x, z, 0);
+        const share = woodShare(x, z, closed, dry);
         // (Two numbers of its own: whether it stands here at all, and when it fades with distance.)
         const luck = lot(i, k, 2);
         if (luck >= share) continue;
-        if (f.form && (shoreAt(f.form, x, z) < 0.22 || riverAt(f.form, x, z) > 0.9)) continue;
+        if (f.form && (shoreAt(f.form, x, z) < 0.22 || riverAt(f.form, x, z) > riverEdge(closed)))
+          continue;
         const y = groundAt(f, x, z);
         if (y <= 0.015) continue;
         // (In the mountains: how high it really is here, and how steep.)

@@ -187,22 +187,29 @@ float snowTiles(vec2 g, float level) {
   }
   return mix(mix(s00, s10, gf.x), mix(s01, s11, gf.x), gf.y);
 }
-float seasonalSnow(vec2 tc, vec2 xz) {
+// lift: how far the place stands above the land round it, -1 to 1 (snow holds longer on heights).
+float seasonalSnow(vec2 tc, vec2 xz, float lift) {
   float level = tc.y < uEquatorRow ? uSnowNorth : uSnowSouth;
   if (level <= -1.0) return 0.0;
   // Read a little to one side and the other (Phase 18a), so the edge is a wandering belt where
-  // the snow thins out in drifts, not a cut line.
-  vec2 way = vec2(vnoise(xz * 0.7 + 17.0), vnoise(xz * 0.7 + 71.0)) * 1.6 - 0.8;
+  // the snow thins out in drifts, not a cut line. Two sizes of wandering: no tile steps are left.
+  vec2 way = vec2(vnoise(xz * 0.7 + 17.0), vnoise(xz * 0.7 + 71.0)) * 1.4 - 0.7;
+  // What the tiles say here, blended between their middles.
+  float told = snowTiles(tc - 0.5 + way * 0.5, level);
 #ifdef LITE
-  float covered = snowTiles(tc - 0.5 + way * 0.6, level);
+  float covered = snowTiles(tc - 0.5 + way, level);
 #else
-  float covered = (snowTiles(tc - 0.5 + way, level) + snowTiles(tc - 0.5 - way * 0.8, level)) * 0.5;
+  vec2 wide = (vec2(vnoise(xz * 0.21 + 43.0), vnoise(xz * 0.21 + 5.0)) - 0.5) * 2.6;
+  float covered = (snowTiles(tc - 0.5 + way + wide, level) + snowTiles(tc - 0.5 - way * 0.9 + wide, level)) * 0.5;
 #endif
-  if (covered <= 0.0) return 0.0;
-  if (covered >= 1.0) return 1.0;
-  float drift = vnoise(xz * 1.6) * 0.4 + vnoise(xz * 5.0) * 0.35 + vnoise(xz * 17.0) * 0.25;
-  return smoothstep(0.3, 0.75, covered + (drift - 0.5) * 0.9);
+  if (covered + told <= 0.0) return 0.0;
+  if (covered * told >= 1.0) return 1.0;
+  float drift = vnoise(xz * 1.6) * 0.34 + vnoise(xz * 5.0) * 0.3 + vnoise(xz * 17.0) * 0.2 + vnoise(xz * 43.0) * 0.16;
+  float lies = smoothstep(0.26, 0.74, covered + (drift - 0.5) * 1.1 + lift * 0.3);
+  // A tile that is snowed in stays clearly white; one that is not gets no more than a dusting.
+  return clamp(lies, 0.8 * smoothstep(0.5, 0.85, told), (0.14 + 0.28 * drift) + 0.7 * smoothstep(0.08, 0.5, told));
 }
+float seasonalSnow(vec2 tc, vec2 xz) { return seasonalSnow(tc, xz, 0.0); }
 // Rain and overcast beneath a front: the land a little darker and greyer.
 vec3 underWeather(vec3 c, float wx) {
   float lum = dot(c, vec3(0.3, 0.59, 0.11));

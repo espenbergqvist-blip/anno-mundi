@@ -3,11 +3,12 @@
  * woods (forests.ts) both read, so that they can never disagree.
  *
  * - `cover`, two samples to a tile: R wood (the share of the ground hidden under trees), G dryness
- *   (0 lush, 1 desert), B sand sea, A real height (255 = METRES_MAX).
+ *   (0 lush, 1 desert), B above 128 sand sea, below it the nearness of a town (`townNear`), A real
+ *   height (255 = METRES_MAX).
  * - `clime`, one sample to a tile, eight sheets: the open ground in the local spring, summer, autumn
  *   and winter, then the woods in the same four (landPalette.ts). In the fourth number of the first
  *   five: where the trees end and where the snow never melts (255 = METRES_MAX), and the red, green
- *   and blue of the bare rock.
+ *   and blue of the bare rock; in the sixth how the fields are laid out there (FARM, by 60).
  *
  * (Before this the shader guessed sand, wood and grass from the ground's colour, so no colour could
  * be changed without moving the dunes and the woods.) Display only: what a tile is in the game, and
@@ -21,6 +22,7 @@ import { COAST_PER } from './landform.ts';
 import {
   coverOf,
   drynessOf,
+  farmOf,
   GROUND,
   groundOf,
   linear,
@@ -37,6 +39,17 @@ import {
 } from './landPalette.ts';
 
 export const METRES_MAX = 6000;
+/** Towns are felt this far from their walls (tiles). */
+export const TOWN_REACH = 2.4;
+const INSIDE = 0.5;
+/** The nearness that stands for the wall itself. */
+export const AT_WALL = TOWN_REACH / (TOWN_REACH + INSIDE);
+/** How near a place is to a town: 1 in its middle, AT_WALL at the walls, 0 beyond TOWN_REACH. */
+export const townNear = (fromWall: number): number =>
+  Math.min(1, Math.max(0, (TOWN_REACH - fromWall) / (TOWN_REACH + INSIDE)));
+/** Walls stand so far from the middle of a town (by its size, 1 to 6), in tiles. */
+const WALLS = [0.36, 0.46, 0.6, 0.76, 0.93, 1.08];
+
 /** Sheets of `clime`: four seasons of the open ground, four of the woods. */
 export const SHEETS = 8;
 
@@ -81,6 +94,7 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
   const dry = new Float32Array(n);
   const sand = new Float32Array(n);
   const on = new Float32Array(n);
+  const farms = new Uint8Array(n);
   /** Tree line, snow line and the colour of the rock: what goes into the sheets' fourth numbers. */
   const high = Array.from({ length: 5 }, () => new Float32Array(n));
   const p: Place = { code: '', terrain: '', lat: 0, lon: 0, metres: 0 };
@@ -95,6 +109,7 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
     wood[i] = coverOf(p);
     dry[i] = drynessOf(p);
     sand[i] = sandAt(p)[0];
+    farms[i] = farmOf(p) * 60;
     high[0]![i] = treeLine(p.lat, p.code) / METRES_MAX;
     high[1]![i] = snowLine(p.lat, p.code) / METRES_MAX;
     rockAt(p).forEach((v, j) => (high[2 + j]![i] = v));
@@ -155,6 +170,7 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
       clime[o + i * 4] = sheet < 2 ? 255 * Math.min(1, v) : bytes[Math.round(v * 4096)]!;
     }
   }
+  for (let i = 0; i < n; i++) clime[(5 * n + i) * 4 + 3] = farms[i]!;
   yield;
   const [woodS, dryS, sandS] = [wood, dry, sand].map((g) => {
     const s = softly(g);
@@ -165,17 +181,21 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
   // No wood inside the walls; around them it is cleared as far as the plough went, here more, there
   // less (no round plates).
   const open = new Float32Array(w * h).fill(1);
+  const towns = new Float32Array(w * h);
   for (const t of map.sites ?? []) {
     const R = t.great ? 3.2 : 2.7;
+    const wall = WALLS[Math.min(6, Math.max(1, t.tier ?? 2)) - 1]!;
     const [x0, z0] = [(t.col + 0.5) * per - 0.5, (t.row + 0.5) * per - 0.5];
-    for (let z = Math.ceil(z0 - R * per); z <= z0 + R * per; z++)
-      for (let x = Math.ceil(x0 - R * per); x <= x0 + R * per; x++) {
+    const far = Math.max(R, wall + TOWN_REACH) * per;
+    for (let z = Math.ceil(z0 - far); z <= z0 + far; z++)
+      for (let x = Math.ceil(x0 - far); x <= x0 + far; x++) {
         if (z < 0 || z >= h) continue;
         const i = z * w + ((x + w) % w);
         const d = Math.hypot(x - x0, z - z0) / per;
         const [px, pz] = [x / per, z / per];
         const ragged = vnoise(px * 0.8 + 7, pz * 0.8 + 7) * 0.6 + vnoise(px * 1.7, pz * 1.7) * 0.4;
         const near = t.great ? 1.35 : 1;
+        towns[i] = Math.max(towns[i]!, townNear(d - wall));
         open[i] = Math.min(
           open[i]!,
           smooth(near - 0.1, near + 0.35, d) *
@@ -235,7 +255,8 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
       }
       cover[i * 4] = 255 * Math.min(1, Math.max(0, k));
       cover[i * 4 + 1] = 255 * d;
-      cover[i * 4 + 2] = 255 * at(sandS);
+      // (No sand sea beside a town: there the wells are.)
+      cover[i * 4 + 2] = 128 + 127 * (at(sandS) * (1 - towns[i]!) - towns[i]!);
       cover[i * 4 + 3] = 255 * Math.min(1, m / METRES_MAX);
       // (What stands on the land takes the colour of the open ground in summer.)
       for (let j = 0; j < 3; j++) own[i * 3 + j] = at(colour[3 + j]!);
@@ -355,6 +376,12 @@ export function treeLineAt(c: LandCover, x: number, z: number): number {
  */
 export const foothold = (above: number, steep: number): number =>
   (1 - smooth(-300, 120, above)) * (1 - smooth(1.5, 2.3, steep));
+
+/**
+ * Trees stand as near to a river as this (riverAt); a closed forest (jungle, taiga) comes right down
+ * to the water, elsewhere there is a meadow between. The shader has the same.
+ */
+export const riverEdge = (wood: number): number => 0.9 + 0.07 * smooth(0.8, 0.95, wood);
 
 /** Trees show up to this far from the camera, fewer and fewer from the nearer distance on. */
 export const TREES_FULL = 16;

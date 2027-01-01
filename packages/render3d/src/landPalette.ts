@@ -414,6 +414,31 @@ export function drynessOf(p: Place): number {
   return 0;
 }
 
+/** What the fields round the towns look like. */
+export const FARM = { none: 0, strips: 1, plots: 2, paddies: 3, canals: 4 } as const;
+/**
+ * How the land is worked at a place (general knowledge, the guide's section 8): open-field strips in
+ * the north of Europe, small plots round the Mediterranean and in most other lands, rice in the wet
+ * lands of Asia, watered plots in the deserts, and herds without fields on the steppe.
+ */
+export function farmOf(p: Place): number {
+  const { code, terrain, lat, lon } = p;
+  if (!code || code === 'none' || terrain === 'ice' || terrain === 'tundra') return FARM.none;
+  if (code === 'EF' || (code === 'ET' && Math.abs(lat) > 40)) return FARM.none;
+  if (lon > 112 && lon < 155 && lat < -11) return FARM.none;
+  if (code.startsWith('BW') || terrain === 'desert') return FARM.canals;
+  if (lon < -30) return lat > 48 || lat < -38 || (lon < -98 && lat > 38) ? FARM.none : FARM.plots;
+  if (/^B|^Ds|^Dw[cd]|^Dfd/.test(code) && lat > 42 && lon > 42 && lon < 125) return FARM.none;
+  const wet = /^A|^C[fw]/.test(code) || (/^Dw[ab]/.test(code) && lon > 124 && lat < 38.5);
+  if (wet && lon > 78 && lon < 147 && lat > -12 && lat < 38 && !(lon < 85 && lat > 23))
+    // (Rice gives way to wheat and millet north of the Huai: not along a ruled line.)
+    return lat < 33.6 + 0.9 * Math.sin(lon * 1.9) + 0.7 * Math.sin(lon * 4.3 + lat * 2) || lon > 124
+      ? FARM.paddies
+      : FARM.plots;
+  if (lon < 65 && lat > 46.3 && /^[CD]/.test(code)) return FARM.strips;
+  return FARM.plots;
+}
+
 /** sRGB (hex) to linear light. */
 export function linear(hex: string): [number, number, number] {
   const n = parseInt(hex, 16);
