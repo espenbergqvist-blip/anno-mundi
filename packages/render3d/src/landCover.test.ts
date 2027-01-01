@@ -262,6 +262,21 @@ describe('the woods on the map', () => {
     expect(Object.values(FARM).map((v) => v * 60)).toContain(cover.clime[i * 4 + 3]);
   });
 
+  it('carries the colours out to sea, as far as the shader reads aside', () => {
+    const wet = (c: number, r: number) =>
+      /sea|ocean|water/.test(map.terrainKeys[map.terrain[r * COLS + c]!]!);
+    let coasts = 0;
+    for (let r = 4; r < ROWS - 4; r++)
+      for (let c = 4; c < COLS - 4; c++) {
+        if (!wet(c, r)) continue;
+        const near = [-3, -2, -1, 1, 2, 3].some((d) => !wet(c + d, r));
+        if (!near) continue;
+        coasts++;
+        expect(cover.clime[(r * COLS + c) * 4 + 1]).toBeGreaterThan(20);
+      }
+    expect(coasts).toBeGreaterThan(0);
+  });
+
   it('puts trees exactly where the ground shows wood', () => {
     const at = places(trees());
     expect(at.length).toBeGreaterThan(3000);

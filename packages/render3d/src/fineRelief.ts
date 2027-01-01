@@ -286,12 +286,12 @@ export function levelTowns(
  * How high the real ridges rise in the drawn ground, against their true height (LAND_SCALE). (Any
  * higher, and the ridges hide the valleys behind them at the camera's slant.)
  */
-export const FINE_LIFT = 0.85;
+export const FINE_LIFT = 1;
 /** How much of the repeated mountain tile (mountAt) is left beside them: gullies, not mountains. */
-export const MOUNT_LEFT = 0.45;
+export const MOUNT_LEFT = 0.1;
 
 /** The same for the light, close in only: from further off it would blur the real valleys. */
-export const MOUNT_SHADE = 0.8;
+export const MOUNT_SHADE = 0.3;
 /** Width of a pixel in tiles at which it begins to fade, and is gone. */
 export const MOUNT_FADE: readonly [number, number] = [0.05, 0.1];
 /** How much of a real slope the light is given (the smooth relief's own slopes: 2.6, relief.ts). */

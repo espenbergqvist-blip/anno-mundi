@@ -6,6 +6,7 @@
  */
 import { atOnce, type MapInput } from '@anno/render';
 import { AMP_MAX, COAST_PER, drawnHeight, MOUNT_SIZE, type Landform } from './landform.ts';
+import { coneAt, CONES } from './cones.ts';
 import { fineSteps, levelTowns, townLevel } from './fineRelief.ts';
 import {
   buildRivers,
@@ -189,6 +190,18 @@ export function* heightSteps(map: MapInput): Generator<void, HeightField> {
     sheets(sy);
     if (sy % 128 === 127) yield;
   }
+  // (The great volcanoes are rock, whatever the tile under them is called.)
+  if (map.fine)
+    for (const k of CONES) {
+      const [x, z] = coneAt(k).map((v) => v * per - 0.5) as [number, number];
+      const R = (k.radius + 0.3) * per;
+      for (let j = Math.ceil(z - R); j <= z + R; j++)
+        for (let i = Math.ceil(x - R); i <= x + R; i++) {
+          if (j < 0 || j >= h || Math.hypot(i - x, j - z) > R) continue;
+          const o = j * w + ((i + w) % w);
+          rough[o] = Math.max(rough[o]!, 1.15);
+        }
+    }
   const depth = boxBlur(depthRaw, w, h, 2);
   yield;
   const once = boxBlur(rough, w, h, 1);

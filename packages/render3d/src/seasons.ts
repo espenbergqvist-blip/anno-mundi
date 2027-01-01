@@ -195,7 +195,7 @@ float seasonalSnow(vec2 tc, vec2 xz, float lift) {
   // the snow thins out in drifts, not a cut line. Two sizes of wandering: no tile steps are left.
   vec2 way = vec2(vnoise(xz * 0.7 + 17.0), vnoise(xz * 0.7 + 71.0)) * 1.4 - 0.7;
   // What the tiles say here, blended between their middles.
-  float told = snowTiles(tc - 0.5 + way * 0.5, level);
+  float told = snowTiles(tc - 0.5 + way * 0.6 + (vec2(vnoise(xz * 2.6 + 91.0), vnoise(xz * 2.6 + 33.0)) - 0.5) * 0.55, level);
 #ifdef LITE
   float covered = snowTiles(tc - 0.5 + way, level);
 #else
@@ -205,7 +205,7 @@ float seasonalSnow(vec2 tc, vec2 xz, float lift) {
   if (covered + told <= 0.0) return 0.0;
   if (covered * told >= 1.0) return 1.0;
   float drift = vnoise(xz * 1.6) * 0.34 + vnoise(xz * 5.0) * 0.3 + vnoise(xz * 17.0) * 0.2 + vnoise(xz * 43.0) * 0.16;
-  float lies = smoothstep(0.26, 0.74, covered + (drift - 0.5) * 1.1 + lift * 0.3);
+  float lies = smoothstep(0.26, 0.74, covered + (drift - 0.5) * 1.1 + lift * 0.42);
   // A tile that is snowed in stays clearly white; one that is not gets no more than a dusting.
   return clamp(lies, 0.8 * smoothstep(0.5, 0.85, told), (0.14 + 0.28 * drift) + 0.7 * smoothstep(0.08, 0.5, told));
 }

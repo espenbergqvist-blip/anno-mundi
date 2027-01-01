@@ -3,6 +3,11 @@
  * samples per tile edge, from the cached NOAA ETOPO 2022 60 arc-second grid (the same source as
  * `bake-relief`, which must have run first: this file holds only the difference from it).
  *
+ * The measured ridges are first worn into the shape of country as steep as it is drawn here
+ * (lib/fineBake.ts `wear`, lib/erode.ts): a few main crests, long joined valleys, low foothills. The
+ * rivers as drawn lie in valleys of their own, so this has to run again if riverNetwork.ts bends them
+ * otherwise. The great volcanoes (packages/render3d/src/cones.ts) are raised on top. About 3 minutes.
+ *
  * Display only. Output: packages/render3d/assets/terrain/fine.bin.gz; the form is in
  * packages/render3d/src/fineRelief.ts. `--low`: mean difference in metres at which detail begins (all of it from twice that).
  */
@@ -12,12 +17,25 @@ import { gunzipSync, gzipSync } from 'fflate';
 import { fromFile } from 'geotiff';
 import { MAP_COLS, MAP_ROWS, TOP_LAT } from '@anno/sim';
 import { FINE_BLOCK, FINE_PER, packFine } from '../packages/render3d/src/fineRelief.ts';
-import { loadBakedMap } from './lib/bakedMap.ts';
-import { blockOf, crisp, edged, keep, shares, smoothRelief } from './lib/fineBake.ts';
+import { buildRivers } from '../packages/render3d/src/riverNetwork.ts';
+import { bakedInput, loadBakedMap } from './lib/bakedMap.ts';
+import {
+  blockOf,
+  conesAt,
+  crisp,
+  keep,
+  raiseCones,
+  rivers,
+  shares,
+  smoothRelief,
+  wear,
+} from './lib/fineBake.ts';
 import { DATA, ROOT } from './lib/loadData.ts';
 
 const at = process.argv.indexOf('--low');
 const LOW = at > 0 ? Number(process.argv[at + 1]) : 27;
+const look = process.argv.indexOf('--look');
+const LOOK = look > 0 ? process.argv[look + 1]! : null;
 const ETOPO = join(ROOT, 'tools', '.cache', 'ETOPO_2022_v1_60s_N90W180_surface.tif');
 if (!existsSync(ETOPO)) throw new Error(`Missing ${ETOPO}: run npm run bake-map first.`);
 /** ETOPO cells (one arc minute) per row of the world and per tile edge. */
@@ -83,20 +101,39 @@ await Promise.all(
 );
 console.log(`[fine] elevation read in ${((Date.now() - began) / 1000).toFixed(0)} s`);
 
-crisp(diff, lowest, highest, W, H);
-edged(diff, W, H);
+const height = diff;
+const { layers, meta } = loadBakedMap();
+const WET = new Set(['deep_ocean', 'shallow_sea', 'coastal_water', 'lake']);
+const wet = meta.terrain.map((k) => WET.has(k));
+const land = Uint8Array.from(layers.terrain, (t) => (wet[t] ? 0 : 1));
 const smooth = smoothRelief(
   gunzipSync(readFileSync(join(DATA, 'map', 'relief.bin.gz'))),
   MAP_COLS,
   MAP_ROWS,
   2,
 );
-for (let i = 0; i < diff.length; i++) diff[i]! -= smooth[i]!;
-const { layers, meta } = loadBakedMap();
-const WET = new Set(['deep_ocean', 'shallow_sea', 'coastal_water', 'lake']);
-const wet = meta.terrain.map((k) => WET.has(k));
-const land = Uint8Array.from(layers.terrain, (t) => (wet[t] ? 0 : 1));
-const kept = keep(diff, land, MAP_COLS, MAP_ROWS, LOW);
+const away = (z: Float32Array) => {
+  const d = new Float32Array(z.length);
+  for (let i = 0; i < z.length; i++) d[i] = z[i]! - smooth[i]!;
+  return d;
+};
+const kept = keep(away(height), land, MAP_COLS, MAP_ROWS, LOW);
+const cones = conesAt();
+for (const k of cones) {
+  const R = Math.ceil(k.radius + 0.6);
+  for (let j = -R; j <= R; j++)
+    for (let i = -R; i <= R; i++) {
+      const t = (Math.floor(k.z) + j) * MAP_COLS + Math.floor(k.x) + i;
+      if (land[t]) kept[t] = 1;
+    }
+}
+crisp(height, lowest, highest, W, H);
+wear(height, kept, rivers(buildRivers(bakedInput()), MAP_COLS, MAP_ROWS), MAP_COLS, MAP_ROWS, (t) =>
+  console.log(`[fine] ${t} after ${((Date.now() - began) / 1000).toFixed(0)} s`),
+);
+raiseCones(height, cones, W, H);
+if (LOOK) writeFileSync(LOOK, new Uint8Array(height.buffer));
+for (let i = 0; i < height.length; i++) diff[i] = height[i]! - smooth[i]!;
 const raw = packFine(MAP_COLS, MAP_ROWS, (bx, by) =>
   blockOf(diff, kept, MAP_COLS, MAP_ROWS, bx, by),
 );

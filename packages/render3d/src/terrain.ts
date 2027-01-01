@@ -22,9 +22,10 @@ import {
   noiseBytes,
   type CoverTextures,
 } from './landCover.ts';
-import { FINE_GLSL, fineThere } from './fineRelief.ts';
+import { FINE_GLSL, FINE_LIFT, fineThere } from './fineRelief.ts';
 import { landHeight } from './landform.ts';
 import { MOUNT_GLSL, SHORE_GLSL, STRAND_GLSL, type LandTextures } from './shore.ts';
+import { treeEye } from './treeImpostors.ts';
 import { placeholderGround } from './groundTextures.ts';
 import { CLOUD_GLSL, CLOUD_HEIGHT, cloudShade, cloudTime, paperMix } from './clouds.ts';
 import { fxTime, SEASON_GLSL, seasonW, weatherShow, weatherTime } from './seasons.ts';
@@ -248,11 +249,13 @@ export function makeTerrainMaterial(
   });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
+    shader.uniforms['uEye'] = treeEye;
     shader.fragmentShader = withoutTable(shader.fragmentShader);
     shader.vertexShader = shader.vertexShader
+      .replace('#include <begin_vertex>', SETTLED)
       .replace(
         '#include <common>',
-        '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNormal;',
+        `#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNormal;${SETTLE_GLSL}`,
       )
       .replace(
         '#include <fog_vertex>',
@@ -354,6 +357,31 @@ void fieldBlock(vec2 p, vec2 size, out vec2 cell, out vec2 at, out vec2 mid) {
   at = vec2(fract(x), fract(q.y / size.y));
   mid = vec2(0.94 * (0.5 - at.x) * size.x - 0.34 * (0.5 - at.y) * size.y, 0.34 * (0.5 - at.x) * size.x + 0.94 * (0.5 - at.y) * size.y);
 }
+// The rock's own shape on a slope: noise laid on from the side, so that nothing is drawn out down a
+// steep face. q: the place in space, turn: which way the slope faces (0 east or west, 1 north or south).
+// (Turned out of the grid and eased between its samples, or the rock would look like brickwork.)
+float roundNoise(vec2 p) {
+  p = mat2(0.79, -0.61, 0.61, 0.79) * p;
+  vec2 f = fract(p);
+  return vnoise(floor(p) + f * f * (3.0 - 2.0 * f));
+}
+// One side's rock: x the crags, y the beds of stone. at: along the face and up it.
+vec2 rockSide(vec2 at, float px) {
+  float bend = roundNoise(at * 1.7 + 5.0);
+  // (Ridged: sharp edges with hollows between; longer than wide, down the slope.)
+  vec2 q = at * vec2(7.4, 5.2) + vec2(bend * 3.0, bend * 1.6);
+  float c1 = 1.0 - abs(roundNoise(q) * 2.0 - 1.0);
+  float c2 = 1.0 - abs(roundNoise(q * 2.3 + c1 * 0.7) * 2.0 - 1.0);
+  float crag = c1 * c1 * 0.5 + mix(0.5, c2, 1.0 - smoothstep(0.02, 0.045, px)) * (0.25 + 0.35 * c1) - 0.42;
+#ifndef LITE
+  crag += (1.0 - abs(roundNoise(q * 5.3 + 3.0) * 2.0 - 1.0) - 0.55) * 0.3 * (1.0 - smoothstep(0.007, 0.02, px));
+#endif
+  // Beds of stone, tilted and bent, a hard one standing out over a soft one.
+  float beds = mix(0.5, roundNoise(vec2(at.y * 24.0 + at.x * 5.0 + bend * 11.0, bend * 3.0)), 1.0 - smoothstep(0.01, 0.03, px));
+  return vec2(crag, beds);
+}
+// How the rock's height changes to the next point across and down the picture.
+vec2 gCragD;
 float slope0() { return 1.0 - clamp(vWNormal.y, 0.0, 1.0); }
 // The region a point is painted as: the tiles round it vote by nearness, so realms and provinces
 // meet along slanting, rounded lines, never further than half a tile from the true edge. margin
@@ -410,7 +438,7 @@ int regionAt(vec2 tc) {
   // Bump the lighting normal with the fine relief (Mikkelsen's surface-gradient method).
   vec3 sx = dFdx(-vViewPosition);
   vec3 sy = dFdy(-vViewPosition);
-  vec2 dh = vec2(dFdx(gTerrainH), dFdy(gTerrainH));
+  vec2 dh = vec2(dFdx(gTerrainH), dFdy(gTerrainH)) + gCragD;
   vec3 r1 = cross(sy, normal);
   vec3 r2 = cross(normal, sx);
   float det = dot(sx, r1);
@@ -463,7 +491,7 @@ if (uFogOn > 0.0) {
   vec2 smooth_ = (rel.rg * 255.0 - 128.0) / 31.75;
   vec2 rs = fineSlope(smooth_, fr.xy * open_, md.xy * amp * 2.3, px);
   // How far the drawn ground falls in a tile, and which way.
-  vec2 fall = smooth_ / 2.6 + fr.xy * 0.85 * open_;
+  vec2 fall = smooth_ / 2.6 + fr.xy * ${FINE_LIFT.toFixed(2)} * open_;
   float steep = length(fall);
   // Water has cut every real slope: ribs and gullies, running down it.
   float rib = 0.0;
@@ -486,6 +514,37 @@ if (uFogOn > 0.0) {
   gSlope = clamp(length(rs) / 2.6 / 1.6, 0.0, 1.0);
   gAO = rel.b * (1.0 - 0.45 * smoothstep(0.35, 1.0, md.w) * smoothstep(0.05, 0.5, amp)) * (1.0 + 0.22 * smoothstep(0.1, 0.5, md.z) * min(amp, 1.0)) * mix(1.0, fr.z, open_) * (1.0 + 0.22 * min(rib, 0.0));
   gLand = smoothstep(-0.03, 0.05, S);
+  // What lies here (landCover.ts): wood, dryness, sand sea, real height; and where trees end and
+  // snow never melts.
+  vec4 cov = texture(uCover, vec2(vWPos.x / uCols, uv.y));
+  float metres = cov.a * METRES;
+  float high = metres + fr.w * 3000.0;
+  vec2 cuv0 = vec2(vWPos.x, tc.y) / vec2(uCols, uRows);
+  float treeEnd = 4000.0, snowAt = 5000.0;
+  if (high > 200.0) {
+    treeEnd = textureLod(uClime, vec3(cuv0, 0.0), 0.0).a * METRES;
+    snowAt = textureLod(uClime, vec3(cuv0, 1.0), 0.0).a * METRES;
+  }
+  float climb = (high - treeEnd) / max(300.0, snowAt - treeEnd);
+  float mtn = smoothstep(0.3, 0.85, amp);
+  // Crags: broken edges and hollows of the rock, in three sizes; from the side where it is steep.
+  float crag = 0.0, strata = 0.5;
+  gCragD = vec2(0.0);
+  float face = smoothstep(0.55, 0.95, steep);
+  float walls = max(face * smoothstep(0.12, 0.4, amp), 0.8 * mtn * smoothstep(0.0, 0.5, climb)) * (1.0 - smoothstep(0.05, 0.11, px));
+  if (walls > 0.01) {
+    float turn = smoothstep(0.4, 0.6, abs(fall.y) / max(abs(fall.x) + abs(fall.y), 0.001));
+    vec3 q = vec3(vWPos.x, vWPos.y + 0.3 * (vWPos.x + vWPos.z), vWPos.z);
+    vec2 r0 = rockSide(q.zy, px), r1 = rockSide(q.xy + 37.0, px);
+    vec2 rock_ = mix(r0, r1, turn);
+    crag = rock_.x;
+    strata = mix(0.5, rock_.y, face);
+    // (Each side's own steps, mixed afterwards: how the sides are mixed comes from a picture with few
+    // levels, and its steps would be drawn as lines round the hill.)
+    vec2 deep = vec2(0.075, 0.022 * face);
+    gCragD = walls * mix(vec2(dot(dFdx(r0), deep), dot(dFdy(r0), deep)), vec2(dot(dFdx(r1), deep), dot(dFdy(r1), deep)), turn);
+    crag *= walls;
+  }
   // Fine ground detail: soft patches and grain.
   // Detail fades out where it would be smaller than a pixel (no shimmer or stripes far away).
 #ifdef LITE
@@ -498,14 +557,10 @@ if (uFogOn > 0.0) {
   vec2 xz = vWPos.xz;
   float n = vnoise(xz * 2.3) * 0.6 + 0.3 * mix(0.5, vnoise(xz * 9.0), mid) + 0.1 * (fine > 0.0 ? mix(0.5, vnoise(xz * 31.0), fine) : 0.5);
   float latN = (uEquatorRow - tc.y) / 4.0;
-  // What lies here (landCover.ts): wood, dryness, sand sea, real height.
-  vec4 cov = texture(uCover, vec2(vWPos.x / uCols, uv.y));
-  float metres = cov.a * METRES;
   // The ground's colour in this climate and season. (Read a little to one side, so that climates
   // meet along wandering lines.)
   vec2 way = (vec2(vnoise(xz * 0.55 + 3.0), vnoise(xz * 0.55 + 57.0)) + 0.5 * vec2(vnoise(xz * 1.7 + 19.0), vnoise(xz * 1.7 + 83.0)) - 0.75) * 1.3 + (vec2(vnoise(xz * 0.13 + 41.0), vnoise(xz * 0.13 + 7.0)) - 0.5) * 3.0;
   vec2 cuv = (vec2(vWPos.x, tc.y) + way) / vec2(uCols, uRows);
-  vec2 cuv0 = vec2(vWPos.x, tc.y) / vec2(uCols, uRows);
   vec3 open0 = climeAt(0, cuv, latN);
   // Along the rivers of dry lands the ground is watered: a green strip (Nile, Tigris, Indus).
   float watered = smoothstep(0.22, 0.34, rv + (n - 0.5) * 0.2) * smoothstep(0.3, 0.75, cov.g) * gLand;
@@ -539,17 +594,14 @@ if (uFogOn > 0.0) {
   }
   // Lowland farmland: a faint patchwork of fields on flat moist plains, between the woods.
   // (No tree stands in the river or on the strand: forests.ts leaves the same places free.)
-  // Real height, and where trees end and snow never melts here (landCover.ts).
-  float high = metres + fr.w * 3000.0;
-  float treeEnd = 4000.0, snowAt = 5000.0;
-  if (high > 200.0) {
-    treeEnd = textureLod(uClime, vec3(cuv0, 0.0), 0.0).a * METRES;
-    snowAt = textureLod(uClime, vec3(cuv0, 1.0), 0.0).a * METRES;
-  }
-  float woods = foothold(high - treeEnd, steep) * woodShare(xz, cov.r, cov.g) * smoothstep(0.1, 0.25, S) * (1.0 - smoothstep(-0.07, 0.01, rv - 0.9 - 0.07 * smoothstep(0.8, 0.95, cov.r)) * (1.0 - smoothstep(0.03, 0.065, px)));
+  // (From afar the clearings round the towns close: there they would be pale stains in the forest.)
+  float town_ = max(0.0, 1.0 - cov.b * 2.0);
+  float wooded = cov.r;
+  float afar = smoothstep(0.028, 0.06, px) * (1.0 - smoothstep(0.45, 0.9, town_) * (1.0 - smoothstep(0.06, 0.12, px)));
+  if (town_ > 0.0 && afar > 0.0) wooded = max(wooded, textureLod(uClime, vec3(cuv0, 6.0), 0.0).a * 0.94 * afar);
+  float woods = foothold(high - treeEnd, steep) * woodShare(xz, wooded, cov.g) * smoothstep(0.1, 0.25, S) * (1.0 - smoothstep(-0.07, 0.01, rv - 0.9 - 0.07 * smoothstep(0.8, 0.95, cov.r)) * (1.0 - smoothstep(0.03, 0.065, px)));
   // The worked land: fields round every town, thinner and thinner away from it, and here and there a
   // hamlet's own on good soil. Their kind and their colours are those of the country and the season.
-  float town_ = max(0.0, 1.0 - cov.b * 2.0);
   float fromWall = ${TOWN_REACH.toFixed(1)} - town_ * ${(TOWN_REACH / AT_WALL).toFixed(3)};
   float farm = 0.0;
   float ridged = 0.0;
@@ -657,35 +709,36 @@ if (uFogOn > 0.0) {
   // Damp banks beside a river: the meadow's own green, darker.
   diffuseColor.rgb *= mix(vec3(1.0), vec3(0.80, 0.92, 0.80), smoothstep(0.35, 0.85, rv + (n - 0.5) * 0.5) * (1.0 - smoothstep(0.1, 0.4, amp)) * gLand);
   float alt = smoothstep(0.6, 1.5, vWPos.y);
-  // Mountains: ridged, gullied rock that catches the light (crags, scree, ridgelines).
-  float mtn = smoothstep(0.3, 0.85, amp);
   // Relief for the light: bumps, crags and dune ridges.
   float bumps = mid > 0.01 ? fbm(xz * 6.0) * (0.6 + 0.8 * slope0()) * 0.014 : 0.0;
   if (fine > 0.01) bumps += (vnoise(vWPos.xz * 22.0) * 0.6 + vnoise(vWPos.xz * 45.0) * 0.4) * 0.004 * fine;
   gTerrainH = bumps * mid
-    + mtn * mid * (vnoise(vWPos.xz * 13.0) * 0.6 + vnoise(vWPos.xz * 29.0) * 0.4) * 0.022
+    + mtn * mid * (1.0 - walls) * (vnoise(vWPos.xz * 13.0) * 0.6 + vnoise(vWPos.xz * 29.0) * 0.4) * 0.022
     + tuft * 0.0025 * fine
     + ridged * farm * 0.0022
     + canopy * 0.035
     + dune * dunes * 0.01;
   // Bare rock: on cliffs, and between the last turf and the snow; ribs first, gullies last.
-  float climb = (high - treeEnd) / max(300.0, snowAt - treeEnd);
-  float ragged = (n - 0.5) * 0.9 + rib * 0.32;
-  float bare = smoothstep(1.15, 1.9, steep + ragged * 1.1 + 0.25 * climb) * smoothstep(0.12, 0.4, amp);
-  float peaks = mtn * smoothstep(0.15, 0.95, climb + ragged * 0.55 + (steep - 0.7) * 0.5);
+  float ragged = mix(n - 0.5, crag * 0.9, walls) + rib * 0.3;
+  float bare = smoothstep(0.98, 1.24, steep + ragged * 0.55 + 0.22 * clamp(climb + 0.4, 0.0, 1.0)) * smoothstep(0.12, 0.4, amp);
+  float peaks = mtn * smoothstep(0.3, 0.85, climb + ragged * 0.7 + max((steep - 0.75) * 0.9, -0.1));
   bare = max(bare, peaks) * gLand;
   if (bare > 0.004) {
     vec3 rock = vec3(textureLod(uClime, vec3(cuv0, 2.0), 0.0).a, textureLod(uClime, vec3(cuv0, 3.0), 0.0).a, textureLod(uClime, vec3(cuv0, 4.0), 0.0).a);
     rock = pow(rock, vec3(2.2)) * 0.48;
-    // Loose stones, paler, where it is less steep and in the gullies; darker, banded walls.
-    float wall = smoothstep(0.9, 2.0, steep + ragged * 0.5);
-    float band = vnoise(vec2(vWPos.y * 30.0 + vnoise(xz * 1.3) * 5.0, vnoise(xz * 0.7) * 9.0));
-    rock *= mix(1.12, 0.86 + 0.24 * mix(0.5, band, 1.0 - smoothstep(0.015, 0.05, px)), wall) * (0.82 + 0.36 * n);
+    // Loose stones, paler, where it is less steep and in the gullies; walls darker, in beds, with
+    // light edges and deep cracks.
+    float wall = smoothstep(0.72, 1.05, steep + ragged * 0.4);
+    rock *= mix(1.16 * (0.82 + 0.36 * n), (0.86 + 0.62 * crag) * (0.74 + 0.5 * strata), wall);
     diffuseColor.rgb = mix(diffuseColor.rgb, rock, bare);
   }
+  gCragD *= 0.2 + 0.8 * bare; // (turf lies smooth over the stone)
+  // Where snow can lie: on ledges, in gullies and on gentler slopes; the steep rock stands bare.
+  float hold = 1.0 - smoothstep(-0.1 - px * 1.5, 0.1 + px * 1.5, steep - 1.02 + crag * 0.75 + rib * 0.34 - (strata - 0.5) * 0.3 * walls - pole * 0.16);
   // Snow that never melts: lower on the side away from the sun and in the gullies, thin on walls.
-  float peak = mtn * smoothstep(-160.0, 260.0, high - snowAt + (n - 0.5) * 420.0 + pole * 240.0 - rib * 170.0) * (1.0 - 0.9 * smoothstep(1.5, 2.7, steep + rib * 0.5));
+  float peak = mtn * smoothstep(-110.0, 150.0, high - snowAt + (n - 0.5) * 300.0 + pole * 260.0 - rib * 200.0 - crag * 300.0) * mix(0.1, 1.0, hold);
   gW[7] = peak * 1.5;
+  gCragD *= 1.0 - 0.75 * peak; // (snow fills the cracks)
   diffuseColor.rgb = mix(diffuseColor.rgb, SNOW, peak);
   // Seasonal snow (the simulation's climate rule, by hemisphere; seasons.ts), blending in and out.
   float snowAmt = S > 0.0 ? seasonalSnow(tc, vWPos.xz, clamp(fr.w * 6.0 + rs.y * sign(latN) * 0.25 + woods * 0.5, -1.0, 1.0)) : 0.0;
@@ -693,10 +746,27 @@ if (uFogOn > 0.0) {
     gW[7] = max(gW[7], snowAmt * 1.5);
     // Snow lies thinner under woods (the dark canopy shows through) and on steep rock.
     // (Where the trees are drawn it lies white between them; from afar the crowns hide it.)
-    float cover = (0.94 - 0.66 * smoothstep(1.2, 2.3, steep + rib * 0.6)) * (1.0 - mix(0.46, 0.25, shown) * woods);
+    // The winter wood from afar: a dark, cool carpet of crowns, dusted here more, there less.
+    float dusted = 0.0;
+    if (woods > 0.01) {
+      vec2 tw = mat2(0.8, -0.6, 0.6, 0.8) * xz;
+      float big = vnoise(tw * 0.8 + 11.0) * 0.5 + mix(0.5, vnoise(tw * 2.1 + 3.0), 1.0 - smoothstep(0.1, 0.3, px)) * 0.5;
+      float small = mix(0.5, vnoise(tw * 5.3 + 29.0), 1.0 - smoothstep(0.05, 0.13, px)) * 0.6 + mix(0.5, vnoise(tw * 12.0 + 51.0), 1.0 - smoothstep(0.02, 0.06, px)) * 0.4;
+      // (Close in the snow lies white between the trees; further off fewer trees are drawn, and the
+      // ground itself is the wood.)
+      float near_ = shown * (1.0 - smoothstep(0.007, 0.022, px));
+      float dark = woods * (1.0 - 0.75 * near_);
+      // (Stands of firs, dark green, among the bare woods, grey-brown.)
+      float firs = smoothstep(0.35, 0.65, vnoise(tw * 0.42 + 71.0) * 0.55 + big * 0.45);
+      vec3 wood_ = mix(diffuseColor.rgb, mix(vec3(0.074, 0.066, 0.062), vec3(0.026, 0.045, 0.046), firs), 0.72) * (0.55 + 0.35 * big + 0.55 * small);
+      diffuseColor.rgb = mix(diffuseColor.rgb, wood_, dark * snowAmt);
+      dusted = woods * mix(0.98 - 0.17 * smoothstep(0.35, 0.8, big * 0.5 + small * 0.5), 0.3, near_);
+    }
+    float cover = 0.96 * mix(1.0, mix(0.22, 1.0, hold), smoothstep(0.1, 0.35, amp)) * (1.0 - dusted);
     // Ploughed ridges show through as thin lines, and round a town it is trodden to slush.
-    cover *= 1.0 - farm * (0.10 + 0.22 * ridged) - trod * 0.5;
+    cover *= 1.0 - farm * (0.08 + 0.07 * ridged) - trod * 0.5;
     diffuseColor.rgb = mix(diffuseColor.rgb, SNOW, cover * snowAmt);
+    gCragD *= 1.0 - 0.7 * cover * snowAmt;
   }
   // Photographed ground materials, by the landscape: grass, dry grass, forest floor, fields, rock,
   // sand, stony ground and snow. Each adds its surface's detail (its brightness against its own
@@ -725,7 +795,11 @@ if (uFogOn > 0.0) {
       vec3 a = mix(texture(uGroundA, vec3(p1, float(k))).rgb, texture(uGroundA, vec3(p2, float(k))).rgb, 0.45);
       // (Seen from above, a photograph would be drawn out into streaks down a steep slope: there it is
       // laid on from the side.)
-      if (sideways > 0.01) a = mix(a, texture(uGroundA, vec3(pSide, float(k))).rgb, sideways);
+      if (sideways > 0.01) {
+        vec3 b = texture(uGroundA, vec3(pSide, float(k))).rgb;
+        if (k == 4) b = mix(b, texture(uGroundA, vec3(pSide.yx * 2.3 + 0.3, 4.0)).rgb, 0.4);
+        a = mix(a, b, sideways);
+      }
 #endif
       vec3 ratio = a / max(uGroundMean[k], vec3(0.02));
       float lr = dot(ratio, vec3(0.3, 0.59, 0.11));
@@ -737,6 +811,7 @@ if (uFogOn > 0.0) {
 #else
       vec2 nm = (texture(uGroundN, vec3(p1, float(k))).xy * 2.0 - 1.0) * 0.6
               + (texture(uGroundN, vec3(p2, float(k))).xy * 2.0 - 1.0) * 0.4;
+      if (sideways > 0.01) nm *= 1.0 - sideways;
 #endif
       detail += d * w;
       nsum += nm * w;
@@ -865,8 +940,39 @@ if (uFogOn > 0.0) {
   return { material, uniforms };
 }
 
+/**
+ * From this far off the finest mesh begins to settle into the shape of the next one, and has it by the
+ * second distance, where the two change places: corner by corner, so that a range never changes all at
+ * once. (`aFar`: the height of the coarser mesh at a corner, and 1; other meshes have neither.)
+ */
+export const SETTLE: readonly [number, number] = [15, 34];
+const SETTLE_GLSL = /* glsl */ `
+uniform vec3 uEye;
+attribute vec2 aFar;
+`;
+const SETTLED = /* glsl */ `
+#include <begin_vertex>
+if (aFar.y > 0.5) transformed.y = mix(transformed.y, aFar.x, smoothstep(${SETTLE[0].toFixed(1)}, ${SETTLE[1].toFixed(1)}, distance((modelMatrix * vec4(transformed, 1.0)).xyz, uEye)));
+`;
+/** The ground in the shadow picture: the same shape as in the map's own. */
+export function groundDepth(): THREE.MeshDepthMaterial {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms['uEye'] = treeEye;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>${SETTLE_GLSL}`)
+      .replace('#include <begin_vertex>', SETTLED);
+  };
+  m.customProgramCacheKey = () => 'ground-depth';
+  return m;
+}
+
 /** Samples per corner of the mesh close in, in the mountains: a corner on each of the real relief. */
 export const CLOSE = 0.25;
+/** The same of the next coarser mesh. */
+export const NEAR_STEP = 0.5;
+/** How far the curtain at a chunk's rim hangs down. */
+const SKIRT = 0.6;
 /** Whether a chunk is mountainous enough to be worth that. */
 export function ruggedChunk(f: HeightField, cx: number, cy: number): boolean {
   const fine = f.form?.fine;
@@ -978,17 +1084,52 @@ export function* chunkSteps(
       N[k + 2] = -dz / len;
     }
   }
+  // The next coarser mesh at each corner (its triangles as netOf lays them), to settle into.
+  let far: Float32Array | null = null;
+  if (close) {
+    const S = NEAR_STEP;
+    const fx0 = cx * CHUNK * per - S;
+    const fz0 = cy * CHUNK * per - S;
+    const w = Math.round((CHUNK * per) / S) + 4;
+    const h = Math.round(span / S) + 4;
+    const low = new Float32Array(w * h);
+    for (let j = 0; j < h; j++) {
+      const fy = Math.min(f.h - 1, Math.max(0, fz0 + j * S));
+      for (let i = 0; i < w; i++) low[j * w + i] = at(fx0 + i * S, fy);
+      if (j % 16 === 15) yield;
+    }
+    far = new Float32Array((base + ring.length) * 2);
+    for (let j = 0; j < nz; j++)
+      for (let i = 0; i < nx; i++) {
+        const u = (sx0 + i * step - fx0) / S;
+        const v = (Math.min(f.h - 1, sy0 + j * step) - fz0) / S;
+        const [a, b] = [Math.floor(u), Math.floor(v)];
+        const [s, t] = [u - a, v - b];
+        const g = (p: number, q: number) => low[(b + q) * w + a + p]!;
+        const k = (j * nx + i) * 2;
+        far[k] =
+          s + t < 1
+            ? g(0, 0) * (1 - s - t) + g(1, 0) * s + g(0, 1) * t
+            : g(1, 1) * (s + t - 1) + g(1, 0) * (1 - t) + g(0, 1) * (1 - s);
+        far[k + 1] = 1;
+      }
+  }
   // Skirts: a curtain hanging under each edge hides cracks between chunks of different detail.
   ring.forEach((v, r) => {
     const k = (base + r) * 3;
     P[k] = P[v * 3]!;
-    P[k + 1] = P[v * 3 + 1]! - 0.35;
+    P[k + 1] = P[v * 3 + 1]! - SKIRT;
+    if (far) {
+      far[(base + r) * 2] = far[v * 2]! - SKIRT;
+      far[(base + r) * 2 + 1] = 1;
+    }
     P[k + 2] = P[v * 3 + 2]!;
     N.set(N.subarray(v * 3, v * 3 + 3), k);
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(P, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+  if (far) g.setAttribute('aFar', new THREE.BufferAttribute(far, 2));
   // (The triangles are the same for every chunk, and lie on the graphics chip once.)
   g.setIndex(index);
   g.computeBoundingSphere();

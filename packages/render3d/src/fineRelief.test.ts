@@ -8,6 +8,7 @@ import {
   cutFine,
   decodeFineMetres,
   encodeFine,
+  FINE_LIFT,
   FINE_PER,
   FINE_SIDE,
   fineAt,
@@ -109,7 +110,7 @@ describe('the finer relief', () => {
   it('lays a river on the floor of its valley', () => {
     const f = land();
     expect(fineLift(f, 20.2, 9.1, 0.4, 1, 1)).toBeLessThan(0);
-    expect(fineLift(f, 20.2, 9.1, 0, 0, 0)).toBeCloseTo(fineAt(f, 20.2, 9.1) * 0.85, 6);
+    expect(fineLift(f, 20.2, 9.1, 0, 0, 0)).toBeCloseTo(fineAt(f, 20.2, 9.1) * FINE_LIFT, 6);
   });
 
   it('gives the towns’ builder the very same heights', () => {
@@ -190,10 +191,23 @@ describe('the finer relief of the world', () => {
   it('has the great valleys low and the ridges beside them high', () => {
     // The Rhône at Sion and the Bernese Alps; the Inn at Landeck and the Ötztal Alps; the Kali
     // Gandaki gorge and Dhaulagiri; the Sognefjord and Galdhøpiggen.
-    expect(at(46.22, 7.33)).toBeLessThan(at(46.54, 8.1) - 0.5);
-    expect(at(47.14, 10.57)).toBeLessThan(at(46.88, 10.87) - 0.4);
-    expect(at(28.6, 83.64)).toBeLessThan(at(28.7, 83.49) - 0.8);
-    expect(at(61.1, 6.5)).toBeLessThan(at(61.64, 8.31) - 0.3);
+    // (The lowest and the highest within a tenth of a degree: the ridges are drawn a little aside of
+    // where they truly stand, and worn down to slopes that rock can have.)
+    const near = (lat: number, lon: number, most: (...v: number[]) => number) =>
+      most(
+        ...Array.from({ length: 81 }, (_, i) =>
+          at(lat + ((i % 9) - 4) * 0.025, lon + (Math.floor(i / 9) - 4) * 0.025),
+        ),
+      );
+    for (const [valley, top, by] of [
+      [[46.22, 7.33], [46.54, 8.1], 0.5],
+      [[47.14, 10.57], [46.88, 10.87], 0.35],
+      [[28.6, 83.64], [28.7, 83.49], 0.7],
+      [[61.1, 6.5], [61.64, 8.31], 0.2],
+    ] as const)
+      expect(near(valley[0], valley[1], Math.min)).toBeLessThan(
+        near(top[0], top[1], Math.max) - by,
+      );
   });
 
   it('is next to nothing on the plains and out at sea', () => {

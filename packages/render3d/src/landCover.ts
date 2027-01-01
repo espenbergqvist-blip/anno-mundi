@@ -17,6 +17,7 @@
 import * as THREE from 'three';
 import { atOnce, type MapInput } from '@anno/render';
 import { boxBlur, LAND_MIN, LAND_SCALE, type HeightField } from './heights.ts';
+import { coneAt, CONES } from './cones.ts';
 import { colorCache } from './groundColour.ts';
 import { COAST_PER } from './landform.ts';
 import {
@@ -143,8 +144,54 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
     for (let c = 0; c < cols; c++) tile(r * cols + c, r);
     if (r % 24 === 23) yield;
   }
+  // The great volcanoes stand out of their woods, and some are white on top (cones.ts). Their snow
+  // line belongs to them alone; their height over the woods is added to the real height below.
+  const lifts: { x: number; z: number; r: number; by: number }[] = [];
+  if (f.form?.fine && cols === 1440)
+    for (const k of CONES) {
+      const [x, z] = coneAt(k);
+      const c = Math.floor(z) * cols + Math.floor(x);
+      const trees = high[0]![c]! * METRES_MAX;
+      const s = Math.round((z + 1.1 * k.radius) * per) * w + Math.round(x * per);
+      const foot = metresAt(
+        Math.min(land[s]!, land[Math.round(z * per) * w + Math.round(x * per)]!),
+      );
+      lifts.push({
+        x,
+        z,
+        r: k.radius,
+        by: Math.max(0, trees - foot - 3000 * k.rise * (1 - k.bare)),
+      });
+      // (Without snow: so high that the top is bare ash and rock, but never white.)
+      const white =
+        trees +
+        3000 * k.rise * (k.snow > 0 ? k.bare - k.snow : k.bare * 0.9) +
+        (k.snow > 0 ? 0 : 250);
+      for (let j = -3; j <= 3; j++)
+        for (let i = -3; i <= 3; i++)
+          if (on[c + j * cols + i]) high[1]![c + j * cols + i] = white / METRES_MAX;
+    }
   // Climates run into each other over about a tile and a half; the shader lets the line wander.
   const shares = boxBlur(counts, cols, rows, 1);
+  yield;
+  // (The colours are carried a few tiles out to sea: the shader reads them up to two tiles aside, and
+  // where there were none the coasts were black.)
+  const known = Uint8Array.from(shares, (s) => (s > 0.001 ? 1 : 0));
+  const carried: [to: number, from: number[]][] = [];
+  for (let round = 0; round < 3; round++) {
+    const from = carried.length;
+    for (let i = 0; i < n; i++) {
+      if (known[i]) continue;
+      const row = Math.floor(i / cols);
+      const c = i - row * cols;
+      const beside = [row * cols + ((c + 1) % cols), row * cols + ((c + cols - 1) % cols)];
+      if (row > 0) beside.push(i - cols);
+      if (row < rows - 1) beside.push(i + cols);
+      const good = beside.filter((k) => known[k]);
+      if (good.length) carried.push([i, good]);
+    }
+    for (const [i] of carried.slice(from)) known[i] = 1;
+  }
   yield;
   const clime = new Uint8Array(n * 4 * SHEETS).fill(255);
   const bytes = Uint8Array.from({ length: 4097 }, (_, i) => srgb(i / 4096));
@@ -155,6 +202,13 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
     for (let i = 0; i < n; i++) {
       const s = shares[i]!;
       if (s > 0.001) soft[i]! /= s;
+    }
+    for (const [i, from] of carried) {
+      let sum = 0;
+      for (const k of from) sum += soft[k]!;
+      soft[i] = sum / from.length;
+    }
+    for (let i = 0; i < n; i++) {
       clime[sheet + i * 4] = bytes[Math.min(4096, Math.round(soft[i]! * 4096))]!;
     }
     yield;
@@ -177,6 +231,8 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
     for (let i = 0; i < n; i++) if (ons[i]! > 0.001) s[i]! /= ons[i]!;
     return s;
   }) as [Float32Array, Float32Array, Float32Array];
+  // (The woods without the clearings round the towns: from afar those would be stains.)
+  for (let i = 0; i < n; i++) clime[(6 * n + i) * 4 + 3] = 255 * Math.min(1, woodS[i]!);
   yield;
   // No wood inside the walls; around them it is cleared as far as the plough went, here more, there
   // less (no round plates).
@@ -257,7 +313,12 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
       cover[i * 4 + 1] = 255 * d;
       // (No sand sea beside a town: there the wells are.)
       cover[i * 4 + 2] = 128 + 127 * (at(sandS) * (1 - towns[i]!) - towns[i]!);
-      cover[i * 4 + 3] = 255 * Math.min(1, m / METRES_MAX);
+      let up = m;
+      for (const k of lifts) {
+        const d = Math.hypot((sx + 0.5) / per - k.x, (sy + 0.5) / per - k.z) / k.r;
+        if (d < 1.5) up = Math.max(up, m + k.by * (1 - smooth(0.9, 1.5, d)));
+      }
+      cover[i * 4 + 3] = 255 * Math.min(1, up / METRES_MAX);
       // (What stands on the land takes the colour of the open ground in summer.)
       for (let j = 0; j < 3; j++) own[i * 3 + j] = at(colour[3 + j]!);
     }

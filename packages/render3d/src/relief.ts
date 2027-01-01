@@ -8,6 +8,7 @@
  */
 import * as THREE from 'three';
 import { boxBlur, type HeightField } from './heights.ts';
+import { shoreAt } from './landform.ts';
 
 /** Slope exaggeration for the light only (the mesh keeps its own heights). */
 const SHADE_EXAGGERATION = 2.6;
@@ -24,6 +25,20 @@ export function* reliefSteps(f: HeightField): Generator<void, THREE.DataTexture>
   yield;
   const wide = boxBlur(land, w, h, 7);
   yield;
+  // By the sea the sky is open on the water's side, however high the land rises behind.
+  const sea = new Float32Array(w * h);
+  const form = f.form;
+  for (let i = 0; i < sea.length; i++)
+    sea[i] = (
+      form
+        ? shoreAt(form, ((i % w) + 0.5) / f.per, (Math.floor(i / w) + 0.5) / f.per) < 0
+        : f.y![i]! <= 0
+    )
+      ? 1
+      : 0;
+  yield;
+  const water = boxBlur(sea, w, h, 6);
+  yield;
   const data = new Uint8Array(w * h * 4);
   const at = (x: number, y: number) => land[Math.min(h - 1, Math.max(0, y)) * w + ((x + w) % w)]!;
   const step = 1 / f.per; // world units between samples
@@ -37,7 +52,8 @@ export function* reliefSteps(f: HeightField): Generator<void, THREE.DataTexture>
       data[i * 4 + 1] = Math.round(128 + Math.max(-4, Math.min(4, dz)) * 31.75);
       // Occlusion: how far the point lies below its neighbourhood, near and wide.
       const hollow = Math.max(0, near[i]! - land[i]!) * 5 + Math.max(0, wide[i]! - land[i]!) * 1.0;
-      data[i * 4 + 2] = Math.round(255 * Math.max(0.35, 1 - hollow));
+      const shut = Math.max(0, 1 - 3.5 * water[i]!);
+      data[i * 4 + 2] = Math.round(255 * Math.max(0.35, 1 - hollow * shut));
       data[i * 4 + 3] = f.form?.amp[i] ?? 0;
     }
   };

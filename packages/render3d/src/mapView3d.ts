@@ -38,6 +38,9 @@ import {
   CHUNK,
   chunkSteps,
   CLOSE,
+  groundDepth,
+  NEAR_STEP,
+  SETTLE,
   ruggedChunk,
   makeOverlays,
   makeTerrainMaterial,
@@ -99,7 +102,7 @@ const SHADOW_MS = 48;
 /** Near detail for chunks closer than this (world units); far detail beyond. */
 const NEAR_LOD = 70;
 /** The finest mesh, in the mountains only, for chunks whose edge is closer than this. */
-const CLOSE_LOD = 24;
+const CLOSE_LOD = SETTLE[1];
 /** Settlement models and trees show from this camera distance in; dots beyond. */
 const MODEL_DIST = 90;
 /** The signs grow out of their towns from here on, and are full size a little past MODEL_DIST. */
@@ -309,6 +312,7 @@ async function buildMapView3D(
   const relief = await inSteps(reliefSteps(field));
   const cover = coverTextures(await inSteps(coverSteps(map, field)));
   const terrain = makeTerrainMaterial(map, overlays, relief, landTex, cover);
+  const closeDepth = groundDepth();
   linkTreeFog(terrain.uniforms.uFog, terrain.uniforms.uFogOn, map.cols, map.rows, overlays.known);
   linkRivers({
     known: overlays.known,
@@ -1158,7 +1162,7 @@ async function buildMapView3D(
             field,
             c.cx,
             c.cy,
-            make === 'close' ? CLOSE : isLow() && !c.rugged ? 1 : 0.5,
+            make === 'close' ? CLOSE : isLow() && !c.rugged ? 1 : NEAR_STEP,
           ),
         };
         let step = c.shaping.steps.next();
@@ -1168,6 +1172,7 @@ async function buildMapView3D(
           const mesh = new THREE.Mesh(step.value, terrain.material);
           mesh.receiveShadow = true;
           mesh.castShadow = !isLow();
+          if (make === 'close') mesh.customDepthMaterial = closeDepth;
           still(mesh);
           chunkRoot.add(mesh);
           c[make] = mesh;

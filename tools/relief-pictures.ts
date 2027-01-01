@@ -8,13 +8,13 @@
  * sums of its ground shader (terrain.ts). One plain ground colour, so that only the shape speaks.
  */
 import { execFileSync, spawn } from 'node:child_process';
-import { readdirSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { gunzipSync } from 'fflate';
 import { crc32 } from 'node:zlib';
-import { atOnce, type MapInput } from '@anno/render';
-import { FLAG, MAP_COLS, MAP_ROWS, NO_SNOW, TOP_LAT } from '@anno/sim';
+import { atOnce } from '@anno/render';
+import { MAP_COLS, TOP_LAT } from '@anno/sim';
 import {
   fineAtlasSteps,
   fineLift,
@@ -37,8 +37,8 @@ import {
   shoreAt,
 } from '../packages/render3d/src/landform.ts';
 import { reliefSteps } from '../packages/render3d/src/relief.ts';
-import { loadBakedMap } from './lib/bakedMap.ts';
-import { DATA, ROOT } from './lib/loadData.ts';
+import { bakedInput } from './lib/bakedMap.ts';
+import { ROOT } from './lib/loadData.ts';
 
 const word = (name: string): string | undefined => {
   const i = process.argv.indexOf(`--${name}`);
@@ -77,44 +77,8 @@ if (!ONLY || ONLY.length > 1) {
 
 const packed = (f: string) => gunzipSync(readFileSync(f));
 const terrainDir = join(ROOT, 'packages/render3d/assets/terrain');
-const { layers, meta } = loadBakedMap();
-const great = new Set(
-  (readdirSync(join(DATA, 'settlements'), { recursive: true }) as string[])
-    .filter((f) => f.endsWith('.json'))
-    .flatMap(
-      (f) =>
-        JSON.parse(readFileSync(join(DATA, 'settlements', f), 'utf8')) as {
-          id: string;
-          greatCity: boolean;
-        }[],
-    )
-    .filter((t) => t.greatCity)
-    .map((t) => t.id),
-);
-const sites = Object.entries(meta.settlements).map(([id, t]) => ({
-  col: t.col,
-  row: t.row,
-  great: great.has(id),
-}));
-const map: MapInput = {
-  cols: MAP_COLS,
-  rows: MAP_ROWS,
-  terrain: layers.terrain,
-  flags: layers.flags,
-  distLand: layers.distLand,
-  terrainKeys: meta.terrain,
-  openOceanTens: 40,
-  flagBits: { riverEast: FLAG.riverEast, riverSouth: FLAG.riverSouth, coastal: FLAG.coastal },
-  snowTier: new Uint8Array(MAP_COLS * MAP_ROWS).fill(NO_SNOW),
-  noSnow: NO_SNOW,
-  equatorRow: TOP_LAT * 4,
-  region: layers.region,
-  relief: packed(join(DATA, 'map/relief.bin.gz')),
-  reliefPerTile: 2,
-  coast: packed(join(terrainDir, 'coast.bin.gz')),
-  mountains: packed(join(terrainDir, 'mountains.bin.gz')),
-  sites,
-};
+const map = bakedInput();
+const sites = map.sites!;
 const time = <T>(what: string, f: () => T): T => {
   const a = performance.now();
   const r = f();
