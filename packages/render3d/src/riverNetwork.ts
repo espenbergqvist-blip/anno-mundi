@@ -70,6 +70,27 @@ export function buildRivers(map: MapInput): River[] {
   return atOnce(riverSteps(map));
 }
 
+/**
+ * Two great rivers whose stretches on the tiles stop a little short of the sea. Without the gap
+ * closed all their water ran off another way, over the links between river basins: the Amazon into
+ * the Orinoco, the Congo through Cameroon, and their own last stretch was drawn as a brook.
+ */
+const LAST_MILES: readonly (readonly [lon: number, lat: number])[][] = [
+  [
+    [-52.75, -1.5],
+    [-52.5, -1.5],
+    [-52.25, -1.5],
+    [-52.25, -1.75],
+  ],
+  [
+    [13.25, -6],
+    [13, -6],
+    [12.75, -6],
+    [12.5, -6],
+    [12.25, -6],
+  ],
+];
+
 /** The same in steps, between which the page can paint and answer clicks (speed pass 5). */
 export function* riverSteps(map: MapInput): Generator<void, River[]> {
   const { cols, rows } = map;
@@ -88,6 +109,16 @@ export function* riverSteps(map: MapInput): Generator<void, River[]> {
       if (fl & riverSouth) link(key(c, r + 1), key(c + 1, r + 1));
     }
   if (!links.size) return [];
+  // (Only to draw: the game's own tiles and crossings stay as they are.)
+  if (cols === 1440)
+    for (const way of LAST_MILES) {
+      const ks = way.map(([lon, lat]) =>
+        key(Math.round((lon + 180) * 4), Math.round((72 - lat) * 4)),
+      );
+      if (!links.has(ks[0]!)) continue;
+      for (let i = 1; i < ks.length; i++)
+        if (!links.get(ks[i - 1]!)!.includes(ks[i]!)) link(ks[i - 1]!, ks[i]!);
+    }
   yield;
   const wet = map.terrainKeys.map((k) => WATER.has(k));
   const isWet = (k: number): boolean => {

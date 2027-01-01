@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'fflate';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { decodeMap } from '@anno/sim';
+import { decodeMap, FLAG } from '@anno/sim';
+import { buildRivers } from './riverNetwork.ts';
 import {
   dryTowns,
   KINDS,
@@ -167,5 +168,36 @@ describe('the file of the finer shoreline', () => {
         if (v !== null && d > 2.05 && s.index[8] !== s.index[(z >> 1) * 6 + (x >> 1)])
           expect(v).toBeLessThan(-0.97);
       }
+  });
+});
+
+describe('the rivers of the whole map', () => {
+  it('carry the Amazon and the Congo to their own mouths, as the widest of their streams', () => {
+    const layers = decodeMap(gunzipSync(readFileSync(join(ROOT, 'data/map/tiles.bin.gz'))));
+    const rivers = buildRivers({
+      cols: 1440,
+      rows: 512,
+      terrain: layers.terrain,
+      flags: layers.flags,
+      distLand: layers.distLand,
+      terrainKeys: meta.terrain,
+      openOceanTens: 50,
+      flagBits: { riverEast: FLAG.riverEast, riverSouth: FLAG.riverSouth, coastal: FLAG.coastal },
+      snowTier: new Uint8Array(0),
+      noSnow: 255,
+      equatorRow: 288,
+      region: layers.region,
+    });
+    for (const [lon, lat] of [
+      [-51.25, -1],
+      [12.25, -6],
+    ] as const) {
+      const river = rivers.find((r) => {
+        const [x, z] = r.pts.at(-1)!;
+        return r.mouth && Math.hypot(x / 4 - 180 - lon, 72 - z / 4 - lat) < 0.3;
+      })!;
+      expect(river.water).toBeGreaterThan(300);
+      expect(river.half.at(-1)!).toBeGreaterThan(0.2);
+    }
   });
 });

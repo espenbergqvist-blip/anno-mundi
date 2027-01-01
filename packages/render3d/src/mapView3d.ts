@@ -1084,6 +1084,10 @@ async function buildMapView3D(
     let budget = most;
     buildBegan = performance.now();
     built = 0;
+    // (Further out more land is in sight, and no river may end in the middle of it. On the atlas,
+    // where they have faded away, none are wanted.)
+    const riverDist = paperMix.value >= 1 ? 0 : Math.max(NEAR_LOD * 1.8, cam.dist * 1.75);
+    const banksShown = cam.dist < 110;
     for (const c of chunks) {
       const centerX = wrapX(c.cx * CHUNK + CHUNK / 2);
       const centerZ = c.cy * CHUNK + CHUNK / 2;
@@ -1111,7 +1115,7 @@ async function buildMapView3D(
           }
         }
       }
-      if (!c.rivers && d < NEAR_LOD * 1.8 && timeToBuild() && budget > 0) {
+      if (!c.rivers && d < riverDist && timeToBuild() && budget > 0) {
         budget--;
         built++;
         // An empty group marks a chunk without rivers, so it is not checked again.
@@ -1151,7 +1155,7 @@ async function buildMapView3D(
         (wantNear && !c.near) ||
         (wantTrees && !c.trees) ||
         (wantUnder && !c.under) ||
-        (!c.rivers && d < NEAR_LOD * 1.8)
+        (!c.rivers && d < riverDist)
       )
         dirty = true; // more to build next frame
       moveTo(c.far, offset);
@@ -1162,7 +1166,9 @@ async function buildMapView3D(
       }
       if (c.rivers) {
         moveTo(c.rivers, offset);
-        c.rivers.visible = d < NEAR_LOD * 1.8;
+        c.rivers.visible = d < riverDist;
+        // (Their banks are thinner than a picture point from far off.)
+        if (c.rivers.children[0]) c.rivers.children[0].visible = banksShown;
       }
       if (c.trees) moveTo(c.trees, offset);
       if (c.under) moveTo(c.under, offset);

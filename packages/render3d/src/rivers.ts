@@ -118,6 +118,8 @@ void main() {
   float deep = 1.0 - smoothstep(0.25, 1.0, e + 0.35 * inner * e);
   // (Less blue than its name: the light and the sky's shine add that themselves.)
   vec3 col = vHue * vec3(1.0, 0.88, 0.76) * mix(1.25, 0.72, deep);
+  // (From afar only a thread of it is left, which has to stand out from woods and meadows.)
+  col = mix(col * 1.3 + vec3(0.012, 0.03, 0.042), col, close);
   col = mix(col, vec3(0.36, 0.33, 0.23), (1.0 - smoothstep(0.02, 0.35, 1.0 - e)) * max(inner, 0.0) * 0.5 * close);
   col *= 1.0 + 0.5 * (s.x + s.y) * close;
   float fres = 0.02 + 0.98 * pow(1.0 - max(dot(v, n), 0.0), 5.0);
@@ -135,7 +137,7 @@ void main() {
     col = mix(mix(col, vec3(g), 0.5) * vec3(0.72, 0.76, 0.84) + vec3(0.02, 0.025, 0.04), col, smoothstep(0.45, 0.95, vis));
   }
   // The mouth melts into the sea.
-  a *= (1.0 - vFlow.z) * vHalf.y;
+  a *= (1.0 - vFlow.z) * vHalf.y * (1.0 - smoothstep(0.55, 0.98, uPaper));
   if (a < 0.004) discard;
   gl_FragColor = vec4(col, a);
   #include <colorspace_fragment>
