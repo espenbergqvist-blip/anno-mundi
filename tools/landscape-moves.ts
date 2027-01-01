@@ -1,6 +1,6 @@
 /**
  * npx tsx tools/landscape-moves.ts --out dir [--dist build] [--only a,b] [--pages 2] [--port n]
- *   [--stills dir] [--clouds] [--prove] [--names]
+ *   [--stills dir] [--clouds] [--fronts] [--prove] [--names]
  * Reviewers can look at pictures but not at films: this moves the camera along fixed zooms and
  * pans, 30 steps each, and lays the pictures out as contact sheets, with a second sheet of the
  * differences between neighbours. Each difference is measured at the same places on the ground (the
@@ -10,6 +10,9 @@
  * Every picture is whole before it is taken and the clock stands still, so this finds what changes
  * with the camera (distances at which something is switched). What appears late because it is still
  * being built while a player moves fast is not in it.
+ *
+ * Clouds and weather fronts are left out unless asked for. A step in which nothing at all changes means
+ * that the camera did not move: that is a fault of the film, and counts as one.
  *
  * --prove: switches the trees off in one step of the first move, to show that the check sees it.
  */
@@ -51,6 +54,9 @@ interface Move {
 const STEPS = 30;
 const MOVES: Move[] = [
   { name: 'zoom_rhine_8_330', from: [8.3, 47.6, 8], to: [8.3, 47.6, 330], overview: true },
+  // (Trees change from single ones to woods in here.)
+  { name: 'zoom_rhine_8_45', from: [8.3, 47.6, 8], to: [8.3, 47.6, 45] },
+  { name: 'zoom_rhine_winter_8_45', from: [8.3, 47.6, 8], to: [8.3, 47.6, 45], winter: true },
   { name: 'zoom_rhine_40_130', from: [8.3, 47.6, 40], to: [8.3, 47.6, 130] },
   { name: 'zoom_amazon_40_130', from: [-66, -7, 40], to: [-66, -7, 130] },
   { name: 'zoom_norway_40_130', from: [14, 61.5, 40], to: [14, 61.5, 130] },
@@ -59,6 +65,7 @@ const MOVES: Move[] = [
   { name: 'zoom_europe_200_330', from: [14, 46, 200], to: [14, 46, 330] },
   { name: 'zoom_asia_200_330', from: [100, 32, 200], to: [100, 32, 330] },
   { name: 'pan_alps_20', from: [5.5, 46.8, 20], to: [12.5, 46.8, 20] },
+  { name: 'pan_alps_winter_20', from: [5.5, 46.8, 20], to: [12.5, 46.8, 20], winter: true },
   { name: 'pan_germany_50', from: [5, 50.5, 50], to: [25, 50.5, 50] },
   { name: 'pan_amazon_65', from: [-72, -6, 65], to: [-56, -6, 65] },
   { name: 'pan_amazon_north_100', from: [-63, -14, 100], to: [-63, 2, 100] },
@@ -128,6 +135,23 @@ async function film(page: Page, m: Move, prove: boolean): Promise<Step[]> {
     );
     let ok = await whole(page);
     if (i === 0) {
+      // (The game's own opening can still move the camera: it is placed again, and looked after.)
+      for (let n = 0; n < 20; n++) {
+        const off = await page.evaluate(
+          ([c, r, p]) => {
+            const v = (window as unknown as ShotWindow).__anno.view;
+            const now = v.getCamera();
+            const away = Math.hypot(now.cx - c, now.cy - r) + Math.abs(now.ppt / p - 1);
+            if (away > 0.6) v.centerOn(c - 0.5, r - 0.5, p);
+            return away;
+          },
+          [...at, pptAt(dist)] as const,
+        );
+        if (off <= 0.6) break;
+        if (n === 19) throw new Error(`${m.name}: the camera does not reach the start`);
+        await page.waitForTimeout(500);
+        ok = await whole(page);
+      }
       // (Ways and ships are set out about once a second.)
       await page.waitForTimeout(1500);
       ok = (await whole(page)) && ok;
@@ -331,11 +355,17 @@ const desk = await pages.browser.newPage();
 await desk.evaluate('globalThis.__name = (f) => f');
 let pops = 0;
 let unfinished = 0;
+let stuck = 0;
 try {
   const queue = [...wanted];
   await Promise.all(
     Array.from({ length: Math.min(PAGES, wanted.length) }, async () => {
-      const page = await pages.open({ sharp: 1.5, bare: true, settings: { graphics: 'high' } });
+      const page = await pages.open({
+        sharp: 1.5,
+        bare: true,
+        settings: { graphics: 'high' },
+        fronts: given('fronts'),
+      });
       for (let m = queue.shift(); m; m = queue.shift()) {
         const steps = await film(page, m, PROVE);
         const jumps = await judge(desk, m, steps);
@@ -343,6 +373,8 @@ try {
         unfinished += late;
         const found = jumps.filter((j) => j.pop);
         pops += found.length;
+        const same = jumps.filter((j) => j.mean === 0);
+        stuck += same.length;
         writeFileSync(
           join(OUT, `${m.name}.json`),
           `${JSON.stringify({ move: m, notWhole: late, jumps }, null, 1)}\n`,
@@ -354,6 +386,9 @@ try {
               : m.overview
                 ? 'an overview, not checked for pops'
                 : 'no pops') +
+            (same.length
+              ? `; the camera STOOD STILL at step ${same.map((j) => j.step).join(', ')}`
+              : '') +
             (late ? `; ${late} pictures NOT WHOLE` : ''),
         );
       }
@@ -369,4 +404,4 @@ console.log(
   `${pops} pops in ${wanted.length} moves; ${sheets.length} sheets, ${(size / 1e6).toFixed(1)} MB in ${OUT}`,
 );
 if (PROVE) process.exitCode = pops ? 0 : 1;
-else if (unfinished) process.exitCode = 1;
+else if (unfinished || stuck) process.exitCode = 1;

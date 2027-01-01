@@ -4,9 +4,10 @@
  * Writes docs/mockups/phase14a/<name>.png unless --out is given.
  *
  * For fair before-and-after pictures (landscape work, January 2027):
- *   --set grid|winter|region|cover|clouds|readable   a named set of places (see SETS)
+ *   --set grid|winter|region|cover|clouds|readable|extra|ground|readregion   a named set of places (see SETS)
  *   --bare         the map without the interface
  *   --no-clouds    without clouds and their shadows, whatever the place says
+ *   --no-fronts    without weather fronts, which grey the land below them
  *   --no-names     without the names and borders drawn inside the map
  *   --still [sec]  clouds, water and ships stand still at this second (100), no rain or snow falls
  *   --all-towns    every town of the year 1000, in sight of the player or not
@@ -239,6 +240,8 @@ interface Shot {
   armies?: Record<string, unknown>[];
   /** Phase 17c-2: a route preview to draw (pictures only). */
   path?: { tiles: { col: number; row: number }[]; reachable: number; dangerFrom?: number };
+  /** No towns and no signs over them: the land alone (far out the signs would hide it). */
+  noTowns?: boolean;
   /** The key of a view of the map (realms, relations …), pressed before and after. */
   key?: string;
 }
@@ -317,7 +320,33 @@ const READABLE: Shot[] = [
   near('read_cultures', 24, 41, 110, { gfx: {}, key: '2' }),
 ];
 
+const AUTUMN = { season: 'autumn' as const, snow: [-1, -1] as [number, number] };
+const SPRING = { season: 'spring' as const, snow: [-1, -1] as [number, number] };
+/** What the first round of pictures lacked: the other seasons, and the first region as it is played. */
+const EXTRA: Shot[] = [
+  ...[33, 65].flatMap((d) => [
+    near('autumn_rhine', 8.3, 47.6, d, AUTUMN),
+    near('spring_rhine', 8.3, 47.6, d, SPRING),
+  ]),
+  near('front_rhine', 8.3, 47.6, 65, COLD_WINTER),
+];
+/** The ground at 150 without the signs of all towns, which no player sees like that. */
+const GROUND_ONLY: Shot[] = CLIMATES.map(([n, lon, lat]) =>
+  near(`ground_${n}`, lon, lat, 150, { noTowns: true }),
+);
+GROUND_ONLY.push(near('ground_winter_rhine', 8.3, 47.6, 150, { ...WINTER_LOOK, noTowns: true }));
+/** The first region as the player sees it (with --realm byzantium --all-towns, and no --bare). */
+const READ_REGION: Shot[] = [
+  near('read_rhine', 8.3, 47.6, 33),
+  near('read_rhine', 8.3, 47.6, 110),
+  near('read_rhine_winter', 8.3, 47.6, 33, WINTER_LOOK),
+  near('read_rhine_realms', 8.3, 47.6, 110, { key: 'p' }),
+];
+
 const SHOTS: Shot[] = [
+  ...EXTRA,
+  ...GROUND_ONLY,
+  ...READ_REGION,
   ...GRID,
   ...GRID_WINTER,
   ...REGION,
@@ -649,6 +678,9 @@ const SETS: Record<string, string[]> = {
   region: names(REGION),
   clouds: names(CLOUDS),
   readable: names(READABLE),
+  extra: names(EXTRA),
+  ground: names(GROUND_ONLY),
+  readregion: names(READ_REGION),
   cover: [
     ...[
       'aegean',
@@ -679,6 +711,7 @@ async function take(list: Shot[]): Promise<void> {
   const page: Page = await pages.open({
     sharp: number('sharp', 1.5) ?? 1,
     bare: given('bare'),
+    fronts: !given('no-fronts'),
     realm: realmArg > 0 ? process.argv[realmArg + 1]! : null,
     settings: {
       colourBlind: given('colour-blind'),
@@ -713,7 +746,10 @@ async function take(list: Shot[]): Promise<void> {
           ),
         [s.where[0], s.where[1], s.ppt, s.yaw] as const,
       );
-    if ((s.all || given('all-towns')) && !allShown) {
+    if (s.noTowns) {
+      allShown = false;
+      await page.evaluate(() => (window as unknown as ShotWindow).__anno.view.setMarkers([]));
+    } else if ((s.all || given('all-towns')) && !allShown) {
       allShown = true;
       await page.evaluate(
         (l) =>

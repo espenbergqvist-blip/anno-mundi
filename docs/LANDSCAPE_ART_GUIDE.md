@@ -35,6 +35,21 @@ Hex values are **art choices**, not measurements of real land. Costs are **estim
 
 **Angles:** every slope in degrees is the slope of the ground **as drawn**, before the light's own 2.6 times exaggeration. Heights are drawn about nine times too tall for their width (28 km across, 3,000 m up, for one unit), so a true slope of 5° is drawn at about 39°. River gradients in per cent and all heights in metres are real.
 
+### Corrected on 1 January 2027, after the first critic
+
+These overrule anything below that still says otherwise.
+
+1. **No lakes in region one.** The map has no lake tile between 4 and 15°E, 43 and 52°N. Drawing Constance or the Italian lakes would show water where the game says land. Judge lakes in southern Sweden and at Titicaca.
+2. **No straight colour borders.** Wherever a palette starts at a longitude or latitude, it blends over 8 to 40 tiles (ATL to CEF: from 1 to 10°E).
+3. **Permanent snow starts lower.** The finer relief averages peaks away: only 2% of the Alps above 1,500 m reach 3,000 m in it. Start at 2,600 to 2,700 m, lower on north sides, and tune by eye.
+4. **One fixed sun.** No turn with the zoom: the shaded side of every ridge would swap. One direction from due west, `(-0.805, 0.588, 0.08)`, for the landscape and the atlas ink alike.
+5. **No baked terrain shadow yet.** relief.ts has no spare byte. The finer relief shades itself; try without first.
+6. **Snow keeps three tones** (lit, flat, shaded): its colour is about 0.62 to 0.73, not near white, or the sunny side burns out.
+7. **Europe must not dry out.** CEF summer is greener than first planned (`#76824C`), and damp ground brings green back. Straw belongs to the Mediterranean and the steppe.
+8. **Smaller trees mean about three times as many** for the same cover. Measure close views early.
+9. **River loops:** the limit of 0.28 tile wins. Great rivers bend only gently; small loops are side arms and old channels painted on the ground.
+10. **Faults the list of twelve leaves out**, each with its step: round flat discs under towns, stretched rock and black ring marks on cliffs, rivers that sink into rock (with the mountains); towns that turn to white wire in snow (winter); grey stains from weather fronts (weather); the hard upper edge of the sea (atlas); the smooth coastline (coast). The lens blur close in stays: the owner asked for it.
+
 ## 1. Traps in today's code
 
 Read these before touching a colour.
@@ -56,8 +71,7 @@ One set of numbers, shared by ground, trees, towns, water and clouds.
 |---|---|---|
 | Sun colour and strength | `#FFEDD2`, 3.3 | `#FFE9CC`, **4.5** |
 | Sun height | 40° | **36°** |
-| Sun direction to camera distance 60 | `(-0.57, 0.65, 0.50)` | WSW: `(-0.760, 0.588, 0.277)` |
-| Sun direction from distance 150 | the same | WNW: `(-0.701, 0.588, -0.405)` |
+| Sun direction | `(-0.57, 0.65, 0.50)` | due west at every zoom: `(-0.805, 0.588, 0.08)` |
 | Sky light: sky, ground, strength | `#CFE2F7`, `#6B5C40`, 1.7 | `#BFD6F2`, `#7A6A4E`, **1.10** |
 | Flat sunlit ground against shadow, before grading | 2.5 : 1 [C] | **4.1 : 1** [C] |
 | Exposure | 1.14 | **1.02** |
@@ -68,9 +82,9 @@ One set of numbers, shared by ground, trees, towns, water and clouds.
 
 Check with a flat mid-grey (albedo 0.18): about `#77726E` in sun, `#303842` in shadow; 20° slopes `#89817A` facing the sun and `#595859` facing away [C].
 
-- **Turning the sun** happens only between distances 60 and 150, smoothly, by log distance. Cast shadows are gone by then, so nothing visibly swings. All systems read one shared direction, the atlas ink too. If reviewers notice the turn, use one fixed direction from due west, `(-0.805, 0.588, 0.08)`, at every zoom.
+- **The sun never turns.** All systems read one shared direction, the atlas ink too.
 - **Occlusion darkens sky light only, not the sun** [S9]. Today `gAO` multiplies the ground colour, so sunny valleys look dirty. Move it to the sky term.
-- **Shadows:** fade their strength from 1 to 0 over distances 40 to 60, then stop drawing them. From 40 to 75 fade in a baked terrain shadow (section 12, fault 3) so ranges never lose their dark side.
+- **Shadows:** fade their strength from 1 to 0 over distances 40 to 60, then stop drawing them.
 - **Shade is blue, never black.** Nothing but deep forest and gorges may fall below luminance 0.01 on screen.
 
 **Haze** is distance, not a film. Distance lowers contrast and saturation and moves colour towards the background, usually bluish [S12].
@@ -99,7 +113,7 @@ Give each tile a palette key from the first rule that fits. Blend the four neare
 | RFC | Af or Am, or terrain `jungle` (ground between trees) |
 | HTR | Cwb, Cwc |
 | HUM | Cfa; Cwa elsewhere |
-| ATL | Cfb, Cfc west of 5°E, and in the southern hemisphere |
+| ATL | Cfb, Cfc in the west, turning slowly into CEF from 1 to 10°E; and in the southern hemisphere |
 | CEF | other Cfb, and Dfa, Dfb, Dwb |
 | TAI or LAR ground | Dfc, Dwc, Dfd, Dwd: TUN mixed half and half with the wood's summer colour |
 
@@ -110,7 +124,7 @@ Lowland colour must follow climate, or dry regions look lush: humid lowlands yel
 | Key | Spring | Summer | Autumn | Winter without snow |
 |---|---|---|---|---|
 | ATL Atlantic pasture | `#76884C` → `#788447` / `#314229` | `#6E7D48` → `#6F7943` / `#2D3C26` | `#7A7A4A` → `#7B7645` / `#323A28` | `#6C7049` → `#6C6C44` / `#2B3427` |
-| CEF central European farmland | `#7D8750` → `#7F834A` / `#34412C` | `#8B8655` → `#8E834F` / `#3B412F` | `#86714C` → `#876D47` / `#383529` | `#766A4E` → `#766648` / `#30312A` |
+| CEF central European farmland | `#7D8750` → `#7F834A` / `#34412C` | `#76824C` | `#86714C` → `#876D47` / `#383529` | `#766A4E` → `#766648` / `#30312A` |
 | MED Mediterranean scrub and dry field | `#7C8450` → `#7E804A` / `#33402C` | `#A09366` → `#A5905F` / `#45483A` | `#978559` → `#9A8253` / `#404031` | `#7B8052` → `#7D7C4C` / `#333D2D` |
 | LOE north China plain and loess | `#928B5B` → `#968855` / `#3E4433` | `#84854F` → `#86814A` / `#37402B` | `#A18C5C` → `#A58956` / `#454433` | `#A3906A` → `#A88D63` / `#47473C` |
 | HUM humid subtropical lowland | `#6F8449` → `#718044` / `#2D4027` | `#637A43` → `#64763E` / `#273A23` | `#827C4B` → `#847846` / `#363B28` | `#7B7853` → `#7C744D` / `#33392D` |
@@ -220,7 +234,7 @@ Measured from ETOPO at one arc-minute [M]. "Direction" is the compass bearing of
 
 | Place | Tree line [S4] | Permanent snow |
 |---|---|---|
-| Alps | 1,750 to 2,200 | about 3,000 [S3] |
+| Alps | 1,750 to 2,200 | about 3,000 [S3]; draw it from 2,650 |
 | South Norway, inland | 1,100 (500 to 600 on the coast) | 1,500 to 1,900 |
 | Far north Norway | 500 | 900 |
 | South Urals | 1,100 | none |
@@ -235,7 +249,7 @@ Measured from ETOPO at one arc-minute [M]. "Direction" is the compass bearing of
 - Interpolate tree line and snow by latitude, then add 400 m in dry interiors and take off 300 m on wet coasts.
 - **Pole-facing slopes carry snow 250 m lower, sun-facing ones 250 m higher.** North slopes hold snow longer in the north, and the reverse in the south [S3].
 - Snow holds below 45°, thins to 60°, and is gone above. Rock must break through on **25 to 40%** of any snowy massif. No trees within 150 m of permanent snow.
-- Snow albedo `#E4EDFA`; old ice `#8FB6C9`; wind-scoured snow `#C9D6E6`. In shade it is clearly blue (near `#6C7D95`), never grey.
+- Snow albedo about `#CFD6E0` (see correction 6); old ice `#8FB6C9`; wind-scoured snow `#C9D6E6`. In shade it is clearly blue (near `#6C7D95`), never grey.
 
 ## 5. Woodland
 
@@ -405,7 +419,7 @@ On-screen targets in sun, straight down, without glitter.
 
 | Lake | Water (on screen) | Shore |
 |---|---|---|
-| Alpine: Constance, Geneva, Garda | `#3E7F8C` rim, `#1F4F66` middle | narrow, wooded, steep on one side |
+| Alpine (none on the map in region one) | `#3E7F8C` rim, `#1F4F66` middle | narrow, wooded, steep on one side |
 | Northern shield | `#24393F` | rock and spruce to the edge |
 | High plateau: Titicaca, Qinghai, Namtso | `#2F7FA3`, rim `#7FB7B5` | bare, pale beach |
 | Salt: Dead Sea, Urmia, Van, Lop Nor | `#6FA6A0`, rim SALT | white ring, no trees |
@@ -501,7 +515,6 @@ Sand seas are a minority; most of the Sahara is rock plateau and gravel [S25].
 | Single trees | Clumps | 16 to 30 |
 | Clumps | Ground canopy | 50 to 100 |
 | Field parcels | Field blocks | 40 to 70 |
-| Cast shadow | Baked shadow | 40 to 75 |
 | Landscape | Atlas | 200 to 320: first saturation falls (200 to 250), then ink appears (230 to 290), then paper (260 to 320) |
 
 **Far atlas.** Paper `#D9C79F`, grain ±3%. Washes at 30 to 40% over it: forest `#8D9A6B`, rainforest `#7C9068`, farmland `#C3BC84`, steppe `#CDB77F`, savanna `#CCB36F`, desert `#E3C48C`, mountains `#B79F7C`, tundra `#B9B59B`, ice `#ECE9DF`. Sea `#A9B9B4` near land to `#8FA5A6` far out. Ink `#4A3623`, ridge shade `#7A5C3C` at 35%. Ridges come from the finer relief, as single tapering strokes on the shaded side, replacing the even hatching. No colour in a wash may come within 25° of hue **and** 0.15 of saturation of a realm colour.
@@ -536,7 +549,7 @@ Compute cover once and let `forests.ts` and the shader read the **same** array. 
 |---|---|---|---|---|
 | 1 | Forest squares | Each tree has a fixed random rank. The vertex shader shrinks it to nothing when its rank exceeds the share allowed at **its own** distance from the camera; the ground canopy gains exactly that share of cover. A chunk is hidden only when all its trees are at zero. Between distances 16 and 100 use **clump cards**: 5 to 9 crowns photographed together by the existing tree baker, 12 to 16 a tile. M | +0.6 ms; up to about 60,000 cards at distance 65 | No clumps. Single trees fade by rank over 30 to 70, canopy beneath from 25 |
 | 2 | Lime green | Explicit palette keys and moisture, as section 3. Remove colour guessing. Worth doing together with fault 3 | +0.2 ms | Recolour `GROUND` per climate in the vertex colours, no seasons table |
-| 3 | Flat light | Numbers of section 2. Own tone function through three.js `CustomToneMapping`, so Low gets it too. Baked terrain shadow: at loading, march the relief toward the two sun directions, store the two results as 4 bits each in a spare byte of the relief, mix by the sun's turn | 0 to +0.2 ms; about 0.3 s of work at loading, in steps | Keep the sun fixed and bake one direction. Cascaded shadow maps exist in three.js, but every patched material must be set up for them [S10], and the scene is drawn once more for each cascade |
+| 3 | Flat light | Numbers of section 2. Own tone function through three.js `CustomToneMapping`, so Low gets it too. A baked terrain shadow only if the finer relief does not do it, in the last free texture | 0 to +0.2 ms; about 0.3 s of work at loading, in steps | Keep the sun fixed and bake one direction. Cascaded shadow maps exist in three.js, but every patched material must be set up for them [S10], and the scene is drawn once more for each cascade |
 | 4 | Crumpled mountains | Real relief from ETOPO at **8 samples a tile, kept only where the ground is rugged** (`fineRelief.ts`, being built while this was written). Shader takes slopes and hollows from it; the near mesh takes its heights. Detail tile becomes **directional**: eroded ridges running one way, turned to the range's direction in steps of 22.5° with two samples blended, height from section 4. M without the second blend | +0.5 ms; memory and download to be measured on the finished file | An even grid of 5 samples a tile, 7,200 × 2,560: about 50 MB of graphics memory with mipmaps, download about 4 MB [M, scaled up from a quarter of the map]. And one undirected detail tile at 0.3 height |
 | 5 | Broccoli trees | Rebake at 256 pixels with two sun-independent channels: shape normal and crown depth. Light crowns as one round volume (blend the card normal 50% to a dome), add light through thin edges, and use alpha to coverage for soft outlines; the scene is already multisampled. Sizes and clumping from section 5. M | +0.4 ms; sheet grows from about 1.3 to about 4 MB | Keep 128 pixels, drop the ruffle noise, narrow the tint range, mix species in clumps |
 | 6 | One coast | Coast class and reef from section 6, blended, choosing strip width, colour, surf and water table in one shader branch each. Surf phase from the shore distance already in `uCoast`, strength from exposure. M | +0.3 ms on the sea | Classes change colour and strip width only; surf strength from latitude |
@@ -551,7 +564,7 @@ Compute cover once and let `forests.ts` and the shader read the **same** array. 
 
 **Proof for fault 1.** Average colour of a 10 × 10 tile forest at distances 20, 30, 45, 65, 90 and 130, same place, clouds and haze off: brightness within 4% and hue within 4° from step to step.
 
-**Region one** (Rhine, Alps, north Italy) uses ATL, CEF, MED, HUM (the Po plain is Cfa), OAK, MIX, LIM and GRA. Its eight signs: pale Alpine wall with a dark wooded foot; flat plain between Vosges and Black Forest, both dark; Rhine gorge; Constance and the long Italian lakes; strips around towns in the north; the flat, hazy, finely worked Po plain; the sudden mountain wall above it; the steep Ligurian coast against the muddy Po delta.
+**Region one** (Rhine, Alps, north Italy) uses ATL, CEF, MED, HUM (the Po plain is Cfa), OAK, MIX, LIM and GRA. Its seven signs: pale Alpine wall with a dark wooded foot; flat plain between Vosges and Black Forest, both dark; Rhine gorge; strips around towns in the north; the flat, hazy, finely worked Po plain; the sudden mountain wall above it; the steep Ligurian coast against the muddy Po delta.
 
 ## 13. Sources
 

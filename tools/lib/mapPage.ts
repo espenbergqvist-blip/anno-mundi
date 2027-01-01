@@ -4,7 +4,7 @@
  * photographs there) instead of for a fixed time.
  */
 import { chromium, type Browser, type Page } from '@playwright/test';
-import { preview } from 'vite';
+import { createServer, preview } from 'vite';
 import { join } from 'node:path';
 import { ROOT } from './loadData.ts';
 
@@ -34,6 +34,9 @@ export interface ShotView {
 }
 export type ShotWindow = { __anno: { view: ShotView } };
 
+/** Where the strength of a weather front is worked out (`SEASON_GLSL` in seasons.ts). */
+const FRONTS = 'float weatherAt(vec2 xz, float lat, float dry) {';
+
 export interface MapPages {
   /** A page of its own with a game under way. */
   open(o: {
@@ -42,26 +45,53 @@ export interface MapPages {
     sharp?: number;
     bare?: boolean;
     realm?: string | null;
+    /**
+     * false: no weather fronts. They grey and darken the land below them, so a stain in a picture
+     * could be weather or a fault of the ground. (Taken out of the shader as it is served, so that it
+     * works the same on every build, old ones too.)
+     */
+    fronts?: boolean;
   }): Promise<Page>;
   browser: Browser;
   close(): Promise<void>;
 }
 
-/** Serves a build (`dist` unless another is named) and starts the browser. */
+/**
+ * Serves a build (`dist` unless another is named; `dev`: the source as it is now, for quick looks
+ * while working on it) and starts the browser.
+ */
 export async function mapPages(port: number, dist: string | null): Promise<MapPages> {
-  const server = await preview({
-    configFile: join(ROOT, 'packages/app/vite.config.ts'),
-    preview: { port, strictPort: true },
-    ...(dist ? { build: { outDir: dist } } : {}),
-  });
+  const configFile = join(ROOT, 'packages/app/vite.config.ts');
+  const server =
+    dist === 'dev'
+      ? // (A quiet one: a file saved meanwhile must not reload the page under the camera.)
+        await createServer({
+          configFile,
+          server: { port, strictPort: true, hmr: false, watch: null },
+        })
+      : await preview({
+          configFile,
+          preview: { port, strictPort: true },
+          ...(dist ? { build: { outDir: dist } } : {}),
+        });
+  if ('listen' in server) await server.listen();
   const browser = await chromium.launch({
     channel: 'chromium',
     args: ['--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'],
   });
   return {
     browser,
-    async open({ settings = {}, sharp = 1, bare = false, realm = null }) {
+    async open({ settings = {}, sharp = 1, bare = false, realm = null, fronts = true }) {
       const page = await browser.newPage({ viewport: SCREEN, deviceScaleFactor: sharp });
+      let calmed = 0;
+      if (!fronts)
+        await page.route(/\.[jt]s(\?|$)/, async (route) => {
+          const answer = await route.fetch();
+          const body = await answer.text();
+          const calm = body.replaceAll(FRONTS, `${FRONTS}\nreturn 0.0;`);
+          if (calm !== body) calmed++;
+          await route.fulfill({ response: answer, body: calm });
+        });
       page.on('pageerror', (e) => console.error('page error:', e.message));
       page.on('console', (m) => m.type() === 'error' && console.error('console:', m.text()));
       await page.addInitScript(
@@ -81,11 +111,12 @@ export async function mapPages(port: number, dist: string | null): Promise<MapPa
         });
       // (The photographs of trees and ground come on their own, after the map.)
       await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => undefined);
+      if (!fronts && !calmed) throw new Error('the weather fronts were not found in this build');
       return page;
     },
     async close() {
       await browser.close();
-      await server.httpServer.close();
+      await ('listen' in server ? server.close() : server.httpServer.close());
     },
   };
 }

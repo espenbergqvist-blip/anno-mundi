@@ -13,7 +13,13 @@ shots() {
   npx tsx tools/landscape-shots.ts --dist "$dist" --port "$port" --graphics high --sharp 1.5 \
     --still 100 --jpeg 82 --out "$@"
 }
-shots "$out" --pages 2 --bare --no-names --all-towns --set grid,winter,region,clouds
-shots "$out" --pages 2 --bare --no-names --all-towns --no-clouds --set cover
+shots "$out" --pages 2 --bare --no-names --no-fronts --all-towns --set grid,winter,region,clouds
+shots "$out" --pages 2 --bare --no-names --all-towns --no-clouds --no-fronts --set cover,extra,ground
 shots "$out" --pages 2 --realm byzantium --set readable
+shots "$out" --pages 2 --realm byzantium --no-fronts --all-towns --set readregion
+# (Fronts are judged on their own; and Low has to look deliberate too.)
+shots "$out/fronts" --bare --no-names --all-towns --only front_rhine
+npx tsx tools/landscape-shots.ts --dist "$dist" --port "$port" --graphics low --sharp 1.5 --still 100 \
+  --jpeg 82 --bare --no-names --no-fronts --all-towns --out "$out/low" \
+  --only grid_rhine_33,grid_rhine_65,winter_rhine_65,grid_amazon_65,grid_nile_65
 shots "$out/colourblind" --realm byzantium --colour-blind --only read_realms_110,read_relations_110
