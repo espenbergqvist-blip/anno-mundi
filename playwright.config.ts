@@ -34,7 +34,13 @@ const otherEngines = process.env['ALL_BROWSERS']
         storageState: stored('light'),
         // (The map needs WebGL 2. Without a graphics chip Firefox offers it only when told to.)
         launchOptions:
-          name === 'firefox' ? { firefoxUserPrefs: { 'webgl.force-enabled': true } } : {},
+          name === 'firefox'
+            ? {
+                // (On GitHub in a window on a screen that is not there: without one it has no 3D.)
+                headless: !process.env['FIREFOX_WINDOW'],
+                firefoxUserPrefs: { 'webgl.force-enabled': true },
+              }
+            : {},
       },
     }))
   : [];

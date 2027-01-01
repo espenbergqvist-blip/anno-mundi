@@ -55,6 +55,10 @@ jobs:
     runs-on: ubuntu-latest
     # (Took about 8 minutes on the 2D map; since January 2027 these tests draw the 3D map, too.)
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -63,12 +67,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npx playwright install --with-deps firefox webkit
-      - run: npm run e2e:browsers
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      # (Mesa draws 3D without a graphics chip; Firefox finds it only through a screen.)
+      - run: sudo apt-get install -y xvfb libgl1-mesa-dri libegl1 libegl-mesa0 libgl1
+      - run: xvfb-run -a -s "-screen 0 1920x1080x24" npx playwright test --project ${{ matrix.browser }}
+        env:
+          ALL_BROWSERS: '1'
+          FIREFOX_WINDOW: '1'
+          LIBGL_ALWAYS_SOFTWARE: '1'
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report-browsers
+          name: playwright-report-${{ matrix.browser }}
           path: playwright-report
           retention-days: 14
   # Phase 7 (brief §10): 20 whole-world runs of 200 years at one turn per year, and 5 runs to 1360
