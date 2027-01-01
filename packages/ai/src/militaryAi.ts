@@ -10,6 +10,7 @@ import {
   acceptsPeace,
   applyCommandsStep,
   armiesByTile,
+  besiegerOf,
   canSally,
   armiesOf,
   settlementsByOwner,
@@ -678,7 +679,7 @@ export function* planMilitarySteps(
     const st = s.settlements[id];
     if (!st?.siege || st.owner !== faction) continue;
     if (!canSally(world, s, id)) continue;
-    const sides = townBattleArmies(world, s, id, st.siege.armyId);
+    const sides = townBattleArmies(world, s, id, besiegerOf(world, s, id)!.id);
     const chance = winChance(
       world,
       s,

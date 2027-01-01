@@ -12,6 +12,7 @@ import { applyCommands, processTurn } from '../turn.ts';
 import { warKey } from './armyCommands.ts';
 import {
   battleInputs,
+  besiegerOf,
   canSally,
   resolveSieges,
   stormNeeds,
@@ -511,6 +512,54 @@ describe('a sally', () => {
     expect(canSally(world, empty, 'dd')).toBe(false);
     expect(validateCombatCommand(world, empty, sally)).toBe('no garrison to sally with');
   });
+});
+
+describe('a siege whose leader is no longer there (until the turn ends and settles it)', () => {
+  const siege = { armyId: 'a1', by: 'alpha', suppliesLeft: 4, equipment: 5, joined: ['a2'] };
+
+  it('a sally meets the armies still at the walls, not the leader that marched off', () => {
+    const s = setup(
+      [
+        { id: 'a1', tile: at(-9) },
+        { id: 'a2', tile: at(1), units: spears(1) },
+        { id: 'b0', owner: 'beta', tile: at(0), units: spears(12) },
+      ],
+      { siege },
+    );
+    expect(besiegerOf(world, s, 'dd')!.id).toBe('a2');
+    const { b, dd, state } = fight(s, sally);
+    expect([b.defenderArmy, b.winner, b.joined]).toEqual(['a2', 'attacker', undefined]);
+    expect(state.armies['a1']).toEqual(s.armies['a1']);
+    expect(dd.siege).toBeNull();
+  });
+
+  it('nor one that made peace; with no besieger left there is nobody to sally against', () => {
+    const s = setup(
+      [
+        { id: 'a1', owner: 'gamma' },
+        { id: 'a2', tile: at(1) },
+      ],
+      { siege: { ...siege, by: 'gamma' } },
+    );
+    expect(fight(s, sally).b.defenderArmy).toBe('a2');
+    const gone = setup([{ id: 'a1', tile: at(-9) }], { siege: { ...siege, joined: [] } });
+    expect(canSally(world, gone, 'dd')).toBe(false);
+    expect(validateCombatCommand(world, gone, sally)).toBe('the besiegers are gone');
+    expect(battleInputs(world, world.siege, gone, sally)).toBeNull();
+  });
+});
+
+it('an army lost inside a fallen town no longer leads a siege elsewhere', () => {
+  const s = setup([
+    { id: 'a1', units: spears(15) },
+    { id: 'b0', owner: 'beta', tile: at(0), units: spears(1) },
+  ]);
+  const cc = { ...s.settlements['cc']! };
+  cc.siege = { armyId: 'b0', by: 'beta', suppliesLeft: 4, equipment: 0 };
+  const r = fight({ ...s, settlements: { ...s.settlements, cc } }, storm());
+  expect(r.dd.owner).toBe('alpha');
+  expect(r.state.armies['b0']).toBeUndefined();
+  expect(r.state.settlements['cc']!.siege).toBeNull();
 });
 
 describe('the preview and the battle agree', () => {

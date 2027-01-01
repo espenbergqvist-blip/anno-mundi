@@ -6,8 +6,8 @@
   - *Walls* help only the defenders behind them: the bonus is shared out by how many of the men stand inside.
   - *Afterwards:* winners stay where they are; beaten armies fall back. Defenders beside the town are not lost with it.
   - *Shown:* the attack window counts everybody and says so; the siege hourglass counts siege engines of all armies there; the battle page names who joined each side; a player whose army was drawn into the defence of an ally's town gets a card. The computer players weigh the same armies.
-  - *Mended on the way:* the battle page of a failed sally said that the besiegers held the town.
-  - *Checks:* data check, types, lint and 1680 of 1680 unit tests pass; the 100-turn test game is unchanged. Not run yet: browser tests. If you play online, everybody must reload the page first.
+  - *Mended on the way:* the battle page of a failed sally said that the besiegers held the town. A sally used to fight the siege's leader even when that army had marched far off or made peace earlier in the turn; now it meets the besiegers still at the walls.
+  - *Checks:* data check, types, lint and 1683 of 1683 unit tests pass; the 100-turn test game is unchanged. Three 80-turn games of the whole world, before and after: as many towns taken (485, 509, 513 against 477, 498, 497) and the same turn time, no broken rule. Not run yet: browser tests. If you play online, everybody must reload the page first.
 
 **The 2D map is removed** (owner, 1 January 2027: "The 2D map has become redundant as the 3d map is now very good. Let's remove it from the game."; branch `remove-2d-map`, not yet live). Display only: no rule, balance or save change; notes `docs/ARCHITECTURE.md` §56.
   - *Gone:* the choice in Settings, the 2D map's code and its drawing library (PixiJS). Whoever had chosen the 2D map gets the 3D map; saves and all other settings stay as they are. The small map in the corner and the map's views stay.

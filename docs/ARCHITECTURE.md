@@ -679,7 +679,7 @@ The pass changed how results are worked out, never what they are: the same scena
   - *Winners* keep their place and gain experience. Armies of the siege spend their turn on a won storm, as before; armies that only came up keep their movement. If the commander's army is wiped out in a won storm, another of its realm goes in, else an ally's, which only occupies.
   - *Beaten armies* fall back in battle order by the rule of field battles, or are destroyed. An army inside is lost when the town falls; after a lost sally it goes back inside, its turn over. Armies beside the town fall back after the capture.
   - *The siege:* a won sally ends it, unless an army of the siege that was not in the battle still stands there. After a lost storm it ends at once if none of its armies is left, and otherwise at the turn's end if they were driven from the walls. Sieges that a beaten army led elsewhere are lifted.
-  - *Sally* (`canSally`) needs a garrison or an army inside.
+  - *Sally* (`canSally`) needs a garrison or an army inside. It meets the siege's leader; if that army has marched off, fallen or made peace earlier in the turn, the first of the siege's other armies still at the walls (`besiegerOf`), and with none left there is no sally.
   - *Agreement:* the preview, the siege badges and the AI (storm and sally) all use these functions. The save format stays 31.
 - **Capital:**
   - `FactionState.capital` and `FactionState.capitalMovedTurn` are optional.

@@ -478,7 +478,7 @@ export function validateCombatCommand(
     if (!st) return 'unknown settlement';
     if (st.owner !== cmd.factionId) return 'not your settlement';
     if (!st.siege) return 'the settlement is not besieged';
-    if (!state.armies[st.siege.armyId]) return 'the besiegers are gone';
+    if (!besiegerOf(world, state, cmd.settlementId)) return 'the besiegers are gone';
     return canSally(world, state, cmd.settlementId) ? null : 'no garrison to sally with';
   }
   const army = state.armies[cmd.armyId];
@@ -518,12 +518,38 @@ export function validateCombatCommand(
 
 /** Whether a besieged town has anyone to sally with: its garrison, or an army inside. */
 export function canSally(world: World, state: GameState, settlementId: string): boolean {
-  const st = state.settlements[settlementId];
-  if (!st?.siege || !state.armies[st.siege.armyId]) return false;
+  const main = besiegerOf(world, state, settlementId);
+  if (!main) return false;
   return (
-    st.garrison.length > 0 ||
-    townBattleArmies(world, state, settlementId, st.siege.armyId).inside > 0
+    state.settlements[settlementId]!.garrison.length > 0 ||
+    townBattleArmies(world, state, settlementId, main.id).inside > 0
   );
+}
+
+/**
+ * The army a sally meets first: the siege's leader, or when it has marched off, fallen or made
+ * peace since the last turn's end (which then settles the siege), the first of the siege's other
+ * armies still at the walls. Undefined when none is left to sally against.
+ */
+export function besiegerOf(
+  world: World,
+  state: GameState,
+  settlementId: string,
+): ArmyState | undefined {
+  const st = state.settlements[settlementId];
+  const tile = world.settlementTile[settlementId];
+  if (!st?.siege || tile === undefined) return undefined;
+  for (const id of siegeIds(st)) {
+    const a = state.armies[id];
+    if (
+      a &&
+      a.units.length > 0 &&
+      areAdjacent(world, a.tile, tile) &&
+      isHostile(state, a.owner, st.owner)
+    )
+      return a;
+  }
+  return undefined;
 }
 
 interface Applied {
@@ -1108,7 +1134,7 @@ export function battleInputs(
   }
   if (cmd.type === 'Sally') {
     const st = state.settlements[cmd.settlementId];
-    const besieger = st?.siege ? state.armies[st.siege.armyId] : undefined;
+    const besieger = besiegerOf(world, state, cmd.settlementId);
     const tile = world.settlementTile[cmd.settlementId];
     if (!st || !besieger || tile === undefined) return null;
     const sides = townBattleArmies(world, state, cmd.settlementId, besieger.id);
@@ -1287,7 +1313,7 @@ export function applyCombatCommand(
 
   if (cmd.type === 'Sally') {
     const st = state.settlements[cmd.settlementId]!;
-    const besieger = state.armies[st.siege!.armyId]!;
+    const besieger = besiegerOf(world, state, cmd.settlementId)!;
     const tile = world.settlementTile[cmd.settlementId]!;
     const gUnits = garrisonUnits(st);
     const { besiegers, defenders, inside } = townBattleArmies(
@@ -1488,8 +1514,8 @@ export function applyCombatCommand(
         defenders.forEach((x, i) => {
           if (i >= inside) fallBack(world, s, x, dLoss[i]!, tile);
         });
-        s = liftSieges(s, defenders.slice(inside), cmd.settlementId);
       }
+      s = liftSieges(s, defenders, cmd.settlementId);
       return { state: s, events: [fought('captured-settlement'), ...cap.events] };
     }
   }

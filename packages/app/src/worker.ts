@@ -45,6 +45,7 @@ import {
   applyCommands,
   calmBpOf,
   battleInputs,
+  besiegerOf,
   canSally,
   buildOptions,
   findPath,
@@ -1829,7 +1830,9 @@ function siegeFood(siege: NonNullable<SettlementState['siege']>) {
  */
 function stormCountdown(s: GameState, sid: string) {
   const siege = s.settlements[sid]?.siege;
-  const need = siege ? stormNeeds(world, s, siege.armyId, sid) : null;
+  const need = siege
+    ? stormNeeds(world, s, besiegerOf(world, s, sid)?.id ?? siege.armyId, sid)
+    : null;
   return {
     stormIn: need?.turns ?? 0,
     worksNeeded: need?.needed ?? 0,
