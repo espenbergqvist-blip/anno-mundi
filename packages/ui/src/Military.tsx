@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { CharacterPortrait } from './portraits/PortraitOf.tsx';
 import { siegeFoodText, t } from './i18n.ts';
 import { UnitIcon } from './UnitIcon.tsx';
@@ -305,68 +305,32 @@ export function BattleDialog({
       }}
     />
   );
+  const ground: ReactNode[] = [
+    p.terrain && t('battle.ground', { terrain: t(`terrain.${p.terrain}`) }),
+    p.river && t('battle.river'),
+    p.walled && t('battle.walls', { pct: p.wallPct }),
+    isTown && p.walled && p.stormOnly && storm,
+    p.siege &&
+      t('battle.siegeState', {
+        food: siegeFoodText(p.siege),
+        equipment: p.siege.equipment,
+      }),
+  ].filter(Boolean);
   return (
     <div className={styles.backdrop} role="dialog" aria-modal="true" aria-label={target.title}>
       <div className={styles.dialogWide} data-testid="battle-dialog">
         <h2>{target.title}</h2>
         {p.reason && <p className={styles.bad}>{p.reason}</p>}
-        <div className={styles.sides}>
-          {[p.attacker, p.defender].map((side, i) => (
-            <section key={i}>
-              <h3 className={styles.sectionTitle}>
-                <Swatch color={side.color} id={side.owner} />
-                {side.name} · {t(i === 0 ? 'battle.attacker' : 'battle.defender')}
-              </h3>
-              {side.leader && (
-                <p className={styles.leaderLine}>
-                  {side.leader.name
-                    ? t('battle.leader', {
-                        name: side.leader.name,
-                        pct: side.leader.damagePct,
-                        morale: side.leader.morale,
-                      })
-                    : t('battle.leaderCaptain', {
-                        pct: side.leader.damagePct,
-                        morale: side.leader.morale,
-                      })}
-                </p>
-              )}
-              {side.units.length ? (
-                <UnitList units={side.units} />
-              ) : (
-                <p className={styles.note}>{t('battle.noDefenders')}</p>
-              )}
-            </section>
-          ))}
-        </div>
-        {!besiegeOnly && p.battle && p.matchups && p.matchups.length > 0 && (
-          <div data-testid="battle-matchups">
-            <b>{t('matchup.title')}</b>
-            <ul className={styles.matchups}>
-              {p.matchups.slice(0, 4).map((m) => (
-                <li key={`${m.kind}-${m.mine}`} className={m.mine ? styles.good : styles.bad}>
-                  {t(`matchup.${m.kind}.${m.mine ? 'mine' : 'theirs'}`)}
-                </li>
-              ))}
-            </ul>
-          </div>
+        {ground.length > 0 && (
+          <p className={styles.note}>
+            {ground.map((g, i) => (
+              <Fragment key={i}>
+                {i > 0 && ' · '}
+                {g}
+              </Fragment>
+            ))}
+          </p>
         )}
-        <p className={styles.note}>
-          {p.terrain && t('battle.ground', { terrain: t(`terrain.${p.terrain}`) })}
-          {p.river && <> · {t('battle.river')}</>}
-          {p.walled && <> · {t('battle.walls', { pct: p.wallPct })}</>}
-          {isTown && p.walled && p.stormOnly && storm && <> · {storm}</>}
-          {p.siege && (
-            <>
-              {' '}
-              ·{' '}
-              {t('battle.siegeState', {
-                food: siegeFoodText(p.siege),
-                equipment: p.siege.equipment,
-              })}
-            </>
-          )}
-        </p>
         {target.kind !== 'army' && !besiegeOnly && p.battle && (
           <p className={styles.note} data-testid="all-beside">
             {t('battle.allBeside')}
@@ -490,6 +454,49 @@ export function BattleDialog({
                 ? t('battle.sally')
                 : t('battle.attack')}
           </button>
+        </div>
+        {!besiegeOnly && p.battle && p.matchups && p.matchups.length > 0 && (
+          <div data-testid="battle-matchups">
+            <b>{t('matchup.title')}</b>
+            <ul className={styles.matchups}>
+              {p.matchups.slice(0, 4).map((m) => (
+                <li key={`${m.kind}-${m.mine}`} className={m.mine ? styles.good : styles.bad}>
+                  {t(`matchup.${m.kind}.${m.mine ? 'mine' : 'theirs'}`)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {/* Owner request (1 January 2027): the armies stand below the choices and the buttons, so that
+            an attack never needs scrolling, however many companies fight. */}
+        <div className={`${styles.sides} ${styles.sidesBelow}`} data-testid="battle-armies">
+          {[p.attacker, p.defender].map((side, i) => (
+            <section key={i}>
+              <h3 className={styles.sectionTitle}>
+                <Swatch color={side.color} id={side.owner} />
+                {side.name} · {t(i === 0 ? 'battle.attacker' : 'battle.defender')}
+              </h3>
+              {side.leader && (
+                <p className={styles.leaderLine}>
+                  {side.leader.name
+                    ? t('battle.leader', {
+                        name: side.leader.name,
+                        pct: side.leader.damagePct,
+                        morale: side.leader.morale,
+                      })
+                    : t('battle.leaderCaptain', {
+                        pct: side.leader.damagePct,
+                        morale: side.leader.morale,
+                      })}
+                </p>
+              )}
+              {side.units.length ? (
+                <UnitList units={side.units} />
+              ) : (
+                <p className={styles.note}>{t('battle.noDefenders')}</p>
+              )}
+            </section>
+          ))}
         </div>
       </div>
     </div>

@@ -904,6 +904,12 @@
   grid-template-columns: 1fr 1fr;
   gap: 14px;
 }
+/* The armies under an attack's choices and buttons. */
+.sidesBelow {
+  margin-top: 16px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(var(--line-rgb), 0.3);
+}
 @media (max-width: 560px) {
   .sides {
     grid-template-columns: 1fr;
