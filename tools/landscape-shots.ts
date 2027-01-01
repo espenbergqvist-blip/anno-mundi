@@ -2,12 +2,31 @@
  * npm run landscape-shots [-- --out dir] [-- --only name] — pictures of the 3D map at fixed places
  * and zooms, to judge trees, towns and seasons (Phase 14a). Run `npm run build` first.
  * Writes docs/mockups/phase14a/<name>.png unless --out is given.
+ *
+ * For fair before-and-after pictures (landscape work, January 2027):
+ *   --set grid|winter|region|cover|clouds|readable   a named set of places (see SETS)
+ *   --bare         the map without the interface
+ *   --no-clouds    without clouds and their shadows, whatever the place says
+ *   --no-names     without the names and borders drawn inside the map
+ *   --still [sec]  clouds, water and ships stand still at this second (100), no rain or snow falls
+ *   --all-towns    every town of the year 1000, in sight of the player or not
+ *   --sharp n      n picture points per screen point; the picture is scaled down to 1600 x 900
+ *   --jpeg [q]     JPEG of this quality (80) instead of PNG
+ *   --pages n      so many pages side by side (1)
+ *   --dist dir     another build than dist/
  */
-import { chromium } from '@playwright/test';
-import { preview } from 'vite';
+import type { Page } from '@playwright/test';
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './lib/loadData.ts';
+import {
+  mapPages,
+  pptAt,
+  tileAt as at,
+  twoPictures,
+  whole,
+  type ShotWindow,
+} from './lib/mapPage.ts';
 
 const outArg = process.argv.indexOf('--out');
 const OUT = outArg > 0 ? process.argv[outArg + 1]! : join(ROOT, 'docs/mockups/phase14a');
@@ -28,8 +47,19 @@ const shiftArg = process.argv.indexOf('--shift');
 const [SHIFT_COL = 0, SHIFT_ROW = 0] =
   shiftArg > 0 ? process.argv[shiftArg + 1]!.split(',').map(Number) : [];
 
-/** Tile column and row from longitude and latitude (0.25° tiles from 72° N). */
-const at = (lon: number, lat: number): [number, number] => [(lon + 180) * 4, (72 - lat) * 4];
+const given = (name: string) => process.argv.includes(`--${name}`);
+/** The number behind an option, or this one if the option stands alone (null: not given). */
+const number = (name: string, alone: number): number | null => {
+  const i = process.argv.indexOf(`--${name}`);
+  if (i < 0) return null;
+  const n = Number(process.argv[i + 1]);
+  return Number.isFinite(n) ? n : alone;
+};
+const setArg = process.argv.indexOf('--set');
+const SET = setArg > 0 ? process.argv[setArg + 1]!.split(',') : null;
+const STILL = number('still', 100);
+const JPEG = number('jpeg', 80);
+const PAGES = number('pages', 1) ?? 1;
 
 /** Every settlement of the year 1000, as the map's markers (pictures of places out of sight). */
 interface TownData {
@@ -126,7 +156,7 @@ const monument = (town: string, id: string, ppt: number) => {
     where: [at.where[0] + SHIFT_COL, at.where[1] + SHIFT_ROW] as [number, number],
     name: `p19_${id}`,
     monuments: { [town]: { id, stage: 3 } },
-    ...(WINTER ? { season: 'winter' as const, snow: [2, -1] as [number, number] } : {}),
+    ...(WINTER ? { season: 'winter' as const, snow: [20, -1] as [number, number] } : {}),
   };
 };
 
@@ -181,8 +211,11 @@ const HOSTS = [
 ];
 
 type Season = 'spring' | 'summer' | 'autumn' | 'winter';
-/** A shot may preview a season (display only): the season's colours and its snow (north, south). */
-const SHOTS: {
+/**
+ * A shot may preview a season (display only): the season's colours and its snow (north, south), in
+ * tenths of a winter's severity as in `snowLevels` of the simulation (-1: none).
+ */
+interface Shot {
   name: string;
   where: [number, number];
   ppt: number;
@@ -206,7 +239,91 @@ const SHOTS: {
   armies?: Record<string, unknown>[];
   /** Phase 17c-2: a route preview to draw (pictures only). */
   path?: { tiles: { col: number; row: number }[]; reachable: number; dangerFrom?: number };
-}[] = [
+  /** The key of a view of the map (realms, relations …), pressed before and after. */
+  key?: string;
+}
+
+/** The eight landscapes every change is judged by, and the camera distances. */
+const CLIMATES: [name: string, lon: number, lat: number][] = [
+  ['rhine', 8.3, 47.6],
+  ['norway', 7.2, 61.2],
+  ['nile', 31.1, 29.4],
+  ['amazon', -71.2, -12.6],
+  ['java', 110.5, -7.3],
+  ['steppe', 66, 50.6],
+  ['china', 114.3, 34.2],
+  ['sahara', 7.5, 26.2],
+];
+const DISTANCES = [8, 33, 65, 150, 330];
+const BARE_LAND = { fog: false, clouds: false };
+/** The commonest kind of winter in the game (severity 1), and a cold one. */
+const WINTER_LOOK = { season: 'winter' as const, snow: [10, -1] as [number, number] };
+const COLD_WINTER = { season: 'winter' as const, snow: [20, -1] as [number, number] };
+const near = (name: string, lon: number, lat: number, dist: number, more: Partial<Shot> = {}) => ({
+  name: `${name}_${dist}`,
+  where: at(lon, lat),
+  ppt: pptAt(dist),
+  gfx: BARE_LAND,
+  ...more,
+});
+const GRID: Shot[] = CLIMATES.flatMap(([n, lon, lat]) =>
+  DISTANCES.map((d) => near(`grid_${n}`, lon, lat, d)),
+);
+const GRID_WINTER: Shot[] = CLIMATES.filter(([n]) => /rhine|norway|steppe|china/.test(n)).flatMap(
+  ([n, lon, lat]) => DISTANCES.map((d) => near(`winter_${n}`, lon, lat, d, WINTER_LOOK)),
+);
+GRID_WINTER.push(
+  near('winter_cold_rhine', 8.3, 47.6, 33, COLD_WINTER),
+  near('winter_cold_rhine', 8.3, 47.6, 150, COLD_WINTER),
+);
+/** The game begins in the northern summer, so the south is seen in winter: here it is summer there. */
+const ANDES_SUMMER: Shot[] = [near('cover_andes_their_summer', -71.9, -13.5, 33, WINTER_LOOK)];
+/** From the Rhine across the Alps to the Italian coast: the region that is finished first. */
+const REGION: Shot[] = (
+  [
+    ['upperrhine', 7.9, 48.7, 8],
+    ['upperrhine', 7.9, 48.7, 20],
+    ['alps', 8.0, 46.4, 8],
+    ['alps', 8.0, 46.4, 20],
+    ['lombardy', 9.3, 45.5, 8],
+    ['lombardy', 9.3, 45.5, 20],
+    ['liguria', 9.0, 44.3, 8],
+    ['liguria', 9.0, 44.3, 20],
+  ] as const
+).flatMap(([n, lon, lat, d]) => [
+  near(`region_${n}`, lon, lat, d),
+  near(`region_${n}_winter`, lon, lat, d, WINTER_LOOK),
+]);
+/** Clouds are judged on their own. */
+const CLOUDS: Shot[] = (
+  [
+    ['rhine', 8.3, 47.6, 50],
+    ['rhine', 8.3, 47.6, 90],
+    ['aegean', 25.2, 37.6, 70],
+    ['vietnam', 107, 16.5, 65],
+    ['china', 114.3, 34.2, 150],
+    ['amazon', -66, -7, 90],
+  ] as const
+).map(([n, lon, lat, d]) => near(`clouds_${n}`, lon, lat, d, { gfx: { fog: false } }));
+/** As the player sees it (run without --bare and --no-names, with --realm byzantium). */
+const READABLE: Shot[] = [
+  near('read_land', 24, 41, 33, { gfx: {} }),
+  near('read_land', 24, 41, 65, { gfx: {} }),
+  near('read_land', 24, 41, 150, { gfx: {} }),
+  near('read_land', 24, 41, 330, { gfx: {} }),
+  near('read_realms', 24, 41, 110, { gfx: {}, key: 'p' }),
+  near('read_relations', 24, 41, 110, { gfx: {}, key: '1' }),
+  near('read_faiths', 24, 41, 110, { gfx: {}, key: 'q' }),
+  near('read_cultures', 24, 41, 110, { gfx: {}, key: '2' }),
+];
+
+const SHOTS: Shot[] = [
+  ...GRID,
+  ...GRID_WINTER,
+  ...REGION,
+  ...ANDES_SUMMER,
+  ...CLOUDS,
+  ...READABLE,
   { name: 'sacked', where: at(22.95, 40.64), ppt: 300, gfx: { ruins: 0.3 } },
   { name: 'rebuilding', where: at(22.95, 40.64), ppt: 300, gfx: { ruins: 4 } },
   { name: 'siege_camp', where: at(22.95, 40.64), ppt: 220, gfx: { siege: 'thessaloniki' } },
@@ -274,8 +391,8 @@ const SHOTS: {
   { name: 'balkans_mid', where: at(23, 42), ppt: 16 },
   { name: 'scandinavia_near', where: at(15, 61), ppt: 48 },
   { name: 'italy_near', where: at(12.5, 42.5), ppt: 48 },
-  { name: 'congo_near', where: at(22, 0), ppt: 48 },
-  { name: 'savanna_near', where: at(35, -3), ppt: 48 },
+  { name: 'congo_near', where: at(22, 0), ppt: 48, gfx: { fog: false } },
+  { name: 'savanna_near', where: at(35, -3), ppt: 48, gfx: { fog: false } },
   { name: 'nile_close', where: at(31.2, 27.2), ppt: 160 },
   { name: 'forest_close', where: at(25.5, 46.5), ppt: 160 },
   { name: 'constantinople_near', where: at(28.9, 41.0), ppt: 48 },
@@ -378,18 +495,30 @@ const SHOTS: {
   place('mecca', 90),
   place('kaifeng', 90),
   place('cholula', 90),
-  { name: 'p18_alps_winter', where: at(9.5, 46.2), ppt: 40, season: 'winter', snow: [1, -1] },
-  { name: 'c18_novgorod_winter', where: at(31.3, 58.5), ppt: 200, season: 'winter', snow: [2, -1] },
-  { name: 'c18_regensburg_winter', where: at(12.1, 49), ppt: 200, season: 'winter', snow: [1, -1] },
+  { name: 'p18_alps_winter', where: at(9.5, 46.2), ppt: 40, season: 'winter', snow: [10, -1] },
+  {
+    name: 'c18_novgorod_winter',
+    where: at(31.3, 58.5),
+    ppt: 200,
+    season: 'winter',
+    snow: [20, -1],
+  },
+  {
+    name: 'c18_regensburg_winter',
+    where: at(12.1, 49),
+    ppt: 200,
+    season: 'winter',
+    snow: [10, -1],
+  },
   { name: 'c18_regensburg_autumn', where: at(12.1, 49), ppt: 200, season: 'autumn' },
-  { name: 'p18_const_winter', where: at(28.9, 40.9), ppt: 60, season: 'winter', snow: [1, -1] },
+  { name: 'p18_const_winter', where: at(28.9, 40.9), ppt: 60, season: 'winter', snow: [10, -1] },
   // Seasons and weather (Phase 14a task 5).
   {
     name: 'seasons_balkans_summer',
     where: at(22.5, 44.6),
     ppt: 24,
     season: 'summer',
-    snow: [-1, 1],
+    snow: [-1, 10],
   },
   {
     name: 'seasons_balkans_autumn',
@@ -403,14 +532,14 @@ const SHOTS: {
     where: at(22.5, 44.6),
     ppt: 24,
     season: 'winter',
-    snow: [1, -1],
+    snow: [10, -1],
   },
   {
     name: 'seasons_forest_winter',
     where: at(25.5, 46.5),
     ppt: 160,
     season: 'winter',
-    snow: [2, -1],
+    snow: [20, -1],
   },
   {
     name: 'seasons_forest_autumn',
@@ -419,10 +548,16 @@ const SHOTS: {
     season: 'autumn',
     snow: [-1, -1],
   },
-  { name: 'seasons_north_winter', where: at(20, 65), ppt: 40, season: 'winter', snow: [2, -1] },
-  { name: 'seasons_aurora', where: at(20, 65.5), ppt: 20, season: 'winter', snow: [2, -1] },
-  { name: 'seasons_sahara_summer', where: at(9, 25), ppt: 48, season: 'summer', snow: [-1, 1] },
-  { name: 'seasons_river_winter', where: at(31.2, 30.6), ppt: 48, season: 'winter', snow: [1, -1] },
+  { name: 'seasons_north_winter', where: at(20, 65), ppt: 40, season: 'winter', snow: [20, -1] },
+  { name: 'seasons_aurora', where: at(20, 65.5), ppt: 20, season: 'winter', snow: [20, -1] },
+  { name: 'seasons_sahara_summer', where: at(9, 25), ppt: 48, season: 'summer', snow: [-1, 10] },
+  {
+    name: 'seasons_river_winter',
+    where: at(31.2, 30.6),
+    ppt: 48,
+    season: 'winter',
+    snow: [10, -1],
+  },
   // Things that move (Phase 14b): ships of each region, wakes, birds, herds and fishing boats.
   {
     name: 'cinematic_comet',
@@ -488,7 +623,7 @@ const SHOTS: {
     where: at(27, 47),
     ppt: 60,
     season: 'winter',
-    snow: [2, -1],
+    snow: [20, -1],
     gfx: { fog: false },
   },
   // A dromon, a cog, an outrigger canoe and a Polynesian outrigger in the Aegean, side by side.
@@ -507,58 +642,55 @@ const SHOTS: {
   },
 ];
 
+const names = (l: Shot[]) => l.map((s) => s.name);
+const SETS: Record<string, string[]> = {
+  grid: names(GRID),
+  winter: names(GRID_WINTER),
+  region: names(REGION),
+  clouds: names(CLOUDS),
+  readable: names(READABLE),
+  cover: [
+    ...[
+      'aegean',
+      'himalaya',
+      'japan',
+      'mali',
+      'andes',
+      'mexico',
+      'polynesia',
+      'england',
+      'india',
+    ].map((n) => `p18_${n}`),
+    'congo_near',
+    'savanna_near',
+    'seasons_balkans_autumn',
+    ...names(ANDES_SUMMER),
+  ],
+};
+
 mkdirSync(OUT, { recursive: true });
-const server = await preview({
-  configFile: join(ROOT, 'packages/app/vite.config.ts'),
-  preview: { port: PORT, strictPort: true },
-  ...(DIST ? { build: { outDir: DIST } } : {}),
-});
-const browser = await chromium.launch({
-  channel: 'chromium',
-  args: ['--enable-gpu', '--ignore-gpu-blocklist'],
-});
-try {
-  const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
-  page.on('pageerror', (e) => console.error('page error:', e.message));
-  page.on('console', (m) => m.type() === 'error' && console.error('console:', m.text()));
-  await page.goto(`http://localhost:${PORT}/?notitle=1`);
-  await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
-  await page.getByTestId('start-game').click();
-  await page.waitForSelector('[data-testid="start-game"]', { state: 'detached' });
-  await page.waitForTimeout(2500);
+const pages = await mapPages(PORT, DIST);
+const level = process.argv.indexOf('--graphics');
+const realmArg = process.argv.indexOf('--realm');
+/** How many pictures were not whole when the wait ended. */
+let unfinished = 0;
+
+async function take(list: Shot[]): Promise<void> {
+  const page: Page = await pages.open({
+    sharp: number('sharp', 1.5) ?? 1,
+    bare: given('bare'),
+    realm: realmArg > 0 ? process.argv[realmArg + 1]! : null,
+    settings: {
+      colourBlind: given('colour-blind'),
+      ...(level > 0 ? { graphics: process.argv[level + 1]! } : {}),
+    },
+  });
   // --political: with the realms' colours.
-  if (process.argv.includes('--political')) await page.keyboard.press('p');
-  // --bare: the map alone, without the interface; --graphics low|medium|high: that level.
-  if (process.argv.includes('--bare'))
-    await page.addStyleTag({
-      content:
-        'body *{visibility:hidden!important} canvas[aria-label="World map"]{visibility:visible!important}',
-    });
-  const level = process.argv.indexOf('--graphics');
-  if (level > 0)
-    await page.evaluate(
-      (g) =>
-        (
-          window as unknown as { __anno: { view: { setGraphics(g: string): void } } }
-        ).__anno.view.setGraphics(g),
-      process.argv[level + 1]!,
-    );
+  if (given('political')) await page.keyboard.press('p');
   // The first picture is taken twice: the game's own opening (camera, fog of war) can still
   // override the first settings.
   let allShown = false;
-  // --towns rome@1200,delhi@1300@300@sunni_islam: these towns in these years (and so near, and of
-  // this faith), and nothing else.
-  const list = process.argv.indexOf('--towns');
-  const wanted =
-    list > 0
-      ? process.argv[list + 1]!.split(',').map((t): (typeof SHOTS)[number] => {
-          const [id = '', year, ppt, faith] = t.split('@');
-          const its = MARKERS.find((m) => m.id === id);
-          if (its && faith) its.look = { ...its.look, religion: faith };
-          return place(id, Number(ppt ?? 260), Number(year ?? 1000));
-        })
-      : SHOTS.filter((s) => !ONLY || ONLY.includes(s.name));
-  for (const s of [...wanted.slice(0, 1), ...wanted]) {
+  for (const s of [...list.slice(0, 1), ...list]) {
     await page.evaluate(
       ([c, r, p]) =>
         (
@@ -581,7 +713,7 @@ try {
           ),
         [s.where[0], s.where[1], s.ppt, s.yaw] as const,
       );
-    if (s.all && !allShown) {
+    if ((s.all || given('all-towns')) && !allShown) {
       allShown = true;
       await page.evaluate(
         (l) =>
@@ -665,10 +797,23 @@ try {
         },
         [season, north, south] as const,
       );
-      // The season blends in over a few seconds.
-      await page.waitForTimeout(2000);
     }
-    await page.waitForTimeout(2500);
+    // (The switches that the game or a move of the camera turns back are set again at the end.)
+    const again = {
+      ...(s.gfx?.['fog'] === false || s.season ? { fog: false } : {}),
+      ...(s.gfx?.['clouds'] === false || given('no-clouds') ? { clouds: false } : {}),
+      ...(given('no-names') ? { names: false, borders: false } : {}),
+      ...(STILL !== null ? { still: STILL } : {}),
+    };
+    await page.evaluate((g) => (window as unknown as Gfx).__anno.view.debugGfx(g), again);
+    if (s.key) await page.keyboard.press(s.key);
+    // (A season that has changed is there at once in a picture that is waited for.)
+    if (!(await whole(page))) {
+      unfinished++;
+      console.error(`NOT WHOLE: ${s.name}`);
+    }
+    // Ways and ships are set out about once a second.
+    await page.waitForTimeout(1000);
     type Cine = { __anno: { cinematic(e: unknown[], a?: number, b?: number, ms?: number): void } };
     if (s.cinematic) {
       const [events, a, b] = [s.cinematic.events, s.cinematic.years?.[0], s.cinematic.years?.[1]];
@@ -679,12 +824,21 @@ try {
       // The flight takes 3.2 s.
       await page.waitForTimeout(4000);
     }
-    // (The game sets the fog again as the camera moves: lifted once more for the picture.)
-    if (s.gfx?.['fog'] === false) {
-      await page.evaluate(() => (window as unknown as Gfx).__anno.view.debugGfx({ fog: false }));
-      await page.waitForTimeout(150);
-    }
-    await page.screenshot({ path: join(OUT, `${s.name}.png`) });
+    await page.evaluate((g) => (window as unknown as Gfx).__anno.view.debugGfx(g), again);
+    await twoPictures(page);
+    await page.screenshot({
+      path: join(OUT, `${s.name}.${JPEG === null ? 'png' : 'jpg'}`),
+      scale: 'css',
+      ...(JPEG === null ? {} : { type: 'jpeg' as const, quality: JPEG }),
+    });
+    if (s.key) await page.keyboard.press(s.key);
+    // (The next picture has its own season, or the game's summer.)
+    if (s.season)
+      await page.evaluate(() => {
+        const v = (window as unknown as ShotWindow).__anno.view;
+        v.setSeason('summer');
+        v.setSnow({ north: -1, south: 10 });
+      });
     if (s.cinematic) await page.keyboard.press('Escape');
     if (s.gfx)
       await page.evaluate(() =>
@@ -699,7 +853,34 @@ try {
       );
     console.log(s.name);
   }
+  await page.close();
+}
+
+// --towns rome@1200,delhi@1300@300@sunni_islam: these towns in these years (and so near, and of
+// this faith), and nothing else.
+const list = process.argv.indexOf('--towns');
+const wanted =
+  list > 0
+    ? process.argv[list + 1]!.split(',').map((t): Shot => {
+        const [id = '', year, ppt, faith] = t.split('@');
+        const its = MARKERS.find((m) => m.id === id);
+        if (its && faith) its.look = { ...its.look, religion: faith };
+        return place(id, Number(ppt ?? 260), Number(year ?? 1000));
+      })
+    : SHOTS.filter((s) =>
+        SET ? SET.some((n) => SETS[n]?.includes(s.name)) : !ONLY || ONLY.includes(s.name),
+      );
+try {
+  // Side by side: each page takes every n-th picture.
+  await Promise.all(
+    Array.from({ length: Math.min(PAGES, wanted.length) }, (_, i) =>
+      take(wanted.filter((_s, k) => k % PAGES === i)),
+    ),
+  );
 } finally {
-  await browser.close();
-  await server.httpServer.close();
+  await pages.close();
+}
+if (unfinished) {
+  console.error(`${unfinished} pictures were not whole.`);
+  process.exitCode = 1;
 }

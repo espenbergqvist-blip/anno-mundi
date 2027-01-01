@@ -46,6 +46,7 @@ import { reliefSteps } from './relief.ts';
 import { loadGroundTextures } from './groundTextures.ts';
 import { linkTownSeasons, setTownSurfaces } from './townSurfaces.ts';
 import { Marches, type Ground, type MarchPoint } from './marching.ts';
+import { fxTime, weatherTime } from './seasons.ts';
 import { siegeCamp, siegeStage } from './siegeCamp.ts';
 import { Precipitation, setSquallScale } from './weatherFx.ts';
 import { townMood } from './townMood.ts';
@@ -1159,6 +1160,8 @@ async function buildMapView3D(
   let debugRuins: number | null = null;
   /** Measuring only (debugGfx): draw no trees. */
   let treesOff = false;
+  /** Pictures only (debugGfx): the second at which all that moves by itself stands still. */
+  let stillAt: number | null = null;
   let debugProsperity: number | null = null;
   let debugSiege: string | null = null;
   let debugWorks = 60;
@@ -1753,10 +1756,11 @@ async function buildMapView3D(
       }
       pendingHover = null;
     }
-    water.uniforms.uTime.value = now / 1000;
-    riverTime.value = now / 1000;
-    cloudTime.value = now / 1000;
-    const lifeT = calm?.matches ? 40 : now / 1000;
+    const clock = stillAt ?? now / 1000;
+    water.uniforms.uTime.value = clock;
+    riverTime.value = clock;
+    cloudTime.value = clock;
+    const lifeT = calm?.matches ? 40 : clock;
     swayTime.value = lifeT;
     smokeTime.value = lifeT;
     if (marches.active || marches.dusty) {
@@ -1780,6 +1784,7 @@ async function buildMapView3D(
       cam.dist,
       politicalOn || cinematic ? 0 : 1 - paperMix.value,
     );
+    if (stillAt !== null) weatherTime.value = fxTime.value = stillAt;
     const under =
       Math.min(map.rows - 1, Math.max(0, Math.floor(cam.tz))) * cols +
       (((Math.floor(cam.tx) % cols) + cols) % cols);
@@ -1788,7 +1793,7 @@ async function buildMapView3D(
       { x: cam.tx, y: groundAt(field, cam.tx, cam.tz), z: cam.tz },
       cam.dist,
       marchGround(under),
-      !isLow() && !calm?.matches && !politicalOn && !cinematic,
+      !isLow() && !calm?.matches && !politicalOn && !cinematic && stillAt === null,
     );
     setSquallScale(smokeScale.value);
     // Roads are routed a few at a time; travellers walk their routes close in. (Speed pass 5: their
@@ -1839,7 +1844,7 @@ async function buildMapView3D(
     wayfarers.update(lifeT, cam.tx, cam.tz, Math.max(8, cam.dist), cam.dist < 38, isLow());
     wildlife.setStill(calm?.matches === true);
     wildlife.update(lifeT, cam.tx, cam.tz, cam.dist, !politicalOn);
-    tradeTime.value = now / 1000;
+    tradeTime.value = clock;
     clearWoods(since / 1000);
     const pulse = (Math.sin(now / 260) + 1) / 2;
     for (const [, a] of alertObjs) {
@@ -2015,6 +2020,11 @@ async function buildMapView3D(
       trees?: boolean;
       shadows?: boolean;
       fog?: boolean;
+      /**
+       * Screenshots: clouds, water, ships and all else that moves by itself as at this second, and no
+       * rain or snow in the air (null: moving).
+       */
+      still?: number | null;
       /** Screenshots: all towns whole, or all in the plain form for far away (null: by distance). */
       towns?: 'whole' | 'plain' | null;
       /** Screenshots: famous buildings as they stood in this year (null: the game's year). */
@@ -2038,7 +2048,12 @@ async function buildMapView3D(
         resize();
       }
       if (o.post !== undefined) post.setQuality(o.post ? 'high' : 'low');
-      if (o.clouds !== undefined) clouds.visible = o.clouds;
+      if (o.clouds !== undefined) {
+        clouds.visible = o.clouds;
+        // (Their shadows too, until the camera moves.)
+        cloudShade.value = o.clouds && !politicalOn && !isLow() ? 1 : 0;
+      }
+      if (o.still !== undefined) stillAt = o.still;
       if (o.samples !== undefined) post.setSamples(o.samples);
       if (o.names !== undefined) names.setHidden(!o.names);
       if (o.borders !== undefined) for (const m of borderMeshes) m.visible = o.borders;
