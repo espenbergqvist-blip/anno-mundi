@@ -47,7 +47,7 @@ varying vec2 vHalf; // half the water's width as drawn, and how much of the rive
 #include <fog_pars_vertex>
 void main() {
   // Great rivers stay wide enough to see; brooks fade away instead.
-  float half_ = max(side.z, uMin * (0.22 + 7.5 * side.z));
+  float half_ = max(side.z, uMin * (0.3 + 9.5 * side.z));
   float shown = smoothstep(0.2, 0.75, side.z / (min(uMin, 0.19) * 0.5));
 #ifdef BANKS
   float reach = half_ * 1.5 + 0.022;
@@ -119,7 +119,7 @@ void main() {
   // (Less blue than its name: the light and the sky's shine add that themselves.)
   vec3 col = vHue * vec3(1.0, 0.88, 0.76) * mix(1.25, 0.72, deep);
   // (From afar only a thread of it is left, which has to stand out from woods and meadows.)
-  col = mix(col * 1.3 + vec3(0.012, 0.03, 0.042), col, close);
+  col = mix(col * 1.3 + vec3(0.018, 0.045, 0.072), col, smoothstep(0.0, 0.9, close));
   col = mix(col, vec3(0.36, 0.33, 0.23), (1.0 - smoothstep(0.02, 0.35, 1.0 - e)) * max(inner, 0.0) * 0.5 * close);
   col *= 1.0 + 0.5 * (s.x + s.y) * close;
   float fres = 0.02 + 0.98 * pow(1.0 - max(dot(v, n), 0.0), 5.0);
