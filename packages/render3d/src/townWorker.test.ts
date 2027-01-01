@@ -7,6 +7,7 @@ import type * as THREE from 'three';
 import type { MapInput, Marker, SettlementLook } from '@anno/render';
 import regional from '../../../data/cultures/regional.json';
 import { groundColorAt } from './groundColour.ts';
+import { FINE_SIDE, fineThere, packFine } from './fineRelief.ts';
 import { buildHeights, heightAt, setRivers, type HeightField } from './heights.ts';
 import { riverAt } from './landform.ts';
 import { LANDMARKS } from './landmarks.ts';
@@ -14,7 +15,7 @@ import { cutLand, landBase, NarrowLand, PIECE_REACH, pieceBuffers } from './land
 import { MONUMENT_MODELS } from './monuments/index.ts';
 import { settlementModel } from './settlementModel.ts';
 import { shapeBuffers, townShape, type TownSetting, type TownShape } from './settlements.ts';
-import { buildChunkGeometry } from './terrain.ts';
+import { buildChunkGeometry, CHUNK, CLOSE } from './terrain.ts';
 import { townDetail, townObject } from './townModel.ts';
 // (Loaded outside a worker, it leaves its builder on the page: what a page without workers uses.)
 import './townWorker.ts';
@@ -64,6 +65,12 @@ function world(): { map: MapInput; field: HeightField } {
       { col: 5, row: 14 },
       { col: 40, row: 30, great: true },
     ],
+    // (Real ridges and valleys under two thirds of it, so that towns stand on, off and across them.)
+    fine: packFine(COLS, ROWS, (bx, by) =>
+      Int8Array.from({ length: FINE_SIDE ** 2 }, (_, i) =>
+        (bx + by) % 3 ? Math.round(70 * Math.sin(i * 0.37 + bx) * Math.cos(by + i * 0.011)) : 0,
+      ),
+    ),
   } as MapInput;
   const field = buildHeights(map);
   // (Drawing the land works out its colours.)
@@ -306,6 +313,27 @@ describe('the land round a town', () => {
       }
       if (row === 37 || row === 14) expect(river).toBeGreaterThan(0.5);
     }
+  });
+
+  it('holds up what stands on it: in the mountains every place lies on a drawn triangle', () => {
+    const g = buildChunkGeometry(map, field, 1, 0, CLOSE);
+    const p = g.getAttribute('position');
+    const idx = g.getIndex()!;
+    const faces = (CHUNK * 8 + 1) ** 2 * 2;
+    let seen = 0;
+    for (let t = 0; t < faces; t += 37) {
+      const [a, b, c] = [0, 1, 2].map((k) => idx.getX(t * 3 + k)) as [number, number, number];
+      const mix = (at: (i: number) => number) => at(a) * 0.5 + at(b) * 0.3 + at(c) * 0.2;
+      const x = mix((i) => p.getX(i));
+      const z = mix((i) => p.getZ(i));
+      if (!fineThere(field.form!.fine!, x, z)) continue;
+      seen++;
+      expect(heightAt(field, x, z)).toBeCloseTo(
+        mix((i) => p.getY(i)),
+        3,
+      );
+    }
+    expect(seen).toBeGreaterThan(500);
   });
 
   it('is cut anew for every town: a river that moves is there at once', () => {

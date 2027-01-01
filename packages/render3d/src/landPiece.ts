@@ -11,6 +11,7 @@
  * heights are those of the page to the last bit.
  */
 import { colorCache } from './groundColour.ts';
+import { cutFine, layFine, narrowFine, type FinePiece } from './fineRelief.ts';
 import type { HeightField } from './heights.ts';
 import { COAST_PER, MOUNT_SIZE } from './landform.ts';
 
@@ -34,6 +35,8 @@ export interface LandBase {
   per: number;
   /** The mountain tile, which repeats over the world (none in small test fields). */
   mount: Uint8Array<ArrayBuffer> | null;
+  /** The land has its real ridges and valleys (fineRelief.ts). */
+  fine?: boolean;
 }
 
 /** The land round one town: each grid of the land, cut out (see `grids`). */
@@ -41,6 +44,7 @@ export interface LandPiece {
   /** Its first row on the map. */
   top: number;
   grids: (Numbers | null)[];
+  fine: FinePiece | null;
 }
 
 /** The grids a town is built on: their samples to a tile, and the numbers of each sample. */
@@ -64,6 +68,7 @@ export function landBase(f: HeightField): LandBase {
     rows: f.h / f.per,
     per: f.per,
     mount: f.form ? new Uint8Array(f.form.mount.subarray(0, MOUNT_SIZE * MOUNT_SIZE)) : null,
+    fine: Boolean(f.form?.fine),
   };
 }
 
@@ -75,6 +80,7 @@ export function cutLand(f: HeightField, col: number, row: number): LandPiece {
   const top = Math.max(0, Math.min(rows - PIECE, row - BEFORE));
   return {
     top,
+    fine: f.form?.fine ? cutFine(f.form.fine, col - BEFORE, top, PIECE) : null,
     grids: grids(f).map(([grid, per, k]) => {
       if (!grid) return null;
       const n = PIECE * per;
@@ -96,8 +102,10 @@ export function cutLand(f: HeightField, col: number, row: number): LandPiece {
 }
 
 /** The buffers of a piece, to be handed over instead of copied. */
-export const pieceBuffers = (p: LandPiece): ArrayBuffer[] =>
-  p.grids.flatMap((g) => (g ? [g.buffer] : []));
+export const pieceBuffers = (p: LandPiece): ArrayBuffer[] => [
+  ...p.grids.flatMap((g) => (g ? [g.buffer] : [])),
+  ...(p.fine ? [p.fine.codes.buffer, p.fine.floor.buffer, p.fine.tiles.buffer] : []),
+];
 
 /** The worker's own land, as high as the world and PIECE tiles wide. */
 export class NarrowLand {
@@ -124,6 +132,7 @@ export class NarrowLand {
               coast: new Uint8Array(shore),
               river: new Uint8Array(shore),
               mount: base.mount,
+              ...(base.fine ? { fine: narrowFine(PIECE, rows) } : {}),
               per,
             },
           }
@@ -140,6 +149,7 @@ export class NarrowLand {
       const cut = p.grids[i];
       if (grid && cut) grid.set(cut, p.top * per * PIECE * per * k);
     });
+    if (f.form?.fine && p.fine) layFine(f.form.fine, p.fine);
     return f;
   }
 }

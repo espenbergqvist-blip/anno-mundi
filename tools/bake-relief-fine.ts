@@ -13,7 +13,7 @@ import { fromFile } from 'geotiff';
 import { MAP_COLS, MAP_ROWS, TOP_LAT } from '@anno/sim';
 import { FINE_BLOCK, FINE_PER, packFine } from '../packages/render3d/src/fineRelief.ts';
 import { loadBakedMap } from './lib/bakedMap.ts';
-import { blockOf, crisp, keep, shares, smoothRelief } from './lib/fineBake.ts';
+import { blockOf, crisp, edged, keep, shares, smoothRelief } from './lib/fineBake.ts';
 import { DATA, ROOT } from './lib/loadData.ts';
 
 const at = process.argv.indexOf('--low');
@@ -84,6 +84,7 @@ await Promise.all(
 console.log(`[fine] elevation read in ${((Date.now() - began) / 1000).toFixed(0)} s`);
 
 crisp(diff, lowest, highest, W, H);
+edged(diff, W, H);
 const smooth = smoothRelief(
   gunzipSync(readFileSync(join(DATA, 'map', 'relief.bin.gz'))),
   MAP_COLS,

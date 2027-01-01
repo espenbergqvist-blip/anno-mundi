@@ -259,21 +259,100 @@ const LINES: [lat: number, metres: number][] = [
   [70, 450],
   [75, 50],
 ];
-/** Where the trees end, in real metres. */
-export function treeLine(lat: number, code = ''): number {
+/** Reads a table of heights by latitude. */
+function along(lines: readonly [number, number][], lat: number): number {
   const a = Math.abs(lat);
   // (The south is colder: its lines lie as much lower as ten degrees make.)
   const at = lat < -28 ? a + smooth(-28, -40, lat) * 8 : a;
-  let y = LINES.at(-1)![1];
-  for (let i = 1; i < LINES.length; i++) {
-    const [a0, m0] = LINES[i - 1]!;
-    const [a1, m1] = LINES[i]!;
+  let y = lines.at(-1)![1];
+  for (let i = 1; i < lines.length; i++) {
+    const [a0, m0] = lines[i - 1]!;
+    const [a1, m1] = lines[i]!;
     if (at <= a1) {
       y = m0 + ((m1 - m0) * (at - a0)) / (a1 - a0);
       break;
     }
   }
-  return y + (code.startsWith('B') ? 300 : 0);
+  return y;
+}
+/** Where the trees end, in real metres. */
+export const treeLine = (lat: number, code = ''): number =>
+  along(LINES, lat) + (code.startsWith('B') ? 300 : 0);
+
+const SNOWS: [lat: number, metres: number][] = [
+  [0, 4900],
+  [12, 5150],
+  [20, 5400],
+  [30, 5550],
+  [36, 4500],
+  [42, 3250],
+  [46.5, 2600],
+  [52, 2250],
+  [61, 1500],
+  [68, 950],
+  [75, 300],
+];
+/** Where the snow lies all the year, in real metres (the finer relief has lost the very tops). */
+export function snowLine(lat: number, code = ''): number {
+  return along(SNOWS, lat) + (code.startsWith('B') ? 400 : 0);
+}
+
+/** Rock, lit face, by what it is made of (the guide's section 4). */
+export const ROCK = {
+  /** Pale limestone. */
+  LIM: 'b0a999',
+  /** Grey granite and gneiss. */
+  GRA: '96928a',
+  /** Dark slate and old rock. */
+  SLT: '807c73',
+  /** Brown volcanic rock. */
+  AND: '8b7561',
+  /** Red sandstone. */
+  RED: 'a8764f',
+  /** Dark basalt and ash. */
+  BAS: '645b53',
+  /** Loess. */
+  LOS: 'bfa06c',
+  /** The brown stone of most dry lands. */
+  DRY: '9c8266',
+} as const;
+type RockKey = keyof typeof ROCK;
+/** Ranges that are not of granite: west, east, south, north, and their rock. */
+const RANGES: [number, number, number, number, RockKey, number][] = [
+  [5, 16.5, 43.2, 48.2, 'LIM', 0.6],
+  [-5, 3.5, 41.8, 43.6, 'LIM', 0.6],
+  [7, 29, 35, 46, 'LIM', 0.85],
+  [29, 42, 35.5, 38.5, 'LIM', 0.7],
+  [44, 58, 27, 37, 'LIM', 0.6],
+  [-11, 0, 51, 60, 'SLT', 0.9],
+  [18, 27, 44.5, 50, 'SLT', 0.6],
+  [54, 64, 48, 68, 'SLT', 0.9],
+  [-88, -68, 32, 48, 'SLT', 0.9],
+  [95, 104, 24, 34, 'SLT', 0.6],
+  [-82, -64, -45, 10, 'AND', 0.85],
+  [-107, -84, 8, 24, 'AND', 0.85],
+  [33, 46, 4, 17, 'AND', 0.85],
+  [27, 31, -32, -26, 'AND', 0.85],
+  [32, 45, 12, 30.5, 'RED', 0.7],
+  [-10, 9, 28, 33.5, 'RED', 0.5],
+  [-115, -106, 33, 40, 'RED', 0.8],
+  [3, 8, 21, 25, 'BAS', 0.8],
+  [15, 24, 16, 23, 'BAS', 0.7],
+  [-25, -13, 63, 67, 'BAS', 0.9],
+  [95, 126, -11, 6, 'BAS', 0.75],
+  [103, 113, 34.5, 39.5, 'LOS', 0.7],
+];
+/** The colour of the bare rock at a place (linear). */
+export function rockAt(p: Place): [number, number, number] {
+  const mix = linear(ROCK.GRA);
+  const towards = (key: RockKey, k: number) => {
+    const c = linear(ROCK[key]);
+    for (let j = 0; j < 3; j++) mix[j]! += (c[j]! - mix[j]!) * k;
+  };
+  if (p.code.startsWith('B')) towards('DRY', p.code.startsWith('BW') ? 0.85 : 0.5);
+  for (const [w, e, s, n, key, k] of RANGES)
+    towards(key, k * inside(p.lon, w, e, 1) * inside(p.lat, s, n, 1));
+  return mix;
 }
 
 /** How much of a tile is hidden under trees (0–1), before rivers, towns and heights have their say. */

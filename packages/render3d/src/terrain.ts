@@ -5,9 +5,17 @@
  * slopes, snow on high peaks and in winter, the political tint with borders, and the fog of war.
  */
 import * as THREE from 'three';
-import { BEAST_CELL_H, BEAST_CELL_W, beastAtlas, unchartedGlsl, type MapInput } from '@anno/render';
-import { heightAt, LAND_MIN, LAND_SCALE, type HeightField } from './heights.ts';
+import {
+  atOnce,
+  BEAST_CELL_H,
+  BEAST_CELL_W,
+  beastAtlas,
+  unchartedGlsl,
+  type MapInput,
+} from '@anno/render';
+import { heightAt, type HeightField } from './heights.ts';
 import { COVER_GLSL, METRES_MAX, noiseBytes, type CoverTextures } from './landCover.ts';
+import { FINE_GLSL, fineThere } from './fineRelief.ts';
 import { landHeight } from './landform.ts';
 import { MOUNT_GLSL, SHORE_GLSL, type LandTextures } from './shore.ts';
 import { placeholderGround } from './groundTextures.ts';
@@ -138,6 +146,7 @@ export interface TerrainUniforms {
   uWeatherShow: { value: number };
   uCoast: { value: THREE.Texture };
   uMount: { value: THREE.Texture };
+  uFine: { value: THREE.Texture };
 }
 
 let noiseTex: THREE.DataTexture | null = null;
@@ -153,6 +162,28 @@ function noiseTexture(): THREE.DataTexture {
   noiseTex.generateMipmaps = true;
   noiseTex.needsUpdate = true;
   return noiseTex;
+}
+
+/**
+ * three.js looks the faint shine of rough stuff up in a small picture. The ground has sixteen pictures
+ * of its own, all that a graphics chip must allow, so it uses the well-known short formula instead
+ * (Karis, "Physically Based Shading on Mobile"); on ground this rough nobody can tell.
+ */
+function withoutTable(fragment: string): string {
+  for (const name of ['lights_physical_pars_fragment', 'lights_fragment_begin'] as const)
+    fragment = fragment.replace(
+      `#include <${name}>`,
+      THREE.ShaderChunk[name]
+        .replace(
+          'uniform sampler2D dfgLUT;',
+          `vec2 shineOf(vec2 q) {
+  vec4 r = q.x * vec4(-1.0, -0.0275, -0.572, 0.022) + vec4(1.0, 0.0425, 1.04, -0.04);
+  return vec2(-1.04, 1.04) * (min(r.x * r.x, exp2(-9.28 * q.y)) * r.x + r.y) + r.zw;
+}`,
+        )
+        .replace(/texture2D\(\s*dfgLUT,(.*?)\)\.rg;/g, 'shineOf($1);'),
+    );
+  return fragment;
 }
 
 export function makeTerrainMaterial(
@@ -210,6 +241,7 @@ export function makeTerrainMaterial(
   });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
+    shader.fragmentShader = withoutTable(shader.fragmentShader);
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
@@ -273,16 +305,36 @@ float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); 
 float vnoise(vec2 p) { return texture(uNoise, (p + 0.5) / 256.0).r; }
 ${SHORE_GLSL}
 ${MOUNT_GLSL}
+${FINE_GLSL}
 ${unchartedGlsl(true)}
 uniform float uCloudTime, uCloudShade, uPaper;
 uniform vec3 uSunDir;
 ${CLOUD_GLSL}
 ${SEASON_GLSL}
+#define METRES ${METRES_MAX.toFixed(1)}
 ${COVER_GLSL}
 float fbm(vec2 p) {
   return vnoise(p) * 0.5 + vnoise(p * 2.03 + 17.0) * 0.3 + vnoise(p * 4.01 + 41.0) * 0.2;
 }
 float gTerrainH = 0.0;
+vec2 h22(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
+// Gullies and ribs down a slope: across is the way along the contour, as long as they are deep.
+// Gives their height (-1 in a gully, 1 on a rib) and its slope. (Waves laid out in cells, each along
+// the slope there and blended into its neighbours, so that they fork and join as water cuts them.)
+vec3 gullies(vec2 p, vec2 across) {
+  vec2 ip = floor(p), fp = fract(p);
+  vec3 sum = vec3(0.0);
+  float all = 0.0;
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+    vec2 o = vec2(float(i), float(j));
+    vec2 q = fp - o - 0.15 - 0.7 * h22(ip + o);
+    float w = exp(-dot(q, q) * 2.2);
+    float t = dot(q, across) * 6.2831853;
+    sum += w * vec3(cos(t), -sin(t) * 6.2831853 * across);
+    all += w;
+  }
+  return sum / all;
+}
 float slope0() { return 1.0 - clamp(vWNormal.y, 0.0, 1.0); }
 // The region a point is painted as: the tiles round it vote by nearness, so realms and provinces
 // meet along slanting, rounded lines, never further than half a tile from the true edge. margin
@@ -343,8 +395,10 @@ int regionAt(vec2 tc) {
   vec3 r1 = cross(sy, normal);
   vec3 r2 = cross(normal, sx);
   float det = dot(sx, r1);
-  vec3 grad = sign(det) * (dh.x * r1 + dh.y * r2);
-  normal = normalize(abs(det) * normal - grad);
+  // (Where the light's normal lies almost along the ground's own, the bumps would tip over into black
+  // rings: there they fade out.)
+  float least = 0.35 * length(cross(sx, sy));
+  normal = normalize(normal - (dh.x * r1 + dh.y * r2) * det / max(det * det + least * least, 1e-12));
 }`,
       )
       // Valleys and the feet of slopes see less of the sky; the sun reaches them all the same.
@@ -383,10 +437,33 @@ if (uFogOn > 0.0) {
   vec4 md = mountDetail(vWPos.xz);
   float open_ = smoothstep(0.1, 0.6, S) * (1.0 - smoothstep(0.05 + 0.67 * min(1.0, amp * 1.4), 0.75 + 0.2 * min(1.0, amp * 1.4), rv));
   amp *= open_;
-  vec2 rs = (rel.rg * 255.0 - 128.0) / 31.75 + md.xy * amp * 2.3;
+  // The real ridges and valleys (height fr.w above or below the smooth land).
+  vec4 fr = fineRelief(vWPos.xz, px);
+  vec2 smooth_ = (rel.rg * 255.0 - 128.0) / 31.75;
+  vec2 rs = fineSlope(smooth_, fr.xy * open_, md.xy * amp * 2.3, px);
+  // How far the drawn ground falls in a tile, and which way.
+  vec2 fall = smooth_ / 2.6 + fr.xy * 0.85 * open_;
+  float steep = length(fall);
+  // Water has cut every real slope: ribs and gullies, running down it.
+  float rib = 0.0;
+#ifndef LITE
+  float cut = smoothstep(0.25, 0.9, steep) * smoothstep(0.15, 0.5, amp) * (1.0 - smoothstep(0.03, 0.07, px));
+  if (cut > 0.01) {
+    vec2 across = vec2(-fall.y, fall.x) / steep * cut;
+    vec3 g1 = gullies(vWPos.xz * 6.5, across);
+    rib = g1.x * cut;
+    rs += g1.yz * 0.17;
+    float cut2 = cut * (1.0 - smoothstep(0.01, 0.025, px));
+    if (cut2 > 0.01) {
+      vec3 g2 = gullies(vWPos.xz * 15.0 + 7.0, normalize(across + g1.yz * vec2(0.03, -0.03)) * cut2);
+      rib += g2.x * cut2 * 0.45;
+      rs += g2.yz * 0.11;
+    }
+  }
+#endif
   gReliefN = normalize(vec3(-rs.x, 1.0, -rs.y));
   gSlope = clamp(length(rs) / 2.6 / 1.6, 0.0, 1.0);
-  gAO = rel.b * (1.0 - 0.45 * smoothstep(0.35, 1.0, md.w) * smoothstep(0.05, 0.5, amp)) * (1.0 + 0.22 * smoothstep(0.1, 0.5, md.z) * min(amp, 1.0));
+  gAO = rel.b * (1.0 - 0.45 * smoothstep(0.35, 1.0, md.w) * smoothstep(0.05, 0.5, amp)) * (1.0 + 0.22 * smoothstep(0.1, 0.5, md.z) * min(amp, 1.0)) * mix(1.0, fr.z, open_) * (1.0 + 0.22 * min(rib, 0.0));
   gLand = smoothstep(-0.03, 0.05, S);
   // Fine ground detail: soft patches and grain.
   // Detail fades out where it would be smaller than a pixel (no shimmer or stripes far away).
@@ -402,11 +479,12 @@ if (uFogOn > 0.0) {
   float latN = (uEquatorRow - tc.y) / 4.0;
   // What lies here (landCover.ts): wood, dryness, sand sea, real height.
   vec4 cov = texture(uCover, vec2(vWPos.x / uCols, uv.y));
-  float metres = cov.a * ${METRES_MAX.toFixed(1)};
+  float metres = cov.a * METRES;
   // The ground's colour in this climate and season. (Read a little to one side, so that climates
   // meet along wandering lines.)
   vec2 way = (vec2(vnoise(xz * 0.55 + 3.0), vnoise(xz * 0.55 + 57.0)) + 0.5 * vec2(vnoise(xz * 1.7 + 19.0), vnoise(xz * 1.7 + 83.0)) - 0.75) * 1.3 + (vec2(vnoise(xz * 0.13 + 41.0), vnoise(xz * 0.13 + 7.0)) - 0.5) * 3.0;
   vec2 cuv = (vec2(vWPos.x, tc.y) + way) / vec2(uCols, uRows);
+  vec2 cuv0 = vec2(vWPos.x, tc.y) / vec2(uCols, uRows);
   vec3 open0 = climeAt(0, cuv, latN);
   // Along the rivers of dry lands the ground is watered: a green strip (Nile, Tigris, Indus).
   float watered = smoothstep(0.22, 0.34, rv + (n - 0.5) * 0.2) * smoothstep(0.3, 0.75, cov.g) * gLand;
@@ -440,7 +518,14 @@ if (uFogOn > 0.0) {
   }
   // Lowland farmland: a faint patchwork of fields on flat moist plains, between the woods.
   // (No tree stands in the river or on the strand: forests.ts leaves the same places free.)
-  float woods = woodShare(xz, cov.r, cov.g) * smoothstep(0.1, 0.25, S) * (1.0 - smoothstep(0.83, 0.91, rv) * (1.0 - smoothstep(0.03, 0.065, px)));
+  // Real height, and where trees end and snow never melts here (landCover.ts).
+  float high = metres + fr.w * 3000.0;
+  float treeEnd = 4000.0, snowAt = 5000.0;
+  if (high > 200.0) {
+    treeEnd = textureLod(uClime, vec3(cuv0, 0.0), 0.0).a * METRES;
+    snowAt = textureLod(uClime, vec3(cuv0, 1.0), 0.0).a * METRES;
+  }
+  float woods = foothold(high - treeEnd, steep) * woodShare(xz, cov.r, cov.g) * smoothstep(0.1, 0.25, S) * (1.0 - smoothstep(0.83, 0.91, rv) * (1.0 - smoothstep(0.03, 0.065, px)));
   float lowland = flat0 * (1.0 - smoothstep(900.0, 1800.0, metres)) * (1.0 - smoothstep(0.08, 0.25, amp)) * gLand * mid * lush * (1.0 - smoothstep(0.05, 0.4, woods)) * (1.0 - smoothstep(0.5, 0.75, cov.r));
 #ifdef LITE
   lowland = 0.0;
@@ -503,8 +588,6 @@ if (uFogOn > 0.0) {
   float alt = smoothstep(0.6, 1.5, vWPos.y);
   // Mountains: ridged, gullied rock that catches the light (crags, scree, ridgelines).
   float mtn = smoothstep(0.3, 0.85, amp);
-  // Ridges stand bare, ravines gather soil and shade.
-  float crag = mtn * smoothstep(0.0, 0.45, md.z) * (0.55 + 0.45 * vnoise(vWPos.xz * 17.0));
   // Relief for the light: bumps, crags and dune ridges.
   float bumps = mid > 0.01 ? fbm(xz * 6.0) * (0.6 + 0.8 * slope0()) * 0.014 : 0.0;
   if (fine > 0.01) bumps += (vnoise(vWPos.xz * 22.0) * 0.6 + vnoise(vWPos.xz * 45.0) * 0.4) * 0.004 * fine;
@@ -513,27 +596,32 @@ if (uFogOn > 0.0) {
     + tuft * 0.0025 * fine
     + canopy * 0.035
     + dune * dunes * 0.01;
-  // Rock on steep slopes, snow on high peaks.
-  float slope = gSlope;
-  // (Grey limestone and granite in the north, warm sandstone in dry lands.)
-  vec3 rock = mix(mix(vec3(0.24, 0.225, 0.2), vec3(0.4, 0.375, 0.335), smoothstep(-0.1, 0.45, md.z)), vec3(0.45, 0.32, 0.2), dry * 0.6) * (0.8 + 0.4 * n);
-  float treeline = mix(1.25, 0.35, smoothstep(30.0, 66.0, latDeg));
-  float bare = max(smoothstep(0.4, 0.72, slope + (n - 0.5) * 0.25), crag * 0.7) * smoothstep(0.12, 0.45, amp);
-  bare = max(bare, mtn * smoothstep(treeline, treeline + 0.35, vWPos.y + (n - 0.5) * 0.3) * 0.9);
-  diffuseColor.rgb = mix(diffuseColor.rgb, rock, bare * gLand);
-  // Permanent snow only on the highest ground (5,900 m in the tropics and Tibet, 2,650 m in the
-  // Alps, 900 m at the polar circle), lower on the shady side, thickest on ridges.
-  float snowline = ${LAND_MIN} + (latDeg < 46.5 ? mix(5900.0, 2650.0, clamp((latDeg - 33.0) / 13.5, 0.0, 1.0)) : mix(2650.0, 900.0, clamp((latDeg - 46.5) / 21.5, 0.0, 1.0))) * ${LAND_SCALE.toFixed(7)};
-  float peak = smoothstep(snowline - 0.03, snowline + 0.14, vWPos.y + (n - 0.5) * 0.2 + md.z * 0.12 + pole * 0.06) * smoothstep(0.25, 0.55, amp);
+  // Bare rock: on cliffs, and between the last turf and the snow; ribs first, gullies last.
+  float climb = (high - treeEnd) / max(300.0, snowAt - treeEnd);
+  float ragged = (n - 0.5) * 0.9 + rib * 0.32;
+  float bare = smoothstep(1.15, 1.9, steep + ragged * 1.1 + 0.25 * climb) * smoothstep(0.12, 0.4, amp);
+  float peaks = mtn * smoothstep(0.15, 0.95, climb + ragged * 0.55 + (steep - 0.7) * 0.5);
+  bare = max(bare, peaks) * gLand;
+  if (bare > 0.004) {
+    vec3 rock = vec3(textureLod(uClime, vec3(cuv0, 2.0), 0.0).a, textureLod(uClime, vec3(cuv0, 3.0), 0.0).a, textureLod(uClime, vec3(cuv0, 4.0), 0.0).a);
+    rock = pow(rock, vec3(2.2)) * 0.48;
+    // Loose stones, paler, where it is less steep and in the gullies; darker, banded walls.
+    float wall = smoothstep(0.9, 2.0, steep + ragged * 0.5);
+    float band = vnoise(vec2(vWPos.y * 30.0 + vnoise(xz * 1.3) * 5.0, vnoise(xz * 0.7) * 9.0));
+    rock *= mix(1.12, 0.86 + 0.24 * mix(0.5, band, 1.0 - smoothstep(0.015, 0.05, px)), wall) * (0.82 + 0.36 * n);
+    diffuseColor.rgb = mix(diffuseColor.rgb, rock, bare);
+  }
+  // Snow that never melts: lower on the side away from the sun and in the gullies, thin on walls.
+  float peak = mtn * smoothstep(-160.0, 260.0, high - snowAt + (n - 0.5) * 420.0 + pole * 240.0 - rib * 170.0) * (1.0 - 0.9 * smoothstep(1.5, 2.7, steep + rib * 0.5));
   gW[7] = peak * 1.5;
-  diffuseColor.rgb = mix(diffuseColor.rgb, SNOW, peak * (1.0 - 0.75 * smoothstep(0.62, 0.95, slope)));
+  diffuseColor.rgb = mix(diffuseColor.rgb, SNOW, peak);
   // Seasonal snow (the simulation's climate rule, by hemisphere; seasons.ts), blending in and out.
   float snowAmt = S > 0.0 ? seasonalSnow(tc, vWPos.xz) : 0.0;
   if (snowAmt > 0.0) {
     gW[7] = max(gW[7], snowAmt * 1.5);
     // Snow lies thinner under woods (the dark canopy shows through) and on steep rock.
     // (Where the trees are drawn it lies white between them; from afar the crowns hide it.)
-    float cover = (0.94 - 0.3 * smoothstep(0.4, 0.7, slope)) * (1.0 - mix(0.68, 0.25, shown) * woods);
+    float cover = (0.94 - 0.66 * smoothstep(1.2, 2.3, steep + rib * 0.6)) * (1.0 - mix(0.68, 0.25, shown) * woods);
     diffuseColor.rgb = mix(diffuseColor.rgb, SNOW, cover * snowAmt);
   }
   // Photographed ground materials, by the landscape: grass, dry grass, forest floor, fields, rock,
@@ -544,13 +632,15 @@ if (uFogOn > 0.0) {
     gW[0] = green * (1.0 - woods) * (1.0 - gW[3]);
     gW[1] = dry * (1.0 - gW[5] - gW[6] * 0.5) + (1.0 - green - dry) * 0.35 * (1.0 - woods);
     gW[2] = woods;
-    gW[4] = max(bare * 1.4, mtn * 0.6);
+    gW[4] = max(bare * 1.4, mtn * 0.5 * (1.0 - woods)) * (1.0 - peak) * (1.0 - snowAmt);
     gW[5] = max(gW[5], shore * 1.2);
     float wsum = 0.0;
     vec3 detail = vec3(0.0);
     vec2 nsum = vec2(0.0);
     vec2 p1 = vWPos.xz * 1.1;
     vec2 p2 = mat2(0.8, -0.6, 0.6, 0.8) * vWPos.xz * 0.31 + 0.37;
+    vec2 pSide = (abs(vWNormal.x) > abs(vWNormal.z) ? vWPos.zy : vWPos.xy) * vec2(1.1, 1.0);
+    float sideways = smoothstep(0.8, 0.62, vWNormal.y);
     for (int k = 0; k < 8; k++) {
       float w = gW[k];
       if (w < 0.04) continue;
@@ -559,6 +649,9 @@ if (uFogOn > 0.0) {
       vec3 a = texture(uGroundA, vec3(p1, float(k))).rgb;
 #else
       vec3 a = mix(texture(uGroundA, vec3(p1, float(k))).rgb, texture(uGroundA, vec3(p2, float(k))).rgb, 0.45);
+      // (Seen from above, a photograph would be drawn out into streaks down a steep slope: there it is
+      // laid on from the side.)
+      if (sideways > 0.01) a = mix(a, texture(uGroundA, vec3(pSide, float(k))).rgb, sideways);
 #endif
       vec3 ratio = a / max(uGroundMean[k], vec3(0.02));
       float lr = dot(ratio, vec3(0.3, 0.59, 0.11));
@@ -696,25 +789,82 @@ if (uFogOn > 0.0) {
   return { material, uniforms };
 }
 
+/** Samples per corner of the mesh close in, in the mountains: a corner on each of the real relief. */
+export const CLOSE = 0.25;
+/** Whether a chunk is mountainous enough to be worth that. */
+export function ruggedChunk(f: HeightField, cx: number, cy: number): boolean {
+  const fine = f.form?.fine;
+  if (!fine) return false;
+  let n = 0;
+  for (let j = 2; j < CHUNK; j += 4)
+    for (let i = 2; i < CHUNK; i += 4)
+      if (cy * CHUNK + j < fine.rows && fineThere(fine, cx * CHUNK + i, cy * CHUNK + j)) n++;
+  return n >= 6;
+}
+
+/** The triangles of a mesh of nx by nz corners with its skirts, and the corners round its rim. */
+const nets = new Map<string, { index: THREE.BufferAttribute; ring: Uint32Array }>();
+function netOf(nx: number, nz: number): { index: THREE.BufferAttribute; ring: Uint32Array } {
+  const key = `${nx} ${nz}`;
+  const was = nets.get(key);
+  if (was) return was;
+  const rim: number[] = [];
+  for (let i = 0; i < nx; i++) rim.push(i);
+  for (let j = 1; j < nz; j++) rim.push(j * nx + nx - 1);
+  for (let i = nx - 2; i >= 0; i--) rim.push((nz - 1) * nx + i);
+  for (let j = nz - 2; j >= 0; j--) rim.push(j * nx);
+  const ring = Uint32Array.from(rim);
+  const base = nx * nz;
+  const n = ((nx - 1) * (nz - 1) * 2 + ring.length * 4) * 3;
+  const idx = base + ring.length > 65535 ? new Uint32Array(n) : new Uint16Array(n);
+  let at = 0;
+  const face = (a: number, b: number, c: number) => {
+    idx[at++] = a;
+    idx[at++] = b;
+    idx[at++] = c;
+  };
+  for (let j = 0; j < nz - 1; j++)
+    for (let i = 0; i < nx - 1; i++) {
+      const a = j * nx + i;
+      face(a, a + nx, a + 1);
+      face(a + 1, a + nx, a + nx + 1);
+    }
+  for (let r = 0; r < ring.length; r++) {
+    const a = ring[r]!;
+    const b = ring[(r + 1) % ring.length]!;
+    const a2 = base + r;
+    const b2 = base + ((r + 1) % ring.length);
+    face(a, a2, b);
+    face(b, a2, b2);
+    face(a, b, a2);
+    face(b, b2, a2);
+  }
+  const net = { index: new THREE.BufferAttribute(idx, 1), ring };
+  nets.set(key, net);
+  return net;
+}
+
 /**
  * Builds one chunk's geometry at a level of detail (step = samples per vertex; below 1 the
- * heights between samples follow smooth curves, so coasts and ridges are rounded, not angular).
+ * heights between samples follow smooth curves, so coasts and ridges are rounded, not angular), in
+ * steps between which the map can draw a picture.
  */
-export function buildChunkGeometry(
+export function* chunkSteps(
   map: MapInput,
   f: HeightField,
   cx: number,
   cy: number,
   step: number,
-): THREE.BufferGeometry {
+): Generator<void, THREE.BufferGeometry> {
   const per = f.per;
-  const sx0 = cx * CHUNK * per;
-  const sy0 = cy * CHUNK * per;
+  // (Close in every corner lies on a sample of the real relief: an eighth of a sample back, and one
+  // row more than the chunk needs, so that no gap is left to the next.)
+  const close = step === CLOSE;
+  const sx0 = cx * CHUNK * per - (close ? 0.125 : 0);
+  const sy0 = cy * CHUNK * per - (close ? 0.125 : 0);
   const span = Math.min(CHUNK, map.rows - cy * CHUNK) * per;
-  const spanX = CHUNK * per;
-  const nx = Math.round(spanX / step) + 1;
-  const nz = Math.round(span / step) + 1;
-  const pos = new Float32Array(nx * nz * 3);
+  const nx = Math.round((CHUNK * per) / step) + (close ? 2 : 1);
+  const nz = Math.round(span / step) + (close ? 2 : 1);
   // The far level leaves the ridges to the light: its vertices are too few to follow them.
   const at = (fx: number, fy: number): number =>
     f.form
@@ -726,72 +876,49 @@ export function buildChunkGeometry(
   const gz = nz + 2;
   const grid = new Float32Array(gx * gz);
   for (let j = 0; j < gz; j++) {
-    const fy = Math.min(f.h - 1, Math.max(0, sy0 + (j - 1) * step));
+    const fy = Math.min(f.h - 1, Math.max(close ? -1 : 0, sy0 + (j - 1) * step));
     for (let i = 0; i < gx; i++) grid[j * gx + i] = at(sx0 + (i - 1) * step, fy);
+    if (j % 16 === 15) yield;
   }
+  const { index, ring } = netOf(nx, nz);
+  const base = nx * nz;
+  const P = new Float32Array((base + ring.length) * 3);
+  const N = new Float32Array((base + ring.length) * 3);
+  const run = 2 * step;
   for (let j = 0; j < nz; j++) {
     const fy = Math.min(f.h - 1, sy0 + j * step);
     for (let i = 0; i < nx; i++) {
-      const fxRaw = sx0 + i * step;
-      const k = j * nx + i;
-      pos[k * 3] = (fxRaw + 0.5) / per;
-      pos[k * 3 + 1] = grid[(j + 1) * gx + i + 1]!;
-      pos[k * 3 + 2] = (fy + 0.5) / per;
-    }
-  }
-  // Normals from the height grid (central differences), so neighbouring chunks match exactly.
-  const nrm = new Float32Array(nx * nz * 3);
-  const run = 2 * step;
-  for (let j = 0; j < nz; j++)
-    for (let i = 0; i < nx; i++) {
       const g = (j + 1) * gx + i + 1;
+      const k = (j * nx + i) * 3;
+      P[k] = (sx0 + i * step + 0.5) / per;
+      P[k + 1] = grid[g]!;
+      P[k + 2] = (fy + 0.5) / per;
+      // Normals from the height grid (central differences), so neighbouring chunks match exactly.
       const dx = ((grid[g + 1]! - grid[g - 1]!) / run) * per;
       const dz = ((grid[g + gx]! - grid[g - gx]!) / run) * per;
       const len = Math.hypot(dx, 1, dz);
-      const k = (j * nx + i) * 3;
-      nrm[k] = -dx / len;
-      nrm[k + 1] = 1 / len;
-      nrm[k + 2] = -dz / len;
+      N[k] = -dx / len;
+      N[k + 1] = 1 / len;
+      N[k + 2] = -dz / len;
     }
-  const idx: number[] = [];
-  for (let j = 0; j < nz - 1; j++)
-    for (let i = 0; i < nx - 1; i++) {
-      const a = j * nx + i;
-      const b = a + 1;
-      const c = a + nx;
-      const d = c + 1;
-      idx.push(a, c, b, b, c, d);
-    }
+  }
   // Skirts: a curtain hanging under each edge hides cracks between chunks of different detail.
-  const ring: number[] = [];
-  for (let i = 0; i < nx; i++) ring.push(i);
-  for (let j = 1; j < nz; j++) ring.push(j * nx + nx - 1);
-  for (let i = nx - 2; i >= 0; i--) ring.push((nz - 1) * nx + i);
-  for (let j = nz - 2; j >= 0; j--) ring.push(j * nx);
-  const base = nx * nz;
-  const total = base + ring.length;
-  const P = new Float32Array(total * 3);
-  const N = new Float32Array(total * 3);
-  P.set(pos);
-  N.set(nrm);
   ring.forEach((v, r) => {
     const k = (base + r) * 3;
-    P[k] = pos[v * 3]!;
-    P[k + 1] = pos[v * 3 + 1]! - 0.35;
-    P[k + 2] = pos[v * 3 + 2]!;
-    N.set(nrm.subarray(v * 3, v * 3 + 3), k);
+    P[k] = P[v * 3]!;
+    P[k + 1] = P[v * 3 + 1]! - 0.35;
+    P[k + 2] = P[v * 3 + 2]!;
+    N.set(N.subarray(v * 3, v * 3 + 3), k);
   });
-  for (let r = 0; r < ring.length; r++) {
-    const a = ring[r]!;
-    const b = ring[(r + 1) % ring.length]!;
-    const a2 = base + r;
-    const b2 = base + ((r + 1) % ring.length);
-    idx.push(a, a2, b, b, a2, b2, a, b, a2, b, b2, a2);
-  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(P, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
-  g.setIndex(idx);
+  // (The triangles are the same for every chunk, and lie on the graphics chip once.)
+  g.setIndex(index);
   g.computeBoundingSphere();
   return g;
 }
+
+/** The same in one piece. */
+export const buildChunkGeometry = (...a: Parameters<typeof chunkSteps>): THREE.BufferGeometry =>
+  atOnce(chunkSteps(...a));

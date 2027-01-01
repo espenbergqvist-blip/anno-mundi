@@ -5,7 +5,8 @@
  * the coast, the mountains and the valleys is put together in landform.ts.
  */
 import { atOnce, type MapInput } from '@anno/render';
-import { AMP_MAX, COAST_PER, landHeight, MOUNT_SIZE, type Landform } from './landform.ts';
+import { AMP_MAX, COAST_PER, drawnHeight, MOUNT_SIZE, type Landform } from './landform.ts';
+import { fineSteps, levelTowns, townLevel } from './fineRelief.ts';
 import {
   buildRivers,
   RIVERS_AT_ONCE,
@@ -210,21 +211,24 @@ export function* heightSteps(map: MapInput): Generator<void, HeightField> {
         sum += landRaw[Math.min(h - 1, Math.max(0, z + dz)) * w + ((x + dx + w) % w)]!;
         n++;
       }
-    return { x, z, y: sum / n, great: s.great ?? false };
+    return { x, z, y: sum / n, site: s };
   });
   for (const c of centres) {
-    const R = 2.4 * per;
+    const R = 2.5 * per;
     for (let dz = -Math.ceil(R); dz <= R; dz++)
       for (let dx = -Math.ceil(R); dx <= R; dx++) {
-        const d = Math.hypot(dx + 0.5, dz + 0.5) / per;
-        const k = 1 - Math.min(1, Math.max(0, (d - (c.great ? 1.3 : 0.95)) / 0.8));
+        const e = townLevel(c.site, (dx + 0.5) / per, (dz + 0.5) / per);
         const zz = c.z + dz;
-        if (k <= 0 || zz < 0 || zz >= h) continue;
+        if (e <= 0 || zz < 0 || zz >= h) continue;
         const i = zz * w + ((c.x + dx + w) % w);
-        const e = k * k * (3 - 2 * k);
         amp[i] = Math.round(amp[i]! * (1 - e));
         land[i] = land[i]! + (c.y - land[i]!) * e * 0.85;
       }
+  }
+  const fine = map.fine ? yield* fineSteps(map.fine) : undefined;
+  if (fine) {
+    levelTowns(fine, map.sites ?? []);
+    yield;
   }
   const form: Landform = {
     cols,
@@ -235,6 +239,7 @@ export function* heightSteps(map: MapInput): Generator<void, HeightField> {
     coast,
     river: new Uint8Array(cols * rows * COAST_PER * COAST_PER),
     mount: map.mountains ?? new Uint8Array(MOUNT_SIZE * MOUNT_SIZE).fill(76),
+    ...(fine ? { fine } : {}),
     per,
   };
   yield;
@@ -268,7 +273,7 @@ export function setRivers(map: MapInput, f: HeightField): boolean {
 
 /** Height at a world point (x wraps east–west). */
 export function heightAt(f: HeightField, x: number, z: number): number {
-  if (f.form) return landHeight(f.form, x, z);
+  if (f.form) return drawnHeight(f.form, x, z);
   const y = f.y!;
   const fx = x * f.per - 0.5;
   const fz = Math.min(f.h - 1, Math.max(0, z * f.per - 0.5));

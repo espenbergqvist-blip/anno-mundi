@@ -51,6 +51,8 @@ export interface FineRelief {
    * Rivers and towns stand at this height.
    */
   floor: Float32Array<ArrayBuffer>;
+  /** In a land cut out for one town (`narrowFine`), per tile: whether the map has a block there. */
+  tiles?: Uint8Array<ArrayBuffer>;
 }
 
 /** The guess from the samples left, above and above left: the same for packing and unpacking. */
@@ -177,6 +179,16 @@ function codeAt(f: FineRelief, x: number, z: number): number {
   return s ? f.data[(s - 1) * CELLS + (zz % FINE_SIDE) * FINE_SIDE + (xx % FINE_SIDE)]! : 0;
 }
 
+/** Whether the ground at a point has ridges and valleys of its own (its block is not left out). */
+export function fineThere(f: FineRelief, x: number, z: number): boolean {
+  const r = Math.min(f.rows - 1, Math.max(0, Math.floor(z)));
+  const c = ((Math.floor(x) % f.cols) + f.cols) % f.cols;
+  if (f.tiles) return f.tiles[r * f.cols + c]! > 0;
+  return (
+    f.index[Math.floor(r / FINE_BLOCK) * (f.cols / FINE_BLOCK) + Math.floor(c / FINE_BLOCK)]! > 0
+  );
+}
+
 /** Height of the real ridges and valleys above the smooth relief at a point, in world units. */
 export function fineAt(f: FineRelief, x: number, z: number): number {
   const fx = x * FINE_PER - 0.5;
@@ -211,6 +223,25 @@ export function floorAt(f: FineRelief, x: number, z: number): number {
 }
 
 /**
+ * How level the ground is at a place beside a town (1 level, 0 as it was), dx and dz tiles from its
+ * middle. Level out to the walls and a little beyond; from there the slopes begin sooner on one side
+ * and later on the other, each town in its own way, so that no round plate shows.
+ */
+export function townLevel(
+  s: { col: number; row: number; great?: boolean },
+  dx: number,
+  dz: number,
+): number {
+  const d = Math.hypot(dx, dz) - (s.great ? 1.3 : 0.95);
+  if (d <= 0) return 1;
+  const a = Math.atan2(dz, dx);
+  const own = s.col * 1.7 + s.row * 2.3;
+  const wide = 0.72 + 0.27 * Math.sin(a * 2 + own) + 0.2 * Math.sin(a * 3 - own * 1.9);
+  const k = 1 - Math.min(1, d / wide);
+  return k * k * (3 - 2 * k);
+}
+
+/**
  * Towns stand on level ground: round each the ridges and valleys ease to the height of its valley's
  * floor, over the very ring in which heights.ts levels the smooth relief. Once, before use.
  */
@@ -221,7 +252,7 @@ export function levelTowns(
   const nx = f.cols / FINE_BLOCK;
   const w = f.cols * FINE_PER;
   const h = f.rows * FINE_PER;
-  const R = Math.ceil(2.2 * FINE_PER);
+  const R = Math.ceil(2.5 * FINE_PER);
   // (Where a block is left out on one side, the ground there cannot move: the town keeps its height.)
   const whole = (s: { col: number; row: number }): boolean => {
     for (const dz of [-2, 2])
@@ -238,15 +269,13 @@ export function levelTowns(
     const z0 = (s.row + 0.5) * FINE_PER;
     for (let dz = -R; dz < R; dz++)
       for (let dx = -R; dx < R; dx++) {
-        const d = Math.hypot(dx + 0.5, dz + 0.5) / FINE_PER;
-        const k = 1 - Math.min(1, Math.max(0, (d - (s.great ? 1.3 : 0.95)) / 0.8));
+        const e = townLevel(s, (dx + 0.5) / FINE_PER, (dz + 0.5) / FINE_PER);
         const z = z0 + dz;
-        if (k <= 0 || z < 0 || z >= h) continue;
+        if (e <= 0 || z < 0 || z >= h) continue;
         const x = (x0 + dx + w) % w;
         const b = f.index[Math.floor(z / FINE_SIDE) * nx + Math.floor(x / FINE_SIDE)]!;
         if (!b) continue;
         const i = (b - 1) * CELLS + (z % FINE_SIDE) * FINE_SIDE + (x % FINE_SIDE);
-        const e = k * k * (3 - 2 * k);
         const m = WORLD[f.data[i]! & 255]! / PER_METRE;
         f.data[i] = encodeFine(m + (at[n]! - m) * e);
       }
@@ -259,12 +288,12 @@ export function levelTowns(
  */
 export const FINE_LIFT = 0.85;
 /** How much of the repeated mountain tile (mountAt) is left beside them: gullies, not mountains. */
-export const MOUNT_LEFT = 0.12;
+export const MOUNT_LEFT = 0.45;
 
 /** The same for the light, close in only: from further off it would blur the real valleys. */
-export const MOUNT_SHADE = 0.22;
+export const MOUNT_SHADE = 0.8;
 /** Width of a pixel in tiles at which it begins to fade, and is gone. */
-export const MOUNT_FADE: readonly [number, number] = [0.028, 0.05];
+export const MOUNT_FADE: readonly [number, number] = [0.05, 0.1];
 /** How much of a real slope the light is given (the smooth relief's own slopes: 2.6, relief.ts). */
 export const FINE_SHADE = 1.9;
 /** The steepest slope the light is given. */
@@ -299,10 +328,13 @@ export function narrowFine(cols: number, rows: number): FineRelief {
     index: Uint16Array.from({ length: blocks }, (_, i) => i + 1),
     data: new Int8Array(blocks * CELLS),
     floor: new Float32Array(cols * rows),
+    tiles: new Uint8Array(cols * rows),
   };
 }
 export interface FinePiece {
   top: number;
+  /** Whether the map has a block there, per tile. */
+  tiles: Uint8Array<ArrayBuffer>;
   /** Codes and floors of `side` × `side` tiles; columns keep their place modulo `side`. */
   codes: Int8Array<ArrayBuffer>;
   floor: Float32Array<ArrayBuffer>;
@@ -312,6 +344,7 @@ export function cutFine(f: FineRelief, left: number, top: number, side: number):
   const n = side * FINE_PER;
   const codes = new Int8Array(n * n);
   const floor = new Float32Array(side * side);
+  const tiles = new Uint8Array(side * side);
   const mod = (a: number, m: number) => ((a % m) + m) % m;
   for (let z = 0; z < n; z++)
     for (let i = 0; i < n; i++) {
@@ -319,9 +352,12 @@ export function cutFine(f: FineRelief, left: number, top: number, side: number):
       codes[z * n + mod(x, n)] = codeAt(f, x, top * FINE_PER + z);
     }
   for (let z = 0; z < side; z++)
-    for (let i = 0; i < side; i++)
-      floor[z * side + mod(left + i, side)] = f.floor[(top + z) * f.cols + mod(left + i, f.cols)]!;
-  return { top, codes, floor };
+    for (let i = 0; i < side; i++) {
+      const to = z * side + mod(left + i, side);
+      floor[to] = f.floor[(top + z) * f.cols + mod(left + i, f.cols)]!;
+      tiles[to] = fineThere(f, left + i, top + z) ? 1 : 0;
+    }
+  return { top, codes, floor, tiles };
 }
 /** Lays a piece into a narrow relief (`narrowFine`) as wide as the piece. */
 export function layFine(f: FineRelief, p: FinePiece): void {
@@ -339,6 +375,7 @@ export function layFine(f: FineRelief, p: FinePiece): void {
     }
   }
   f.floor.set(p.floor, p.top * side);
+  f.tiles?.set(p.tiles, p.top * side);
 }
 
 // ---- the light ----

@@ -6,10 +6,19 @@
  */
 import * as THREE from 'three';
 import { atOnce, type MapInput } from '@anno/render';
+import { fineAt, fineThere } from './fineRelief.ts';
 import { groundAt, type HeightField } from './heights.ts';
 import { riverAt, shoreAt } from './landform.ts';
 import { mergeParts, part } from './geometry.ts';
-import { coverAt, landCover, vnoise, woodShare } from './landCover.ts';
+import {
+  coverAt,
+  foothold,
+  landCover,
+  METRES_MAX,
+  treeLineAt,
+  vnoise,
+  woodShare,
+} from './landCover.ts';
 import { placeReader, woodOf, type Place, type WoodKey } from './landPalette.ts';
 import { CARD, frameOf, impostorMaterials, type VariantName } from './treeImpostors.ts';
 
@@ -251,6 +260,16 @@ export function* forestSteps(
         if (f.form && (shoreAt(f.form, x, z) < 0.22 || riverAt(f.form, x, z) > 0.9)) continue;
         const y = groundAt(f, x, z);
         if (y <= 0.015) continue;
+        // (In the mountains: how high it really is here, and how steep.)
+        let metres = coverAt(cover, x, z, 3) * METRES_MAX;
+        const fine = f.form?.fine;
+        if (fine && fineThere(fine, x, z)) {
+          metres += fineAt(fine, x, z) * 3000;
+          const e = 0.07;
+          const steep = Math.hypot(groundAt(f, x + e, z) - y, groundAt(f, x, z + e) - y) / e;
+          if (luck >= share * foothold(metres - treeLineAt(cover, x, z), steep)) continue;
+        } else if (metres > 300 && luck >= share * foothold(metres - treeLineAt(cover, x, z), 0))
+          continue;
         // Kinds stand in clumps, and wander across the border of their tile.
         const [wx, wz] = [
           vnoise(x * 0.9 + 3, z * 0.9 + 3) - 0.5,
@@ -259,8 +278,7 @@ export function* forestSteps(
         const tc = ((Math.floor(x + wx * 1.6) % map.cols) + map.cols) % map.cols;
         const tr = Math.min(map.rows - 1, Math.max(0, Math.floor(z + wz * 1.6)));
         const t = tr * map.cols + tc;
-        const metres = coverAt(cover, x, z, 3) * 6000;
-        const key = t * 32 + Math.floor(metres / 250);
+        const key = t * 32 + Math.max(0, Math.floor(metres / 250));
         let stand = stands.get(key);
         if (!stand) stands.set(key, (stand = standOf(t, metres)));
         if (!stand.length) continue;

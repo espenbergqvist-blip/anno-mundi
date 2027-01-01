@@ -54,6 +54,33 @@ export function crisp(
   }
 }
 
+/**
+ * Draws crests up to an edge: between samples 3.5 km apart a ridge would look like a pillow. Each
+ * sample rises by half of how far it stands above its two neighbours across the ridge (the way in
+ * which that is most); hollows go down a little, so that valleys keep their floors.
+ */
+export function edged(height: Float32Array, w: number, h: number): void {
+  const was = height.slice();
+  for (let y = 1; y < h - 1; y++)
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      const v = was[i]!;
+      if (v <= 0) continue;
+      const e = x + 1 === w ? 1 - w : 1;
+      const o = x ? -1 : w - 1;
+      let most = 0;
+      const look = (a: number, b: number, k: number) => {
+        const c = (v - (was[i + a]! + was[i + b]!) / 2) * k;
+        if (Math.abs(c) > Math.abs(most)) most = c;
+      };
+      look(e, o, 1);
+      look(w, -w, 1);
+      look(w + e, o - w, 0.7);
+      look(w + o, e - w, 0.7);
+      height[i] = Math.max(0, v + Math.max(-600, Math.min(900, most * (most > 0 ? 0.5 : 0.15))));
+    }
+}
+
 /** The smooth relief in metres above the sea, as landform.ts draws it, at FINE_PER per tile. */
 export function smoothRelief(
   relief: Uint8Array,

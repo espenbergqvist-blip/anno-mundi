@@ -6,6 +6,7 @@
  * - the valleys of the rivers (rivers.ts), and level ground under the towns.
  * Display only: which tile is land or sea, and what a click means, still comes from the tiles.
  */
+import { FINE_PER, fineLift, fineThere, type FineRelief } from './fineRelief.ts';
 
 /** Samples of the drawn shoreline per tile edge. */
 export const COAST_PER = 4;
@@ -46,6 +47,8 @@ export interface Landform {
   river: Uint8Array;
   /** Mountain tile heights (MOUNT_SIZE square, 0–255). */
   mount: Uint8Array;
+  /** The real ridges and valleys (fineRelief.ts); without them the mountain tile stands alone. */
+  fine?: FineRelief;
   /** Samples of `land`, `depth` and `amp` per tile edge. */
   per: number;
 }
@@ -150,12 +153,32 @@ export function landHeight(l: Landform, x: number, z: number, detail = true): nu
   // (A river in high mountains runs in a narrow gorge, in low country in a broad vale.)
   const bed = smooth(0.05 + 0.67 * Math.min(1, amp * 1.4), 0.75 + 0.2 * Math.min(1, amp * 1.4), rv);
   if (detail) {
-    if (amp > 0.002) {
-      const m = mountAt(l, x, z) * amp;
-      // Along a river the ground lies at the foot of the slopes, not on them.
-      y += m * (1 - bed) - amp * 0.16 * bed;
-    }
+    const m = amp > 0.002 ? mountAt(l, x, z) * amp : 0;
+    if (l.fine) y += fineLift(l.fine, x, z, m, amp, bed);
+    // Along a river the ground lies at the foot of the slopes, not on them.
+    else if (amp > 0.002) y += m * (1 - bed) - amp * 0.16 * bed;
   }
   y -= bed * Math.min(0.05, y * 0.3);
   return strand + inland * Math.max(0.012, y - 0.012);
+}
+
+/**
+ * The height of the ground as it is drawn close in, for all that stands on it. In the mountains the
+ * mesh has one corner to each sample of the real relief and flat triangles between them
+ * (buildChunkGeometry), and a tree or a road on the true curve would float or sink.
+ */
+export function drawnHeight(l: Landform, x: number, z: number): number {
+  if (!l.fine || !fineThere(l.fine, x, z)) return landHeight(l, x, z);
+  const fx = x * FINE_PER - 0.5;
+  const fz = z * FINE_PER - 0.5;
+  const x0 = Math.floor(fx);
+  const z0 = Math.floor(fz);
+  const u = fx - x0;
+  const v = fz - z0;
+  const at = (i: number, j: number) =>
+    landHeight(l, (x0 + i + 0.5) / FINE_PER, (z0 + j + 0.5) / FINE_PER);
+  const b = at(1, 0);
+  const c = at(0, 1);
+  if (u + v < 1) return at(0, 0) * (1 - u - v) + b * u + c * v;
+  return at(1, 1) * (u + v - 1) + b * (1 - v) + c * (1 - u);
 }

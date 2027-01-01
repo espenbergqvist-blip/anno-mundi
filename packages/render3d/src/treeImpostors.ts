@@ -311,6 +311,8 @@ ${COVERAGE.replace('(bbShape.b - 0.5)', '(bbShape.b - 0.5 + (ruffle - 0.62) * (0
     // (In autumn no two broadleaved trees turn on the same day: green, yellow, rust.)
     if (vBbRow.y > 1.5) bbCol *= mix(vec3(1.0), mix(vec3(0.68, 1.06, 0.9), vec3(1.32, 0.86, 0.8), vBbTree.y), seasonHere(latN).z * 0.8);
   }
+  // (The photographed stones are brown; most rock is grey.)
+  if (vBbRow.x > ${(ROWS - 2.5).toFixed(1)}) bbCol = mix(bbCol, vec3(dot(bbCol, vec3(0.3, 0.59, 0.11))) * vec3(1.55, 1.5, 1.4), 0.8);
   bbCol *= 0.55 + 0.9 * smoothstep(0.2, 0.8, tuft.x);
   diffuseColor.rgb *= bbCol;`,
       )

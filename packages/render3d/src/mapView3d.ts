@@ -33,9 +33,18 @@ import {
   type Landing,
 } from '@anno/render';
 import { groundAt, heightAt, heightSteps, setRivers, type HeightField } from './heights.ts';
-import { buildChunkGeometry, CHUNK, makeOverlays, makeTerrainMaterial } from './terrain.ts';
+import {
+  buildChunkGeometry,
+  CHUNK,
+  chunkSteps,
+  CLOSE,
+  ruggedChunk,
+  makeOverlays,
+  makeTerrainMaterial,
+} from './terrain.ts';
 import { makeDepthTexture, makeWater, waveTexture } from './water.ts';
 import { makeLandTextures, refreshLandTextures } from './shore.ts';
+import { fineAtlasSteps } from './fineRelief.ts';
 import { reliefSteps } from './relief.ts';
 import { loadGroundTextures } from './groundTextures.ts';
 import { linkTownSeasons, setTownSurfaces } from './townSurfaces.ts';
@@ -88,6 +97,8 @@ const PAN_SPEED = 0.9; // screen heights per second
 const SHADOW_MS = 48;
 /** Near detail for chunks closer than this (world units); far detail beyond. */
 const NEAR_LOD = 70;
+/** The finest mesh, in the mountains only, for chunks whose edge is closer than this. */
+const CLOSE_LOD = 34;
 /** Settlement models and trees show from this camera distance in; dots beyond. */
 const MODEL_DIST = 90;
 /** The signs grow out of their towns from here on, and are full size a little past MODEL_DIST. */
@@ -123,6 +134,11 @@ interface Chunk {
   cy: number;
   far: THREE.Mesh;
   near: THREE.Mesh | null;
+  /** In the mountains, close in: a finer mesh that follows every ridge. */
+  close: THREE.Mesh | null;
+  rugged: boolean;
+  /** The one of the two that is being made, some rows of corners at a time. */
+  shaping: { close: boolean; steps: Generator<void, THREE.BufferGeometry> } | null;
   trees: THREE.Object3D | null;
   /** The woods while they are being planted, a row of tiles at a time. */
   planting: Generator<void, THREE.Group> | null;
@@ -282,7 +298,11 @@ async function buildMapView3D(
   // ---- terrain ----
   const overlays = makeOverlays(map);
   await breathe();
-  const landTex = makeLandTextures(field.form!, map.mountains);
+  const landTex = makeLandTextures(
+    field.form!,
+    map.mountains,
+    field.form!.fine && (await inSteps(fineAtlasSteps(field.form!.fine))),
+  );
   await breathe();
   const relief = await inSteps(reliefSteps(field));
   const cover = coverTextures(await inSteps(coverSteps(map, field)));
@@ -327,6 +347,9 @@ async function buildMapView3D(
         cy,
         far,
         near: null,
+        close: null,
+        rugged: ruggedChunk(field, cx, cy),
+        shaping: null,
         trees: null,
         planting: null,
         under: null,
@@ -334,6 +357,16 @@ async function buildMapView3D(
       });
     }
   const nearCache: Chunk[] = [];
+  const closeCache: Chunk[] = [];
+  /** Takes a chunk's finer mesh away. (Its list of triangles belongs to all: it stays.) */
+  function dropMesh(c: Chunk, which: 'near' | 'close'): void {
+    const mesh = c[which];
+    if (!mesh) return;
+    chunkRoot.remove(mesh);
+    mesh.geometry.setIndex(null);
+    mesh.geometry.dispose();
+    c[which] = null;
+  }
   const treeCache: Chunk[] = [];
   /** Removes a chunk's plants and frees their buffers (their shared shapes stay). */
   function freeWoods(g: THREE.Object3D): void {
@@ -1086,24 +1119,45 @@ async function buildMapView3D(
       const offset = centerX - (c.cx * CHUNK + CHUNK / 2);
       const d = Math.hypot(camPos.x - centerX, (camPos.y - 0) * 0.6, camPos.z - centerZ);
       const wantNear = d < NEAR_LOD + CHUNK * 0.7;
-      if (wantNear && !c.near && timeToBuild() && budget-- > 0) {
+      // (How near the camera is to the chunk's own edge.)
+      const nearest = Math.hypot(
+        Math.max(0, Math.abs(camPos.x - centerX) - CHUNK / 2),
+        Math.max(0, camPos.y - 1.5),
+        Math.max(0, Math.abs(camPos.z - centerZ) - CHUNK / 2),
+      );
+      const wantClose = c.rugged && nearest < CLOSE_LOD;
+      const lacking = wantClose && !c.close ? 'close' : wantNear && !c.near ? 'near' : null;
+      // (The finer mesh waits for the near one, or the land would stand without ridges meanwhile.)
+      const make = lacking === 'close' && !c.near ? 'near' : lacking;
+      if (c.shaping && c.shaping.close !== (make === 'close')) c.shaping = null;
+      if (make && timeToBuild() && budget-- > 0) {
         built++;
         // Twice the samples, with smooth curves between them: rounded coasts, islands and ridges.
-        c.near = new THREE.Mesh(
-          buildChunkGeometry(map, field, c.cx, c.cy, isLow() ? 1 : 0.5),
-          terrain.material,
-        );
-        c.near.receiveShadow = true;
-        c.near.castShadow = !isLow();
-        still(c.near);
-        chunkRoot.add(c.near);
-        nearCache.push(c);
-        if (nearCache.length > 40) {
-          const old = nearCache.shift()!;
-          if (old !== c && old.near) {
-            chunkRoot.remove(old.near);
-            old.near.geometry.dispose();
-            old.near = null;
+        c.shaping ??= {
+          close: make === 'close',
+          steps: chunkSteps(
+            map,
+            field,
+            c.cx,
+            c.cy,
+            make === 'close' ? CLOSE : isLow() && !c.rugged ? 1 : 0.5,
+          ),
+        };
+        let step = c.shaping.steps.next();
+        while (!step.done && timeToBuild()) step = c.shaping.steps.next();
+        if (step.done) {
+          c.shaping = null;
+          const mesh = new THREE.Mesh(step.value, terrain.material);
+          mesh.receiveShadow = true;
+          mesh.castShadow = !isLow();
+          still(mesh);
+          chunkRoot.add(mesh);
+          c[make] = mesh;
+          const cache = make === 'close' ? closeCache : nearCache;
+          cache.push(c);
+          if (cache.length > (make === 'close' ? 14 : 40)) {
+            const i = cache.findIndex((k) => k !== c && !k[make]?.visible);
+            if (i >= 0) dropMesh(cache.splice(i, 1)[0]!, make);
           }
         }
       }
@@ -1117,11 +1171,6 @@ async function buildMapView3D(
       }
       // (Trees come and go one by one with their own distance from the camera: a whole piece of the
       // land is left out only when none of its trees would be seen.)
-      const nearest = Math.hypot(
-        Math.max(0, Math.abs(camPos.x - centerX) - CHUNK / 2),
-        Math.max(0, camPos.y - 1.5),
-        Math.max(0, Math.abs(camPos.z - centerZ) - CHUNK / 2),
-      );
       const wantTrees = !treesOff && nearest < TREES_GONE;
       if (wantTrees && !c.trees && timeToBuild() && budget-- > 0) {
         built++;
@@ -1162,6 +1211,7 @@ async function buildMapView3D(
       if (c.under) c.under.visible = wantUnder;
       if (
         (wantNear && !c.near) ||
+        (wantClose && !c.close) ||
         (wantTrees && !c.trees) ||
         (wantUnder && !c.under) ||
         (!c.rivers && d < NEAR_LOD * 1.8)
@@ -1171,7 +1221,11 @@ async function buildMapView3D(
       c.far.visible = !(wantNear && c.near);
       if (c.near) {
         moveTo(c.near, offset);
-        c.near.visible = wantNear;
+        c.near.visible = wantNear && !(wantClose && c.close);
+      }
+      if (c.close) {
+        moveTo(c.close, offset);
+        c.close.visible = wantClose;
       }
       if (c.rivers) {
         moveTo(c.rivers, offset);
@@ -1653,7 +1707,7 @@ async function buildMapView3D(
       else delete m.defines['LITE'];
       m.needsUpdate = true;
     }
-    for (const c of chunks) if (c.near) c.near.castShadow = !on;
+    for (const c of chunks) for (const m of [c.near, c.close]) if (m) m.castShadow = !on;
   }
   let townsLow: boolean | null = null;
   function applyGraphics(): void {

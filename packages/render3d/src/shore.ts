@@ -11,12 +11,19 @@ export interface LandTextures {
   uCoast: { value: THREE.DataTexture };
   /** Mountain tile: slope east–west and north–south, height, ravine. */
   uMount: { value: THREE.DataTexture };
+  /** The real ridges and valleys, for the light (fineRelief.ts). */
+  uFine: { value: THREE.DataTexture };
 }
 
 /** Slopes of the mountain tile up to this many (per unit of detail height) fit in a byte. */
 const SLOPE_MAX = 4;
 
-export function makeLandTextures(l: Landform, raw: Uint8Array | undefined): LandTextures {
+/** `fine`: from `fineAtlasSteps`; without it the shader finds no ridges anywhere. */
+export function makeLandTextures(
+  l: Landform,
+  raw: Uint8Array | undefined,
+  fine?: THREE.DataTexture,
+): LandTextures {
   const coast = new THREE.DataTexture(
     new Uint8Array(l.coast.length * 2),
     l.cols * COAST_PER,
@@ -48,7 +55,11 @@ export function makeLandTextures(l: Landform, raw: Uint8Array | undefined): Land
     t.needsUpdate = true;
   }
   mount.anisotropy = 2;
-  const out = { uCoast: { value: coast }, uMount: { value: mount } };
+  if (!fine) {
+    fine = new THREE.DataTexture(new Uint8Array(4), 1, 1, THREE.RGBAFormat);
+    fine.needsUpdate = true;
+  }
+  const out = { uCoast: { value: coast }, uMount: { value: mount }, uFine: { value: fine } };
   refreshLandTextures(out, l);
   return out;
 }

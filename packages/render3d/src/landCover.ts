@@ -5,7 +5,9 @@
  * - `cover`, two samples to a tile: R wood (the share of the ground hidden under trees), G dryness
  *   (0 lush, 1 desert), B sand sea, A real height (255 = METRES_MAX).
  * - `clime`, one sample to a tile, eight sheets: the open ground in the local spring, summer, autumn
- *   and winter, then the woods in the same four (landPalette.ts).
+ *   and winter, then the woods in the same four (landPalette.ts). In the fourth number of the first
+ *   five: where the trees end and where the snow never melts (255 = METRES_MAX), and the red, green
+ *   and blue of the bare rock.
  *
  * (Before this the shader guessed sand, wood and grass from the ground's colour, so no colour could
  * be changed without moving the dunes and the woods.) Display only: what a tile is in the game, and
@@ -23,8 +25,10 @@ import {
   groundOf,
   linear,
   placeReader,
+  rockAt,
   sandAt,
   smooth,
+  snowLine,
   srgb,
   treeLine,
   WOOD,
@@ -77,10 +81,10 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
   const dry = new Float32Array(n);
   const sand = new Float32Array(n);
   const on = new Float32Array(n);
-  const line = new Float32Array(n);
+  /** Tree line, snow line and the colour of the rock: what goes into the sheets' fourth numbers. */
+  const high = Array.from({ length: 5 }, () => new Float32Array(n));
   const p: Place = { code: '', terrain: '', lat: 0, lon: 0, metres: 0 };
   const tile = (i: number, row: number) => {
-    line[i] = 4000;
     if (wet[map.terrain[i]!]) return;
     const c = i - row * cols;
     let m = 0;
@@ -91,7 +95,9 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
     wood[i] = coverOf(p);
     dry[i] = drynessOf(p);
     sand[i] = sandAt(p)[0];
-    line[i] = treeLine(p.lat, p.code);
+    high[0]![i] = treeLine(p.lat, p.code) / METRES_MAX;
+    high[1]![i] = snowLine(p.lat, p.code) / METRES_MAX;
+    rockAt(p).forEach((v, j) => (high[2 + j]![i] = v));
     const mix = groundOf(p);
     let all = 0;
     for (const [, k] of mix) all += k;
@@ -140,6 +146,15 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
   }
   const softly = (g: Float32Array) => boxBlur(boxBlur(g, cols, rows, 1), cols, rows, 1);
   const ons = softly(on);
+  yield;
+  for (const [sheet, g] of high.entries()) {
+    const s = softly(g);
+    const o = sheet * n * 4 + 3;
+    for (let i = 0; i < n; i++) {
+      const v = ons[i]! > 0.001 ? s[i]! / ons[i]! : 0.5;
+      clime[o + i * 4] = sheet < 2 ? 255 * Math.min(1, v) : bytes[Math.round(v * 4096)]!;
+    }
+  }
   yield;
   const [woodS, dryS, sandS] = [wood, dry, sand].map((g) => {
     const s = softly(g);
@@ -206,7 +221,6 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
           lively *
           (0.28 * smooth(0.03, 0.14, Math.hypot(gx, gz)) +
             0.5 * poleward * Math.max(-0.3, Math.min(0.3, gz)));
-        k *= 1 - smooth(-350, 150, m - at(line));
         // Trees along the water: both banks green, in dry country as well.
         if (river) {
           const q = river[Math.floor((sy + 0.5) * fine) * W + Math.floor((sx + 0.5) * fine)]! / 255;
@@ -321,6 +335,27 @@ export function woodShare(x: number, z: number, wood: number, dry: number): numb
   return block * (1 - k) + apart * k;
 }
 
+/** The real height where the trees end, at a place. */
+export function treeLineAt(c: LandCover, x: number, z: number): number {
+  const fx = x - 0.5;
+  const fz = Math.min(c.rows - 1, Math.max(0, z - 0.5));
+  const [x0, z0] = [Math.floor(fx), Math.floor(fz)];
+  const [u, v] = [fx - x0, fz - z0];
+  const xa = ((x0 % c.cols) + c.cols) % c.cols;
+  const xb = (xa + 1) % c.cols;
+  const zb = Math.min(c.rows - 1, z0 + 1);
+  const g = (a: number, r: number) => c.clime[(r * c.cols + a) * 4 + 3]!;
+  const t =
+    (g(xa, z0) * (1 - u) + g(xb, z0) * u) * (1 - v) + (g(xa, zb) * (1 - u) + g(xb, zb) * u) * v;
+  return (t / 255) * METRES_MAX;
+}
+/**
+ * How well trees can stand at a place (0–1): not above the tree line, nor on a cliff. `above`: metres
+ * above the tree line; `steep`: how far the drawn ground falls in one tile. The shader has the same.
+ */
+export const foothold = (above: number, steep: number): number =>
+  (1 - smooth(-300, 120, above)) * (1 - smooth(1.5, 2.3, steep));
+
 /** Trees show up to this far from the camera, fewer and fewer from the nearer distance on. */
 export const TREES_FULL = 16;
 export const TREES_GONE = 64;
@@ -352,5 +387,8 @@ float woodShare(vec2 p, float wood, float dry) {
   float block = smoothstep(-0.11, 0.11, wood * 1.24 - 0.12 - n);
   float apart = min(1.0, wood * (0.35 + 1.3 * n));
   return mix(block, apart, smoothstep(0.15, 0.32, dry));
+}
+float foothold(float above, float steep) {
+  return (1.0 - smoothstep(-300.0, 120.0, above)) * (1.0 - smoothstep(1.5, 2.3, steep));
 }
 ${SHOWN_GLSL}`;

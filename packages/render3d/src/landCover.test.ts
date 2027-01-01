@@ -6,6 +6,7 @@ import { forestFor, thinOut } from './forests.ts';
 import {
   COVER_GLSL,
   coverAt,
+  foothold,
   landCover,
   SHEETS,
   TREES_FULL,
@@ -19,6 +20,7 @@ import {
   GROUND,
   groundOf,
   linear,
+  snowLine,
   srgb,
   treeLine,
   WOOD,
@@ -89,6 +91,13 @@ describe('the colours of the land', () => {
     expect(treeLine(-50)).toBeLessThan(treeLine(50));
   });
 
+  it('keeps snow above the trees, and higher near the equator', () => {
+    for (let lat = 0; lat <= 64; lat += 2) expect(snowLine(lat)).toBeGreaterThan(treeLine(lat));
+    expect(snowLine(46.5)).toBeGreaterThan(2300);
+    expect(snowLine(46.5)).toBeLessThan(3000);
+    expect(snowLine(-13)).toBeGreaterThan(4800);
+  });
+
   it('turns colours into light and back', () => {
     for (const hex of ['000000', '6b8047', 'ffffff'])
       expect(
@@ -125,6 +134,19 @@ describe('how thickly trees stand', () => {
     for (let d = TREES_FULL; d < TREES_GONE; d++)
       expect(treesShown(d) - treesShown(d + 1)).toBeLessThan(0.05);
   });
+  it('ends at the real tree line and on cliffs, without an edge', () => {
+    expect(foothold(-400, 0.5)).toBe(1);
+    expect(foothold(200, 0.5)).toBe(0);
+    expect(foothold(-400, 2.4)).toBe(0);
+    let last = 1;
+    for (let h = -400; h <= 200; h += 5) {
+      const now = foothold(h, 0.5);
+      expect(now).toBeLessThanOrEqual(last);
+      expect(last - now).toBeLessThan(0.05);
+      last = now;
+    }
+  });
+
   it('has the same noise everywhere, without jumps', () => {
     for (let x = -3; x < 3; x += 0.1) {
       expect(vnoise(x, 1.3)).toBeGreaterThanOrEqual(0);

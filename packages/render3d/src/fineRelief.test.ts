@@ -19,6 +19,7 @@ import {
   levelTowns,
   narrowFine,
   packFine,
+  townLevel,
   type FineRelief,
 } from './fineRelief.ts';
 
@@ -85,6 +86,17 @@ describe('the finer relief', () => {
     for (let a = 0; a < 12; a++)
       expect(fineAt(f, 10.5 + 0.8 * Math.cos(a), 8.5 + 0.8 * Math.sin(a))).toBeCloseTo(want, 2);
     expect(fineAt(f, 30.5, 12.5)).toBe(was);
+  });
+
+  it('draws no round plate about a town', () => {
+    const site = { col: 10, row: 8 };
+    const ring = Array.from({ length: 24 }, (_, i) => {
+      const a = (i / 24) * 2 * Math.PI;
+      expect(townLevel(site, Math.cos(a) * 0.9, Math.sin(a) * 0.9)).toBe(1);
+      expect(townLevel(site, Math.cos(a) * 2.5, Math.sin(a) * 2.5)).toBe(0);
+      return townLevel(site, Math.cos(a) * 1.3, Math.sin(a) * 1.3);
+    });
+    expect(Math.max(...ring) - Math.min(...ring)).toBeGreaterThan(0.25);
   });
 
   it('leaves a town its height where no block lies on one side of it', () => {
