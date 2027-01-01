@@ -98,7 +98,7 @@ const SHADOW_MS = 48;
 /** Near detail for chunks closer than this (world units); far detail beyond. */
 const NEAR_LOD = 70;
 /** The finest mesh, in the mountains only, for chunks whose edge is closer than this. */
-const CLOSE_LOD = 34;
+const CLOSE_LOD = 24;
 /** Settlement models and trees show from this camera distance in; dots beyond. */
 const MODEL_DIST = 90;
 /** The signs grow out of their towns from here on, and are full size a little past MODEL_DIST. */

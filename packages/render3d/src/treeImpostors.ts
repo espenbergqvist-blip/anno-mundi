@@ -299,7 +299,16 @@ ${COVER_GLSL}`,
   float latN = (uEquatorRow - tc.y) / 4.0;
   // (Broadleaved trees stand bare in winter: much sky between their branches.)
   float bareK = vBbRow.y > 1.5 ? seasonHere(latN).w * smoothstep(24.0, 32.0, abs(latN)) : 0.0;
-${COVERAGE.replace('(bbShape.b - 0.5)', '(bbShape.b - 0.5 + (ruffle - 0.62) * (0.5 + 0.5 * bareK) + (tuft.x - 0.5) * 0.55 - 0.1 * bareK)')}
+  // Bare crowns: branches that fan out from the trunk, forking as they go, with sky between them.
+  float twig = 0.5;
+  if (bareK > 0.0) {
+    vec2 from = vBbTree.zw - vec2(0.0, -0.3);
+    float far_ = length(from);
+    float round_ = atan(from.x, from.y) + (vnoise(vBbTree.zw * 3.0 + vBbTree.xy * 60.0) - 0.5) * 1.1;
+    float fork = mix(vnoise(vec2(round_ * 3.4 + vBbTree.x * 90.0, far_ * 1.6)), vnoise(vec2(round_ * 7.0 + vBbTree.y * 90.0, far_ * 2.6)), smoothstep(0.15, 0.6, far_));
+    twig = mix(0.5, fork, 1.0 - smoothstep(0.16, 0.4, fwidth(vBbTree.w)));
+  }
+${COVERAGE.replace('(bbShape.b - 0.5)', '(min(bbShape.b * 4.0 - 1.0, bbShape.b - 0.5 + (ruffle - 0.6) * (0.85 + 0.5 * bareK) + (tuft.x - 0.5) * 0.7 + bareK * ((twig - 0.5) * 2.4 - 0.22)))')}
   vec3 bbCol = texture2D(uColour, vBbUv).rgb;
   if (vBbRow.y > 0.5) {
     // The photograph is the light and shade of the crown; its colour is that of the wood here.
@@ -307,7 +316,9 @@ ${COVERAGE.replace('(bbShape.b - 0.5)', '(bbShape.b - 0.5 + (ruffle - 0.62) * (0
     bbCol = leaf * mix(vec3(1.0), clamp(bbCol * uRowMean[int(vBbRow.x + 0.5)], vec3(0.1), vec3(2.6)), 0.8) * (0.62 + 0.72 * ruffle);
     // (Crowns shade themselves and each other; so much lighter they match the canopy in the ground.)
     bbCol *= vBbRow.y > 1.5 ? 1.55 : 1.5;
-    bbCol *= (0.8 + 0.4 * vBbTree.x) * mix(vec3(0.88, 1.0, 1.05), vec3(1.16, 1.0, 0.95), vBbTree.y);
+    bbCol *= (0.84 + 0.32 * vBbTree.x) * mix(vec3(0.93, 1.0, 1.03), vec3(1.08, 1.0, 0.97), vBbTree.y);
+    // (Bare branches: grey-brown, not the brown of dead leaves.)
+    bbCol = mix(bbCol, vec3(dot(bbCol, vec3(0.3, 0.59, 0.11))) * vec3(1.02, 0.86, 0.74), bareK * 0.7) * (1.0 - 0.35 * bareK);
     // (In autumn no two broadleaved trees turn on the same day: green, yellow, rust.)
     if (vBbRow.y > 1.5) bbCol *= mix(vec3(1.0), mix(vec3(0.68, 1.06, 0.9), vec3(1.32, 0.86, 0.8), vBbTree.y), seasonHere(latN).z * 0.8);
   }
@@ -334,7 +345,7 @@ ${COVERAGE.replace('(bbShape.b - 0.5)', '(bbShape.b - 0.5 + (ruffle - 0.62) * (0
       // On the lit tops of the branches; the dark hollows inside the crown stay dark.
       float lit = smoothstep(0.02, 0.09, dot(bbCol, vec3(0.3, 0.59, 0.11)));
       float lying = snow * smoothstep(0.35, 0.9, up + (flake - 0.5) * 0.9) * lit;
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.66, 0.73), lying * 0.7);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.66, 0.73), lying * (0.7 - 0.45 * bareK));
     }
   }
   // Fog of war, as on the terrain: unseen land is muted, cooler and a little darker.

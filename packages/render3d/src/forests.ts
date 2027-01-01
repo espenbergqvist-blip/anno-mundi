@@ -61,9 +61,9 @@ const TREE_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness:
 const lot = (i: number, k: number, s: number): number => hash(Math.imul(i, 1009) + k * 10 + s);
 
 /** Places for trees on a tile: so many rows of so many, each tree anywhere within its own cell. */
-const ACROSS = 9;
+const ACROSS = 11;
 /** The same on the Low graphics level (half as many trees, a little taller). */
-const ACROSS_LOW = 6;
+const ACROSS_LOW = 7;
 /** What grows in each kind of wood: kinds and their shares, adding up to 1. */
 type Kind = keyof typeof PHOTO | 'reed';
 const STAND: Record<WoodKey, [Kind, number][]> = {
@@ -292,16 +292,16 @@ export function* forestSteps(
         // Many middling trees, a few great ones; smaller at the edges of the woods.
         const own2 = lot(i, k, 4);
         const size =
-          (0.66 + 0.62 * own2 * own2 + 0.16 * lot(i, k, 5)) *
+          (0.5 + 0.62 * own2 * own2 + 0.16 * lot(i, k, 5)) *
           (0.78 + 0.22 * share) *
-          (few ? 1.25 : 1);
+          (few ? 1.3 : 1);
         plants.add(
           kind,
           x,
           y,
           z,
           size,
-          0.86 + lot(i, k, 6) * 0.34,
+          0.78 + lot(i, k, 6) * 0.44,
           lot(i, k, 7),
           lot(i, k, 8),
           lot(i, k, 9),
