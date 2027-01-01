@@ -1,146 +1,575 @@
 /**
- * npm run bake-coast — the drawn shoreline of the 3D map (Phase 18a, G2): how far each quarter tile
- * is on the land or the sea side of the shore, from the cached NOAA ETOPO 2022 grid (the same
- * source as `bake-relief`) and the map's own tiles.
+ * npm run bake-coast — the drawn shoreline of the 3D map, from the cached NOAA ETOPO 2022 grid (the
+ * same source as `bake-relief`) and the map's own tiles (Phase 18a; finer, and with each coast's
+ * character, since January 2027).
  *
  * Display only. The tiles still decide what is land and what is sea in the game: the middle of
  * every land tile is drawn as land and the middle of every water tile as water (tested in
- * packages/render3d/src/landform.test.ts); only between the middles does the real coast decide.
- * Output: packages/render3d/assets/terrain/coast.bin.gz, one byte per sample, 4 samples per tile
- * edge, row by row from the top: 32 is the shoreline, 63 firmly land, 0 firmly sea.
+ * packages/render3d/src/landform.test.ts), two water tiles side by side are joined by open water, and
+ * two land tiles by dry ground, except where a real fjord cuts in. Between, the real coast decides.
+ *
+ * Output, in packages/render3d/assets/terrain:
+ * - coast.bin.gz: one byte per sample, 4 samples per tile edge, row by row from the top: 32 is the
+ *   shoreline, 63 firmly land, 0 firmly sea.
+ * - shore.bin.gz: the same line at 12 samples per tile edge, only where a shore runs, and what kind
+ *   of coast and sea lies where (see packages/render3d/src/shoreData.ts).
  */
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fromFile } from 'geotiff';
 import { gzipSync } from 'fflate';
-import { MAP_COLS, MAP_ROWS, TOP_LAT } from '@anno/sim';
+import { FLAG, MAP_COLS, MAP_ROWS, TOP_LAT } from '@anno/sim';
+import {
+  packShore,
+  SHORE_BLOCK,
+  SHORE_PER,
+  SHORE_REACH,
+  SHORE_SIDE,
+} from '../packages/render3d/src/shoreData.ts';
 import { loadBakedMap } from './lib/bakedMap.ts';
+import { coastKinds } from './lib/coastKinds.ts';
 import { ROOT } from './lib/loadData.ts';
 
 const PER = 4;
-const W = MAP_COLS * PER;
-const H = MAP_ROWS * PER;
-const CELL = 60 / (4 * PER); // ETOPO 1' cells per sample edge (3.75)
-const ROW_OFFSET = (90 - TOP_LAT) * 60;
+const CELLS = 15; // ETOPO 1' cells per tile edge
+const EW = MAP_COLS * CELLS;
+const EH = MAP_ROWS * CELLS;
+const OUT = join(ROOT, 'packages/render3d/assets/terrain');
 
 const { layers, meta } = loadBakedMap();
 const WET = new Set(['deep_ocean', 'shallow_sea', 'coastal_water', 'lake']);
 const wetId = meta.terrain.map((k) => WET.has(k));
-const water = Uint8Array.from(layers.terrain, (t) => (wetId[t] ? 1 : 0));
 const lakeId = meta.terrain.indexOf('lake');
-/** Inland waters stand above (or, for the Caspian, below) the sea, so sea level cannot draw them. */
-const lakeNear = (c: number, r: number): boolean => {
-  for (let dr = -1; dr <= 1; dr++)
-    for (let dc = -1; dc <= 1; dc++) {
-      const rr = Math.min(MAP_ROWS - 1, Math.max(0, r + dr));
-      if (layers.terrain[rr * MAP_COLS + ((c + dc + MAP_COLS) % MAP_COLS)] === lakeId) return true;
-    }
-  return false;
-};
-/** The Caspian's level, about 28 m below the oceans, within its basin. */
-const CASPIAN = -28;
-const caspian = (x: number, y: number): boolean => {
-  const lon = x / (4 * PER) - 180;
-  const lat = TOP_LAT - y / (4 * PER);
-  return lon > 46 && lon < 55.5 && lat > 36 && lat < 48;
-};
-const tile = (c: number, r: number): number =>
-  water[Math.min(MAP_ROWS - 1, Math.max(0, r)) * MAP_COLS + ((c + MAP_COLS) % MAP_COLS)]! ? -1 : 1;
+const wrap = (c: number): number => (c + MAP_COLS) % MAP_COLS;
+const at = (c: number, r: number): number =>
+  Math.min(MAP_ROWS - 1, Math.max(0, r)) * MAP_COLS + wrap(c);
+const wet = (c: number, r: number): boolean => wetId[layers.terrain[at(c, r)]!]!;
 
-const image = await (
-  await fromFile(join(ROOT, 'tools', '.cache', 'ETOPO_2022_v1_60s_N90W180_surface.tif'))
-).getImage();
-const real = new Float32Array(W * H);
-// Read in broad bands: the file is stored in blocks, and row by row would unpack each many times.
-const BAND = 256;
-for (let top = 0; top < H; top += BAND) {
-  const end = Math.min(H, top + BAND);
-  const from = ROW_OFFSET + Math.floor(top * CELL);
-  const to = ROW_OFFSET + Math.ceil(end * CELL);
-  const band = (await image.readRasters({ window: [0, from, 21600, to] }))[0] as Float32Array;
-  for (let y = top; y < end; y++) {
-    const y0 = ROW_OFFSET + Math.floor(y * CELL) - from;
-    const y1 = ROW_OFFSET + Math.floor((y + 1) * CELL) - from;
-    for (let x = 0; x < W; x++) {
-      const x0 = Math.floor(x * CELL);
-      const x1 = Math.floor((x + 1) * CELL);
-      let sum = 0;
-      let n = 0;
-      const sea = caspian(x, y) ? CASPIAN : 0;
-      for (let r = y0; r < y1; r++)
-        for (let c = x0; c < x1; c++) {
-          // Land above the sea counts +1, sea −1; low ground and shallows count a little less.
-          sum += Math.max(-1, Math.min(1, (band[r * 21600 + c]! - sea) / 12));
-          n++;
-        }
-      real[y * W + x] = sum / n;
-    }
+console.time('[coast] elevation');
+const metres = new Int16Array(EW * EH);
+// (Unpacking the grid takes minutes; COAST_CACHE names a file to keep it in between two runs.)
+const cache = process.env['COAST_CACHE'];
+if (cache && existsSync(cache)) new Uint8Array(metres.buffer).set(readFileSync(cache));
+else {
+  const image = await (
+    await fromFile(join(ROOT, 'tools', '.cache', 'ETOPO_2022_v1_60s_N90W180_surface.tif'))
+  ).getImage();
+  const BAND = 512;
+  for (let top = 0; top < EH; top += BAND) {
+    const end = Math.min(EH, top + BAND);
+    const from = (90 - TOP_LAT) * 60;
+    const band = (
+      await image.readRasters({ window: [0, from + top, EW, from + end] })
+    )[0] as Float32Array;
+    // (In quarter metres, so that the low shores keep their shape.)
+    for (let i = 0; i < band.length; i++)
+      metres[top * EW + i] = Math.max(-32000, Math.min(32000, Math.round(band[i]! * 4)));
   }
-  console.log(`[coast] row ${end}/${H}`);
+  if (cache) writeFileSync(cache, new Uint8Array(metres.buffer));
+}
+console.timeEnd('[coast] elevation');
+
+// ---- Which cells are water: those at the level of a sea or lake and joined to it ----
+
+/** The level of each body of water (quarter metres): the oceans, the Caspian, and every lake. */
+const level = new Int16Array(MAP_COLS * MAP_ROWS).fill(0);
+{
+  const lon = (c: number) => c / 4 - 180;
+  const lat = (r: number) => TOP_LAT - r / 4;
+  const seen = new Uint8Array(level.length);
+  for (let i = 0; i < level.length; i++) {
+    if (seen[i] || !wetId[layers.terrain[i]!]) continue;
+    const body = [i];
+    seen[i] = 1;
+    for (let k = 0; k < body.length; k++) {
+      const c = body[k]! % MAP_COLS;
+      const r = Math.floor(body[k]! / MAP_COLS);
+      for (const [dc, dr] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const j = at(c + dc, r + dr);
+        if (!seen[j] && wetId[layers.terrain[j]!]) {
+          seen[j] = 1;
+          body.push(j);
+        }
+      }
+    }
+    const c0 = i % MAP_COLS;
+    const r0 = Math.floor(i / MAP_COLS);
+    const caspian = lon(c0) > 46 && lon(c0) < 55.5 && lat(r0) > 36 && lat(r0) < 48;
+    let h = 0;
+    if (caspian) h = -28 * 4;
+    else if (body.some((j) => layers.terrain[j] === lakeId) && body.length < 400) {
+      // A lake lies flat: its level is the height met most often in the middle of its tiles.
+      const count = new Map<number, number>();
+      for (const j of body) {
+        const x = (j % MAP_COLS) * CELLS;
+        const y = Math.floor(j / MAP_COLS) * CELLS;
+        for (let dy = 3; dy < 12; dy++)
+          for (let dx = 3; dx < 12; dx++) {
+            const e = Math.round(metres[(y + dy) * EW + x + dx]! / 2) * 2;
+            count.set(e, (count.get(e) ?? 0) + 1);
+          }
+      }
+      h = [...count].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]![0];
+    }
+    for (const j of body) level[j] = h;
+  }
 }
 
-/** Smooth noise (−1…1) from a fixed hash, for coasts the elevation cannot draw. */
+/** Land that the ice sheets have cut: fjords and skerries (the art guide's rule). */
+const iceCut = (c: number, r: number): boolean => {
+  const lon = c / 4 - 180;
+  const lat = TOP_LAT - r / 4;
+  return (
+    lat >= 56 ||
+    lat < -42 ||
+    (lat > 48 && lon < -121 && lon > -170) ||
+    (lat > 46 && lon > -75 && lon < -52)
+  );
+};
+/** Reclaimed land below the sea: dry but for a strip along the real shore. */
+const polder = (lon: number, lat: number): boolean =>
+  lon > 3.3 && lon < 7.3 && lat > 51 && lat < 53.5;
+
+console.time('[coast] water');
+/** Steps from the tiles that are water (0 in them), plus one; 0: dry. */
+const water = new Uint8Array(EW * EH);
+const bed = new Int16Array(EW * EH); // the level of the water that reaches a cell
+/** Cells with the sea in them or right beside them, where fjords are: drawn a cell wider. */
+const low = new Uint8Array(EW * EH);
+for (let y = 1; y < EH - 1; y++) {
+  const r = Math.floor(y / CELLS);
+  for (let x = 1; x < EW - 1; x++) {
+    if (metres[y * EW + x]! > 0) continue;
+    if (!iceCut(Math.floor(x / CELLS), r)) continue;
+    for (const d of [0, 1, -1, EW, -EW]) low[y * EW + x + d] = 1;
+  }
+}
+{
+  let edge: number[] = [];
+  for (let y = 0; y < EH; y++)
+    for (let x = 0; x < EW; x++) {
+      const c = Math.floor(x / CELLS);
+      const r = Math.floor(y / CELLS);
+      const t = r * MAP_COLS + c;
+      const i = y * EW + x;
+      bed[i] = level[t]!;
+      if (!wetId[layers.terrain[t]!]) continue;
+      const lake = layers.terrain[t] === lakeId;
+      if (metres[i]! > level[t]! + (lake ? 4 : 0)) continue;
+      water[i] = 1;
+      const m = [x % CELLS, y % CELLS];
+      if (m[0] === 0 || m[1] === 0 || m[0] === CELLS - 1 || m[1] === CELLS - 1) edge.push(i);
+    }
+  for (let step = 2; step < 64 && edge.length; step++) {
+    const next: number[] = [];
+    for (const i of edge) {
+      const x = i % EW;
+      const y = (i - x) / EW;
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const yy = y + dy;
+        if (yy < 0 || yy >= EH) continue;
+        const xx = (x + dx + EW) % EW;
+        const j = yy * EW + xx;
+        if (water[j]) continue;
+        const c = Math.floor(xx / CELLS);
+        const r = Math.floor(yy / CELLS);
+        const lake = bed[i]! !== 0;
+        const ice = !lake && iceCut(c, r);
+        // (A fjord is often narrower than the grid can tell: its steep walls raise every cell.)
+        if (metres[j]! > bed[i]! + (lake ? 4 : 0) && !(ice && low[j])) continue;
+        const dry = !lake && polder(xx / 60 - 180, TOP_LAT - yy / 60);
+        if (step > (ice ? 62 : dry ? 7 : 17)) continue;
+        water[j] = step;
+        bed[j] = bed[i]!;
+        next.push(j);
+      }
+    }
+    edge = next;
+  }
+}
+/** −1 (clearly water) … 1 (clearly land): low shores and shoals count for less than deep and high. */
+const real = new Int8Array(EW * EH);
+for (let i = 0; i < real.length; i++) {
+  const h = (metres[i]! - bed[i]!) / 4;
+  const k = 0.35 + 0.65 * Math.min(1, Math.abs(h) / 16);
+  real[i] = Math.round((water[i] ? -k : k) * 100);
+}
+console.timeEnd('[coast] water');
+
+const kinds = coastKinds(layers, meta);
+
+// ---- The line itself ----
+
+/** Smooth noise (−1…1) from a fixed hash, for what the elevation cannot draw. */
 function hash(x: number, y: number): number {
   let h = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1);
   h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
   h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
   return ((h ^ (h >>> 16)) >>> 0) / 2147483648 - 1;
 }
-function noise(x: number, y: number, wrapAt: number): number {
+function noise(x: number, y: number, per: number): number {
+  const n = MAP_COLS * per;
+  x = ((x * per) % n) + n;
+  y = y * per + per * 1000;
   const x0 = Math.floor(x);
   const y0 = Math.floor(y);
   const s = (t: number) => t * t * (3 - 2 * t);
   const u = s(x - x0);
   const v = s(y - y0);
-  const at = (i: number, j: number) => hash((x0 + i) % wrapAt, y0 + j);
-  const a = at(0, 0) * (1 - u) + at(1, 0) * u;
-  const b = at(0, 1) * (1 - u) + at(1, 1) * u;
+  const g = (i: number, j: number) => hash((x0 + i) % n, y0 + j);
+  const a = g(0, 0) * (1 - u) + g(1, 0) * u;
+  const b = g(0, 1) * (1 - u) + g(1, 1) * u;
   return a * (1 - v) + b * v;
 }
-
-const out = new Uint8Array(W * H);
-for (let y = 0; y < H; y++)
-  for (let x = 0; x < W; x++) {
-    const tx = (x + 0.5) / PER - 0.5;
-    const ty = (y + 0.5) / PER - 0.5;
-    const own = tile(Math.round(tx), Math.round(ty));
-    let coast = false;
-    for (let dr = -1; dr <= 1 && !coast; dr++)
-      for (let dc = -1; dc <= 1; dc++)
-        if (tile(Math.round(tx) + dc, Math.round(ty) + dr) !== own) coast = true;
-    if (!coast) {
-      out[y * W + x] = own > 0 ? 63 : 0;
-      continue;
-    }
-    // What the tiles say, blended between their middles (±1 at a middle, 0 on the way across),
-    // looked up a little to one side by a wandering noise, so no shore follows the tile grid.
-    const mx = x / PER;
-    const my = y / PER;
-    const wander = (ox: number, oy: number) =>
-      noise(mx * 0.75 + ox, my * 0.75 + oy, MAP_COLS) * 0.5 +
-      noise(mx * 1.5 + ox, my * 1.5 + oy, MAP_COLS * 2) * 0.32;
-    const wx = tx + wander(0, 400);
-    const wy = ty + wander(0, 900);
-    const c = Math.floor(wx);
-    const r = Math.floor(wy);
-    const ease = (t: number) => t * t * (3 - 2 * t);
-    const u = ease(wx - c);
-    const v = ease(wy - r);
-    const say =
-      (tile(c, r) * (1 - u) + tile(c + 1, r) * u) * (1 - v) +
-      (tile(c, r + 1) * (1 - u) + tile(c + 1, r + 1) * u) * v;
-    const wob =
-      noise((x / PER) * 2.5, (y / PER) * 2.5, MAP_COLS * 2.5) * 0.65 +
-      noise((x / PER) * 5, (y / PER) * 5, MAP_COLS * 5) * 0.35;
-    // At a tile's own middle `say` outweighs the rest; elsewhere the real coast draws the line.
-    // Lakes have no line in the elevation: theirs is rounded and wandering instead.
-    const lake = lakeNear(Math.round(tx), Math.round(ty)) && !caspian(x, y);
-    let field = lake ? say * 1.2 + wob * 0.8 : say * 1.1 + real[y * W + x]! * 0.8 + wob * 0.45;
-    // The middle of each tile is what the tile is.
-    if (Math.abs(tx - Math.round(tx)) < 0.2 && Math.abs(ty - Math.round(ty)) < 0.2)
-      field = own * Math.max(0.3, own * field);
-    out[y * W + x] = Math.round(32 + Math.max(-1, Math.min(1, field / 1.3)) * 31);
+const ease = (a: number, b: number, x: number): number => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+/** The real coast at a point (tiles), softened over a cell so that its line has no steps. */
+function realAt(x: number, y: number): number {
+  const fx = x * CELLS - 0.5;
+  const fy = y * CELLS - 0.5;
+  const x0 = Math.floor(fx);
+  const y0 = Math.floor(fy);
+  const tx = fx - x0;
+  const ty = fy - y0;
+  const w = (t: number) => [
+    ((1 - t) * (1 - t) * (1 - t)) / 6,
+    (4 - 6 * t * t + 3 * t * t * t) / 6,
+    (1 + 3 * t + 3 * t * t - 3 * t * t * t) / 6,
+    (t * t * t) / 6,
+  ];
+  const wx = w(tx);
+  const wy = w(ty);
+  let v = 0;
+  for (let j = 0; j < 4; j++) {
+    const row = Math.min(EH - 1, Math.max(0, y0 - 1 + j)) * EW;
+    for (let i = 0; i < 4; i++)
+      v += wx[i]! * wy[j]! * real[row + ((((x0 - 1 + i) % EW) + EW) % EW)]!;
   }
-const gz = gzipSync(out, { level: 9 });
-writeFileSync(join(ROOT, 'packages/render3d/assets/terrain/coast.bin.gz'), gz);
-console.log(`[coast] ${W}×${H} samples, ${(gz.length / 1024).toFixed(0)} KB compressed`);
+  return v / 100;
+}
+
+/** Corners of tiles where a river reaches the sea: open water there, a small estuary. */
+const mouths = new Set<number>();
+for (let r = 1; r < MAP_ROWS; r++)
+  for (let c = 0; c < MAP_COLS; c++) {
+    const river =
+      layers.flags[at(c - 1, r - 1)]! & FLAG.riverEast ||
+      layers.flags[at(c - 1, r)]! & FLAG.riverEast ||
+      layers.flags[at(c - 1, r - 1)]! & FLAG.riverSouth ||
+      layers.flags[at(c, r - 1)]! & FLAG.riverSouth;
+    if (river && (wet(c, r) || wet(c - 1, r) || wet(c, r - 1) || wet(c - 1, r - 1)))
+      mouths.add(at(c, r));
+  }
+
+/** A place whose side is fixed: the field is raised or lowered round it, out to `rim`. */
+interface Hold {
+  x: number;
+  y: number;
+  side: number;
+  core: number;
+  rim: number;
+  want: number;
+}
+const sides = new Map<number, boolean>();
+/** All tiles round this one are of its own kind. */
+const inner = (c: number, r: number): boolean => {
+  const k = at(c, r);
+  let v = sides.get(k);
+  if (v === undefined) {
+    v = true;
+    const own = wet(c, r);
+    for (let dr = -1; dr <= 1; dr++)
+      for (let dc = -1; dc <= 1; dc++) if (wet(c + dc, r + dr) !== own) v = false;
+    sides.set(k, v);
+  }
+  return v;
+};
+
+function holdsIn(c0: number, r0: number, c1: number, r1: number): Hold[] {
+  const out: Hold[] = [];
+  const middles: Hold[] = [];
+  for (let r = r0; r <= r1; r++)
+    for (let c = c0; c <= c1; c++) {
+      const w = wet(c, r);
+      const side = w ? -1 : 1;
+      const fjord = !w && iceCut(c, r) && kinds.steep(c, r);
+      middles.push({
+        x: c + 0.5,
+        y: r + 0.5,
+        side,
+        core: fjord ? 0.19 : 0.21,
+        rim: fjord ? 0.42 : 0.78,
+        want: 0.32,
+      });
+      for (const [dc, dr] of [
+        [1, 0],
+        [0, 1],
+      ] as const) {
+        if (wet(c + dc, r + dr) !== w) continue;
+        const x = c + 0.5 + dc / 2;
+        const y = r + 0.5 + dr / 2;
+        if (!fjord) out.push({ x, y, side, core: 0.13, rim: 0.48, want: 0.25 });
+      }
+      if (mouths.has(at(c, r)))
+        out.push({ x: c, y: r, side: -1, core: 0.05, rim: 0.34, want: 0.3 });
+    }
+  // (The middles last: nothing may speak against them.)
+  return [...out, ...middles];
+}
+
+const coarse = new Uint8Array(MAP_COLS * PER * MAP_ROWS * PER);
+for (let r = 0; r < MAP_ROWS; r++)
+  for (let c = 0; c < MAP_COLS; c++) {
+    if (wet(c, r)) continue;
+    for (let j = 0; j < PER; j++)
+      coarse.fill(
+        63,
+        (r * PER + j) * MAP_COLS * PER + c * PER,
+        (r * PER + j) * MAP_COLS * PER + (c + 1) * PER,
+      );
+  }
+
+const MARGIN = Math.ceil(SHORE_REACH * SHORE_PER) + 2;
+const N = SHORE_SIDE + MARGIN * 2;
+const field = new Float32Array(N * N);
+/** The field of every block by itself, and which of its samples the open water reaches. */
+const fields = new Map<number, Float32Array>();
+const WX = MAP_COLS * SHORE_PER;
+const WY = MAP_ROWS * SHORE_PER;
+const reached = new Uint8Array(WX * WY); // 1: water, 2: water joined to a water tile
+const blocks = new Map<number, Uint8Array>();
+const BX = MAP_COLS / SHORE_BLOCK;
+const BY = MAP_ROWS / SHORE_BLOCK;
+console.time('[coast] line');
+for (let by = 0; by < BY; by++) {
+  for (let bx = 0; bx < BX; bx++) {
+    const c0 = bx * SHORE_BLOCK;
+    const r0 = by * SHORE_BLOCK;
+    let near = false;
+    for (let r = r0 - 1; r <= r0 + SHORE_BLOCK && !near; r++)
+      for (let c = c0 - 1; c <= c0 + SHORE_BLOCK; c++)
+        if (r >= 0 && r < MAP_ROWS && !inner(c, r)) near = true;
+    // (A fjord may reach further in than the tiles beside the sea.)
+    if (!near && iceCut(c0, r0))
+      for (
+        let y = Math.max(0, r0 * CELLS - 4);
+        y < Math.min(EH, (r0 + SHORE_BLOCK) * CELLS + 4) && !near;
+        y += 2
+      )
+        for (let x = c0 * CELLS - 4; x < (c0 + SHORE_BLOCK) * CELLS + 4; x += 2) {
+          const k = y * EW + ((x + EW) % EW);
+          if (
+            water[k] &&
+            !wetId[
+              layers.terrain[
+                Math.floor(y / CELLS) * MAP_COLS + Math.floor(((x + EW) % EW) / CELLS)
+              ]!
+            ]
+          )
+            near = true;
+        }
+    if (!near) continue;
+    const X0 = c0 - MARGIN / SHORE_PER;
+    const Y0 = r0 - MARGIN / SHORE_PER;
+    const px = (i: number) => X0 + (i + 0.5) / SHORE_PER;
+    const py = (j: number) => Y0 + (j + 0.5) / SHORE_PER;
+    const forced = new Float32Array(N * N);
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N; i++) {
+        const x = px(i);
+        const y = py(j);
+        const c = Math.floor(x);
+        const r = Math.floor(y);
+        let v = realAt(x, y);
+        // Real land out in the open sea, or a lake the map does not know, stays undrawn.
+        if (inner(c, r) && (wet(c, r) || !iceCut(c, r)))
+          v = wet(c, r) ? -Math.max(0.4, Math.abs(v)) : Math.max(0.4, Math.abs(v));
+        field[j * N + i] = v;
+      }
+    for (const h of holdsIn(c0 - 2, r0 - 2, c0 + SHORE_BLOCK + 1, r0 + SHORE_BLOCK + 1)) {
+      const reach = h.rim * 1.3;
+      const i0 = Math.max(0, Math.floor((h.x - reach - X0) * SHORE_PER));
+      const i1 = Math.min(N - 1, Math.ceil((h.x + reach - X0) * SHORE_PER));
+      const j0 = Math.max(0, Math.floor((h.y - reach - Y0) * SHORE_PER));
+      const j1 = Math.min(N - 1, Math.ceil((h.y + reach - Y0) * SHORE_PER));
+      if (i0 > i1 || j0 > j1) continue;
+      // How far the real coast speaks against it there (worst point of its core).
+      let need = 0;
+      for (let j = j0; j <= j1; j++)
+        for (let i = i0; i <= i1; i++)
+          if (Math.hypot(px(i) - h.x, py(j) - h.y) <= h.core + 0.04)
+            need = Math.max(need, h.want - h.side * field[j * N + i]!);
+      if (need <= 0) continue;
+      for (let j = j0; j <= j1; j++)
+        for (let i = i0; i <= i1; i++) {
+          const x = px(i);
+          const y = py(j);
+          // (Bent ground, so that a made-up shore never shows the squares of the tiles.)
+          const bx = x + 0.2 * noise(x + 11, y, 1.5) + 0.08 * noise(x, y + 23, 4);
+          const by = y + 0.2 * noise(x, y + 37, 1.5) + 0.08 * noise(x + 41, y, 4);
+          const d = Math.min(Math.hypot(x - h.x, y - h.y) + 0.06, Math.hypot(bx - h.x, by - h.y));
+          // Ragged, never a disc: the rim wanders in and out.
+          const rim = h.rim * (1 + 0.3 * noise(x + h.side * 50, y, 2) + 0.18 * noise(x, y + 70, 5));
+          const w = 1 - ease(h.core, Math.max(h.core + 0.15, rim), d);
+          field[j * N + i]! += h.side * need * w;
+          forced[j * N + i] = Math.max(forced[j * N + i]!, need * w * (1 - w) * 4);
+        }
+    }
+    // Small coves and points where the line is the map's own or the shore is low.
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N; i++) {
+        const x = px(i);
+        const y = py(j);
+        const n = noise(x, y, 3) * 0.5 + noise(x + 31, y, 6) * 0.32 + noise(x, y + 17, 12) * 0.18;
+        const k = j * N + i;
+        const rough = kinds.rough(Math.floor(x), Math.floor(y));
+        let v = field[k]! + n * (0.1 + 0.42 * Math.min(1, forced[k]!)) * rough;
+        const dx = Math.abs(x - Math.floor(x) - 0.5);
+        const dy = Math.abs(y - Math.floor(y) - 0.5);
+        if (dx < 0.21 && dy < 0.21) {
+          const side = wet(Math.floor(x), Math.floor(y)) ? -1 : 1;
+          v = side * Math.max(0.2, side * v);
+        }
+        field[k] = v;
+      }
+    const own = new Float32Array(SHORE_SIDE * SHORE_SIDE);
+    for (let j = 0; j < SHORE_SIDE; j++)
+      for (let i = 0; i < SHORE_SIDE; i++) {
+        const v = field[(j + MARGIN) * N + i + MARGIN]!;
+        own[j * SHORE_SIDE + i] = v;
+        if (v < 0) reached[(r0 * SHORE_PER + j) * WX + c0 * SHORE_PER + i] = 1;
+      }
+    fields.set(by * BX + bx, own);
+  }
+  if (by % 32 === 31) console.log(`[coast] row ${(by + 1) * SHORE_BLOCK}/${MAP_ROWS}`);
+}
+console.timeEnd('[coast] line');
+
+// Ponds cut off from the sea and the lakes are no water the map knows: they are filled in.
+{
+  const todo: number[] = [];
+  for (let r = 0; r < MAP_ROWS; r++)
+    for (let c = 0; c < MAP_COLS; c++) {
+      const i = (r * SHORE_PER + SHORE_PER / 2) * WX + c * SHORE_PER + SHORE_PER / 2;
+      if (wet(c, r) && reached[i] === 1) {
+        reached[i] = 2;
+        todo.push(i);
+      }
+    }
+  while (todo.length) {
+    const i = todo.pop()!;
+    const x = i % WX;
+    for (const j of [x ? i - 1 : i + WX - 1, x < WX - 1 ? i + 1 : i - WX + 1, i - WX, i + WX])
+      if (reached[j] === 1) {
+        reached[j] = 2;
+        todo.push(j);
+      }
+  }
+}
+/** The field anywhere: from its block, or by the tile where no shore is near. */
+const fieldAt = (x: number, y: number): number => {
+  y = Math.min(WY - 1, Math.max(0, y));
+  x = (x + WX) % WX;
+  const b = fields.get(Math.floor(y / SHORE_SIDE) * BX + Math.floor(x / SHORE_SIDE));
+  if (!b) return wet(Math.floor(x / SHORE_PER), Math.floor(y / SHORE_PER)) ? -1 : 1;
+  const v = b[(y % SHORE_SIDE) * SHORE_SIDE + (x % SHORE_SIDE)]!;
+  return v < 0 && reached[y * WX + x] !== 2 ? 0.1 - v : v;
+};
+
+console.time('[coast] distance');
+for (let by = 0; by < BY; by++) {
+  for (let bx = 0; bx < BX; bx++) {
+    if (!fields.has(by * BX + bx)) continue;
+    const c0 = bx * SHORE_BLOCK;
+    const r0 = by * SHORE_BLOCK;
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N; i++)
+        field[j * N + i] = fieldAt(c0 * SHORE_PER + i - MARGIN, r0 * SHORE_PER + j - MARGIN);
+    // The distance to the line, in tiles: every crossing between two samples is a point of it, and
+    // each sample learns the nearest from its neighbours (two sweeps).
+    const nx = new Float32Array(N * N).fill(1e6);
+    const ny = new Float32Array(N * N).fill(1e6);
+    const offer = (k: number, i: number, j: number, x: number, y: number) => {
+      if (Math.hypot(x - i, y - j) < Math.hypot(nx[k]! - i, ny[k]! - j)) {
+        nx[k] = x;
+        ny[k] = y;
+      }
+    };
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N; i++) {
+        const k = j * N + i;
+        const v = field[k]!;
+        for (const [di, dj] of [
+          [1, 0],
+          [0, 1],
+        ] as const) {
+          if (i + di >= N || j + dj >= N) continue;
+          const u = field[k + di + dj * N]!;
+          if (v < 0 === u < 0) continue;
+          const t = v / (v - u);
+          offer(k, i, j, i + di * t, j + dj * t);
+          offer(k + di + dj * N, i + di, j + dj, i + di * t, j + dj * t);
+        }
+      }
+    const sweep = (from: number, to: number, step: number) => {
+      for (let j = from; j !== to; j += step)
+        for (const dir of [1, -1])
+          for (let i = dir > 0 ? 0 : N - 1; i >= 0 && i < N; i += dir) {
+            const k = j * N + i;
+            for (const [di, dj] of [
+              [-dir, 0],
+              [0, -step],
+              [-dir, -step],
+              [dir, -step],
+            ] as const) {
+              const a = i + di;
+              const b = j + dj;
+              if (a < 0 || b < 0 || a >= N || b >= N) continue;
+              offer(k, i, j, nx[b * N + a]!, ny[b * N + a]!);
+            }
+          }
+    };
+    sweep(0, N, 1);
+    sweep(N - 1, -1, -1);
+    const out = new Uint8Array(SHORE_SIDE * SHORE_SIDE);
+    let close = false;
+    for (let j = 0; j < SHORE_SIDE; j++)
+      for (let i = 0; i < SHORE_SIDE; i++) {
+        const k = (j + MARGIN) * N + i + MARGIN;
+        const d = Math.hypot(nx[k]! - i - MARGIN, ny[k]! - j - MARGIN) / SHORE_PER / SHORE_REACH;
+        const s = Math.min(1, d) * (field[k]! < 0 ? -1 : 1);
+        if (Math.abs(s) < 0.8) close = true;
+        // (Never on the line itself, so the side is always told.)
+        const b = Math.round(128 + s * 127);
+        out[j * SHORE_SIDE + i] = b === 128 ? (field[k]! < 0 ? 127 : 129) : Math.max(1, b);
+        if (i % 3 === 1 && j % 3 === 1) {
+          const e = ((j - 1) / 3 + r0 * PER) * MAP_COLS * PER + (i - 1) / 3 + c0 * PER;
+          const q = Math.round(32 + s * 31);
+          coarse[e] = q === 32 ? (field[k]! < 0 ? 31 : 33) : q;
+        }
+      }
+    if (close) blocks.set(by * BX + bx, out);
+  }
+}
+console.timeEnd('[coast] distance');
+
+const save = (name: string, bytes: Uint8Array) => {
+  const gz = gzipSync(bytes, { level: 9 });
+  writeFileSync(join(OUT, name), gz);
+  console.log(`[coast] ${name}: ${(gz.length / 1024).toFixed(0)} KB compressed`);
+};
+save('coast.bin.gz', coarse);
+save('shore.bin.gz', packShore(MAP_COLS, MAP_ROWS, blocks, kinds.grids));
+console.log(`[coast] ${blocks.size} blocks of ${SHORE_BLOCK} × ${SHORE_BLOCK} tiles with a shore`);

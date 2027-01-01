@@ -23,6 +23,8 @@ export interface MapInput {
   /** Phase 18a: the drawn shoreline (tools/bake-coast.ts) and mountain detail. */
   coast?: Uint8Array;
   mountains?: Uint8Array;
+  /** The shoreline finer, with the kinds of coast and sea (unpacked shore.bin.gz; January 2027). */
+  shore?: Uint8Array;
   /** Where towns stand, so the drawn ground is level and rivers pass outside their walls. */
   sites?: readonly { col: number; row: number; great?: boolean }[];
 }

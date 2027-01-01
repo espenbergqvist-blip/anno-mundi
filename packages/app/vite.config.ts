@@ -138,6 +138,7 @@ function earlyFiles(): Plugin {
           find(/tiles\.bin.*\.gz$/),
           find(/relief\.bin.*\.gz$/),
           find(/coast\.bin.*\.gz$/),
+          find(/shore\.bin.*\.gz$/),
           find(/mountains\.bin.*\.gz$/),
         ];
         /** The map's script and those it brings along, but for the ones that come in any case. */

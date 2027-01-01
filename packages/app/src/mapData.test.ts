@@ -18,8 +18,9 @@ it('the shape of the land is loaded once, and asked for again when that has fail
   // The line is there again, and the player asks for the map once more.
   down = false;
   const shape = await loadLandShape();
-  expect([shape.relief.length, shape.coast.length, shape.mountains.length]).toEqual([3, 3, 3]);
-  expect(asked).toHaveLength(6);
+  const { relief, coast, shore, mountains } = shape;
+  expect([relief.length, coast.length, shore.length, mountains.length]).toEqual([3, 3, 3, 3]);
+  expect(asked).toHaveLength(8);
   expect(await loadLandShape()).toBe(shape);
-  expect(asked).toHaveLength(6);
+  expect(asked).toHaveLength(8);
 });

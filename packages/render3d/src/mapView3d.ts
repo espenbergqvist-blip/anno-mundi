@@ -41,6 +41,7 @@ import {
   makeTerrainMaterial,
 } from './terrain.ts';
 import { makeDepthTexture, makeWater, waveTexture } from './water.ts';
+import { fineShoreSteps } from './landform.ts';
 import { makeLandTextures, refreshLandTextures } from './shore.ts';
 import { reliefSteps } from './relief.ts';
 import { loadGroundTextures } from './groundTextures.ts';
@@ -180,6 +181,7 @@ async function buildMapView3D(
   // anything (see "in the page" below); from there on it is one piece.
   const { breathe, inSteps } = pacer(opts.stopped);
   const field: HeightField = await inSteps(heightSteps(map));
+  await inSteps(fineShoreSteps(map, field.form!));
 
   // ---- renderer, scene, lights ----
   const renderer = new THREE.WebGLRenderer({
@@ -298,6 +300,7 @@ async function buildMapView3D(
     sun: sunDir,
     cols: map.cols,
     rows: map.rows,
+    equatorRow: map.equatorRow,
   });
   linkTreeSeasons(terrain.uniforms);
   linkTownSeasons(terrain.uniforms as unknown as Record<string, unknown>);
@@ -343,7 +346,14 @@ async function buildMapView3D(
   await breathe();
   const depthTex = makeDepthTexture(field);
   await breathe();
-  const water = makeWater(map, depthTex, overlays, terrain.uniforms.uNoise.value, landTex);
+  const water = makeWater(
+    map,
+    depthTex,
+    overlays,
+    terrain.uniforms.uNoise.value,
+    landTex,
+    field.form!.shore,
+  );
   water.uniforms.uSun.value.copy(sunDir);
   terrain.uniforms.uSunDir.value.copy(sunDir);
   const clouds = makeClouds(terrain.uniforms.uNoise.value, sunDir);

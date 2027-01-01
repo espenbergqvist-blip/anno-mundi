@@ -61,6 +61,18 @@ describe('rivers on the 3D map', () => {
     expect(riverHalf(100)).toBeGreaterThan(riverHalf(4));
   });
 
+  it('begin as a thread and carry no needle: no jump in width from point to point', () => {
+    for (const r of buildRivers(riverMap())) {
+      expect(r.half[0]!).toBeLessThan(0.012);
+      for (let i = 1; i < r.half.length; i++) {
+        const step = Math.hypot(r.pts[i]![0] - r.pts[i - 1]![0], r.pts[i]![1] - r.pts[i - 1]![1]);
+        // (At the sea a river opens like a trumpet, faster than anywhere inland.)
+        const sea = r.mouth && i > r.half.length - 16;
+        expect(r.half[i]! - r.half[i - 1]!).toBeLessThan(0.004 + step * (sea ? 0.16 : 0.06));
+      }
+    }
+  });
+
   it('keep outside the walls of a town they pass', () => {
     const site = { col: 13, row: 10 };
     for (const r of buildRivers(riverMap([site])))

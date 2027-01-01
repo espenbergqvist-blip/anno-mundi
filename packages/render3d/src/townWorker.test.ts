@@ -8,7 +8,8 @@ import type { MapInput, Marker, SettlementLook } from '@anno/render';
 import regional from '../../../data/cultures/regional.json';
 import { groundColorAt } from './groundColour.ts';
 import { buildHeights, heightAt, setRivers, type HeightField } from './heights.ts';
-import { riverAt } from './landform.ts';
+import { fineShoreSteps, riverAt, shoreAt } from './landform.ts';
+import { KINDS, packShore, SEA_GRIDS, SHORE_BLOCK, SHORE_PER, SHORE_SIDE } from './shoreData.ts';
 import { LANDMARKS } from './landmarks.ts';
 import { cutLand, landBase, NarrowLand, PIECE_REACH, pieceBuffers } from './landPiece.ts';
 import { MONUMENT_MODELS } from './monuments/index.ts';
@@ -66,6 +67,29 @@ function world(): { map: MapInput; field: HeightField } {
     ],
   } as MapInput;
   const field = buildHeights(map);
+  // The finer shoreline, as the map lays it: the coarse one with small coves of its own.
+  const blocks = new Map<number, Uint8Array>();
+  const nx = COLS / SHORE_BLOCK;
+  for (let b = 0; b < (nx * ROWS) / SHORE_BLOCK; b++) {
+    const d = new Uint8Array(SHORE_SIDE * SHORE_SIDE);
+    let near = false;
+    for (let i = 0; i < d.length; i++) {
+      const x = (b % nx) * SHORE_BLOCK + ((i % SHORE_SIDE) + 0.5) / SHORE_PER;
+      const z = Math.floor(b / nx) * SHORE_BLOCK + (Math.floor(i / SHORE_SIDE) + 0.5) / SHORE_PER;
+      const v = shoreAt(field.form!, x, z) + 0.15 * Math.sin(x * 9) * Math.sin(z * 11);
+      if (Math.abs(v) < 0.8) near = true;
+      d[i] = Math.min(255, Math.max(1, Math.round(128 + v * 127)));
+    }
+    if (near) blocks.set(b, d);
+  }
+  const grids = Array.from({ length: KINDS + SEA_GRIDS }, () =>
+    new Uint8Array((nx * ROWS) / SHORE_BLOCK).fill(90),
+  );
+  expect(
+    [...fineShoreSteps({ ...map, shore: packShore(COLS, ROWS, blocks, grids) }, field.form!)]
+      .length,
+  ).toBeGreaterThan(0);
+  expect(blocks.size).toBeGreaterThan(50);
   // (Drawing the land works out its colours.)
   buildChunkGeometry(map, field, 0, 0, 16);
   return { map, field };
