@@ -208,6 +208,15 @@ test('a besieged city shows a siege ring on the map (owner request, Phase 7)', a
 
   const dialog = await marchOnSredets(page);
   await page.getByText('Besiege (starve them out)').first().click();
+  // Owner request (1 January 2027): the choices and the button stand above the armies, in sight
+  // without scrolling even in a low window.
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 1280, height: 640 });
+  const go = (await page.getByTestId('battle-go').boundingBox())!;
+  const armies = (await page.getByTestId('battle-armies').boundingBox())!;
+  expect(go.y + go.height).toBeLessThan(640);
+  expect(armies.y).toBeGreaterThan(go.y + go.height);
+  await page.setViewportSize(size);
   // Owner report (Phase 17b): with no fight to preview, both sides still list their troops.
   await expect(dialog.locator('section').first()).not.toContainText('No troops.');
   await expect(dialog.locator('section').nth(1)).not.toContainText('No troops.');

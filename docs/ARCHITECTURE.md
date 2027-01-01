@@ -525,7 +525,7 @@ What Phase 1 built differs from the plan above in these small ways:
   - Both are drawn in `alertLayer` and animated only while some are shown.
   - The App compares owners between views to find captures and shows `Notices` for the player's losses, gains and new sieges.
   - `WorkerGameView.besieged` lists only sieges the player can see.
-- **Joint sieges (owner request):** `siege.joined` lists further besieging armies. `stormingArmies` (the commander first, then the siege's armies of the same side still beside the walls) feeds `battleInputs` and the split of losses. In `resolveSieges`, armies that left drop out, and a joined army takes over a leaderless siege.
+- **Joint sieges (owner request):** `siege.joined` lists further besieging armies. Who storms is `townBattleArmies` (§31): since January 2027 every army beside the walls, in the siege or not. In `resolveSieges`, armies that left drop out, and a joined army takes over a leaderless siege.
 - **Agents' routes:** `findPath(…, rivers = false)` ignores river costs, borders and armies, and accepts any goal.
 - **Technology (`tech/tech.ts`):**
   - `FactionState.techs` and the cached `SettlementState.techBonus` feed `effect()`, which now adds technology effects.
@@ -670,6 +670,17 @@ The pass changed how results are worked out, never what they are: the same scena
     - An army joins a side if it belongs to that side's owner or one of its allies and is hostile to the other side's owner.
   - `battleInputs` and `applyCombatCommand` (AttackArmy) concatenate the armies' units and split the losses back with `splitLosses`. Beaten armies retreat in battle order.
   - `BattleRecord.joined` lists the joiners. The AI's `winChance` uses the same lists.
+- **Battles for a town (owner request, 1 January 2027: "every soldier adjacent to the besieged city should be involved in the battle"):** `townBattleArmies(world, state, settlementId, besiegerId)` lists who fights in every attack on a town that leads to a battle (walled or not, besieged or not) and in every sally.
+  - *Who:* every army with units within one tile of the town. Besiegers: the realm of the main army and its allies, if at war with the town's owner. Defenders: the owner's armies and its allies', if at war with the main besieger's realm. Both or neither: stays out. No limit on the number (`battle.reinforceMaxArmies` is for field battles only).
+  - *Order:* the main besieger, then by id; the garrison, then armies inside the town, then those beside it by id. `splitLosses` gives the losses back in that order.
+  - *Who leads:* the army that storms, or the siege's leader in a sally; for the town the army inside, else the governor with the garrison. Only with neither does the first army beside the town lead. `battleInputs` names both (`attackerArmy`, `defenderArmy`).
+  - *Walls* (`stormWallPct`) help the share of the defenders' men who stand inside. With nobody inside there is no wall bonus, no siege works are needed, and the battle is recorded as `field`. An empty town with no defender near falls without a battle.
+  - *Siege works:* engines of every army that would storm count in `stormNeeds`. Only the siege's own armies build works and keep the siege going (`siegeCamp`, `resolveSieges`).
+  - *Winners* keep their place and gain experience. Armies of the siege spend their turn on a won storm, as before; armies that only came up keep their movement. If the commander's army is wiped out in a won storm, another of its realm goes in, else an ally's, which only occupies.
+  - *Beaten armies* fall back in battle order by the rule of field battles, or are destroyed. An army inside is lost when the town falls; after a lost sally it goes back inside, its turn over. Armies beside the town fall back after the capture.
+  - *The siege:* a won sally ends it, unless an army of the siege that was not in the battle still stands there. After a lost storm it ends at once if none of its armies is left, and otherwise at the turn's end if they were driven from the walls. Sieges that a beaten army led elsewhere are lifted.
+  - *Sally* (`canSally`) needs a garrison or an army inside. It meets the siege's leader; if that army has marched off, fallen or made peace earlier in the turn, the first of the siege's other armies still at the walls (`besiegerOf`), and with none left there is no sally.
+  - *Agreement:* the preview, the siege badges and the AI (storm and sally) all use these functions. The save format stays 31.
 - **Capital:**
   - `FactionState.capital` and `FactionState.capitalMovedTurn` are optional.
   - `capitalOf(world, factions, f)` returns the moved capital, else the data capital; every reader in sim and app uses it.

@@ -35,8 +35,8 @@ export function mapScript(): RegExp {
 
 /**
  * The map shows. Until then a page without a graphics chip is busy with it for many seconds, and
- * hears little of what other pages do. Twice on 1 January 2027, in some hundreds of openings on a
- * busy machine, no map came at all, and nobody knows why yet: so what the page was doing is told.
+ * hears little of what other pages do. Now and then, on a very busy machine, that took longer than
+ * 90 seconds (1 January 2027): what the page was doing then is told.
  */
 export async function mapShows(page: Page, timeout = 120_000): Promise<void> {
   try {

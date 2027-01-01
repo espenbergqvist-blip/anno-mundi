@@ -127,6 +127,23 @@ describe('battle prose (Phase 13b)', () => {
     expect(text).toContain('610');
     expect(text).not.toMatch(/\{\w+\}/);
   });
+  it('names the armies that joined each side, and never says that a beaten sally held the town', () => {
+    const sally = battle({
+      kind: 'sally',
+      winner: 'defender',
+      outcome: 'held',
+      joined: [
+        { armyId: 'j1', owner: 'georgia', side: 'attacker' },
+        { armyId: 'j2', owner: 'pechenegs', side: 'defender' },
+      ],
+    });
+    for (let k = 0; k < 20; k++) {
+      const text = battleProse(sally, words(k * 7919)).join(' ');
+      expect(text).toMatch(/georgia (with|to stand with) Bulgaria, pechenegs with Byzantium/);
+      expect(text).toMatch(/The siege of Serres (goes on|continues)\./);
+      expect(text).not.toMatch(/in the hands of|defenders of Serres held|\{\w+\}/);
+    }
+  });
   it('stays within six sentences with joined armies and every event at once', () => {
     const p = battleProse(
       battle({

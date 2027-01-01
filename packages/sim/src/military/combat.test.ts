@@ -499,7 +499,7 @@ describe('joint sieges (owner request, Phase 7)', () => {
     });
   });
 
-  it('storming the walls brings every besieging army into the battle', async () => {
+  it('storming the walls brings every army beside them into the battle, in the siege or not', async () => {
     const { battleInputs } = await import('./combat.ts');
     const joined = applyCommands(world, twoArmies(), [besiege('first'), besiege('second')]).state;
     const storm = {
@@ -512,9 +512,13 @@ describe('joint sieges (owner request, Phase 7)', () => {
       onCapture: 'occupy' as const,
     };
     const together = battleInputs(world, world.siege, joined, storm)!;
-    const alone = battleInputs(world, world.siege, twoArmies(), storm)!;
     expect(together.attacker.units.length).toBe(8);
-    expect(alone.attacker.units.length).toBe(4);
+    // Owner request (January 2027): an army that only stands beside the town fights too.
+    const s = twoArmies();
+    expect(battleInputs(world, world.siege, s, storm)!.attacker.units.length).toBe(8);
+    const away = { ...s.armies['second']!, tile: T(128, SETTLEMENT_ROW + 1) };
+    const alone = { ...s, armies: { ...s.armies, second: away } };
+    expect(battleInputs(world, world.siege, alone, storm)!.attacker.units.length).toBe(4);
   });
 
   it('if the leading army leaves, the joined army keeps the siege going', () => {

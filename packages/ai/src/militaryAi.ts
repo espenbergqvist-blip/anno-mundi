@@ -10,6 +10,8 @@ import {
   acceptsPeace,
   applyCommandsStep,
   armiesByTile,
+  besiegerOf,
+  canSally,
   armiesOf,
   settlementsByOwner,
   settlementsOf,
@@ -30,6 +32,8 @@ import {
   stanceOf,
   wallPctOf,
   stormNeeds,
+  stormWallPct,
+  townBattleArmies,
   yearsAtWar,
   type BattleSideInput,
   deepLaneOpen,
@@ -500,7 +504,6 @@ export function* planMilitarySteps(
   const actOnce = (aid: string): boolean => {
     const army = s.armies[aid];
     if (!army || army.movement <= 0) return false;
-    const mySide = side(world, faction, army.units);
     // Adjacent enemy armies: attack if favourable.
     // (The distance is tested first: it is the cheapest test and nearly always fails.)
     const adjacentFoe = adjacentFoeOf(world, s, faction, army.tile);
@@ -573,22 +576,25 @@ export function* planMilitarySteps(
       if (!budgets.targets.spend()) return false;
       const tile = world.settlementTile[t]!;
       const st = s.settlements[t]!;
-      const defenders = [
-        ...st.garrison.map((g) => ({ unit: g.unit, men: g.men })),
-        ...(armiesByTile(s.armies).get(tile) ?? []).flatMap((x) => s.armies[x]!.units),
-      ];
       const wall = wallPctOf(world, world.siege, st);
       const onCapture = fdata.personality === 'opportunist' && st.tier >= 3 ? 'sack' : 'occupy';
       if (d === 1) {
+        // Every army next to the town fights, on both sides (owner request, January 2027).
+        const sides = townBattleArmies(world, s, t, aid);
+        const defenders = [...st.garrison, ...sides.defenders.flatMap((x) => x.units)];
         const chance = defenders.length
           ? winChance(
               world,
               s,
               settings,
               budgets.resolves,
-              mySide,
+              side(
+                world,
+                faction,
+                sides.besiegers.flatMap((x) => x.units),
+              ),
               side(world, st.owner, defenders),
-              wall,
+              stormWallPct(world, world.siege, s, st, faction, sides),
               t.length,
             )
           : 10000;
@@ -667,19 +673,24 @@ export function* planMilitarySteps(
     yield;
   }
 
-  // 5. Sally from besieged settlements when the garrison can win.
+  // 5. Sally from besieged settlements when those who would fight can win: the garrison, an army
+  // inside and the armies next to the town, against every besieger there.
   for (const id of owned) {
     const st = s.settlements[id];
     if (!st?.siege || st.owner !== faction) continue;
-    const besieger = s.armies[st.siege.armyId];
-    if (!besieger || st.garrison.length === 0) continue;
+    if (!canSally(world, s, id)) continue;
+    const sides = townBattleArmies(world, s, id, besiegerOf(world, s, id)!.id);
     const chance = winChance(
       world,
       s,
       settings,
       budgets.resolves,
-      side(world, faction, st.garrison),
-      side(world, besieger.owner, besieger.units),
+      side(world, faction, [...st.garrison, ...sides.defenders.flatMap((x) => x.units)]),
+      side(
+        world,
+        sides.besiegers[0]!.owner,
+        sides.besiegers.flatMap((x) => x.units),
+      ),
       100,
       id.length,
     );

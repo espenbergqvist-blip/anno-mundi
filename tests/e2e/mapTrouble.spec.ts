@@ -110,3 +110,43 @@ test('a map lost in the middle of a game: the game is kept, saved, and goes on',
   await expect(page.getByTestId('turn')).toContainText('Turn 2', { timeout: 60_000 });
   expect(errors).toEqual([]);
 });
+
+test('a chip lost while the map is being built is noticed too', async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext as unknown as (...a: unknown[]) => unknown;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...a: unknown[]) {
+      const gl = get.apply(this, a) as WebGL2RenderingContext | null;
+      // In the first pause of the building, long before the map listens for it.
+      if (a[0] === 'webgl2' && gl)
+        setTimeout(() => gl.getExtension('WEBGL_lose_context')?.loseContext(), 0);
+      return gl;
+    } as typeof HTMLCanvasElement.prototype.getContext;
+  });
+  await page.goto('/?scenario=regional_slice');
+  const told = page.getByTestId('map-trouble');
+  await expect(told).toBeVisible({ timeout: 90_000 });
+  await expect(told).toHaveAttribute('data-kind', /^(lost|failed)$/);
+});
+
+test('a map that hangs is told of, and the message goes when the map comes', async ({ page }) => {
+  test.setTimeout(180_000);
+  // The page's seconds run fast, so that the test need not wait a minute and a half.
+  await page.addInitScript(() => {
+    const every = window.setInterval.bind(window);
+    window.setInterval = ((f: TimerHandler, ms?: number, ...a: unknown[]) =>
+      every(f, ms === 1000 ? 100 : ms, ...a)) as typeof window.setInterval;
+  });
+  let deliver = () => {};
+  const held = new Promise<void>((go) => (deliver = go));
+  await page.route(/relief[^/]*\.gz/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/?scenario=regional_slice');
+  const told = page.getByTestId('map-trouble');
+  await expect(told).toHaveAttribute('data-kind', 'slow', { timeout: 60_000 });
+  await expect(told).toContainText('taking much longer');
+  deliver();
+  await expect(told).toHaveCount(0, { timeout: 90_000 });
+});

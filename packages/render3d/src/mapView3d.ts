@@ -1317,6 +1317,8 @@ async function buildMapView3D(
   canvas.addEventListener('webglcontextlost', onLost, { signal: gone.signal });
   canvas.addEventListener('webglcontextrestored', onRestored, { signal: gone.signal });
   gone.signal.addEventListener('abort', () => clearTimeout(lostWait));
+  // (It may have gone while the map was being built, before anybody listened.)
+  if (renderer.getContext().isContextLost()) waitForChip();
   /** Shows famous buildings as they stood in the year now shown. */
   function restage(before: number): void {
     const now = debugYear ?? year;

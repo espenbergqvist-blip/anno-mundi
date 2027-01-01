@@ -678,6 +678,48 @@ describe('troops still in a garrison', () => {
     expect(await worker.boardPlan({ town: TOWN, units: [], seen: [] }, 822, 120)).toBeNull();
   }, 60_000);
 
+  it('sally with the army in the town against every besieger, as the window before it says', async () => {
+    const s = await open((x) => {
+      const b = besieged(x);
+      const foe = Object.values(b.armies).find((a) => a.owner === 'bulgaria')!;
+      const beside = [1, -1]
+        .map((dr) => home() - 1 + dr * cols())
+        .find((t) => !isSea(world, t) && !Object.values(b.armies).some((a) => a.tile === t))!;
+      const town = b.settlements[TOWN]!;
+      const siege = { armyId: foe.id, by: 'bulgaria', suppliesLeft: 4, equipment: 0 };
+      return {
+        ...b,
+        wars: [...new Set([...b.wars, 'bulgaria|byzantium'])].sort(),
+        armies: { ...b.armies, second: { ...foe, id: 'second', tile: beside, general: null } },
+        // No garrison: the army that stands in the town can still sally.
+        settlements: { ...b.settlements, [TOWN]: { ...town, garrison: [], siege } },
+      };
+    });
+    const inside = Object.values(s.armies).find((a) => a.tile === home())!;
+    const foes = [s.settlements[TOWN]!.siege!.armyId, 'second'].map((id) => s.armies[id]!);
+    const men = (units: readonly { men: number }[]) => units.reduce((n, u) => n + u.men, 0);
+    expect((await worker.settlementDetail(TOWN))!.siege!.canSally).toBe(true);
+    const window = (await worker.battlePreview({ kind: 'sally', settlementId: TOWN }))!;
+    expect(window.reason).toBeNull();
+    const leader = inside.general ? s.characters[inside.general]!.name : null;
+    expect(window.attacker.leader!.name).toBe(leader);
+    const r = await worker.command({
+      type: 'Sally',
+      factionId: ME,
+      settlementId: TOWN,
+      stance: 'balanced',
+    });
+    if (!r.ok) throw new Error(r.reason);
+    const b = r.events.find((e) => e.type === 'Battle')!;
+    if (b.type !== 'Battle') throw new Error(b.type);
+    expect(b.attackerArmy).toBe(inside.id);
+    expect(men(b.attackerUnits)).toBe(men(inside.units));
+    expect(men(b.defenderUnits)).toBe(foes.reduce((n, a) => n + men(a.units), 0));
+    expect(b.joined).toEqual([{ armyId: 'second', owner: 'bulgaria', side: 'defender' }]);
+    expect(men(window.attacker.units)).toBe(men(b.attackerUnits));
+    expect(men(window.defender.units)).toBe(men(b.defenderUnits));
+  }, 60_000);
+
   it('go aboard from the shore beside the fleet while an army stands in the town', async () => {
     const s = await open();
     const fleet = Object.values(s.fleets).find((f) => f.owner === ME)!;

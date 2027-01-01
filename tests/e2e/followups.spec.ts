@@ -33,16 +33,11 @@ test('idle settlements list and the Elsewhere filter', async ({ page }) => {
   await expect(list.getByTestId(`idle-${id}`)).toHaveCount(0);
   // Idle armies: a new army appears in the list; marching it removes it.
   await panel.getByTestId('garrison-0').click();
-  await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
-  const town = await page.evaluate(
-    (id) =>
-      (
-        window as unknown as {
-          __anno: { screenPositionOf(id: string): { x: number; y: number } | null };
-        }
-      ).__anno.screenPositionOf(id),
-    id,
-  );
+  // (The map may be a moment behind the panel: the town has a place once it is drawn.)
+  type Hooks = { __anno?: { screenPositionOf(id: string): { x: number; y: number } | null } };
+  const town = await page
+    .waitForFunction((id) => (window as unknown as Hooks).__anno?.screenPositionOf(id) ?? null, id)
+    .then((h) => h.jsonValue());
   await page.mouse.click(town!.x, town!.y, { button: 'right' });
   await expect(page.getByTestId('army-panel')).toBeVisible();
   const armyItems = list.locator('button[data-testid^="idle-army-"]');

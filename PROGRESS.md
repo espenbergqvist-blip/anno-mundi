@@ -1,14 +1,26 @@
 # PROGRESS
 
 ## Current phase
-**The 2D map is removed** (owner, 1 January 2027: "The 2D map has become redundant as the 3d map is now very good. Let's remove it from the game."; branch `remove-2d-map`, not yet live). Display only: no rule, balance or save change; notes `docs/ARCHITECTURE.md` §56.
+**Every army next to a town fights for it** (owner request, 1 January 2027: "every soldier adjecent to the besieged city should be involved the battle"; branch `siege-neighbours`, to go live with the landscape update). A change of the rules; saves load unchanged (format 31). Notes: `docs/ARCHITECTURE.md` §31.
+  - *Storming a town and sallying out:* all armies within one square of the town take part, on both sides: the realm's own and its allies' that are at war with the enemy. There is no limit on their number. An army inside the town marches out with the garrison. The same goes for towns without walls or without a siege.
+  - *Walls* help only the defenders behind them: the bonus is shared out by how many of the men stand inside.
+  - *Afterwards:* winners stay where they are; beaten armies fall back. Defenders beside the town are not lost with it.
+  - *Shown:* the attack window counts everybody and says so; the siege hourglass counts siege engines of all armies there; the battle page names who joined each side; a player whose army was drawn into the defence of an ally's town gets a card. The computer players weigh the same armies.
+  - *Mended on the way:* the battle page of a failed sally said that the besiegers held the town. A sally used to fight the siege's leader even when that army had marched far off or made peace earlier in the turn; now it meets the besiegers still at the walls.
+  - *Checks:* data check, types, lint and 1683 of 1683 unit tests pass; the 100-turn test game is unchanged. Three 80-turn games of the whole world, before and after: as many towns taken (485, 509, 513 against 477, 498, 497) and the same turn time, no broken rule. Not run yet: browser tests. If you play online, everybody must reload the page first.
+
+**The attack window shows the choices and buttons above the armies** (owner request, 1 January 2027; to go live with the landscape update): no scrolling to start a war, however many companies fight. A stray dot before the walls is gone.
+
+**The 2D map is removed** (owner, 1 January 2027: "The 2D map has become redundant as the 3d map is now very good. Let's remove it from the game."; published 1 January 2027). Display only: no rule, balance or save change; notes `docs/ARCHITECTURE.md` §56.
   - *Gone:* the choice in Settings, the 2D map's code and its drawing library (PixiJS). Whoever had chosen the 2D map gets the 3D map; saves and all other settings stay as they are. The small map in the corner and the map's views stay.
   - *Smaller:* scripts and game data 2.40 → 2.22 MB of 3.00 MB.
   - *When the map cannot be shown* (no 3D graphics, a file that did not come, a graphics chip that the browser took away) a plain message says what helps, with **Try again**, **Save the game**, **Download the game as a file** and a download for every saved game. The game goes on where it was once the map is back.
+  - *Nothing stays dark without a word:* a map that has neither come nor failed after 90 seconds in view is told of too (the message goes by itself if the map still comes), and so is a graphics chip lost while the map is being built.
   - *Deviation from the brief:* `docs/BRIEF.md` asks for a 2D map drawn with PixiJS. By the owner's decision there is only the 3D map, and a computer without WebGL 2 can no longer play.
   - *Browser tests:* all 114 run on the 3D map. Two complete runs on the owner's Mac with GitHub's settings: each time 113 passed and 1 passed only at the second try. A hidden switch that only the tests set draws their map lightly (§56); the tests of the map itself keep the full picture. Gone with the 2D map: its own landing test, its sharpness on Low, its picture test and its layer counters. New: no 3D graphics, a map lost in the middle of a game, and a stored "2D map".
-  - *Open:* twice, in some hundreds of openings on a busy machine without a graphics chip, the map did not appear within 90 to 120 seconds, though the page answered. Not explained: some 460 openings made only to find it did not show it again. The tests now tell what the page was doing then.
-  - *Not checked:* Safari, Firefox, the approved pictures (GitHub only; Settings and the credits will need a refresh), real times on GitHub.
+  - *Open:* now and then, on a busy machine without a graphics chip, the map did not appear within 90 to 120 seconds, though the page answered. Where it could be looked at, the map was built and only its first picture was still missing, with the machine far overloaded; likely slowness, not proven for every case.
+  - *On GitHub's machines:* the map came in all of 300 openings (slowest 20 seconds), and all 114 browser tests passed, 2 of them at the second try (timing in the tests).
+  - *Not checked:* Safari, Firefox, the approved pictures (GitHub only; Settings and the credits will need a refresh).
 
 **Branch `map-names`: finished and checked, not yet live** (31 December 2026). It holds the four entries below (names, map views, holy buildings, wonders in the landscape). Playtest: `docs/PLAYTEST_MAP_NAMES.md`.
 - *Checks on the finished branch:* data check, lint, types and build pass (2.40 of 3.00 MB); 1674 of 1674 unit tests pass. Browser tests: 110 of 112 passed in the full run; the other 2 passed when run again alone.

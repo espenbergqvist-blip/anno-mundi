@@ -65,6 +65,14 @@ export function groundAt(tile: number): { terrain: string | null; river: boolean
   return { terrain: m.terrainKeys[m.terrain[tile]!] ?? null, river };
 }
 
+/** The side a realm fought on: its own battle, or one that an army of its joined. */
+function sideIn(e: BattleRecord, me: string | null): 'attacker' | 'defender' | null {
+  if (me === null) return null;
+  if (e.attacker === me) return 'attacker';
+  if (e.defender === me) return 'defender';
+  return (e.joined ?? []).find((j) => j.owner === me)?.side ?? null;
+}
+
 /**
  * The battle page (Phase 13b) from a battle record: its name, the turning points in prose, the
  * tables and what the diagram replays. `turn` seeds the choice of words with the tile.
@@ -93,7 +101,7 @@ export function battleReport(e: BattleRecord, me: string | null, turn = 0): Batt
       lost: u.lost,
       tags: [...(unitById.get(u.unit)?.tags ?? [])],
     }));
-  const mineSide = e.attacker === me ? 'attacker' : e.defender === me ? 'defender' : null;
+  const mineSide = sideIn(e, me);
   return {
     title: battleName(e, words),
     story,
@@ -101,7 +109,7 @@ export function battleReport(e: BattleRecord, me: string | null, turn = 0): Batt
     mineWon: mineSide ? mineSide === e.winner : null,
     // Owner decision (Phase 13b): only the player's own battles, including those where one of the
     // player's armies joined, get the full page with the plan of the battle and the commanders.
-    full: me !== null && (mineSide !== null || (e.joined ?? []).some((j) => j.owner === me)),
+    full: mineSide !== null,
     attacker: {
       owner: e.attacker,
       name: attacker,
@@ -149,7 +157,7 @@ export function militaryLines(
         reports.push(battleReport(e, me, turn));
         lines.push({
           kind: 'battle',
-          ...about(e.attacker, e.defender),
+          ...about(...new Set([e.attacker, e.defender, ...(e.joined ?? []).map((j) => j.owner)])),
           reportIndex: reports.length - 1,
           text: t('summary.battle', {
             place: e.settlement ? nameOf(e.settlement) : placeName(e.tile),
@@ -318,8 +326,8 @@ export function militaryLines(
 
 /**
  * Owner request (December 2026): attacks on the player during the turn are shown plainly, with
- * how the battle ended and what each side lost. Battles the player fought as the defender, in the
- * order they happened.
+ * how the battle ended and what each side lost. Battles the player fought as the defender, or in
+ * which an army of the player's stood with the defender, in the order they happened.
  */
 export function attacksOn(
   events: readonly GameEvent[],
@@ -329,22 +337,32 @@ export function attacksOn(
   if (!me) return [];
   const out: AttackAlertView[] = [];
   for (const e of events) {
-    if (e.type !== 'Battle' || e.defender !== me || e.attacker === me) continue;
+    if (e.type !== 'Battle' || sideIn(e, me) !== 'defender') continue;
+    const helped = e.defender !== me;
     const place = e.settlement ? nameOf(e.settlement) : placeName(e.tile);
     const won = e.winner === 'defender';
-    const outcome = won
-      ? e.outcome === 'destroyed'
-        ? t('attack.won.destroyed')
-        : e.outcome === 'held'
-          ? t('attack.won.held', { place })
-          : t('attack.won.retreat')
-      : e.outcome === 'captured-settlement'
-        ? t('attack.lost.captured', { place })
-        : e.outcome === 'siege-begun'
-          ? t('attack.lost.siege', { place })
-          : e.outcome === 'destroyed'
-            ? t('attack.lost.destroyed')
-            : t('attack.lost.retreat');
+    const outcome = helped
+      ? t(
+          won
+            ? 'attack.beside.won'
+            : e.outcome === 'captured-settlement'
+              ? 'attack.beside.captured'
+              : 'attack.beside.lost',
+          { realm: factionName(e.defender), place },
+        )
+      : won
+        ? e.outcome === 'destroyed'
+          ? t('attack.won.destroyed')
+          : e.outcome === 'held'
+            ? t(e.kind === 'sally' ? 'attack.won.siege' : 'attack.won.held', { place })
+            : t('attack.won.retreat')
+        : e.outcome === 'captured-settlement'
+          ? t('attack.lost.captured', { place })
+          : e.outcome === 'siege-begun'
+            ? t('attack.lost.siege', { place })
+            : e.outcome === 'destroyed'
+              ? t('attack.lost.destroyed')
+              : t('attack.lost.retreat');
     const sum = (u: BattleRecord['attackerUnits']) => ({
       men: u.reduce((n, x) => n + x.men, 0),
       lost: u.reduce((n, x) => n + x.lost, 0),
@@ -352,7 +370,13 @@ export function attacksOn(
     const mine = sum(e.defenderUnits);
     const theirs = sum(e.attackerUnits);
     out.push({
-      title: t('attack.title', { attacker: factionName(e.attacker), place }),
+      title: helped
+        ? t('attack.beside.title', {
+            attacker: factionName(e.attacker),
+            realm: factionName(e.defender),
+            place,
+          })
+        : t('attack.title', { attacker: factionName(e.attacker), place }),
       attacker: e.attacker,
       won,
       outcome,

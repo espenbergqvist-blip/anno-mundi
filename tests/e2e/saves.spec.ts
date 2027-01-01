@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 /** Phase 16a: five rolling autosaves; a damaged save is explained and the newest good one offered. */
 test('rolling autosaves, and recovery from a damaged save', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(420_000); // (it opens the game many times)
   const errors: string[] = [];
   page.on('pageerror', (e) => {
     // (To Safari's engine a sound still on its way when the page is left is an error.)

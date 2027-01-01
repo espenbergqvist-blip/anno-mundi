@@ -121,15 +121,26 @@ export function TopBar({
   useEffect(() => {
     const el = bar.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => {
+    const measure = () => {
       const scale =
         Number(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')) || 1;
       const h = Math.round(el.getBoundingClientRect().height / scale);
       document.documentElement.style.setProperty('--topbar-h', `${h}px`);
       el.dataset['tight'] = el.getBoundingClientRect().width / scale < 2150 ? '1' : '0';
+    };
+    measure();
+    // (In the next picture: what is measured may change the bar's own height, and a browser reports
+    // that as an error when it happens while it is telling of sizes.)
+    let next = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(next);
+      next = requestAnimationFrame(measure);
     });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(next);
+    };
   }, []);
   const season = game.season ? `${t(`top.season.${game.season}`)} ` : '';
   return (

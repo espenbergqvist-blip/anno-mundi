@@ -146,19 +146,24 @@ export function battleProse(e: BattleRecord, w: BattleWords): string[] {
   let joined: string | null = null;
   const list = e.joined ?? [];
   if (list.length) {
-    const side =
-      list.filter((j) => j.side === 'attacker').length >= list.length / 2 ? 'attacker' : 'defender';
-    const counts = new Map<string, number>();
-    for (const j of list) counts.set(j.owner, (counts.get(j.owner) ?? 0) + 1);
-    const who = [...counts]
-      .map(([owner, n]) => (n > 1 ? `${w.nameOf(owner)} (${n})` : w.nameOf(owner)))
-      .join(', ');
-    joined = pick(list.length > 1 ? 'bpage.p.joinedMany' : 'bpage.p.joinedOne', s, 2, {
-      ...base,
-      side: nameOfSide(side),
-      who,
-      count: list.length,
-    });
+    const whoOn = (side: 'attacker' | 'defender') => {
+      const counts = new Map<string, number>();
+      for (const j of list)
+        if (j.side === side) counts.set(j.owner, (counts.get(j.owner) ?? 0) + 1);
+      return [...counts]
+        .map(([owner, n]) => (n > 1 ? `${w.nameOf(owner)} (${n})` : w.nameOf(owner)))
+        .join(', ');
+    };
+    const [forA, forD] = [whoOn('attacker'), whoOn('defender')];
+    joined =
+      forA && forD
+        ? pick('bpage.p.joinedBoth', s, 2, { ...base, whoA: forA, whoD: forD, count: list.length })
+        : pick(list.length > 1 ? 'bpage.p.joinedMany' : 'bpage.p.joinedOne', s, 2, {
+            ...base,
+            side: nameOfSide(forA ? 'attacker' : 'defender'),
+            who: forA || forD,
+            count: list.length,
+          });
   }
 
   // How it ended: a rout or a stalemate (or, for records without events, a plain verdict).
@@ -176,7 +181,9 @@ export function battleProse(e: BattleRecord, w: BattleWords): string[] {
   const hold = holder ? ev(holder, 4) : null;
 
   const losses = pick('bpage.p.losses', s, 5, base);
-  const out = pick(`bpage.p.out.${e.outcome}`, s, 6, base);
+  // (A sally that is "held" was thrown back: the town's side is the attacker there.)
+  const after = e.kind === 'sally' && e.outcome === 'held' ? 'siege-begun' : e.outcome;
+  const out = pick(`bpage.p.out.${after}`, s, 6, base);
 
   // The opening events, in round order, as far as six sentences allow.
   const budget = 6 - 4 - (joined ? 1 : 0) - (hold ? 1 : 0);

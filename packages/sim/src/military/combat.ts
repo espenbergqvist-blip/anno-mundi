@@ -11,7 +11,7 @@ import { effect } from '../economy/formulas.ts';
 import type { GameState, SettlementState } from '../state.ts';
 import { leadershipOf } from '../characters/posts.ts';
 import { activeSanctionedWarAgainst } from '../religion/holyWar.ts';
-import { replacedOne, sameKeysAs, sortedIds, stableIds } from '../util/sortedIds.ts';
+import { compareIds, replacedOne, sameKeysAs, sortedIds, stableIds } from '../util/sortedIds.ts';
 import { armiesByTile, withEntry } from '../indexes.ts';
 import type { CommandBatch } from '../commands.ts';
 import { alliesOf } from '../diplomacy/relations.ts';
@@ -187,7 +187,7 @@ export interface BattleRecord {
     /** At sea (Phase 17a): the losing fleet was sunk, or it drew off. */
     | 'sunk'
     | 'withdrew';
-  /** Armies that joined from next to the battle (owner request, December 2026). */
+  /** Every other army that fought beside each side's main one, from next to the battle. */
   joined?: { armyId: string; owner: string; side: 'attacker' | 'defender' }[];
 }
 
@@ -478,8 +478,8 @@ export function validateCombatCommand(
     if (!st) return 'unknown settlement';
     if (st.owner !== cmd.factionId) return 'not your settlement';
     if (!st.siege) return 'the settlement is not besieged';
-    if (st.garrison.length === 0) return 'no garrison to sally with';
-    return state.armies[st.siege.armyId] ? null : 'the besiegers are gone';
+    if (!besiegerOf(world, state, cmd.settlementId)) return 'the besiegers are gone';
+    return canSally(world, state, cmd.settlementId) ? null : 'no garrison to sally with';
   }
   const army = state.armies[cmd.armyId];
   if (!army) return 'unknown army';
@@ -514,6 +514,42 @@ export function validateCombatCommand(
       return `the walls need ${need.needed} siege works and you have ${need.have}: besiege for ${need.turns} more turn${need.turns === 1 ? '' : 's'}, or bring siege engines`;
   }
   return null;
+}
+
+/** Whether a besieged town has anyone to sally with: its garrison, or an army inside. */
+export function canSally(world: World, state: GameState, settlementId: string): boolean {
+  const main = besiegerOf(world, state, settlementId);
+  if (!main) return false;
+  return (
+    state.settlements[settlementId]!.garrison.length > 0 ||
+    townBattleArmies(world, state, settlementId, main.id).inside > 0
+  );
+}
+
+/**
+ * The army a sally meets first: the siege's leader, or when it has marched off, fallen or made
+ * peace since the last turn's end (which then settles the siege), the first of the siege's other
+ * armies still at the walls. Undefined when none is left to sally against.
+ */
+export function besiegerOf(
+  world: World,
+  state: GameState,
+  settlementId: string,
+): ArmyState | undefined {
+  const st = state.settlements[settlementId];
+  const tile = world.settlementTile[settlementId];
+  if (!st?.siege || tile === undefined) return undefined;
+  for (const id of siegeIds(st)) {
+    const a = state.armies[id];
+    if (
+      a &&
+      a.units.length > 0 &&
+      areAdjacent(world, a.tile, tile) &&
+      isHostile(state, a.owner, st.owner)
+    )
+      return a;
+  }
+  return undefined;
 }
 
 interface Applied {
@@ -671,14 +707,12 @@ export function record(
   };
 }
 
-/** Who fights whom, and where, if this (valid) combat command leads to a battle; null when it does not. */
-
 /**
- * Owner request (Phase 7): the armies besieging a settlement that storm it together with the
- * commanding army — the siege's leader and joined armies, still beside the walls, of the same
- * side (the commander's realm or its allies at war with the defender). The commander comes first.
+ * The armies of a siege camp as `commanderId` would find it: the commander, then the siege's
+ * leader and joined armies still beside the walls and of the commander's side. They build the
+ * siege works; who fights is `townBattleArmies`.
  */
-export function stormingArmies(
+function siegeCamp(
   world: World,
   state: GameState,
   settlementId: string,
@@ -688,8 +722,7 @@ export function stormingArmies(
   const tile = world.settlementTile[settlementId];
   const commander = state.armies[commanderId];
   if (!st || tile === undefined || !commander) return commander ? [commander] : [];
-  const ids = st.siege ? [st.siege.armyId, ...(st.siege.joined ?? [])] : [];
-  const others = ids
+  const others = siegeIds(st)
     .filter((id) => id !== commanderId)
     .map((id) => state.armies[id])
     .filter(
@@ -700,6 +733,117 @@ export function stormingArmies(
         (a.owner === commander.owner || alliesOf(state, commander.owner).includes(a.owner)),
     );
   return [commander, ...others];
+}
+
+/** The armies formally in a town's siege, its leader first. */
+function siegeIds(st: SettlementState): string[] {
+  return st.siege ? [st.siege.armyId, ...(st.siege.joined ?? [])] : [];
+}
+
+/** The two sides of a battle for a town (see `townBattleArmies`). */
+export interface TownBattle {
+  /** The side outside that wants the town: its main army first, then the others by id. */
+  besiegers: ArmyState[];
+  /** The town's side: the armies inside the walls first, then those beside the town by id. */
+  defenders: ArmyState[];
+  /** How many of the defenders (the first ones) stand inside the town. */
+  inside: number;
+  /**
+   * The army that leads the town's side: the one inside; with nobody inside and no garrison, the
+   * first one beside the town; null when the garrison fights under its governor.
+   */
+  lead: ArmyState | null;
+}
+
+/**
+ * Owner request (January 2027): when a town is attacked or its defenders sally, every army within
+ * one tile of it fights, without a limit on their number. On the besiegers' side: armies of the
+ * main army's realm and of its allies, if at war with the town's owner. On the town's side: armies
+ * of the owner and of its allies, if at war with the main besieger's realm. An army that fits
+ * both sides or neither stays out. The garrison always fights and is not listed here.
+ */
+export function townBattleArmies(
+  world: World,
+  state: GameState,
+  settlementId: string,
+  besiegerId: string,
+): TownBattle {
+  const st = state.settlements[settlementId];
+  const tile = world.settlementTile[settlementId];
+  const main = state.armies[besiegerId];
+  if (!st || tile === undefined || !main)
+    return { besiegers: main ? [main] : [], defenders: [], inside: 0, lead: null };
+  const map = world.map!;
+  const c = tile % map.cols;
+  const r = Math.floor(tile / map.cols);
+  const byTile = armiesByTile(state.armies);
+  const near = new Set<string>();
+  for (let dr = -1; dr <= 1; dr++)
+    for (let dc = -1; dc <= 1; dc++) {
+      if (r + dr < 0 || r + dr >= map.rows) continue;
+      for (const id of byTile.get(tileOf(map, c + dc, r + dr)) ?? []) near.add(id);
+    }
+  near.delete(main.id);
+  const mainAllies = alliesOf(state, main.owner);
+  const townAllies = alliesOf(state, st.owner);
+  const besiegers = [main];
+  const within: ArmyState[] = [];
+  const beside: ArmyState[] = [];
+  for (const id of [...near].sort(compareIds)) {
+    const a = state.armies[id]!;
+    if (a.units.length === 0) continue;
+    const forMain =
+      (a.owner === main.owner || mainAllies.includes(a.owner)) &&
+      isHostile(state, a.owner, st.owner);
+    const forTown =
+      (a.owner === st.owner || townAllies.includes(a.owner)) &&
+      isHostile(state, a.owner, main.owner);
+    if (forMain === forTown) continue;
+    if (forMain) besiegers.push(a);
+    else (a.tile === tile ? within : beside).push(a);
+  }
+  const defenders = [...within, ...beside];
+  return {
+    besiegers,
+    defenders,
+    inside: within.length,
+    lead: within[0] ?? (st.garrison.length === 0 ? (beside[0] ?? null) : null),
+  };
+}
+
+const menOf = (units: readonly { men: number }[]) => units.reduce((t, u) => t + u.men, 0);
+
+/** A town's garrison as units of a battle. */
+function garrisonUnits(st: SettlementState): ArmyUnit[] {
+  return st.garrison.map((g) => ({ unit: g.unit, men: g.men, exp: 0 }));
+}
+
+/**
+ * What the walls are worth when `by` storms the town. They help only those behind them: with
+ * armies of the town's side fighting outside, the bonus counts for the share of the men who stand
+ * inside. 100 (no bonus) when a spy has opened the gates or nobody holds the walls.
+ */
+export function stormWallPct(
+  world: World,
+  siege: SiegeRules,
+  state: GameState,
+  st: SettlementState,
+  by: string,
+  sides: TownBattle,
+): number {
+  if (gatesOpenTo(state, st, by)) return 100;
+  const full = wallPctOf(world, siege, st);
+  const held =
+    menOf(st.garrison) +
+    sides.defenders.slice(0, sides.inside).reduce((t, a) => t + menOf(a.units), 0);
+  const outside = sides.defenders.slice(sides.inside).reduce((t, a) => t + menOf(a.units), 0);
+  if (full <= 100 || outside === 0) return full;
+  return 100 + Math.trunc(((full - 100) * held) / (held + outside));
+}
+
+/** A successful infiltration opens the gates to the spy's realm: no wall bonus. */
+function gatesOpenTo(state: GameState, st: SettlementState, by: string): boolean {
+  return st.infiltrated?.by === by && st.infiltrated.untilTurn >= state.meta.turn;
 }
 
 /** What storming a defended, walled town takes (Phase 17b, N5); null when nothing is needed. */
@@ -746,24 +890,22 @@ export function stormNeeds(
   const wallLevel = Math.max(0, Math.min(siege.wallPct.length - 1, effect(world, st, 'wallLevel')));
   const needed = siege.equipmentNeeded[Math.min(wallLevel, siege.equipmentNeeded.length - 1)] ?? 0;
   if (needed <= 0) return null;
-  if (st.infiltrated?.by === army.owner && st.infiltrated.untilTurn >= state.meta.turn) return null;
-  const defended =
-    st.garrison.length > 0 ||
-    (armiesByTile(state.armies).get(tile) ?? []).some(
-      (id) => state.armies[id]!.owner !== army.owner,
-    );
-  if (!defended) return null;
-  const force = stormingArmies(world, state, settlementId, armyId);
+  if (gatesOpenTo(state, st, army.owner)) return null;
+  // Only those behind the walls hold them: armies beside the town are fought in the open.
+  const sides = townBattleArmies(world, state, settlementId, armyId);
+  if (st.garrison.length === 0 && sides.inside === 0) return null;
   // Siege engines and artillery (tag `siege`) and war elephants, which batter gates (owner
   // request, Phase 17b-2), let an army storm sooner; infantry and horse alone must besiege first.
-  const engines = force
+  // Those of every army that would storm count; only the siege camp builds works.
+  const engines = sides.besiegers
     .flatMap((a) => a.units)
     .filter((u) => {
       const tags = world.units[u.unit]?.tags ?? [];
       return tags.includes('siege') || tags.includes('elephant');
     }).length;
   const have = (st.siege?.equipment ?? 0) + engines * siege.equipmentPerSiegeUnit;
-  const perTurn = siegeWorksPerTurn(world, siege, force);
+  const camp = siegeCamp(world, state, settlementId, armyId);
+  const perTurn = siegeWorksPerTurn(world, siege, camp);
   const turns = have >= needed ? 0 : Math.ceil((needed - have) / Math.max(1, perTurn));
   return { wallLevel, needed, have, perTurn, turns };
 }
@@ -844,12 +986,111 @@ function splitLosses(armies: readonly ArmyState[], losses: readonly number[]): n
   });
 }
 
+/** A winning army keeps its place, less its losses (`s.armies` is a working copy). */
+function standFast(
+  s: GameState,
+  x: ArmyState,
+  losses: readonly number[],
+  expGain: number,
+  change: Partial<ArmyState> = {},
+): void {
+  const left = applyLosses(x.units, losses, expGain);
+  if (!left.length) delete s.armies[x.id];
+  else s.armies[x.id] = { ...x, units: left, ...change };
+}
+
+/**
+ * A beaten army falls back, away from `from`, or is gone when it breaks or has nowhere to go
+ * (`s.armies` is a working copy). With `behindWalls` it goes back into the town it came out of.
+ * True when it survives.
+ */
+function fallBack(
+  world: World,
+  s: GameState,
+  x: ArmyState,
+  losses: readonly number[],
+  from: number,
+  behindWalls = false,
+): boolean {
+  const beaten = afterDefeat(world, s, x, applyLosses(x.units, losses, 0));
+  const spot = !beaten
+    ? null
+    : behindWalls
+      ? x.tile
+      : retreatTile(world, s, { ...x, units: beaten.units }, from);
+  if (!beaten || spot === null) {
+    delete s.armies[x.id];
+    return false;
+  }
+  s.armies[x.id] = {
+    ...x,
+    units: beaten.units,
+    defeats: beaten.defeats,
+    tile: spot,
+    movement: 0,
+    plan: undefined,
+  };
+  return true;
+}
+
+/** Lifts every siege led by a beaten army (but not that of `except`, settled by its own battle). */
+function liftSieges(s: GameState, losers: readonly ArmyState[], except?: string): GameState {
+  const ids = new Set(losers.map((x) => x.id));
+  let out = s;
+  for (const sid of stableIds(s.settlements)) {
+    const st = s.settlements[sid]!;
+    if (sid !== except && st.siege && ids.has(st.siege.armyId))
+      out = { ...out, settlements: withEntry(out.settlements, sid, { ...st, siege: null }) };
+  }
+  return out;
+}
+
+/** A siege carried on by these of its armies, in order (the first leads); null with none left. */
+function siegeOf(
+  s: GameState,
+  st: SettlementState,
+  ids: readonly string[],
+): SettlementState['siege'] {
+  const cur = st.siege;
+  const [lead, ...rest] = ids;
+  if (!cur || lead === undefined) return null;
+  if (lead === cur.armyId && rest.length === (cur.joined ?? []).length) return cur;
+  return { ...cur, armyId: lead, by: s.armies[lead]!.owner, joined: rest };
+}
+
+/** The armies besides each side's main one, for the record. */
+function joinedOf(
+  attackers: readonly ArmyState[],
+  attackerMain: string | null,
+  defenders: readonly ArmyState[],
+  defenderMain: string | null,
+): Pick<BattleRecord, 'joined'> {
+  const list = (armies: readonly ArmyState[], main: string | null, side: 'attacker' | 'defender') =>
+    armies.filter((x) => x.id !== main).map((x) => ({ armyId: x.id, owner: x.owner, side }));
+  const joined = [
+    ...list(attackers, attackerMain, 'attacker'),
+    ...list(defenders, defenderMain, 'defender'),
+  ];
+  return joined.length ? { joined } : {};
+}
+
+/** Both sides of a battle as the resolver takes them, and the army that leads each. */
+export interface BattleInputs {
+  attacker: BattleSideInput;
+  defender: BattleSideInput;
+  field: Battlefield;
+  /** Null when a garrison leads its side. */
+  attackerArmy: string | null;
+  defenderArmy: string | null;
+}
+
+/** Who fights whom, and where, if this (valid) combat command leads to a battle; null when it does not. */
 export function battleInputs(
   world: World,
   siege: SiegeRules,
   state: GameState,
   cmd: CombatCommand,
-): { attacker: BattleSideInput; defender: BattleSideInput; field: Battlefield } | null {
+): BattleInputs | null {
   if (cmd.type === 'AttackArmy') {
     const a = state.armies[cmd.armyId];
     const d = state.armies[cmd.targetArmyId];
@@ -887,21 +1128,23 @@ export function battleInputs(
         d.tile,
       ),
       field: battlefield(world, state, a.tile, d.tile, 100),
+      attackerArmy: a.id,
+      defenderArmy: d.id,
     };
   }
   if (cmd.type === 'Sally') {
     const st = state.settlements[cmd.settlementId];
-    const besieger = st?.siege ? state.armies[st.siege.armyId] : undefined;
+    const besieger = besiegerOf(world, state, cmd.settlementId);
     const tile = world.settlementTile[cmd.settlementId];
     if (!st || !besieger || tile === undefined) return null;
-    const gUnits = st.garrison.map((g) => ({ unit: g.unit, men: g.men, exp: 0 }));
+    const sides = townBattleArmies(world, state, cmd.settlementId, besieger.id);
     return {
       attacker: sideOf(
         world,
         state,
         st.owner,
-        gUnits,
-        hungry(siege, st, garrisonLead(world, state, st)),
+        [...garrisonUnits(st), ...sides.defenders.flatMap((x) => x.units)],
+        townLead(world, siege, state, st, sides),
         cmd.stance,
         besieger.tile,
       ),
@@ -909,33 +1152,26 @@ export function battleInputs(
         world,
         state,
         besieger.owner,
-        besieger.units,
+        sides.besiegers.flatMap((x) => x.units),
         fightLead(world, state, besieger),
         aiStance(0, 1),
         besieger.tile,
       ),
       field: battlefield(world, state, tile, besieger.tile, 100),
+      attackerArmy: sides.lead?.id ?? null,
+      defenderArmy: besieger.id,
     };
   }
   const army = state.armies[cmd.armyId];
   const st = state.settlements[cmd.settlementId];
   const tile = world.settlementTile[cmd.settlementId];
   if (!army || !st || tile === undefined) return null;
-  // A successful infiltration opens the gates to the spy's faction: no wall bonus.
-  const open = st.infiltrated?.by === army.owner && st.infiltrated.untilTurn >= state.meta.turn;
-  const wallPct = open ? 100 : wallPctOf(world, siege, st);
-  if (wallPct > 100 && !cmd.assault) return null;
-  const { armyAt } = occupancy(world, state);
-  const inside = armyAt.get(tile);
-  const insideArmy = inside ? state.armies[inside]! : null;
-  const gUnits = st.garrison.map((g) => ({ unit: g.unit, men: g.men, exp: 0 }));
-  const dUnits = [...gUnits, ...(insideArmy?.units ?? [])];
+  const open = gatesOpenTo(state, st, army.owner);
+  if (!open && !cmd.assault && wallPctOf(world, siege, st) > 100) return null;
+  const sides = townBattleArmies(world, state, cmd.settlementId, army.id);
+  const dUnits = [...garrisonUnits(st), ...sides.defenders.flatMap((x) => x.units)];
   if (dUnits.length === 0) return null;
-  // Every besieging army beside the walls storms together (owner request, Phase 7).
-  const together = stormingArmies(world, state, cmd.settlementId, army.id);
-  const aUnits = together.flatMap((a) => a.units);
-  const aMen = aUnits.reduce((t, u) => t + u.men, 0);
-  const dMen = dUnits.reduce((t, u) => t + u.men, 0);
+  const aUnits = sides.besiegers.flatMap((a) => a.units);
   return {
     attacker: sideOf(
       world,
@@ -951,12 +1187,8 @@ export function battleInputs(
       state,
       st.owner,
       dUnits,
-      hungry(
-        siege,
-        st,
-        insideArmy ? fightLead(world, state, insideArmy) : garrisonLead(world, state, st),
-      ),
-      aiStance(aMen, dMen),
+      townLead(world, siege, state, st, sides),
+      aiStance(menOf(aUnits), menOf(dUnits)),
       tile,
     ),
     field: battlefield(
@@ -964,10 +1196,27 @@ export function battleInputs(
       state,
       army.tile,
       tile,
-      wallPct,
+      stormWallPct(world, siege, state, st, army.owner, sides),
       open ? 0 : effect(world, st, 'wallLevel'),
     ),
+    attackerArmy: army.id,
+    defenderArmy: sides.lead?.id ?? null,
   };
+}
+
+/** Who leads the town's side: the army inside, or the garrison's governor; hunger weighs on it. */
+function townLead(
+  world: World,
+  siege: SiegeRules,
+  state: GameState,
+  st: SettlementState,
+  sides: TownBattle,
+): { command: number; morale: number; leaderPct: number } {
+  return hungry(
+    siege,
+    st,
+    sides.lead ? fightLead(world, state, sides.lead) : garrisonLead(world, state, st),
+  );
 }
 
 export function applyCombatCommand(
@@ -1029,51 +1278,23 @@ export function applyCombatCommand(
     const winLoss = aWon ? aLoss : dLoss;
     const loseLoss = aWon ? dLoss : aLoss;
     const winnerTile = aWon ? a.tile : d.tile;
-    winners.forEach((x, i) => {
-      const left = applyLosses(x.units, winLoss[i]!, siege.experiencePerWin);
-      if (!left.length) delete s.armies[x.id];
-      else
-        s.armies[x.id] = {
-          ...x,
-          units: left,
-          // The attacker keeps the rest of its movement after a win (owner request, Phase 12b).
-          ...(x.id === a.id ? { movement: aWon ? movementAfterVictory(world, a) : 0 } : {}),
-        };
-    });
+    winners.forEach((x, i) =>
+      standFast(
+        s,
+        x,
+        winLoss[i]!,
+        siege.experiencePerWin,
+        // The attacker keeps the rest of its movement after a win (owner request, Phase 12b).
+        x.id === a.id ? { movement: aWon ? movementAfterVictory(world, a) : 0 } : {},
+      ),
+    );
     let outcome: BattleRecord['outcome'] = 'retreat';
     // Each beaten army falls back in turn (by its place in the battle), so later ones see the
     // tiles taken by earlier ones.
     losers.forEach((x, i) => {
-      const beaten = afterDefeat(world, s, x, applyLosses(x.units, loseLoss[i]!, 0));
-      if (!beaten) {
-        delete s.armies[x.id];
-        if (i === 0) outcome = 'destroyed';
-        return;
-      }
-      const spot = retreatTile(world, s, { ...x, units: beaten.units }, winnerTile);
-      if (spot === null) {
-        delete s.armies[x.id];
-        if (i === 0) outcome = 'destroyed';
-      } else
-        s.armies[x.id] = {
-          ...x,
-          units: beaten.units,
-          defeats: beaten.defeats,
-          tile: spot,
-          movement: 0,
-          plan: undefined,
-        };
+      if (!fallBack(world, s, x, loseLoss[i]!, winnerTile) && i === 0) outcome = 'destroyed';
     });
-    // Lift any siege held by a beaten army.
-    for (const loser of losers) {
-      for (const sid of stableIds(s.settlements)) {
-        if (s.settlements[sid]!.siege?.armyId === loser.id)
-          s = {
-            ...s,
-            settlements: withEntry(s.settlements, sid, { ...s.settlements[sid]!, siege: null }),
-          };
-      }
-    }
+    s = liftSieges(s, losers);
     const rec = record(
       relieved ? 'relief' : 'field',
       d.tile,
@@ -1087,67 +1308,77 @@ export function applyCombatCommand(
       r,
       outcome,
     );
-    const joined = [
-      ...attackers
-        .slice(1)
-        .map((x) => ({ armyId: x.id, owner: x.owner, side: 'attacker' as const })),
-      ...defenders
-        .slice(1)
-        .map((x) => ({ armyId: x.id, owner: x.owner, side: 'defender' as const })),
-    ];
-    return { state: s, events: [joined.length ? { ...rec, joined } : rec] };
+    return { state: s, events: [{ ...rec, ...joinedOf(attackers, a.id, defenders, d.id) }] };
   }
 
   if (cmd.type === 'Sally') {
     const st = state.settlements[cmd.settlementId]!;
-    const besieger = state.armies[st.siege!.armyId]!;
+    const besieger = besiegerOf(world, state, cmd.settlementId)!;
     const tile = world.settlementTile[cmd.settlementId]!;
-    const gUnits = st.garrison.map((g) => ({ unit: g.unit, men: g.men, exp: 0 }));
+    const gUnits = garrisonUnits(st);
+    const { besiegers, defenders, inside } = townBattleArmies(
+      world,
+      state,
+      cmd.settlementId,
+      besieger.id,
+    );
     const inp = battleInputs(world, siege, state, cmd)!;
     const r = resolveBattle(rules, inp.attacker, inp.defender, inp.field, state.rng);
     const gWon = r.winner === 'attacker';
-    const newG = garrisonAfter(st.garrison, r.attackerLosses);
-    const newB = applyLosses(besieger.units, r.defenderLosses, gWon ? 0 : siege.experiencePerWin);
+    const tLoss = splitLosses(defenders, r.attackerLosses.slice(gUnits.length));
+    const bLoss = splitLosses(besiegers, r.defenderLosses);
     let s: GameState = { ...state, rng: r.rng, armies: { ...state.armies } };
     let outcome: BattleRecord['outcome'] = 'held';
+    let carryOn = siegeIds(st);
     if (gWon) {
-      const beaten = afterDefeat(world, s, besieger, newB);
-      const spot = beaten
-        ? retreatTile(world, s, { ...besieger, units: beaten.units }, tile)
-        : null;
-      if (spot === null || !beaten) {
-        delete s.armies[besieger.id];
-        outcome = 'destroyed';
-      } else {
-        s.armies[besieger.id] = {
-          ...besieger,
-          units: beaten.units,
-          defeats: beaten.defeats,
-          tile: spot,
-          movement: 0,
-          plan: undefined,
-        };
-        outcome = 'retreat';
-      }
-    } else s.armies[besieger.id] = { ...besieger, units: newB };
-    const after = { ...st, garrison: newG, siege: gWon ? null : st.siege };
+      defenders.forEach((x, i) => standFast(s, x, tLoss[i]!, siege.experiencePerWin));
+      outcome = 'retreat';
+      besiegers.forEach((x, i) => {
+        if (!fallBack(world, s, x, bLoss[i]!, tile) && i === 0) outcome = 'destroyed';
+      });
+      // The siege is broken, unless an army of it that was no part of this battle still stands.
+      const beaten = new Set(besiegers.map((x) => x.id));
+      carryOn = carryOn.filter((id) => {
+        const a = s.armies[id];
+        return (
+          !!a &&
+          !beaten.has(id) &&
+          areAdjacent(world, a.tile, tile) &&
+          isHostile(s, a.owner, st.owner)
+        );
+      });
+    } else {
+      besiegers.forEach((x, i) => standFast(s, x, bLoss[i]!, siege.experiencePerWin));
+      // An army that came out of the town goes back in with the garrison; the others fall back.
+      defenders.forEach((x, i) => fallBack(world, s, x, tLoss[i]!, besieger.tile, i < inside));
+      carryOn = carryOn.filter((id) => s.armies[id]);
+    }
+    s = liftSieges(s, gWon ? besiegers : defenders, cmd.settlementId);
+    const after = {
+      ...st,
+      garrison: garrisonAfter(st.garrison, r.attackerLosses),
+      siege: siegeOf(s, st, carryOn),
+    };
     s = { ...s, settlements: withEntry(s.settlements, cmd.settlementId, after, batch) };
     return {
       state: s,
       events: [
-        record(
-          'sally',
-          besieger.tile,
-          st.owner,
-          besieger.owner,
-          null,
-          besieger.id,
-          cmd.settlementId,
-          gUnits,
-          besieger.units,
-          r,
-          outcome,
-        ),
+        {
+          ...record(
+            'sally',
+            besieger.tile,
+            st.owner,
+            besieger.owner,
+            inp.attackerArmy,
+            besieger.id,
+            cmd.settlementId,
+            [...gUnits, ...defenders.flatMap((x) => x.units)],
+            besiegers.flatMap((x) => x.units),
+            r,
+            outcome,
+          ),
+          ...joinedOf(defenders, inp.attackerArmy, besiegers, besieger.id),
+        },
       ],
     };
   }
@@ -1156,10 +1387,7 @@ export function applyCombatCommand(
   const army = state.armies[cmd.armyId]!;
   const st = state.settlements[cmd.settlementId]!;
   const tile = world.settlementTile[cmd.settlementId]!;
-  const gatesOpen =
-    st.infiltrated?.by === army.owner && st.infiltrated.untilTurn >= state.meta.turn;
-  const wallPct = gatesOpen ? 100 : wallPctOf(world, siege, st);
-  const walled = wallPct > 100;
+  const walled = !gatesOpenTo(state, st, army.owner) && wallPctOf(world, siege, st) > 100;
   if (walled && !cmd.assault) {
     if (st.siege) {
       // Join the siege under way (owner request, Phase 7).
@@ -1212,133 +1440,132 @@ export function applyCombatCommand(
       ],
     };
   }
-  // Defenders: the garrison plus any army of the owner standing in the settlement.
-  const { armyAt } = occupancy(world, state);
-  const inside = armyAt.get(tile);
-  const insideArmy = inside ? state.armies[inside]! : null;
-  const gUnits = st.garrison.map((g) => ({ unit: g.unit, men: g.men, exp: 0 }));
-  const dUnits = [...gUnits, ...(insideArmy?.units ?? [])];
-  const kind: BattleRecord['kind'] = walled ? 'assault' : 'field';
-  let s: GameState = { ...state, armies: { ...state.armies } };
+  // The garrison, and every army of either side within a tile of the town (owner request, January
+  // 2027), whether or not it is walled or besieged.
+  const { besiegers, defenders, inside } = townBattleArmies(
+    world,
+    state,
+    cmd.settlementId,
+    army.id,
+  );
+  const gUnits = garrisonUnits(st);
+  const dUnits = [...gUnits, ...defenders.flatMap((x) => x.units)];
+  // Nobody holds the walls when the only defenders stand beside the town.
+  const kind: BattleRecord['kind'] =
+    walled && (gUnits.length > 0 || inside > 0) ? 'assault' : 'field';
   if (dUnits.length === 0) {
+    const s: GameState = { ...state, armies: { ...state.armies } };
     s.armies[army.id] = { ...army, movement: movementAfterVictory(world, army) };
-    const cap = capture(world, siege, s, cmd.settlementId, army.id, cmd.onCapture);
-    return { state: cap.state, events: cap.events };
+    return takeTown(world, siege, s, cmd.settlementId, army.id, cmd.onCapture);
   }
-  const inp = battleInputs(world, siege, s, cmd)!;
-  const r = resolveBattle(rules, inp.attacker, inp.defender, inp.field, s.rng);
-  s = { ...s, rng: r.rng };
+  const inp = battleInputs(world, siege, state, cmd)!;
+  const r = resolveBattle(rules, inp.attacker, inp.defender, inp.field, state.rng);
+  let s: GameState = { ...state, rng: r.rng, armies: { ...state.armies } };
   const aWon = r.winner === 'attacker';
-  // Losses fall on each storming army in turn (the commander's units come first).
-  const together = stormingArmies(world, state, cmd.settlementId, army.id);
-  let offset = 0;
-  const lossesOf = (a: ArmyState) => {
-    const part = r.attackerLosses.slice(offset, offset + a.units.length);
-    offset += a.units.length;
-    return part;
-  };
-  const newA = applyLosses(army.units, lossesOf(army), aWon ? siege.experiencePerWin : 0);
-  for (const other of together.slice(1)) {
-    const left = applyLosses(other.units, lossesOf(other), aWon ? siege.experiencePerWin : 0);
-    if (!left.length) delete s.armies[other.id];
-    else if (aWon) s.armies[other.id] = { ...other, units: left, movement: 0 };
-    else {
-      const beaten = afterDefeat(world, s, other, left);
-      const spot = beaten ? retreatTile(world, s, { ...other, units: beaten.units }, tile) : null;
-      if (spot === null || !beaten) delete s.armies[other.id];
-      else
-        s.armies[other.id] = {
-          ...other,
-          units: beaten.units,
-          defeats: beaten.defeats,
-          tile: spot,
-          movement: 0,
-          plan: undefined,
-        };
+  // Losses fall on each army in turn, in the order the sides were drawn up.
+  const aLoss = splitLosses(besiegers, r.attackerLosses);
+  const dLoss = splitLosses(defenders, r.defenderLosses.slice(gUnits.length));
+  const garrison = garrisonAfter(st.garrison, r.defenderLosses);
+  const fought = (outcome: BattleRecord['outcome']): BattleRecord => ({
+    ...record(
+      kind,
+      tile,
+      army.owner,
+      st.owner,
+      army.id,
+      inp.defenderArmy,
+      cmd.settlementId,
+      besiegers.flatMap((x) => x.units),
+      dUnits,
+      r,
+      outcome,
+    ),
+    ...joinedOf(besiegers, army.id, defenders, inp.defenderArmy),
+  });
+  if (aWon) {
+    // Storming is a turn's work for the besiegers; armies that only came up keep their movement.
+    const camp = new Set(siegeIds(st));
+    besiegers.forEach((x, i) =>
+      standFast(
+        s,
+        x,
+        aLoss[i]!,
+        siege.experiencePerWin,
+        x.id === army.id
+          ? { movement: movementAfterVictory(world, army) }
+          : camp.has(x.id)
+            ? { movement: 0 }
+            : {},
+      ),
+    );
+    const taker = takerOf(s, besiegers);
+    if (taker) {
+      // Those inside are lost with the town; those beside it fall back from it.
+      for (const x of defenders.slice(0, inside)) delete s.armies[x.id];
+      // (Whoever goes in for a commander that fell stays there: its turn and its march are over.)
+      if (taker.id !== army.id)
+        s.armies[taker.id] = { ...s.armies[taker.id]!, movement: 0, plan: undefined };
+      // An ally's army that has to take the town never sacks it on the commander's word.
+      const mode = taker.owner === army.owner ? cmd.onCapture : 'occupy';
+      const cap = takeTown(world, siege, s, cmd.settlementId, taker.id, mode);
+      s = cap.state;
+      if (defenders.length > inside) {
+        s = { ...s, armies: { ...s.armies } };
+        defenders.forEach((x, i) => {
+          if (i >= inside) fallBack(world, s, x, dLoss[i]!, tile);
+        });
+      }
+      s = liftSieges(s, defenders, cmd.settlementId);
+      return { state: s, events: [fought('captured-settlement'), ...cap.events] };
     }
   }
-  const gLoss = r.defenderLosses.slice(0, gUnits.length);
-  const iLoss = r.defenderLosses.slice(gUnits.length);
-  const newG = garrisonAfter(st.garrison, gLoss);
-  const newI = insideArmy
-    ? applyLosses(insideArmy.units, iLoss, aWon ? 0 : siege.experiencePerWin)
-    : [];
-  if (newA.length)
-    s.armies[army.id] = {
-      ...army,
-      units: newA,
-      movement: aWon ? movementAfterVictory(world, army) : 0,
-    };
-  else delete s.armies[army.id];
-  if (insideArmy) {
-    if (aWon || !newI.length) delete s.armies[insideArmy.id];
-    else s.armies[insideArmy.id] = { ...insideArmy, units: newI };
+  // Held (or won by attackers of whom nobody is left to go in): the beaten fall back.
+  if (aWon) defenders.forEach((x, i) => fallBack(world, s, x, dLoss[i]!, tile, i < inside));
+  else {
+    defenders.forEach((x, i) => standFast(s, x, dLoss[i]!, siege.experiencePerWin));
+    besiegers.forEach((x, i) => fallBack(world, s, x, aLoss[i]!, tile));
   }
-  if (aWon && newA.length) {
-    // (Speed pass 5: the garrison is gone in the captured town's new record; it used to be taken
-    // out in a copy of all the towns of its own first.)
-    const cap = capture(world, siege, s, cmd.settlementId, army.id, cmd.onCapture);
-    return {
-      state: cap.state,
-      events: [
-        record(
-          kind,
-          tile,
-          army.owner,
-          st.owner,
-          army.id,
-          inside ?? null,
-          cmd.settlementId,
-          army.units,
-          dUnits,
-          r,
-          'captured-settlement',
-        ),
-        ...cap.events,
-      ],
-    };
-  }
-  // Phase 17b (N9): a beaten storming army may break; if it does, the siege ends with it.
-  const beaten = newA.length ? afterDefeat(world, s, army, newA) : null;
+  s = liftSieges(s, aWon ? defenders : besiegers, cmd.settlementId);
+  // The siege ends at once when none of its armies is left; the turn's end lifts it when those
+  // that are left have been driven from the walls.
+  const going = siegeOf(
+    s,
+    st,
+    siegeIds(st).filter((id) => s.armies[id]),
+  );
   const held: SettlementState = {
     ...st,
-    garrison: newG,
+    garrison,
     // A storm uses up the change of mind (Phase 17a, M6): no second storm this turn.
-    siege: beaten && st.siege ? withoutFresh(st.siege) : null,
+    siege: going ? withoutFresh(going) : null,
   };
   s = { ...s, settlements: withEntry(s.settlements, cmd.settlementId, held, batch) };
-  if (!beaten) delete s.armies[army.id];
-  else {
-    const spot = retreatTile(world, s, { ...army, units: beaten.units }, tile);
-    if (spot === null) delete s.armies[army.id];
-    else
-      s.armies[army.id] = {
-        ...army,
-        units: beaten.units,
-        defeats: beaten.defeats,
-        tile: spot,
-        movement: 0,
-        plan: undefined,
-      };
-  }
-  return {
-    state: s,
-    events: [
-      record(
-        kind,
-        tile,
-        army.owner,
-        st.owner,
-        army.id,
-        inside ?? null,
-        cmd.settlementId,
-        army.units,
-        dUnits,
-        r,
-        'held',
-      ),
-    ],
-  };
+  return { state: s, events: [fought('held')] };
+}
+
+/**
+ * The army that goes into a stormed town: the commander's; if it was wiped out, another of its
+ * realm, then an ally's (of a realm that still exists).
+ */
+function takerOf(s: GameState, besiegers: readonly ArmyState[]): ArmyState | undefined {
+  const main = besiegers[0]!;
+  const left = besiegers.filter((x) => s.armies[x.id] && s.factions[x.owner]);
+  return left.find((x) => x.id === main.id) ?? left.find((x) => x.owner === main.owner) ?? left[0];
+}
+
+/** `capture`; an army that stood in the town and took no side makes room, unharmed. */
+function takeTown(
+  world: World,
+  siege: SiegeRules,
+  s: GameState,
+  settlementId: string,
+  armyId: string,
+  mode: CaptureMode,
+): Applied {
+  const tile = world.settlementTile[settlementId]!;
+  const bystanders = sortedIds(s.armies).filter((id) => s.armies[id]!.tile === tile);
+  const cap = capture(world, siege, s, settlementId, armyId, mode);
+  return bystanders.length ? { ...cap, state: marchOut(world, cap.state, tile, bystanders) } : cap;
 }
 
 /**
@@ -1502,10 +1729,21 @@ function surrender(
 ): Applied {
   const from = state.settlements[settlementId]!.owner;
   const taken = capture(world, siege, state, settlementId, armyId, 'occupy');
-  let s = taken.state;
-  const tile = world.settlementTile[settlementId]!;
+  const s = marchOut(world, taken.state, world.settlementTile[settlementId]!, [...inside].sort());
+  return {
+    state: s,
+    events: [
+      { type: 'Surrendered', settlementId, from, to: s.armies[armyId]!.owner },
+      ...taken.events,
+    ],
+  };
+}
+
+/** Armies leave a town's square unharmed for the nearest ground they may stand on, or go home. */
+function marchOut(world: World, state: GameState, tile: number, ids: readonly string[]): GameState {
+  let s = state;
   const used = new Set(sortedIds(s.armies).map((id) => s.armies[id]!.tile));
-  for (const id of [...inside].sort()) {
+  for (const id of ids) {
     const a = s.armies[id]!;
     const foreignTown = (t: number) =>
       settlementsOn(world, t).some((sid) => s.settlements[sid]!.owner !== a.owner);
@@ -1520,11 +1758,5 @@ function surrender(
     }
     s = { ...s, armies };
   }
-  return {
-    state: s,
-    events: [
-      { type: 'Surrendered', settlementId, from, to: s.armies[armyId]!.owner },
-      ...taken.events,
-    ],
-  };
+  return s;
 }

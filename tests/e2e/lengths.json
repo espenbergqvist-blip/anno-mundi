@@ -52,6 +52,8 @@
     "map.3d.spec.ts › the 3D map: political view, trade routes, cinematics, graphics levels": 78,
     "map.3d.spec.ts › the 3D map: select a city, march its troops out, end a turn, an agent walks": 48,
     "mapTrouble.spec.ts › a browser without 3D graphics is told so, and what helps": 2,
+    "mapTrouble.spec.ts › a chip lost while the map is being built is noticed too": 20,
+    "mapTrouble.spec.ts › a map that hangs is told of, and the message goes when the map comes": 40,
     "mapTrouble.spec.ts › a map lost in the middle of a game: the game is kept, saved, and goes on": 25,
     "mapViews.3d.spec.ts › the views of the 3D map: one list, relations, cultures, and the realm that lights up": 56,
     "mapViews.3d.spec.ts › two players at one computer: the relations of the one whose turn it is": 22,

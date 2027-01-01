@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleRecord } from '@anno/sim';
-import { attacksOn, fallenRealms, noteLosses, warsOn, type LastLosses } from './military.ts';
+import {
+  attacksOn,
+  fallenRealms,
+  militaryLines,
+  noteLosses,
+  warsOn,
+  type LastLosses,
+} from './military.ts';
 
 const battle = (over: Partial<BattleRecord>): BattleRecord => ({
   type: 'Battle',
@@ -46,6 +53,29 @@ describe('attacks on the player (owner request)', () => {
       'byzantium',
     );
     expect(siege[0]!.outcome).toMatch(/is now under siege\.$/);
+  });
+  it('tells the player whose army stood with the defender of a town (owner request, January 2027)', () => {
+    const joined = [{ armyId: 'j1', owner: 'georgia', side: 'defender' as const }];
+    const held = battle({ kind: 'assault', settlement: 'thessaloniki', outcome: 'held', joined });
+    const [a] = attacksOn([held], 'georgia');
+    expect(a!.won).toBe(true);
+    expect(a!.title).toMatch(/ attacked .*, where your army stood$/);
+    expect(a!.outcome).toMatch(/^You held beside /);
+    expect(a!.report).toMatchObject({ full: true, mineWon: true });
+    const fell = { ...held, winner: 'attacker' as const, outcome: 'captured-settlement' as const };
+    expect(attacksOn([fell], 'georgia')[0]!.outcome).toMatch(/has fallen\.$/);
+    // An army that came up on the attackers' side was not attacked.
+    const other = battle({ joined: [{ ...joined[0]!, side: 'attacker' }] });
+    expect(attacksOn([other], 'georgia')).toEqual([]);
+    const line = militaryLines([other], 'georgia', [])[0]!;
+    expect(line.mine).toBe(true);
+    expect(line.realms).toEqual(['bulgaria', 'byzantium', 'georgia']);
+  });
+  it('says that the siege goes on when the besieged sallied in vain', () => {
+    const e = battle({ kind: 'sally', settlement: 'thessaloniki', outcome: 'held' });
+    expect(attacksOn([e], 'byzantium')[0]!.outcome).toMatch(
+      /^You held\. The siege of .* goes on\.$/,
+    );
   });
   it('ignores battles the player started and other realms’ battles', () => {
     expect(
