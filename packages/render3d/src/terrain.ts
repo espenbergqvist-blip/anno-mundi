@@ -534,15 +534,20 @@ if (uFogOn > 0.0) {
   float walls = max(face * smoothstep(0.12, 0.4, amp), 0.8 * mtn * smoothstep(0.0, 0.5, climb)) * (1.0 - smoothstep(0.05, 0.11, px));
   if (walls > 0.01) {
     float turn = smoothstep(0.4, 0.6, abs(fall.y) / max(abs(fall.x) + abs(fall.y), 0.001));
+    // (On gentler slopes from above: from the side it would be drawn out into stripes there.)
+    float lying = 1.0 - smoothstep(0.65, 1.15, steep);
     vec3 q = vec3(vWPos.x, vWPos.y + 0.3 * (vWPos.x + vWPos.z), vWPos.z);
-    vec2 r0 = rockSide(q.zy, px), r1 = rockSide(q.xy + 37.0, px);
-    vec2 rock_ = mix(r0, r1, turn);
+    // (How much of the rock one picture point covers: seen along a wall, far more than of the map.)
+    float ps = length(fwidth(vWPos));
+    vec2 r0 = rockSide(q.zy, ps), r1 = rockSide(q.xy + 37.0, ps), r2 = rockSide(vWPos.xz + 11.0, px);
+    vec2 rock_ = mix(mix(r0, r1, turn), r2, lying);
     crag = rock_.x;
-    strata = mix(0.5, rock_.y, face);
+    strata = mix(0.5, rock_.y, face * (1.0 - lying));
     // (Each side's own steps, mixed afterwards: how the sides are mixed comes from a picture with few
     // levels, and its steps would be drawn as lines round the hill.)
-    vec2 deep = vec2(0.075, 0.022 * face);
-    gCragD = walls * mix(vec2(dot(dFdx(r0), deep), dot(dFdy(r0), deep)), vec2(dot(dFdx(r1), deep), dot(dFdy(r1), deep)), turn);
+    vec2 deep = vec2(0.075, 0.022 * face * (1.0 - lying));
+    vec2 d0 = vec2(dot(dFdx(r0), deep), dot(dFdy(r0), deep)), d1 = vec2(dot(dFdx(r1), deep), dot(dFdy(r1), deep)), d2 = vec2(dot(dFdx(r2), deep), dot(dFdy(r2), deep));
+    gCragD = walls * mix(mix(d0, d1, turn), d2, lying);
     crag *= walls;
   }
   // Fine ground detail: soft patches and grain.

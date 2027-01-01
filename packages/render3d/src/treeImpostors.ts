@@ -335,7 +335,7 @@ ${COVERAGE.replace('(bbShape.b - 0.5)', '(min(bbShape.b * 4.0 - 1.0, bbShape.b -
   vec3 bbCol = texture2D(uColour, vBbUv).rgb;
   if (bare) {
     // Bark and twigs: warm grey-brown, no two trees quite alike; the upper twigs catch the light.
-    bbCol *= (0.8 + 0.5 * vBbTree.x) * mix(vec3(1.08, 0.98, 0.9), vec3(0.94, 0.98, 1.04), vBbTree.y) * (1.0 + 0.35 * vBbTree.w);
+    bbCol *= (0.55 + 0.45 * vBbTree.x) * mix(vec3(1.04, 0.98, 0.88), vec3(0.88, 0.95, 0.96), vBbTree.y) * (1.0 + 0.35 * vBbTree.w);
   } else if (vBbRow.y > 0.5) {
     // The photograph is the light and shade of the crown; its colour is that of the wood here.
     vec3 leaf = climeAt(4, vBbWorld.xz / vec2(uCols, uRows), latN);
@@ -369,7 +369,7 @@ ${COVERAGE.replace('(bbShape.b - 0.5)', '(min(bbShape.b * 4.0 - 1.0, bbShape.b -
       // On the lit tops of the branches; the dark hollows inside the crown stay dark.
       float lit = bare ? 1.0 : smoothstep(0.02, 0.09, dot(bbCol, vec3(0.3, 0.59, 0.11)));
       float lying = snow * smoothstep(0.35, 0.9, up + (flake - 0.5) * 0.9) * lit;
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.66, 0.73), lying * (bare ? 0.35 : 0.5));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.66, 0.73), lying * (bare ? 0.22 : 0.4));
     }
   }
   // Fog of war, as on the terrain: unseen land is muted, cooler and a little darker.
