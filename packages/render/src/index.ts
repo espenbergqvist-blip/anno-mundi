@@ -50,3 +50,4 @@ export { atOnce, pacer, painted, pause } from './pause.ts';
 export { forgets, sameBytes, sameData, sameRows, sameUnknown } from './same.ts';
 export { Settling } from './settling.ts';
 export type { SnowLevels } from './snow.ts';
+export { Landings, type Landing } from './landings.ts';

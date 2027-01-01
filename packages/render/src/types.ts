@@ -160,6 +160,11 @@ export interface ArmyMarker {
    * trail to the army it joined, then disappears.
    */
   ghost?: boolean;
+  /**
+   * It has just been put ashore by this fleet, which lay at `col`/`row` then: the map shows it only
+   * once the ship has been seen to arrive there.
+   */
+  ashore?: { fleet: string; col: number; row: number };
   /** Phase 14b: the route walked since the map last showed it, from the old tile to `col`/`row`. */
   trail?: readonly { col: number; row: number }[];
   /**

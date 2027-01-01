@@ -373,14 +373,22 @@ let ghosts: Record<string, ArmyState> = {};
  */
 let setOut: Record<string, number> = {};
 /**
+ * Armies put ashore since the map last showed them, with the fleet they left and its tile then
+ * (display only).
+ */
+let ashore: Record<string, { fleet: string; tile: number }> = {};
+/**
  * Speed pass 5: online the map is drawn once for several orders of other players, so both are kept
- * until the map has drawn them: what every change brought, with the revision it led to.
+ * until the map has drawn them: what every change brought, with the revision it led to. (And since
+ * 1 January 2027 for one player too: a right-click that sails a fleet and lands its army is two
+ * orders, and where both were drawn at once the ship was not seen sailing.)
  */
 let walks: {
   revision: number;
   trails: typeof trails;
   ghosts: typeof ghosts;
   setOut: typeof setOut;
+  ashore: typeof ashore;
 }[] = [];
 /** The revision the map last asked about, and the last one it has drawn. */
 let mapAsked = 0;
@@ -391,6 +399,7 @@ function forgetWalks(): void {
   trails = {};
   ghosts = {};
   setOut = {};
+  ashore = {};
   walks = [];
 }
 
@@ -400,6 +409,7 @@ function noteTrails(
   after: GameState,
   orders: readonly Command[],
   withPlans: boolean,
+  events: readonly GameEvent[],
 ): void {
   trails = {};
   const paths = new Map<string, number[][]>();
@@ -485,15 +495,23 @@ function noteTrails(
   // Owner request (27 December 2026): agents walk too.
   for (const id of sortedIds(after.agents))
     note(id, before.agents[id]?.tile, after.agents[id]!.tile, before.agents[id]?.plan);
-  if (seat === null) return;
+  // Owner report (1 January 2027): who came ashore waits on the map for the ship. (Not who was
+  // ashore before: at the end of a turn its events tell of the players' own landings once more.)
+  ashore = {};
+  for (const e of events) {
+    const ship = e.type === 'ArmyLanded' ? after.fleets[e.fleetId] : undefined;
+    if (e.type === 'ArmyLanded' && ship && !before.armies[e.armyId])
+      ashore[e.armyId] = { fleet: e.fleetId, tile: ship.tile };
+  }
   // Speed pass 5: with what the map has not drawn yet.
   walks = [
     ...walks.filter((w) => w.revision > mapDrawn),
-    { revision: revision + 1, trails, ghosts, setOut },
+    { revision: revision + 1, trails, ghosts, setOut, ashore },
   ];
   const all = Object.assign({}, ...walks.map((w) => w.ghosts)) as typeof ghosts;
   ghosts = all;
   setOut = Object.assign({}, ...walks.map((w) => w.setOut)) as typeof setOut;
+  ashore = Object.assign({}, ...walks.map((w) => w.ashore)) as typeof ashore;
   trails = joinWalks(
     walks.map((w) => w.trails),
     (id) => (after.armies[id] ?? after.fleets[id] ?? after.agents[id] ?? all[id])?.tile,
@@ -1437,6 +1455,7 @@ function armyMarkers() {
       // What the army is made of, in order (3D figures by kind of troop).
       kinds: a.units.map((u) => figureKind(unitById.get(u.unit)?.tags ?? [])),
       ...trailOf(id),
+      ...(ashore[id] ? { ashore: { fleet: ashore[id].fleet, ...colRow(ashore[id].tile) } } : {}),
       // (Another player's troops only if the town they come from is in sight.)
       ...(setOut[id] !== undefined && (a.owner === me || !vis || vis[setOut[id]] === 1)
         ? { setOut: true }
@@ -2175,7 +2194,7 @@ function resolveTurn(away: ReadonlySet<string>) {
     scars = trimScars(scars, r.state.meta.turn);
     // Phase 14b: everyone's marches this turn, from where the map shows them now (the players'
     // own orders were already shown as they were given; the log begins with them).
-    noteTrails(game(), r.state, r.log.slice(pending.length), true);
+    noteTrails(game(), r.state, r.log.slice(pending.length), true, r.events);
     turnStart = r.state;
     current = r.state;
     pending = [];
@@ -2223,7 +2242,7 @@ function giveOrder(
   if (rejected && rejected.type === 'CommandRejected')
     return { ok: false, reason: rejected.reason };
   // Phase 14b: the army or fleet marches along its order on the 3D map.
-  noteTrails(before, r.state, [cmd], false);
+  noteTrails(before, r.state, [cmd], false, r.events);
   pending.push(cmd);
   current = r.state;
   // A town the player sacks shows its ruins at once.

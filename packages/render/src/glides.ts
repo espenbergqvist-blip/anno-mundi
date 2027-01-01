@@ -46,6 +46,14 @@ export class Glides {
     return this.at(id, now) !== null;
   }
 
+  /** Whether somebody on the way has yet to come to this square. */
+  nears(id: string, to: Place, now: number): boolean {
+    if (!this.on(id, now)) return false;
+    const g = this.under.get(id)!;
+    const f = this.gone(g, now);
+    return g.way.some((p, i) => i > f && p.col === to.col && p.row === to.row);
+  }
+
   /**
    * Sets someone gliding along `trail`, if that starts where they were last told to be (`was`).
    * Who is still on the way there goes on from where they are, and is not put at its end first.

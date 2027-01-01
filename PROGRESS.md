@@ -768,3 +768,6 @@ Plan: `docs/PHASE17_PLAN.md`. Built and tested on 5 December 2026.
 
 ## Simplifications log (two-failed-attempts rule)
 - **Phase 16b, screenshot tests of map views (4 December 2026).** On GitHub's machine, which draws in software, map views could not be compared pixel by pixel: clouds, water and smoke differ between runs, and the map kept the browser too busy to take a picture. Five attempts failed: a 3% tolerance; pausing the page's clock for each picture; pausing at a fixed moment; waiting for fonts first; a slower frame rate. **Simpler version:** the 22 windows and screens are compared exactly (map hidden behind them, held to one frame a second); the 8 map views are pictured every night, kept with the run, and checked to draw (at least twice the detail of the same screen without the map), not compared.
+
+## Fix: troops landed before their ship arrived (1 January 2027)
+Owner report. Both maps now keep landed troops unseen until the ship has sailed in (`render/src/landings.ts`), and a single-player game keeps walks until the map has drawn them, so a sail-and-land right-click shows the voyage. Display only; rules and saves unchanged. Known: the overview list shows the army as ashore at once. Next (owner, same day): remove the 2D map.

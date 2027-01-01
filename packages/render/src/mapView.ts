@@ -23,6 +23,7 @@ import {
 } from './camera.ts';
 import { paintChunk } from './chunkPainter.ts';
 import { Glides } from './glides.ts';
+import { Landings } from './landings.ts';
 import {
   drawMinimapBase,
   drawMinimapView,
@@ -1137,6 +1138,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   const walkedOut = new Set<string>();
   /** Armies and agents on the way. */
   const glides = new Glides(map.cols);
+  const landings = new Landings();
   /** The tiles with a town on them. */
   const townTiles = new Set<number>();
   function layoutArmies(range: LayoutRange): void {
@@ -1146,6 +1148,10 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     const now = performance.now();
     let gliding = false;
     for (const a of armies) {
+      if (landings.waits(a.id, (s) => glides.nears(s.fleet, s, now))) {
+        gliding = true;
+        continue;
+      }
       const g = glides.at(a.id, now);
       if (g) gliding = true;
       else if (a.ghost) continue;
@@ -1740,6 +1746,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         glides.start(a.id, leaves ? a.trail?.[0] : armyAt.get(a.id), a.trail, now);
         told.add(a.id);
       }
+      landings.told(list, first, (s) => glides.nears(s.fleet, s, now));
       for (const a of list) if (!a.ghost) armyAt.set(a.id, { col: a.col, row: a.row });
       // A ghost is shown only while it walks; but to the end of its way, whatever is ordered meanwhile.
       const before = armies.filter((a) => a.ghost && !told.has(a.id));
@@ -1749,6 +1756,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     forgetWalks() {
       glides.clear();
       walkedOut.clear();
+      landings.forget();
       armies = armies.filter((a) => !a.ghost);
       // (The next list is the first of its game: whoever is in it is already there.)
       armiesTold = agentsTold = null;

@@ -706,6 +706,11 @@ describe('troops still in a garrison', () => {
       ok: true,
       events: [{ type: 'MarchedOut', settlementId: TOWN, armyId: id, owner: ME }],
     });
+    /** The map has drawn what it asked for. */
+    const drawn = async () => {
+      await worker.agents();
+      await worker.mapShown();
+    };
     const shown = async (who: string) => (await worker.armies()).find((a) => a.id === who);
     const out = (await shown(id))!;
     expect(out).toMatchObject({ setOut: true });
@@ -714,7 +719,7 @@ describe('troops still in a garrison', () => {
     // The next ones follow them and join: on the map they walk there as an army of their own.
     const there = out.row * cols() + out.col;
     const path = [...plan.movePath.slice(0, plan.movePath.indexOf(there) + 1)];
-    await worker.mapShown();
+    await drawn();
     const next = { ...form(path), units: [0] } as Command;
     expect((await worker.command(next)).ok).toBe(true);
     const ghost = (await shown(`army_${s.meta.nextArmyId + 1}`))!;
@@ -722,9 +727,54 @@ describe('troops still in a garrison', () => {
     expect(ghost.trail![0]).toEqual(at(home()));
     expect(await shown(id)).not.toHaveProperty('setOut');
     // After any other order nobody is on the way out any more.
-    await worker.mapShown();
+    await drawn();
     const tax = { type: 'SetTaxRate', factionId: ME, settlementId: TOWN, rate: 0 } as const;
     expect((await worker.command(tax)).ok).toBe(true);
     expect((await worker.armies()).some((a) => 'setOut' in a || 'ghost' in a)).toBe(false);
+  }, 60_000);
+});
+
+describe('troops put ashore (owner report, 1 January 2027)', () => {
+  const shown = async (id: string) => (await worker.armies()).find((a) => a.id === id);
+
+  it('wait for their ship on the map, once, and not again as the turn ends', async () => {
+    await worker.newGame(11, 2, ME, 'normal');
+    const s = unpack((await worker.save('test')).bytes);
+    const fleet = Object.values(s.fleets).find((f) => f.owner === ME)!;
+    const { [Object.values(s.armies).find((a) => a.owner === ME)!.id]: army, ...armies } = s.armies;
+    const fleets = { ...s.fleets, [fleet.id]: { ...fleet, carrying: army! } };
+    const saved = makeSave({ ...s, armies, fleets }, 'test');
+    expect((await worker.load(gzipSync(strToU8(JSON.stringify(saved))))).ok).toBe(true);
+    // To the shore of Thrace, and ashore there, as a right-click on it orders both.
+    const sail = await worker.fleetOrder(fleet.id, 829, 124);
+    if (sail.kind !== 'move') throw new Error(sail.kind);
+    expect(sail.landAt).toBeDefined();
+    expect((await worker.command(sail.command)).ok).toBe(true);
+    expect(await shown(army!.id)).toBeUndefined();
+    const land = await worker.fleetOrder(fleet.id, 829, 124);
+    if (land.kind !== 'land') throw new Error(land.kind);
+    expect((await worker.command(land.command)).ok).toBe(true);
+    // (Both orders are drawn at once: the ship is still seen sailing.)
+    const ship = (await shown(fleet.id))!;
+    expect(ship.trail![0]).toEqual({
+      col: fleet.tile % world.map!.cols,
+      row: Math.floor(fleet.tile / world.map!.cols),
+    });
+    expect(ship.trail!.at(-1)).toEqual({ col: ship.col, row: ship.row });
+    expect(await shown(army!.id)).toHaveProperty('ashore', {
+      fleet: fleet.id,
+      col: ship.col,
+      row: ship.row,
+    });
+    await worker.agents();
+    await worker.mapShown();
+    // Another order; then the turn ends, whose events begin with the players' own orders.
+    const town = { factionId: ME, settlementId: 'constantinople' };
+    expect((await worker.command({ type: 'SetTaxRate', ...town, rate: 0 })).ok).toBe(true);
+    expect(await shown(army!.id)).not.toHaveProperty('ashore');
+    const { events } = await worker.endTurn();
+    expect(events.some((e) => e.type === 'ArmyLanded' && e.armyId === army!.id)).toBe(true);
+    expect(await shown(army!.id)).toBeDefined();
+    expect(await shown(army!.id)).not.toHaveProperty('ashore');
   }, 60_000);
 });
