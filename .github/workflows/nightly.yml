@@ -53,7 +53,8 @@ jobs:
   # Phase 16a: the start, save and offline browser tests in Firefox and WebKit (Safari's engine).
   browsers:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # (Took about 8 minutes on the 2D map; since January 2027 these tests draw the 3D map, too.)
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

@@ -204,7 +204,7 @@ import {
 } from './tutorial.ts';
 import { loadEarned, recordEarned, saveEarned } from './achievements.ts';
 import { DATA_CREDITS, RUNTIME_CREDITS, TOOL_CREDITS, rollSections } from './credits.ts';
-import { loadSettings, saveSettings, type Settings } from './settings.ts';
+import { loadSettings, saveSettings, testDrawing, type Settings } from './settings.ts';
 import {
   ACTIONS,
   ACTION_IDS,
@@ -1359,7 +1359,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       start,
       graphics: settings.graphics,
       stopped: () => cancelled,
-      maxFps: Number(new URLSearchParams(window.location.search).get('maxfps')) || 0,
+      ...testDrawing(),
       cameraKey: (e: KeyboardEvent): CameraKey | null => {
         // (Behind the hand-over card a key does nothing. But one let go there is let go.)
         if (handoverRef.current && e.type === 'keydown') return null;

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { mapScript } from './light.ts';
 
 /** Phase 11: the title screen, choosing a realm, the opening tour, Continue and the sound. */
 
@@ -27,7 +28,7 @@ test('title → choose a realm → tour → game, with music following the realm
   page,
   browserName,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   const errors = collectErrors(page);
   await page.goto('/?scenario=regional_slice');
   await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
@@ -106,7 +107,7 @@ test('Continue goes straight back into the autosaved game', async ({ page }) => 
 });
 
 test('hot-seat seats fill from the list; sound settings are kept', async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   await page.goto('/?scenario=regional_slice');
   await page.getByTestId('title-multiplayer').click();
   await page.getByTestId('mp-local').click();
@@ -176,7 +177,7 @@ test.describe('while the map is on its way', () => {
       delete (Navigator.prototype as { serviceWorker?: unknown }).serviceWorker;
     }),
   );
-  const MAP_SCRIPT = /\/assets\/mapView-[^/]+\.js$/;
+  const MAP_SCRIPT = mapScript();
   interface Anno {
     screenPositionOf(id: string): { x: number; y: number } | null;
   }
@@ -308,26 +309,44 @@ test.describe('while the map is on its way', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the tutorial by its address keeps the kind of map that the address asks for', async ({
+  /** The owner's choice of 1 January 2027: there is one map, whatever an older version stored. */
+  test('whoever had chosen the 2D map gets the 3D map, and keeps the other settings', async ({
     page,
   }) => {
-    // (The address is tidied when the tutorial starts, and the map is set up in the same moment.)
-    await page.addInitScript(() =>
-      localStorage.setItem(
-        'anno-mundi.settings',
-        JSON.stringify({ scrollPct: 100, uiPct: 100, colourBlind: false, pacing: 2, map: '3d' }),
-      ),
-    );
+    test.setTimeout(150_000);
+    const errors = collectErrors(page);
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('visited'))
+        localStorage.setItem(
+          'anno-mundi.settings',
+          JSON.stringify({ scrollPct: 200, uiPct: 130, colourBlind: true, pacing: 2, map: '2d' }),
+        );
+      localStorage.setItem('visited', 'yes');
+    });
+    // (The address could ask for it too.)
     await page.goto('/?scenario=regional_slice&tutorial=1&map=2d');
     await expect(page.getByTestId('tutorial')).toContainText('turn 1 of 5', { timeout: 30_000 });
     await expect(page.locator('.mapHost[data-map]')).toBeVisible({ timeout: 90_000 });
-    // (Only the 3D map can say whether it is on a flight.)
-    const flat = () =>
+    // (The 2D map could not fly.)
+    const flies = () =>
       page.evaluate(
-        () => !('flying' in (window as unknown as { __anno: { view: object } }).__anno.view),
+        () => 'flying' in (window as unknown as { __anno: { view: object } }).__anno.view,
       );
-    expect(await flat()).toBe(true);
+    expect(await flies()).toBe(true);
     await expect(page).toHaveURL(/\?scenario=regional_slice$/);
+    await page.getByTestId('settings-button').click();
+    await expect(page.getByTestId('set-ui')).toHaveValue('130');
+    await expect(page.getByTestId('set-scroll')).toHaveValue('200');
+    await expect(page.getByTestId('set-cb')).toHaveValue('on');
+    await expect(page.getByTestId('set-map')).toHaveCount(0);
+    // So it is after a change of the settings, and the next time.
+    await page.getByTestId('set-scroll').selectOption('50');
+    await page.getByTestId('settings-done').click();
+    await page.goto('/?scenario=regional_slice&notitle=1');
+    await expect(page.locator('.mapHost[data-map]')).toBeVisible({ timeout: 90_000 });
+    expect(await flies()).toBe(true);
+    await expect(page.getByTestId('map-trouble')).toHaveCount(0);
+    expect(errors).toEqual([]);
   });
 
   test('the quickest click on the tutorial gets the tutorial’s own game', async ({ page }) => {
@@ -381,7 +400,7 @@ test.describe('while the map is on its way', () => {
   });
 
   test('no button behind the picture can be reached with the keyboard', async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     const bringMap = await holdMap(page);
     await page.goto('/?scenario=regional_slice');
     await page.getByTestId('title-new').click({ timeout: 30_000 });
@@ -415,7 +434,7 @@ test.describe('while the map is on its way', () => {
   test('the clock of a shared computer, and what is said of the game, begin when it is seen', async ({
     page,
   }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     const bringMap = await holdMap(page);
     await page.goto('/?scenario=regional_slice');
     await page.getByTestId('title-multiplayer').click({ timeout: 30_000 });
@@ -438,7 +457,7 @@ test.describe('while the map is on its way', () => {
   });
 
   test('the map is whole as soon as the picture has gone', async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const bringMap = await holdMap(page);
     await page.goto('/?scenario=regional_slice');
@@ -473,7 +492,7 @@ test.describe('while the map is on its way', () => {
   });
 
   test('a tab that nobody looks at opens the game too', async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     await page.addInitScript(() => {
       // In the background nothing is drawn, and timers come once a second.
       let seen = false;
@@ -527,6 +546,14 @@ test.describe('while the map is on its way', () => {
   test('a map that cannot be loaded is told', async ({ page }) => {
     await page.route(MAP_SCRIPT, (route) => route.abort());
     await page.goto('/?scenario=regional_slice');
-    await expect(page.getByText('The map could not be loaded')).toBeVisible({ timeout: 30_000 });
+    const told = page.getByTestId('map-trouble');
+    await expect(told).toHaveAttribute('data-kind', 'failed', { timeout: 30_000 });
+    await expect(told).toContainText('The map cannot be shown');
+    await expect(page.getByTestId('loading')).toHaveCount(0);
+    // The line is back: the button brings the map, and the message goes.
+    await page.unroute(MAP_SCRIPT);
+    await page.getByTestId('map-trouble-try').click();
+    await expect(page.locator('.mapHost[data-map]')).toBeVisible({ timeout: 90_000 });
+    await expect(told).toHaveCount(0);
   });
 });

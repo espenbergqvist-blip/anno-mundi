@@ -219,24 +219,20 @@ for (const tier of TIERS) {
           uiPct: 100,
           colourBlind: false,
           pacing: 2,
-          map: '3d',
           graphics: g,
         }),
       );
+      // As players see it, not as lightly as in the other tests.
+      localStorage.removeItem('anno-mundi.testDrawing');
     }, tier);
     await startGame(page);
     await mapView(page, `map3d-${tier}-constantinople`, 'constantinople');
-    await mapView(page, `map3d-${tier}-venice`, 'venezia');
+    await mapView(page, `map3d-${tier}-venice`, 'venice');
+    if (tier !== 'low') return;
+    await page.keyboard.press('p');
+    await mapView(page, 'map3d-low-political', 'constantinople');
   });
 }
-
-test('map views, 2D', async ({ page }) => {
-  test.setTimeout(200_000);
-  await startGame(page);
-  await mapView(page, 'map2d-constantinople', 'constantinople');
-  await page.keyboard.press('p');
-  await mapView(page, 'map2d-political', 'constantinople');
-});
 
 const css = (file: string) => readFileSync(file, 'utf8');
 

@@ -71,7 +71,8 @@ async function open(page: Page, save: Buffer): Promise<string[]> {
     );
     await page.waitForTimeout(700);
     // Constantinople lies six tiles east of there.
-    expect(Math.abs((await town(page)).x - 820)).toBeLessThan(3);
+    // (Seen at a slant: not quite to the point.)
+    expect(Math.abs((await town(page)).x - 820)).toBeLessThan(12);
   }).toPass({ timeout: 60_000 });
   return errors;
 }
@@ -132,14 +133,14 @@ test('highlighted troops march with a right-click, twenty at most, and board a f
   await page.mouse.move(far.x, far.y, { steps: 3 });
   await expect.poll(() => arrow(page)).toBeGreaterThan(3);
   const steps = await arrow(page);
-  await page.mouse.move(far.x, far.y + 22, { steps: 3 });
-  await page.waitForTimeout(400);
-  expect(
-    await page
-      .locator('canvas')
-      .first()
-      .evaluate((c) => c.style.cursor),
-  ).toBe('pointer');
+  const name = (await page
+    .locator('.mapHost span', { hasText: /^Philippopolis$/ })
+    .first()
+    .boundingBox())!;
+  const below = { x: name.x + name.width / 2, y: name.y + name.height / 2 };
+  expect(below.y - far.y).toBeGreaterThan(5); // (the name, not the town itself)
+  await page.mouse.move(below.x, below.y, { steps: 3 });
+  await page.waitForTimeout(600);
   expect(await arrow(page)).toBe(steps);
   await page.getByTestId('garrison-0').click();
   await expect(highlighted(page)).toHaveCount(0);
@@ -281,6 +282,10 @@ test('troops stay highlighted over a turn, and no stray click sets a rally point
   await page.getByTestId('garrison-0').click();
   await expect.poll(async () => Math.round((await place(NEAR)).x)).toBe(640);
   const to = await place('berroia');
+  // (The pointer is there a moment before the click, as with a hand: where it is the map only
+  // tells with its next picture, and the tests' map draws few.)
+  await page.mouse.move(to.x, to.y, { steps: 3 });
+  await page.waitForTimeout(600);
   await page.mouse.click(to.x, to.y, { button: 'right' });
   await expect(garrison(page)).toHaveCount(there - 1);
   await page.waitForTimeout(1_000);

@@ -192,7 +192,8 @@ async function buildMapView3D(
     renderer.dispose();
     renderer.forceContextLoss();
   });
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const coarse = opts.light ? 0.25 : 1; // (light: browser tests only)
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1) * coarse);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.14;
@@ -231,7 +232,10 @@ async function buildMapView3D(
   /** How long the page worked on the last picture. */
   let lastWork = 0;
   /** Which refreshes of the screen get a picture (`?maxfps=`, tests: at most so many a second). */
-  const rhythm = new Rhythm(opts.maxFps ? 1000 / opts.maxFps : 0);
+  const rhythm = new Rhythm(
+    opts.maxFps ? 1000 / opts.maxFps : opts.light ? 200 : 0,
+    opts.light ? 1000 : 0,
+  );
   const sunDir = new THREE.Vector3(-0.55, 0.62, 0.48).normalize();
   // The shadow camera's own right and up (as three.js aims it), to move it by whole pixels.
   const shadowU = new THREE.Vector3(0, 1, 0).cross(sunDir).normalize();
@@ -787,7 +791,7 @@ async function buildMapView3D(
   }
   /** Gives the image the size that goes with its sharpness. */
   function setSharpness(): void {
-    post.setSize(width, height, sharpness.value);
+    post.setSize(width, height, sharpness.value * coarse);
     smokeScale.value = (height * sharpness.value) / (2 * Math.tan((FOV * Math.PI) / 360));
   }
   const ro = new ResizeObserver(resize);
@@ -1159,7 +1163,7 @@ async function buildMapView3D(
   /** Screenshots only (debugGfx): every town shown as sacked this many years ago. */
   let debugRuins: number | null = null;
   /** Measuring only (debugGfx): draw no trees. */
-  let treesOff = false;
+  let treesOff = opts.light === true;
   /** Pictures only (debugGfx): the second at which all that moves by itself stands still. */
   let stillAt: number | null = null;
   let debugProsperity: number | null = null;
