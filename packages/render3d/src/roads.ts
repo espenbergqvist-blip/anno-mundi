@@ -13,7 +13,10 @@ import * as THREE from 'three';
 import type { MapInput, RoadView } from '@anno/render';
 import { wholeWorldBall } from './geometry.ts';
 import { groundAt, type HeightField } from './heights.ts';
-import { shoreAt } from './landform.ts';
+import { riverAt, shoreAt } from './landform.ts';
+import { fineThere } from './fineRelief.ts';
+import { vnoise } from './landCover.ts';
+import { SEASON_GLSL } from './seasons.ts';
 
 /** Ribbon half-width in world units per unit of camera distance, and the lift above ground. */
 export const roadWidth = { value: 0.002 };
@@ -35,6 +38,31 @@ const COST: Record<string, number> = {
   mountains: 70,
   ice: 60,
 };
+
+/** A heap of places by what the way over them costs at least. */
+function putIn(heap: [number, number][], cost: number, place: number): void {
+  let i = heap.length;
+  heap.push([cost, place]);
+  while (i > 0) {
+    const p = (i - 1) >> 1;
+    if (heap[p]![0] <= heap[i]![0]) break;
+    [heap[p], heap[i]] = [heap[i]!, heap[p]!];
+    i = p;
+  }
+}
+function takeLeast(heap: [number, number][]): number {
+  const top = heap[0]![1];
+  const last = heap.pop()!;
+  if (!heap.length) return top;
+  heap[0] = last;
+  for (let i = 0; ;) {
+    let m = i;
+    for (const c of [2 * i + 1, 2 * i + 2]) if (c < heap.length && heap[c]![0] < heap[m]![0]) m = c;
+    if (m === i) return top;
+    [heap[m], heap[i]] = [heap[i]!, heap[m]!];
+    i = m;
+  }
+}
 
 interface Route {
   /** Points along the road, world x/z (x unwrapped from the first settlement). */
@@ -77,6 +105,26 @@ const TRACK = [0.3, 0.215, 0.13, 0.75] as const;
 const HIDDEN = [0, 0, 0, 0] as const;
 const roadLook = (level: number | undefined) =>
   level === undefined ? HIDDEN : level >= 2 ? PAVED : level === 1 ? ROAD : TRACK;
+
+/** What the roads read of the land, from the ground's own uniforms. */
+const LAND = [
+  'uSnow',
+  'uNoise',
+  'uCover',
+  'uSnowNorth',
+  'uSnowSouth',
+  'uEquatorRow',
+  'uCols',
+  'uRows',
+  'uSeasonW',
+  'uWeatherTime',
+  'uFxTime',
+  'uWeatherShow',
+] as const;
+/** In the mountains a road looks for its way at so many places to a tile. */
+const STEPS = 5;
+/** And no further than this from the way over the tiles. */
+const ASIDE = 1.7;
 
 export class RoadNetwork {
   private readonly map: MapInput;
@@ -145,6 +193,7 @@ export class RoadNetwork {
         uKnown: this.known.uKnown,
         uTiles: { value: new THREE.Vector2(map.cols, map.rows) },
         uFogOn: this.known.uFogOn,
+        ...Object.fromEntries(LAND.map((k) => [k, { value: null }])),
       },
       vertexShader: `
 attribute vec3 side;
@@ -163,6 +212,10 @@ void main() {
   gl_Position = projectionMatrix * e;
 }`,
       fragmentShader: `
+uniform sampler2D uSnow, uNoise, uCover;
+uniform float uSnowNorth, uSnowSouth, uEquatorRow, uCols, uRows;
+float vnoise(vec2 p) { return texture(uNoise, (p + 0.5) / 256.0).r; }
+${SEASON_GLSL}
 uniform float uShow, uFogOn;
 uniform sampler2D uKnown;
 uniform vec2 uTiles;
@@ -172,18 +225,36 @@ varying vec2 vRoadW;
 void main() {
   // Soft verges: the road fades into the land at its edges.
   // Kept faint (owner request, December 2026): roads should sit in the land, not over it.
-  // Worn unevenly, with a trodden middle and ragged verges (Phase 18a).
-  float wear = fract(sin(dot(floor(vRoadW * 26.0), vec2(127.1, 311.7))) * 43758.5453);
-  float a = (1.0 - smoothstep(0.35 + 0.4 * wear, 1.0, vEdge)) * (0.5 + 0.16 * wear) * uShow;
+  // Worn unevenly, here bare earth, there half grown over, with wheel ruts close in.
+  vec2 tc = vec2(mod(vRoadW.x, uCols), clamp(vRoadW.y, 0.0, uRows - 0.001));
+  float px = length(fwidth(vRoadW));
+  float close = 1.0 - smoothstep(0.006, 0.016, px);
+  float wear = vnoise(vRoadW * 21.0) * 0.6 + vnoise(vRoadW * 47.0) * 0.4;
+  float worn = vnoise(vRoadW * 2.6 + 11.0);
+  float a = (1.0 - smoothstep(0.25 + 0.55 * wear, 1.0, vEdge)) * (0.56 + 0.26 * worn) * uShow;
+  float ruts = smoothstep(0.16, 0.0, abs(vEdge - 0.42));
+  a *= 1.0 + close * (0.45 * ruts - 0.28 * (1.0 - smoothstep(0.0, 0.3, vEdge)));
+  // Paler in dry lands, where the earth is.
+  float dry = smoothstep(0.35, 0.8, texture(uCover, tc / vec2(uCols, uRows)).g);
+  vec3 earth = vColor * mix(vec3(0.86, 0.9, 0.94), vec3(1.5, 1.75, 2.0), dry) * (0.86 + 0.28 * wear);
+  // Under snow only a trodden line is left.
+  float snow = seasonalSnow(tc, vRoadW);
+  earth = mix(earth, vec3(0.36, 0.345, 0.335), snow * 0.6);
+  a *= 1.0 - 0.42 * snow;
   // Never-known ground (owner request, 6 December 2026): the road fades out just inside the
   // chart's inked edge.
   if (uFogOn > 0.0)
     a *= smoothstep(0.62, 0.75, texture2D(uKnown, vec2(mod(vRoadW.x, uTiles.x), vRoadW.y) / uTiles).r);
   if (a < 0.01) discard;
-  gl_FragColor = vec4(vColor, a);
+  gl_FragColor = vec4(earth, a);
   #include <colorspace_fragment>
 }`,
     });
+  }
+
+  /** Shares the land's snow, seasons, dryness and noise with the roads (the ground's own uniforms). */
+  linkLand(t: Readonly<Record<string, unknown>>): void {
+    for (const k of LAND) if (t[k]) this.material.uniforms[k] = t[k] as { value: unknown };
   }
 
   /** Shares the ground's softened knowledge field and fog switch, so roads stop where it does. */
@@ -412,6 +483,8 @@ void main() {
       if (t === start) break;
     }
     tiles.reverse();
+    const passes = costs === this.cost ? this.throughHills(tiles) : null;
+    if (passes) return passes;
     // A road never runs ruler-straight: it wanders a little with the lie of the land, then is
     // rounded (corner cutting), keeping its two ends in the towns.
     let p = tiles.map(([x, z], i): [number, number] => {
@@ -434,6 +507,121 @@ void main() {
       p = out;
     }
     return p;
+  }
+
+  /**
+   * Where a road runs through mountains: a way of its own over the ground as it is drawn, along the
+   * valleys, winding up to the passes instead of going straight over the summits. It keeps close to
+   * the way over the tiles. Null where there are no mountains, or no such way.
+   */
+  private throughHills(tiles: readonly [number, number][]): [number, number][] | null {
+    const form = this.f.form;
+    if (!form?.fine || tiles.length < 2) return null;
+    const fine = form.fine;
+    // (Ups and downs on the way: on gentle land the way over the tiles will do.)
+    let climbs = 0;
+    let last = 0;
+    for (const [i, [x, z]] of tiles.entries()) {
+      const y = groundAt(this.f, x, z);
+      if (i) climbs += Math.abs(y - last);
+      last = y;
+    }
+    if (climbs < 0.3) return null;
+    let [x0, x1, z0, z1] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const [x, z] of tiles) {
+      x0 = Math.min(x0, x);
+      x1 = Math.max(x1, x);
+      z0 = Math.min(z0, z);
+      z1 = Math.max(z1, z);
+    }
+    // (The middles of the two towns are places of the net.)
+    x0 -= 2;
+    z0 -= 2;
+    const w = Math.round((x1 + 2 - x0) * STEPS) + 1;
+    const h = Math.round((z1 + 2 - z0) * STEPS) + 1;
+    const open = new Uint8Array(w * h);
+    const r = Math.ceil(ASIDE * STEPS);
+    for (const [x, z] of tiles) {
+      const cx = Math.round((x - x0) * STEPS);
+      const cz = Math.round((z - z0) * STEPS);
+      for (let dz = -r; dz <= r; dz++)
+        for (let dx = -r; dx <= r; dx++)
+          if (dx * dx + dz * dz <= r * r) {
+            const i = (cz + dz) * w + cx + dx;
+            if (cz + dz >= 0 && cz + dz < h && cx + dx >= 0 && cx + dx < w) open[i] = 1;
+          }
+    }
+    /** Height and what a step costs there, looked up once. */
+    const high = new Float32Array(w * h);
+    const toll = new Float32Array(w * h);
+    const look = (i: number): void => {
+      const x = x0 + (i % w) / STEPS;
+      const z = z0 + Math.floor(i / w) / STEPS;
+      const y = groundAt(this.f, x, z);
+      high[i] = y;
+      // Dear: in the water, in a river's bed, up in the snow. Cheap, here more and there less: the
+      // rest, so that the road wanders on level ground as well.
+      toll[i] =
+        shoreAt(form, x, z) < 0.05
+          ? 60
+          : 0.8 +
+            1.3 * vnoise(x * 0.9 + 5, z * 0.9 + 90) +
+            (riverAt(form, x, z) > 0.94 ? 2.5 : 0) +
+            6 * Math.max(0, y - 0.45);
+    };
+    const at = ([x, z]: readonly [number, number]) =>
+      Math.round((z - z0) * STEPS) * w + Math.round((x - x0) * STEPS);
+    const [start, goal] = [at(tiles[0]!), at(tiles.at(-1)!)];
+    const [gx, gz] = [goal % w, Math.floor(goal / w)];
+    const cost = new Float32Array(w * h).fill(Infinity);
+    const from = new Int32Array(w * h).fill(-1);
+    const done = new Uint8Array(w * h);
+    const heap: [number, number][] = [[0, start]];
+    cost[start] = 0;
+    look(start);
+    while (heap.length) {
+      const i = takeLeast(heap);
+      if (done[i]) continue;
+      done[i] = 1;
+      if (i === goal) break;
+      const [cx, cz] = [i % w, Math.floor(i / w)];
+      for (let dz = -1; dz <= 1; dz++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const [nx, nz] = [cx + dx, cz + dz];
+          if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= w || nz >= h) continue;
+          const n = nz * w + nx;
+          if (!open[n] || done[n]) continue;
+          if (!toll[n]) look(n);
+          const len = (dx && dz ? Math.SQRT2 : 1) / STEPS;
+          const climb = (high[n]! - high[i]!) / len;
+          const c = cost[i]! + len * (toll[n]! + 9 * climb * climb);
+          if (c >= cost[n]!) continue;
+          cost[n] = c;
+          from[n] = i;
+          putIn(heap, c + (Math.hypot(nx - gx, nz - gz) / STEPS) * 0.8, n);
+        }
+    }
+    if (!done[goal]) return null;
+    let p: [number, number][] = [];
+    for (let i = goal; i !== -1; i = from[i]!)
+      p.push([x0 + (i % w) / STEPS, z0 + Math.floor(i / w) / STEPS]);
+    p.reverse();
+    // (On level ground nothing bends it: there it wanders by itself, as every other road does.)
+    p = p.map(([x, z], i): [number, number] => {
+      const k = 0.13 * Math.min(1, i / 8, (p.length - 1 - i) / 8);
+      if (fineThere(fine, x, z)) return [x, z];
+      return [x + k * Math.sin(z * 2.3 + x * 0.9), z + k * Math.sin(x * 2.1 - z * 0.7)];
+    });
+    // Rounded, and then with points close enough together to lie on the slopes.
+    for (let pass = 0; pass < 6; pass++)
+      p = p.map((q, i) => {
+        const [a, b] = [p[i - 1], p[i + 1]];
+        return a && b ? [(a[0] + q[0] * 2 + b[0]) / 4, (a[1] + q[1] * 2 + b[1]) / 4] : q;
+      });
+    return p.flatMap((q, i): [number, number][] => {
+      const b = p[i + 1];
+      return b ? [q, [(q[0] + b[0]) / 2, (q[1] + b[1]) / 2]] : [q];
+    });
   }
 
   /** Ways found so far (speed pass 4): they change only when a road has been routed. */
@@ -556,10 +744,13 @@ void main() {
     const y = Math.max(0.004, groundAt(this.f, x, z));
     // (Where a fjord or a cove cuts across, the road ends at the water: there a boat takes over.)
     const dry = !this.f.form || shoreAt(this.f.form, x, z) > -0.04 ? 1 : 0;
+    // (On a slope each edge lies on its own ground.)
+    const slant = this.f.form?.fine && fineThere(this.f.form.fine, x, z);
     for (const s of [1, 0, -1]) {
       const o = m.v++ * 3;
       m.P[o] = x;
-      m.P[o + 1] = y;
+      m.P[o + 1] =
+        slant && s ? Math.max(0.004, groundAt(this.f, x + dz * s * 0.035, z - dx * s * 0.035)) : y;
       m.P[o + 2] = z;
       m.S[o] = dz * s * dry;
       m.S[o + 1] = -dx * s * dry;

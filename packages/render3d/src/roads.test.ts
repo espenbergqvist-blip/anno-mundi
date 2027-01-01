@@ -6,7 +6,8 @@
 import type * as THREE from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MapInput, RoadView } from '@anno/render';
-import { buildHeights, setRivers } from './heights.ts';
+import { FINE_SIDE, packFine } from './fineRelief.ts';
+import { buildHeights, groundAt, setRivers } from './heights.ts';
 import { RoadNetwork } from './roads.ts';
 
 // (Whole networks are compared number by number, which takes a while on a busy computer.)
@@ -360,5 +361,55 @@ describe('roads that change (speed pass 5)', () => {
     expect(net.seaPath('p', 'z', a, { col: 20, row: 20 })).toBeNull();
     expect(net.work(STEP)).toEqual({ ways: false, drawn: false });
     expect(net.work(STEP)).toBeNull();
+  });
+});
+
+describe('roads in the mountains', () => {
+  /** A wall of mountains across the way, with one pass a little to the side of the straight line. */
+  const PASS = 25.5;
+  const walled = (fine: boolean) => {
+    const map = landMap();
+    map.terrain.fill(PLAINS);
+    map.terrainKeys = [...map.terrainKeys, 'mountains'];
+    for (let y = 0; y < ROWS; y++)
+      for (let x = 22; x < 28; x++) map.terrain[y * COLS + x] = map.terrainKeys.length - 1;
+    if (fine)
+      map.fine = packFine(COLS, ROWS, (bx, by) =>
+        Int8Array.from({ length: FINE_SIDE ** 2 }, (_, i) => {
+          const x = (bx * FINE_SIDE + (i % FINE_SIDE) + 0.5) / 8;
+          const z = (by * FINE_SIDE + Math.floor(i / FINE_SIDE) + 0.5) / 8;
+          const wall = Math.max(0, 1 - Math.abs(x - 25) / 2);
+          return Math.round(120 * wall * Math.min(1, Math.abs(z - PASS) / 0.8) - 60 * wall);
+        }),
+      );
+    const f = buildHeights(map);
+    const net = new RoadNetwork(map, f);
+    net.setRoads([
+      { a: 'w', b: 'e', from: { col: 18, row: 24 }, to: { col: 32, row: 24 }, level: 0 },
+    ]);
+    for (let i = 0; i < 500; i++) net.work(50);
+    return { f, way: net.pathBetween('w', 'e')! };
+  };
+  const crossing = (way: [number, number][]) =>
+    way.reduce((a, b) => (Math.abs(b[0] - 25) < Math.abs(a[0] - 25) ? b : a));
+
+  it('takes the pass, not the summit', () => {
+    const { f, way } = walled(true);
+    const [x, z] = crossing(way);
+    expect(Math.abs(z - PASS)).toBeLessThan(0.5);
+    expect(groundAt(f, x, z)).toBeLessThan(groundAt(f, 25, 24.5) - 0.1);
+    // It starts and ends in the towns, without gaps, and is the same every time.
+    expect(way[0]).toEqual([18.5, 24.5]);
+    expect(way.at(-1)).toEqual([32.5, 24.5]);
+    for (let i = 1; i < way.length; i++)
+      expect(Math.hypot(way[i]![0] - way[i - 1]![0], way[i]![1] - way[i - 1]![1])).toBeLessThan(
+        0.3,
+      );
+    expect(walled(true).way).toEqual(way);
+  });
+
+  it('goes as before where the finer relief is missing', () => {
+    const [, z] = crossing(walled(false).way);
+    expect(Math.abs(z - 24.5)).toBeLessThan(0.7);
   });
 });

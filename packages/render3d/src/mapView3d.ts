@@ -494,6 +494,10 @@ async function buildMapView3D(
   const roads = new RoadNetwork(map, field);
   // Roads stop where never-known ground begins, like the rivers (owner request, 6 December 2026).
   roads.linkKnown(overlays.known, terrain.uniforms.uFogOn);
+  roads.linkLand({
+    ...terrain.uniforms,
+    uSnow: terrain.uniforms.uRegion,
+  } as unknown as Readonly<Record<string, unknown>>);
   fxRoot.add(roads.group);
   let tradeList: readonly TradeRouteView[] | null = null;
   const tradeLines = new TradeLines(field, cols, (a, b) => roads.pathBetween(a, b));
