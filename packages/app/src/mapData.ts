@@ -48,6 +48,8 @@ export async function loadMap(): Promise<MapInput> {
     region: layers.region,
     noSnow: NO_SNOW,
     equatorRow,
+    climate: layers.climate,
+    climateKeys: mapMeta.climate,
   };
 }
 

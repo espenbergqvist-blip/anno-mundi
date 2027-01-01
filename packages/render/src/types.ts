@@ -23,6 +23,12 @@ export interface MapInput {
   /** Phase 18a: the drawn shoreline (tools/bake-coast.ts) and mountain detail. */
   coast?: Uint8Array;
   mountains?: Uint8Array;
+  /**
+   * Köppen climate per tile, as a number into `climateKeys` ('Cfb'; 'none' = unknown). For the looks
+   * of the land only: what a climate does in the game is the simulation's business.
+   */
+  climate?: Uint8Array;
+  climateKeys?: readonly string[];
   /** Where towns stand, so the drawn ground is level and rivers pass outside their walls. */
   sites?: readonly { col: number; row: number; great?: boolean }[];
 }

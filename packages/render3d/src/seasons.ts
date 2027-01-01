@@ -173,7 +173,7 @@ float weatherAt(vec2 xz, float lat, float dry) {
 // broken up with noise, so the snowline wanders across the land instead of following tile edges.
 // The levels move smoothly when the season changes (a tile of tier t fades in as the level goes
 // from t − 1 to t), so the snow spreads from the coldest land outward and melts back the same way.
-// Needs uSnow, uSnowNorth, uSnowSouth, uEquatorRow, uCols, uRows.
+// Needs uSnow (the tier in blue, terrain.ts), uSnowNorth, uSnowSouth, uEquatorRow, uCols, uRows.
 float snowTiles(vec2 g, float level) {
   vec2 g0 = floor(g);
   vec2 gf = g - g0;
@@ -181,7 +181,7 @@ float snowTiles(vec2 g, float level) {
   for (int k = 0; k < 4; k++) {
     vec2 o = vec2(float(k & 1), float(k >> 1));
     ivec2 t = ivec2(int(mod(g0.x + o.x, uCols)), int(clamp(g0.y + o.y, 0.0, uRows - 1.0)));
-    float tr = texelFetch(uSnow, t, 0).r * 255.0;
+    float tr = texelFetch(uSnow, t, 0).b * 255.0;
     float on = tr < 254.5 ? clamp(level + 1.0 - tr, 0.0, 1.0) : 0.0;
     if (k == 0) s00 = on; else if (k == 1) s10 = on; else if (k == 2) s01 = on; else s11 = on;
   }

@@ -44,14 +44,12 @@ const GROUND: Record<string, [number, number, number]> = {
 };
 
 export interface TerrainOverlays {
-  /** Region index per tile (R = low byte, G = high byte). */
+  /** Region index per tile (R = low byte, G = high byte), and its snow tier (B, 255 = never). */
   region: THREE.DataTexture;
   /** Owner colour per region index (alpha = tint strength), width = power of two ≥ regions. */
   palette: THREE.DataTexture;
   /** Visibility per tile (255 = in sight). */
   fog: THREE.DataTexture;
-  /** Snow tier per tile (255 = never). */
-  snow: THREE.DataTexture;
   /** Owner request (6 December 2026): what the realm knows, softened (`knownField`; filtered). */
   known: THREE.DataTexture;
   /** One drawing at most per grid cell over never-known ground (`beastGrid`). */
@@ -62,19 +60,21 @@ export interface TerrainOverlays {
 
 export function makeOverlays(map: MapInput): TerrainOverlays {
   const n = map.cols * map.rows;
-  const reg = new Uint8Array(n * 2);
+  const reg = new Uint8Array(n * 4);
   let maxRegion = 0;
   for (let i = 0; i < n; i++) {
     const r = map.region[i]!;
-    reg[i * 2] = r & 255;
-    reg[i * 2 + 1] = r >> 8;
+    reg[i * 4] = r & 255;
+    reg[i * 4 + 1] = r >> 8;
+    reg[i * 4 + 2] = map.snowTier[i] === map.noSnow ? 255 : map.snowTier[i]!;
+    reg[i * 4 + 3] = 255;
     if (r > maxRegion) maxRegion = r;
   }
   const region = new THREE.DataTexture(
     reg,
     map.cols,
     map.rows,
-    THREE.RGFormat,
+    THREE.RGBAFormat,
     THREE.UnsignedByteType,
   );
   region.magFilter = region.minFilter = THREE.NearestFilter;
@@ -91,12 +91,6 @@ export function makeOverlays(map: MapInput): TerrainOverlays {
   const fog = new THREE.DataTexture(fogBytes, map.cols, map.rows, THREE.RedFormat);
   fog.magFilter = fog.minFilter = THREE.LinearFilter;
   fog.needsUpdate = true;
-  const snowBytes = new Uint8Array(n);
-  for (let i = 0; i < n; i++)
-    snowBytes[i] = map.snowTier[i] === map.noSnow ? 255 : map.snowTier[i]!;
-  const snow = new THREE.DataTexture(snowBytes, map.cols, map.rows, THREE.RedFormat);
-  snow.magFilter = snow.minFilter = THREE.NearestFilter;
-  snow.needsUpdate = true;
   const known = new THREE.DataTexture(
     new Uint8Array(n).fill(255),
     map.cols,
@@ -122,7 +116,6 @@ export function makeOverlays(map: MapInput): TerrainOverlays {
     region,
     palette,
     fog,
-    snow,
     known,
     beastGrid,
     beastAtlas: atlas,
@@ -149,6 +142,8 @@ export interface TerrainUniforms {
   uBeastGrid: { value: THREE.Texture };
   uBeastAtlas: { value: THREE.Texture };
   uSnow: { value: THREE.Texture };
+  /** What grows and lies where (landCover.ts): wood, sand, green, stone. */
+  uCover: { value: THREE.Texture };
   uNoise: { value: THREE.Texture };
   /** Relief shading (relief.ts): slopes, occlusion, prominence. */
   uRelief: { value: THREE.Texture };
@@ -197,6 +192,7 @@ export function makeTerrainMaterial(
   o: TerrainOverlays,
   relief: THREE.Texture,
   land: LandTextures,
+  cover: THREE.Texture,
 ): {
   material: THREE.MeshStandardMaterial;
   uniforms: TerrainUniforms;
@@ -220,7 +216,9 @@ export function makeTerrainMaterial(
     uKnown: { value: o.known },
     uBeastGrid: { value: o.beastGrid },
     uBeastAtlas: { value: o.beastAtlas },
-    uSnow: { value: o.snow },
+    // (The same picture as uRegion: for the plants and the towns, which need the snow alone.)
+    uSnow: { value: o.region },
+    uCover: { value: cover },
     uNoise: { value: noiseTexture() },
     uRelief: { value: relief },
     uCloudTime: cloudTime,
@@ -261,7 +259,9 @@ export function makeTerrainMaterial(
 varying vec3 vWPos;
 varying vec3 vWNormal;
 uniform float uCols, uRows, uEquatorRow, uSnowNorth, uSnowSouth, uPolitical, uPoliticalLit, uPoliticalCover, uFogOn, uPaletteW;
-uniform sampler2D uRegion, uPalette, uFog, uSnow, uNoise, uRelief;
+uniform sampler2D uRegion, uPalette, uFog, uNoise, uRelief, uCover;
+// (The snow lies in the same picture as the regions: one place on the graphics chip less.)
+#define uSnow uRegion
 // Relief at this point (set in the colour step, used for the light): world normal, occlusion,
 // and true slope (0 flat … 1 cliff).
 vec3 gReliefN = vec3(0.0, 1.0, 0.0);
@@ -312,9 +312,6 @@ ${SEASON_GLSL}
 float fbm(vec2 p) {
   return vnoise(p) * 0.5 + vnoise(p * 2.03 + 17.0) * 0.3 + vnoise(p * 4.01 + 41.0) * 0.2;
 }
-// Dry, sandy ground (desert and dry steppe colours) from the base colour.
-// (Red above green: yellow and brown ground. Olive grassland, where green leads, is not dry.)
-float dryness(vec3 c) { return smoothstep(-0.01, 0.06, c.r - c.g) * smoothstep(0.02, 0.12, c.r - c.b) * smoothstep(0.25, 0.45, c.r + c.g); }
 float gTerrainH = 0.0;
 float slope0() { return 1.0 - clamp(vWNormal.y, 0.0, 1.0); }
 // The region a point is painted as: the tiles round it vote by nearness, so realms and provinces
@@ -427,16 +424,17 @@ if (uFogOn > 0.0) {
   float mid = 1.0 - smoothstep(0.08, 0.25, px);
   float n = vnoise(vWPos.xz * 2.3) * 0.6 + 0.3 * mix(0.5, vnoise(vWPos.xz * 9.0), mid) + 0.1 * (fine > 0.0 ? mix(0.5, vnoise(vWPos.xz * 31.0), fine) : 0.5);
   diffuseColor.rgb *= 0.86 + 0.28 * n;
+  // What lies here (landCover.ts): wood, sand, green ground, stone.
+  vec4 cov = texture(uCover, vec2(vWPos.x / uCols, uv.y));
   // Along the rivers of dry lands the ground is watered: a green strip (Nile, Tigris, Indus).
-  float watered = smoothstep(0.1, 0.5, rv + (n - 0.5) * 0.35) * dryness(diffuseColor.rgb) * gLand;
+  float watered = smoothstep(0.1, 0.5, rv + (n - 0.5) * 0.35) * cov.g * gLand;
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.095, 0.16, 0.045) * (0.8 + 0.4 * n), watered * 0.85);
   // The floors of mountain valleys carry thin grass, not bare rock.
-  float stony = smoothstep(0.42, 0.55, diffuseColor.b / max(0.001, diffuseColor.r));
-  float vale = stony * (1.0 - smoothstep(0.12, 0.4, gSlope)) * (1.0 - dryness(diffuseColor.rgb)) * gLand;
+  float dry = cov.g * (1.0 - watered);
+  float vale = cov.a * (1.0 - smoothstep(0.12, 0.4, gSlope)) * (1.0 - dry) * gLand;
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.2, 0.085) * (0.75 + 0.5 * n), vale * 0.6);
   vec3 base0 = diffuseColor.rgb;
-  float dry = dryness(base0);
-  float green = smoothstep(0.0, 0.06, base0.g - base0.r) * (1.0 - dry);
+  float green = mix(max(cov.b, watered), 0.5, vale * 0.6) * (1.0 - dry);
   float flat0 = smoothstep(0.75, 0.92, vWNormal.y);
   // (Speed: each kind of detail is worked out only where it shows: close-in grass only close in,
   // dunes only on dry ground, gullies only on mountains.)
@@ -462,8 +460,7 @@ if (uFogOn > 0.0) {
   // Woodland seen from above: a carpet of crowns, lit on top and dark in the gaps between them
   // (the single trees drawn close in stand on it). Forest ground is the dark green of the
   // forest and jungle terrain colours.
-  float lumF = dot(base0, vec3(0.3, 0.59, 0.11));
-  float woods = smoothstep(0.1, 0.075, lumF) * smoothstep(0.0, 0.03, base0.g - base0.r) * gLand;
+  float woods = cov.r * gLand;
   float canopy = 0.0;
   if (woods > 0.01 && mid > 0.01) {
     vec2 cp = vWPos.xz * 7.0;

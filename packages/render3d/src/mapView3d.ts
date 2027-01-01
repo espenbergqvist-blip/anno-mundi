@@ -76,6 +76,7 @@ import { agentLook, COMPANY_DIST, dressAgent } from './agentFigures.ts';
 import { lazyArmy } from './armies.ts';
 import { agentPlace, besideTown, clearOfWalls, takeSlots, wayOut } from './standing.ts';
 import { forestFor } from './forests.ts';
+import { coverSteps, coverTexture } from './landCover.ts';
 import { linkTreeFog, linkTreeSeasons } from './treeImpostors.ts';
 import { Atmosphere } from './atmosphere.ts';
 import { linkRivers, riverMesh, riverMin, riverTime } from './rivers.ts';
@@ -288,7 +289,9 @@ async function buildMapView3D(
   const landTex = makeLandTextures(field.form!, map.mountains);
   await breathe();
   const relief = await inSteps(reliefSteps(field));
-  const terrain = makeTerrainMaterial(map, overlays, relief, landTex);
+  await inSteps(colorSteps(map, field));
+  const coverTex = coverTexture(await inSteps(coverSteps(map, field)), field);
+  const terrain = makeTerrainMaterial(map, overlays, relief, landTex, coverTex);
   linkTreeFog(terrain.uniforms.uFog, terrain.uniforms.uFogOn, map.cols, map.rows, overlays.known);
   linkRivers({
     known: overlays.known,
@@ -317,7 +320,6 @@ async function buildMapView3D(
   const chunks: Chunk[] = [];
   const ncx = Math.ceil(cols / CHUNK);
   const ncy = Math.ceil(rows / CHUNK);
-  await inSteps(colorSteps(map, field));
   for (let cy = 0; cy < ncy; cy++)
     for (let cx = 0; cx < ncx; cx++) {
       await breathe();
