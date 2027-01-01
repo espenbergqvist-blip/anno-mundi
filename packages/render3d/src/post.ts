@@ -8,9 +8,8 @@
  * 2. One finishing pass onto the screen:
  *    - depth of field when zoomed in: the top and bottom of the view soften, as through a lens
  *      over a model landscape, keeping the middle crisp;
- *    - colour grading: warm light, cool shade, a touch more saturation and contrast;
- *    - a soft vignette;
- *    - tone mapping and the screen's colour space.
+ *    - a soft vignette, which leaves the far map alone;
+ *    - tone mapping with its grading (tone.ts, the same on Low) and the screen's colour space.
  *
  * Low graphics have no finishing pass: the scene is drawn straight onto the canvas, which has to
  * smooth the edges then. Speed pass 5 (December 2026): that cost the other levels up to 32 bytes of
@@ -32,8 +31,7 @@ const fragmentShader = `
 uniform sampler2D tScene, tShade;
 uniform float uShade;
 uniform vec2 uTexel;
-uniform float uFocus, uVignette, uSaturation, uContrast, uAspect;
-uniform vec3 uWarm, uCool;
+uniform float uFocus, uVignette, uAspect;
 varying vec2 vUv;
 // Twelve taps on a disc, for a smooth lens blur in one pass.
 const vec2 DISC[12] = vec2[12](
@@ -59,13 +57,6 @@ void main() {
       col = sum / 13.0;
     }
   }
-  // Grading, in linear light before tone mapping: warm highlights, cool shadows, then saturation
-  // and contrast around a mid grey.
-  float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
-  col *= mix(uCool, uWarm, smoothstep(0.05, 0.6, lum));
-  lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
-  col = max(vec3(0.0), mix(vec3(lum), col, uSaturation));
-  col = max(vec3(0.0), (col - 0.18) * uContrast + 0.18);
   // Vignette: the corners darken gently, drawing the eye to the middle.
   vec2 v = (vUv - 0.5) * vec2(uAspect, 1.0);
   col *= 1.0 - uVignette * smoothstep(0.35, 1.05, length(v));
@@ -204,11 +195,7 @@ export function makePost(
     uShade: { value: 1 },
     uTexel: { value: new THREE.Vector2(1 / 1024, 1 / 1024) },
     uFocus: { value: 0 },
-    uVignette: { value: 0.2 },
-    uSaturation: { value: 1.05 },
-    uContrast: { value: 1.06 },
-    uWarm: { value: new THREE.Vector3(1.03, 1.0, 0.965) },
-    uCool: { value: new THREE.Vector3(0.93, 0.98, 1.08) },
+    uVignette: { value: 0.12 },
     uAspect: { value: 1.6 },
   };
   const material = new THREE.ShaderMaterial({
@@ -341,6 +328,7 @@ export function makePost(
     },
     setDistance(d) {
       dist = d;
+      uniforms.uVignette.value = 0.12 * (1 - Math.min(1, Math.max(0, (d - 90) / 60)));
       uniforms.uFocus.value = focus();
     },
     setQuality(next) {

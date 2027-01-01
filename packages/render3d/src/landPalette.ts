@@ -1,0 +1,365 @@
+/**
+ * The colours of the land by climate and season (docs/LANDSCAPE_ART_GUIDE.md, sections 3 and 5).
+ * Display only: the climate of a tile is the map's own (Köppen), and nothing here changes a rule.
+ *
+ * Every palette has four colours, for the LOCAL spring, summer, autumn and winter. In the tropics
+ * these stand for: the rains begin, high rains, early dry, late dry.
+ */
+import type { MapInput } from '@anno/render';
+
+type Four = readonly [string, string, string, string];
+
+export const GROUND = {
+  /** Atlantic pasture. */
+  ATL: ['76884f', '6e8049', '7a7c4e', '6e7a50'],
+  /** Central European farmland. (Greener than first planned: a whole continent of straw looks dried out.) */
+  CEF: ['7b8753', '788250', '857a50', '777352'],
+  /** Mediterranean scrub and dry fields: green in winter, straw in summer. */
+  MED: ['7c8450', '989062', '93835a', '7b8052'],
+  /** North China plain and loess. */
+  LOE: ['928b5b', '828650', 'a18c5c', 'a3906a'],
+  /** Humid subtropical lowland. */
+  HUM: ['74864e', '6c7f4c', '827c4b', '7b7853'],
+  /** Grass steppe. */
+  STE: ['868a5a', '969164', 'a89460', 'a0916b'],
+  TUN: ['87805f', '7e7f57', '8c6e4c', '827965'],
+  /** Ground between the trees of the northern forest. */
+  TGA: ['6c7450', '66724c', '7a6a4c', '6c6654'],
+  /** Alpine turf above the trees. */
+  TRF: ['84845a', '7f8456', '8e8058', '857c60'],
+  /** High plateau (Tibet, Altiplano). */
+  PUN: ['9c8d61', '948a5c', 'a8925f', 'a38f68'],
+  SAV: ['868a52', '748044', '96935a', '9f955f'],
+  SAH: ['a3945f', '928f56', 'b39e6a', 'bda377'],
+  /** Monsoon lowland. */
+  MON: ['7a8149', '687b40', '938a52', 'a28c5b'],
+  /** Clearings in the rainforest. */
+  RFC: ['657a3f', '5f763c', '6b7a42', '717b46'],
+  /** Tropical highland. */
+  HTR: ['77854b', '6b7f45', '97894f', 'a18e5b'],
+  /** Cold desert (Gobi, Taklamakan, Iran). */
+  COD: ['ae9d77', 'b5a27a', 'b09b73', 'a3957a'],
+  /** Hot deserts: gravel plain and rock plateau, each in the colour of its country. */
+  REG: ['bea580', 'bea580', 'bea580', 'bea580'],
+  HAM: ['a48763', 'a48763', 'a48763', 'a48763'],
+  REGA: ['c19c71', 'c19c71', 'c19c71', 'c19c71'],
+  HAMA: ['a17a57', 'a17a57', 'a17a57', 'a17a57'],
+  REGO: ['b9825a', 'b9825a', 'b9825a', 'b9825a'],
+  /** Sand seas: pale gold, orange, grey-buff. */
+  ERG: ['d3b383', 'd3b383', 'd3b383', 'd3b383'],
+  ERGA: ['cb9a68', 'cb9a68', 'cb9a68', 'cb9a68'],
+  ERGC: ['c2ac84', 'c2ac84', 'c2ac84', 'c2ac84'],
+  ICE: ['d4dde6', 'd4dde6', 'd4dde6', 'd4dde6'],
+} satisfies Record<string, Four>;
+
+export const WOOD = {
+  /** Broadleaf of Europe, North America and north China. */
+  OAK: ['667a42', '4e6137', '86703f', '6a5b49'],
+  /** Oak, beech and spruce. */
+  MIX: ['5a6e40', '475a37', '7a6238', '56533f'],
+  /** Mediterranean evergreens. */
+  MDW: ['58693f', '55633f', '59643f', '54623f'],
+  /** Evergreen broadleaf of south China and Japan. */
+  EVS: ['52683a', '465d35', '566238', '4b5c38'],
+  /** Spruce and pine taiga. */
+  TAI: ['46583b', '425438', '4b5639', '414d3a'],
+  /** Larch taiga of Siberia: gold in autumn, bare in winter. */
+  LAR: ['6a7b46', '526639', 'a8853e', '6e6152'],
+  JUN: ['3e5632', '3a5230', '41562f', '42572f'],
+  /** Monsoon forest. */
+  MSF: ['63693a', '4a6033', '6c6a3c', '847346'],
+  /** Crowns of the savanna. */
+  ACA: ['646d3c', '59683a', '71733f', '7f7a4b'],
+} satisfies Record<string, Four>;
+
+export type GroundKey = keyof typeof GROUND;
+export type WoodKey = keyof typeof WOOD;
+/** Shares of several palettes. */
+export type Mix<K extends string> = [K, number][];
+
+export const smooth = (a: number, b: number, v: number): number => {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+const inside = (v: number, a: number, b: number, soft: number): number =>
+  smooth(a - soft, a + soft, v) * (1 - smooth(b - soft, b + soft, v));
+
+/** One tile, as the looks of the land need it. */
+export interface Place {
+  /** Köppen code ('' or 'none': unknown). */
+  code: string;
+  terrain: string;
+  /** Signed degrees. */
+  lat: number;
+  lon: number;
+  /** Real height in metres. */
+  metres: number;
+}
+
+/** Terrains by themselves, for maps without climates (tests, old data). */
+const PLAIN: Record<string, GroundKey> = {
+  plains: 'CEF',
+  grassland: 'SAV',
+  steppe: 'STE',
+  desert: 'REG',
+  forest: 'TGA',
+  jungle: 'RFC',
+  tundra: 'TUN',
+  ice: 'ICE',
+};
+
+/** Named sand seas: middle, half-size in tiles, and colour. (Places from general knowledge.) */
+const SAND_SEAS: [lon: number, lat: number, rx: number, ry: number, key: GroundKey][] = [
+  [0.5, 30.5, 8, 4, 'ERG'],
+  [8, 31, 9, 7, 'ERG'],
+  [-3, 26, 12, 6, 'ERG'],
+  [13, 25, 6, 4, 'ERG'],
+  [25, 27, 6, 9, 'ERG'],
+  [-7, 22, 9, 5, 'ERG'],
+  [11, 18.5, 9, 4, 'ERG'],
+  [50, 20, 22, 8, 'ERGA'],
+  [41, 28.3, 6, 3.5, 'ERGA'],
+  [45.5, 25, 3, 9, 'ERGA'],
+  [82.5, 38.8, 18, 6, 'ERGC'],
+  [102.5, 40, 6, 4, 'ERGC'],
+  [71, 27, 7, 7, 'ERG'],
+  [60, 40, 9, 5, 'ERGC'],
+  [15, -24.7, 2, 6, 'ERGA'],
+  [124, -21, 12, 7, 'ERGA'],
+  [137, -25.5, 7, 6, 'ERGA'],
+];
+/** How much of a place is sand sea (0–1), and of which colour. */
+export function sandAt(p: Place): [number, GroundKey] {
+  let most = 0;
+  let key: GroundKey = 'ERG';
+  if (p.terrain === 'desert') {
+    // (Their edges run in and out: no ovals.)
+    const at = p.lon + 1.3 * Math.sin(p.lat * 1.9 + p.lon * 0.5) + 0.6 * Math.sin(p.lat * 4.3);
+    const up = p.lat + 0.9 * Math.sin(p.lon * 1.5 + p.lat * 0.4) + 0.5 * Math.sin(p.lon * 3.7);
+    for (const [lon, lat, rx, ry, k] of SAND_SEAS) {
+      const d = Math.hypot(((at - lon) * 4) / rx, ((up - lat) * 4) / ry);
+      const s = 1 - smooth(0.7, 1.15, d);
+      if (s > most) [most, key] = [s, k];
+    }
+  }
+  return [most, key];
+}
+
+const monsoon = (p: Place): number =>
+  inside(p.lon, 68, 122, 2) * inside(p.lat, 8, 28, 1) * (p.terrain === 'jungle' ? 0 : 1);
+
+/** The open ground of a tile; an empty list where nothing fits (the neighbours decide). */
+export function groundOf(p: Place): Mix<GroundKey> {
+  const { code, terrain, metres } = p;
+  const lat = Math.abs(p.lat);
+  const high = terrain === 'mountains' || terrain === 'high_mountains' || terrain === 'hills';
+  if (terrain === 'ice' || code === 'EF') return [['ICE', 1]];
+  if (!code || code === 'none') return PLAIN[terrain] ? [[PLAIN[terrain], 1]] : [];
+  if (code.startsWith('BW') || terrain === 'desert') {
+    const cold = code === 'BWk' || !code.startsWith('B') ? 1 : 0;
+    const stony = Math.max(high ? 0.8 : 0, smooth(350, 900, metres) * 0.8);
+    const [sand, erg] = sandAt(p);
+    const list: Mix<GroundKey> = [[erg, sand]];
+    const rest = 1 - sand;
+    if (cold) list.push(['COD', rest * (1 - stony * 0.4)], ['HAM', rest * stony * 0.4]);
+    else {
+      const arabia = inside(p.lon, 34, 60, 1.5) * inside(p.lat, 11, 34, 1.5);
+      const red = Math.max(
+        inside(p.lon, 110, 155, 2) * (p.lat < 0 ? 1 : 0),
+        inside(p.lon, 11, 24, 1) * (p.lat < -15 ? 1 : 0),
+      );
+      const pale = Math.max(0, 1 - arabia - red);
+      list.push(
+        ['REG', rest * pale * (1 - stony)],
+        ['HAM', rest * pale * stony],
+        ['REGA', rest * arabia * (1 - stony)],
+        ['HAMA', rest * arabia * stony],
+        ['REGO', rest * red],
+      );
+    }
+    return list;
+  }
+  if (code === 'ET' || terrain === 'tundra') {
+    const plateau = (1 - smooth(40, 44, lat)) * smooth(2600, 3300, metres);
+    const turf = (1 - smooth(50, 56, lat)) * (1 - plateau);
+    return [
+      ['PUN', plateau],
+      ['TRF', turf],
+      ['TUN', Math.max(0, 1 - plateau - turf)],
+    ];
+  }
+  const loess = inside(p.lon, 103, 122, 2) * inside(p.lat, 33, 42, 1);
+  const two = (a: GroundKey, b: GroundKey, k: number): Mix<GroundKey> => [
+    [a, 1 - k],
+    [b, k],
+  ];
+  if (/^Cs/.test(code) || code === 'Dsa') return [['MED', 1]];
+  if (code === 'BSh') return [['SAH', 1]];
+  if (code === 'BSk') return two('STE', 'LOE', loess);
+  if (/^Ds/.test(code)) return two('STE', 'TUN', smooth(56, 64, lat) * 0.7);
+  if (code === 'Aw') return two('SAV', 'MON', monsoon(p));
+  if (code === 'Af' || code === 'Am') return two('RFC', 'MON', monsoon(p));
+  if (code === 'Cwb' || code === 'Cwc') return [['HTR', 1]];
+  if (code === 'Cwa') return two('HUM', 'MON', monsoon(p));
+  if (code === 'Cfa') return [['HUM', 1]];
+  // (No line on the map parts Atlantic from central Europe: one turns slowly into the other.)
+  if (code === 'Cfb' || code === 'Cfc')
+    return two('ATL', 'CEF', p.lat > 0 ? smooth(1, 10, p.lon) * (1 - smooth(60, 70, p.lon)) : 0);
+  if (code === 'Dwa' || code === 'Dwb') return two('CEF', 'LOE', loess);
+  if (/^D.[cd]/.test(code)) return [['TGA', 1]];
+  return [['CEF', 1]];
+}
+
+/** What the woods of a tile are made of. */
+export function woodOf(p: Place): Mix<WoodKey> {
+  const { code, terrain } = p;
+  const lat = Math.abs(p.lat);
+  const list: Mix<WoodKey> = [];
+  const mon = monsoon(p);
+  if (terrain === 'jungle' || code === 'Af' || code === 'Am')
+    list.push(['JUN', 1 - mon * 0.5], ['MSF', mon * 0.5]);
+  else if (code === 'Aw' || code === 'BSh' || code === 'BWh')
+    list.push(['ACA', 1 - mon], ['MSF', mon]);
+  else if (code === 'Cwa' || code === 'Cfa') {
+    const south = inside(p.lon, 95, 150, 2) * (1 - smooth(32, 36, lat));
+    list.push(['EVS', south * (1 - mon)], ['MSF', mon], ['OAK', (1 - south) * (1 - mon)]);
+  } else if (code === 'Cwb' || code === 'Cwc') list.push(['EVS', 0.6], ['MSF', 0.4]);
+  else if (/^Cs/.test(code) || code === 'Dsa') list.push(['MDW', 1]);
+  else if (code.startsWith('BS') && lat < 54) list.push(['OAK', 1]);
+  else if (code === 'Cfb' || code === 'Cfc') {
+    if (p.lat < 0) list.push(['EVS', 1]);
+    else list.push(['OAK', 0.75], ['MIX', 0.25]);
+  } else if (/^D.[ab]$/.test(code)) {
+    const north = smooth(47, 54, lat);
+    list.push(['OAK', 1 - north], ['MIX', north * (1 - smooth(55, 61, lat))]);
+    list.push(['TAI', north * smooth(55, 61, lat)]);
+  } else {
+    const east = /^Dw|^Dfd/.test(code) ? 1 : smooth(92, 108, p.lon);
+    list.push(['LAR', east], ['TAI', 1 - east]);
+  }
+  // Spruce and pine take over below the tree line (in the tropics a dark, small-leaved wood).
+  const k = smooth(0.42, 0.72, p.metres / treeLine(p.lat, code)) * 0.85;
+  if (k > 0) {
+    for (const m of list) m[1] *= 1 - k;
+    list.push([lat > 26 ? 'TAI' : 'EVS', k]);
+  }
+  return list;
+}
+
+const LINES: [lat: number, metres: number][] = [
+  [0, 3600],
+  [18, 3900],
+  [30, 4000],
+  [36, 2900],
+  [42, 2300],
+  [47, 1950],
+  [52, 1450],
+  [61, 1000],
+  [66, 700],
+  [70, 450],
+  [75, 50],
+];
+/** Where the trees end, in real metres. */
+export function treeLine(lat: number, code = ''): number {
+  const a = Math.abs(lat);
+  // (The south is colder: its lines lie as much lower as ten degrees make.)
+  const at = lat < -28 ? a + smooth(-28, -40, lat) * 8 : a;
+  let y = LINES.at(-1)![1];
+  for (let i = 1; i < LINES.length; i++) {
+    const [a0, m0] = LINES[i - 1]!;
+    const [a1, m1] = LINES[i]!;
+    if (at <= a1) {
+      y = m0 + ((m1 - m0) * (at - a0)) / (a1 - a0);
+      break;
+    }
+  }
+  return y + (code.startsWith('B') ? 300 : 0);
+}
+
+/** How much of a tile is hidden under trees (0–1), before rivers, towns and heights have their say. */
+export function coverOf(p: Place): number {
+  const { code, terrain } = p;
+  const lat = Math.abs(p.lat);
+  if (terrain === 'ice' || code === 'EF' || terrain === 'desert') return 0;
+  if (terrain === 'jungle') return 1;
+  if (terrain === 'marsh') return 0.25;
+  if (terrain === 'tundra') return 0.03;
+  // Closed in the south of the taiga, open and thin towards the tundra.
+  const taiga = 0.95 - 0.4 * smooth(61, 68, lat);
+  if (terrain === 'forest') {
+    if (/^Dfb/.test(code)) return 0.66 + 0.2 * smooth(50, 57, lat);
+    return /^Dwd|^Dfd/.test(code) ? Math.min(0.68, taiga) : taiga;
+  }
+  const america = inside(p.lon, -98, -66, 2) * (p.lat > 25 ? 1 : 0);
+  if (terrain === 'plains' || terrain === 'grassland') {
+    if (code === 'Cfb') return p.lat < 0 ? 0.55 : 0.24;
+    if (code === 'Cfa') return 0.24 + 0.5 * america + (p.lat < 0 ? 0.05 : 0);
+    if (code === 'Dfa') return 0.1 + 0.4 * inside(p.lon, -88, -66, 2);
+    if (code === 'Cwa') return 0.2;
+    if (code === 'Aw') return 0.34;
+    if (code === 'Dwa') return 0.1;
+    if (code === 'Dwb') return 0.42;
+    if (code === 'Cwb') return 0.28;
+    return 0.15;
+  }
+  if (terrain === 'steppe')
+    return code === 'Dsc' || code === 'Dsd' ? 0.3 : code === 'BSh' ? 0.1 : 0.008;
+  // Hills and mountains, by climate.
+  const slopes = (k: number) => (terrain === 'hills' ? k : k * 0.95);
+  if (code === 'Af' || code === 'Am') return slopes(0.98);
+  if (code.startsWith('BW')) return code === 'BWk' ? 0.03 : 0;
+  if (code.startsWith('BS')) return slopes(0.13);
+  if (/^Cs|^Ds[ab]/.test(code)) return slopes(0.42);
+  if (code === 'Aw') return slopes(0.5);
+  if (code === 'Cfa' || code === 'Cwa') return slopes(0.72);
+  if (code === 'Cwb' || code === 'Cwc') return slopes(0.5);
+  if (code === 'Cfb' || code === 'Cfc') return slopes(0.55);
+  if (code === 'ET') return terrain === 'hills' ? 0.1 : 0.28;
+  if (/^D.[ab]$/.test(code)) return slopes(0.78);
+  if (code.startsWith('D')) return Math.min(taiga, slopes(0.9));
+  return 0.4;
+}
+
+/** 0 lush, about a half steppe, 1 desert. */
+export function drynessOf(p: Place): number {
+  const { code, terrain } = p;
+  if (terrain === 'ice') return 0;
+  if (terrain === 'desert' || code === 'BWh') return 1;
+  if (code === 'BWk') return 0.9;
+  if (code === 'BSh') return 0.55;
+  if (code === 'BSk') return 0.45;
+  if (/^Cs/.test(code)) return 0.28;
+  if (/^Ds/.test(code)) return 0.25;
+  if (code === 'Aw') return 0.25;
+  if (code === 'ET') return Math.abs(p.lat) < 40 ? 0.4 : 0.12;
+  return 0;
+}
+
+/** sRGB (hex) to linear light. */
+export function linear(hex: string): [number, number, number] {
+  const n = parseInt(hex, 16);
+  const one = (v: number) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return [one(n >> 16), one((n >> 8) & 255), one(n & 255)];
+}
+/** Linear light to a byte of sRGB. */
+export const srgb = (v: number): number =>
+  Math.round(
+    255 * Math.min(1, v <= 0.0031308 ? v * 12.92 : 1.055 * Math.max(0, v) ** (1 / 2.4) - 0.055),
+  );
+
+/** Reads the map's tiles as places. */
+export function placeReader(map: MapInput): (i: number, metres: number, into: Place) => Place {
+  const codes = map.climateKeys;
+  return (i, metres, into) => {
+    const row = Math.floor(i / map.cols);
+    into.code = codes && map.climate ? codes[map.climate[i]!]! : '';
+    into.terrain = map.terrainKeys[map.terrain[i]!] ?? '';
+    into.lat = (map.equatorRow - row - 0.5) / 4;
+    into.lon = ((i % map.cols) + 0.5) / 4 - 180;
+    into.metres = metres;
+    return into;
+  };
+}

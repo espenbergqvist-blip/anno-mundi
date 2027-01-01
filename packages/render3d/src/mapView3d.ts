@@ -33,13 +33,7 @@ import {
   type Landing,
 } from '@anno/render';
 import { groundAt, heightAt, heightSteps, setRivers, type HeightField } from './heights.ts';
-import {
-  buildChunkGeometry,
-  CHUNK,
-  colorSteps,
-  makeOverlays,
-  makeTerrainMaterial,
-} from './terrain.ts';
+import { buildChunkGeometry, CHUNK, makeOverlays, makeTerrainMaterial } from './terrain.ts';
 import { makeDepthTexture, makeWater, waveTexture } from './water.ts';
 import { makeLandTextures, refreshLandTextures } from './shore.ts';
 import { reliefSteps } from './relief.ts';
@@ -71,12 +65,13 @@ import { cutLand, landBase } from './landPiece.ts';
 import townWorkerUrl from './townWorker.ts?worker&url';
 import { PILGRIM_TOWNS } from './pilgrimTowns.ts';
 import { Wayfarers, type Way } from './wayfarers.ts';
-import { setClearings } from './treeImpostors.ts';
+import { setClearings, treeEye } from './treeImpostors.ts';
 import { agentLook, COMPANY_DIST, dressAgent } from './agentFigures.ts';
 import { lazyArmy } from './armies.ts';
 import { agentPlace, besideTown, clearOfWalls, takeSlots, wayOut } from './standing.ts';
-import { forestFor } from './forests.ts';
-import { coverSteps, coverTexture } from './landCover.ts';
+import { forestFor, thinOut } from './forests.ts';
+import { coverSteps, coverTextures, treesShown, TREES_GONE } from './landCover.ts';
+import { setTone, SKY, SUN } from './tone.ts';
 import { linkTreeFog, linkTreeSeasons } from './treeImpostors.ts';
 import { Atmosphere } from './atmosphere.ts';
 import { linkRivers, riverMesh, riverMin, riverTime } from './rivers.ts';
@@ -95,7 +90,8 @@ const SHADOW_MS = 48;
 const NEAR_LOD = 70;
 /** Settlement models and trees show from this camera distance in; dots beyond. */
 const MODEL_DIST = 90;
-const TREE_DIST = 45;
+/** The signs grow out of their towns from here on, and are full size a little past MODEL_DIST. */
+const SIGN_DIST = 72;
 /** Undergrowth and stones show only this close (they are many and small). */
 const SMALL_DIST = 16;
 /** Pilgrims and market carts are looked after from this distance in. */
@@ -196,8 +192,7 @@ async function buildMapView3D(
   const coarse = opts.light ? 0.25 : 1; // (light: browser tests only)
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1) * coarse);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.14;
+  setTone(renderer);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const canvas = renderer.domElement;
@@ -212,16 +207,15 @@ async function buildMapView3D(
   scene.background = new THREE.Color(0x8fb2cf);
   scene.fog = new THREE.Fog(haze, 200, 900);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 3000);
-  const hemi = new THREE.HemisphereLight(0xcfe2f7, 0x6b5c40, 1.7);
+  const hemi = new THREE.HemisphereLight(SKY.above, SKY.below, SKY.strength);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffedd2, 3.3);
+  const sun = new THREE.DirectionalLight(SUN.colour, SUN.strength);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.02;
   sun.shadow.autoUpdate = false; // (drawn when `frame` asks for it)
   scene.add(sun, sun.target);
-  // A lower afternoon sun from the south-west draws longer shadows across the relief.
   const post = makePost(renderer, scene, camera, 'high');
   // Render scale (image pixels per screen pixel) for the 3D image. It starts at up to 1.5 on sharp
   // screens and follows the frame rate: down when frames run long, back up when they are quick,
@@ -237,7 +231,7 @@ async function buildMapView3D(
     opts.maxFps ? 1000 / opts.maxFps : opts.light ? 200 : 0,
     opts.light ? 1000 : 0,
   );
-  const sunDir = new THREE.Vector3(-0.55, 0.62, 0.48).normalize();
+  const sunDir = SUN.dir.clone();
   // The shadow camera's own right and up (as three.js aims it), to move it by whole pixels.
   const shadowU = new THREE.Vector3(0, 1, 0).cross(sunDir).normalize();
   const shadowV = new THREE.Vector3().crossVectors(sunDir, shadowU).normalize();
@@ -289,9 +283,8 @@ async function buildMapView3D(
   const landTex = makeLandTextures(field.form!, map.mountains);
   await breathe();
   const relief = await inSteps(reliefSteps(field));
-  await inSteps(colorSteps(map, field));
-  const coverTex = coverTexture(await inSteps(coverSteps(map, field)), field);
-  const terrain = makeTerrainMaterial(map, overlays, relief, landTex, coverTex);
+  const cover = coverTextures(await inSteps(coverSteps(map, field)));
+  const terrain = makeTerrainMaterial(map, overlays, relief, landTex, cover);
   linkTreeFog(terrain.uniforms.uFog, terrain.uniforms.uFogOn, map.cols, map.rows, overlays.known);
   linkRivers({
     known: overlays.known,
@@ -335,9 +328,8 @@ async function buildMapView3D(
   function freeWoods(g: THREE.Object3D): void {
     chunkRoot.remove(g);
     g.traverse((o) => {
-      if (!(o instanceof THREE.InstancedMesh)) return;
-      if ((o.geometry as THREE.BufferGeometry).getAttribute('aFrame')) o.geometry.dispose();
-      o.dispose();
+      if (o instanceof THREE.InstancedMesh) o.dispose();
+      else if (o instanceof THREE.Mesh && o.geometry.getAttribute('aLook')) o.geometry.dispose();
     });
   }
 
@@ -725,6 +717,7 @@ async function buildMapView3D(
     water.uniforms.uHazeNear.value = cam.dist * 2.2;
     water.uniforms.uHazeFar.value = cam.dist * 6 + 200;
     water.uniforms.uCam.value.copy(camera.position);
+    treeEye.value.copy(camera.position);
     water.mesh.position.x = cam.tx;
     post.setDistance(cam.dist);
     // Border ribbons keep about the same width on screen at every zoom.
@@ -1111,10 +1104,17 @@ async function buildMapView3D(
         still(c.rivers);
         chunkRoot.add(c.rivers);
       }
-      const wantTrees = !treesOff && d < TREE_DIST + CHUNK * 0.7;
+      // (Trees come and go one by one with their own distance from the camera: a whole piece of the
+      // land is left out only when none of its trees would be seen.)
+      const nearest = Math.hypot(
+        Math.max(0, Math.abs(camPos.x - centerX) - CHUNK / 2),
+        Math.max(0, camPos.y - 1.5),
+        Math.max(0, Math.abs(camPos.z - centerZ) - CHUNK / 2),
+      );
+      const wantTrees = !treesOff && nearest < TREES_GONE;
       if (wantTrees && !c.trees && timeToBuild() && budget-- > 0) {
         built++;
-        c.trees = forestFor(map, field, c.cx, c.cy, CHUNK, false, isLow() ? 0.5 : 1);
+        c.trees = forestFor(map, field, c.cx, c.cy, CHUNK, false, isLow());
         still(c.trees);
         chunkRoot.add(c.trees);
         treeCache.push(c);
@@ -1129,7 +1129,10 @@ async function buildMapView3D(
           treeCache.splice(i--, 1);
         }
       }
-      if (c.trees) c.trees.visible = wantTrees;
+      if (c.trees) {
+        c.trees.visible = wantTrees;
+        if (wantTrees) thinOut(c.trees, treesShown(nearest));
+      }
       const wantUnder = !isLow() && d < SMALL_DIST + CHUNK * 0.6;
       if (wantUnder && !c.under && budget === most) {
         budget = 0; // undergrowth builds alone in its frame
@@ -1231,9 +1234,12 @@ async function buildMapView3D(
     dirty = true;
   }
   /** Signs keep about the same size on screen at any zoom. */
-  const signScale = () => Math.max(1.1, cam.dist * 0.0175);
+  const signScale = () => {
+    const t = Math.min(1, Math.max(0, (cam.dist - SIGN_DIST) / 26));
+    return Math.max(1.1, cam.dist * 0.0175) * (towns.lacking ? 1 : t * t * (3 - 2 * t));
+  };
   /** Signs stand on the map in place of the towns. (Near by too while nobody can build the towns.) */
-  const signsShow = () => dots !== null && (cam.dist >= MODEL_DIST || towns.lacking);
+  const signsShow = () => dots !== null && (cam.dist > SIGN_DIST || towns.lacking);
   /** A town's sign has been left out at this zoom (see townSigns.ts): it cannot be picked either. */
   const thinnedOut = (id: string) =>
     cam.dist >= MODEL_DIST &&

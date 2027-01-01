@@ -1,20 +1,13 @@
 /**
  * 3D terrain (Phase 10): the world in chunks of CHUNK × CHUNK tiles, each a height-field mesh at
- * two levels of detail. Colours come from the tile climate (vertex colours) and are refined in
- * the shader: fine detail, rock on steep slopes, snow on high peaks and in winter, the political
- * tint with borders, and the fog of war.
+ * two levels of detail. The ground's colours come from the climate and the season (landCover.ts) and
+ * are refined in the shader: moisture, height and aspect, the canopy of the woods, rock on steep
+ * slopes, snow on high peaks and in winter, the political tint with borders, and the fog of war.
  */
 import * as THREE from 'three';
-import {
-  atOnce,
-  BEAST_CELL_H,
-  BEAST_CELL_W,
-  beastAtlas,
-  unchartedGlsl,
-  type MapInput,
-} from '@anno/render';
-import { boxBlur, heightAt, type HeightField } from './heights.ts';
-import { colorCache } from './groundColour.ts';
+import { BEAST_CELL_H, BEAST_CELL_W, beastAtlas, unchartedGlsl, type MapInput } from '@anno/render';
+import { heightAt, LAND_MIN, LAND_SCALE, type HeightField } from './heights.ts';
+import { COVER_GLSL, METRES_MAX, noiseBytes, type CoverTextures } from './landCover.ts';
 import { landHeight } from './landform.ts';
 import { MOUNT_GLSL, SHORE_GLSL, type LandTextures } from './shore.ts';
 import { placeholderGround } from './groundTextures.ts';
@@ -22,26 +15,6 @@ import { CLOUD_GLSL, CLOUD_HEIGHT, cloudShade, cloudTime, paperMix } from './clo
 import { fxTime, SEASON_GLSL, seasonW, weatherShow, weatherTime } from './seasons.ts';
 
 export const CHUNK = 32;
-
-/** Natural ground colours by terrain (original palette, Phase 10). */
-const GROUND: Record<string, [number, number, number]> = {
-  plains: [136, 148, 92],
-  grassland: [98, 132, 72],
-  steppe: [158, 154, 98],
-  desert: [214, 190, 148],
-  forest: [60, 90, 50],
-  jungle: [42, 84, 44],
-  hills: [128, 134, 88],
-  mountains: [122, 118, 92],
-  high_mountains: [134, 126, 108],
-  marsh: [76, 100, 74],
-  tundra: [140, 142, 126],
-  ice: [236, 240, 246],
-  deep_ocean: [40, 52, 64],
-  shallow_sea: [96, 110, 104],
-  coastal_water: [150, 150, 118],
-  lake: [90, 104, 92],
-};
 
 export interface TerrainOverlays {
   /** Region index per tile (R = low byte, G = high byte), and its snow tier (B, 255 = never). */
@@ -142,8 +115,9 @@ export interface TerrainUniforms {
   uBeastGrid: { value: THREE.Texture };
   uBeastAtlas: { value: THREE.Texture };
   uSnow: { value: THREE.Texture };
-  /** What grows and lies where (landCover.ts): wood, sand, green, stone. */
+  /** What grows and lies where, and its colours by season (landCover.ts). */
   uCover: { value: THREE.Texture };
+  uClime: { value: THREE.Texture };
   uNoise: { value: THREE.Texture };
   /** Relief shading (relief.ts): slopes, occlusion, prominence. */
   uRelief: { value: THREE.Texture };
@@ -171,13 +145,7 @@ let noiseTex: THREE.DataTexture | null = null;
 function noiseTexture(): THREE.DataTexture {
   if (noiseTex) return noiseTex;
   const N = 256;
-  const d = new Uint8Array(N * N);
-  for (let i = 0; i < N * N; i++) {
-    let h = Math.imul(i ^ 0x27d4eb2d, 0x85ebca6b);
-    h ^= h >>> 15;
-    h = Math.imul(h, 0xc2b2ae35);
-    d[i] = (h ^ (h >>> 13)) & 255;
-  }
+  const d = noiseBytes();
   noiseTex = new THREE.DataTexture(d, N, N, THREE.RedFormat);
   noiseTex.wrapS = noiseTex.wrapT = THREE.RepeatWrapping;
   noiseTex.magFilter = THREE.LinearFilter;
@@ -192,7 +160,7 @@ export function makeTerrainMaterial(
   o: TerrainOverlays,
   relief: THREE.Texture,
   land: LandTextures,
-  cover: THREE.Texture,
+  cover: CoverTextures,
 ): {
   material: THREE.MeshStandardMaterial;
   uniforms: TerrainUniforms;
@@ -218,7 +186,6 @@ export function makeTerrainMaterial(
     uBeastAtlas: { value: o.beastAtlas },
     // (The same picture as uRegion: for the plants and the towns, which need the snow alone.)
     uSnow: { value: o.region },
-    uCover: { value: cover },
     uNoise: { value: noiseTexture() },
     uRelief: { value: relief },
     uCloudTime: cloudTime,
@@ -235,9 +202,9 @@ export function makeTerrainMaterial(
     uFxTime: fxTime,
     uWeatherShow: weatherShow,
     ...land,
+    ...cover,
   };
   const material = new THREE.MeshStandardMaterial({
-    vertexColors: true,
     roughness: 0.93,
     metalness: 0,
   });
@@ -259,7 +226,7 @@ export function makeTerrainMaterial(
 varying vec3 vWPos;
 varying vec3 vWNormal;
 uniform float uCols, uRows, uEquatorRow, uSnowNorth, uSnowSouth, uPolitical, uPoliticalLit, uPoliticalCover, uFogOn, uPaletteW;
-uniform sampler2D uRegion, uPalette, uFog, uNoise, uRelief, uCover;
+uniform sampler2D uRegion, uPalette, uFog, uNoise, uRelief;
 // (The snow lies in the same picture as the regions: one place on the graphics chip less.)
 #define uSnow uRegion
 // Relief at this point (set in the colour step, used for the light): world normal, occlusion,
@@ -299,6 +266,8 @@ float realmPattern(int p, vec2 q) {
   return 0.0;
 }
 vec2 gDetailN = vec2(0.0);
+// (Not white: lit, flat and shaded snow have to stay three different tones.)
+const vec3 SNOW = vec3(0.64, 0.68, 0.75);
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 // Value noise from a small tiling texture (one filtered fetch; mipmaps calm it far away).
 float vnoise(vec2 p) { return texture(uNoise, (p + 0.5) / 256.0).r; }
@@ -309,6 +278,7 @@ uniform float uCloudTime, uCloudShade, uPaper;
 uniform vec3 uSunDir;
 ${CLOUD_GLSL}
 ${SEASON_GLSL}
+${COVER_GLSL}
 float fbm(vec2 p) {
   return vnoise(p) * 0.5 + vnoise(p * 2.03 + 17.0) * 0.3 + vnoise(p * 4.01 + 41.0) * 0.2;
 }
@@ -377,6 +347,11 @@ int regionAt(vec2 tc) {
   normal = normalize(abs(det) * normal - grad);
 }`,
       )
+      // Valleys and the feet of slopes see less of the sky; the sun reaches them all the same.
+      .replace(
+        '#include <aomap_fragment>',
+        'reflectedLight.indirectDiffuse *= mix(1.0, gAO, 0.95 * gLand * (1.0 - uPaper));',
+      )
       .replace(
         '#include <dithering_fragment>',
         `#include <dithering_fragment>
@@ -422,85 +397,98 @@ if (uFogOn > 0.0) {
   float fine = 1.0 - smoothstep(0.02, 0.06, px);
 #endif
   float mid = 1.0 - smoothstep(0.08, 0.25, px);
-  float n = vnoise(vWPos.xz * 2.3) * 0.6 + 0.3 * mix(0.5, vnoise(vWPos.xz * 9.0), mid) + 0.1 * (fine > 0.0 ? mix(0.5, vnoise(vWPos.xz * 31.0), fine) : 0.5);
-  diffuseColor.rgb *= 0.86 + 0.28 * n;
-  // What lies here (landCover.ts): wood, sand, green ground, stone.
+  vec2 xz = vWPos.xz;
+  float n = vnoise(xz * 2.3) * 0.6 + 0.3 * mix(0.5, vnoise(xz * 9.0), mid) + 0.1 * (fine > 0.0 ? mix(0.5, vnoise(xz * 31.0), fine) : 0.5);
+  float latN = (uEquatorRow - tc.y) / 4.0;
+  // What lies here (landCover.ts): wood, dryness, sand sea, real height.
   vec4 cov = texture(uCover, vec2(vWPos.x / uCols, uv.y));
+  float metres = cov.a * ${METRES_MAX.toFixed(1)};
+  // The ground's colour in this climate and season. (Read a little to one side, so that climates
+  // meet along wandering lines.)
+  vec2 way = (vec2(vnoise(xz * 0.55 + 3.0), vnoise(xz * 0.55 + 57.0)) + 0.5 * vec2(vnoise(xz * 1.7 + 19.0), vnoise(xz * 1.7 + 83.0)) - 0.75) * 1.3 + (vec2(vnoise(xz * 0.13 + 41.0), vnoise(xz * 0.13 + 7.0)) - 0.5) * 3.0;
+  vec2 cuv = (vec2(vWPos.x, tc.y) + way) / vec2(uCols, uRows);
+  vec3 open0 = climeAt(0, cuv, latN);
   // Along the rivers of dry lands the ground is watered: a green strip (Nile, Tigris, Indus).
-  float watered = smoothstep(0.1, 0.5, rv + (n - 0.5) * 0.35) * cov.g * gLand;
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.095, 0.16, 0.045) * (0.8 + 0.4 * n), watered * 0.85);
-  // The floors of mountain valleys carry thin grass, not bare rock.
-  float dry = cov.g * (1.0 - watered);
-  float vale = cov.a * (1.0 - smoothstep(0.12, 0.4, gSlope)) * (1.0 - dry) * gLand;
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.2, 0.085) * (0.75 + 0.5 * n), vale * 0.6);
-  vec3 base0 = diffuseColor.rgb;
-  float green = mix(max(cov.b, watered), 0.5, vale * 0.6) * (1.0 - dry);
+  float watered = smoothstep(0.22, 0.34, rv + (n - 0.5) * 0.2) * smoothstep(0.3, 0.75, cov.g) * gLand;
+  float dry = smoothstep(0.35, 0.8, cov.g) * (1.0 - watered);
+  float lush = 1.0 - smoothstep(0.2, 0.6, cov.g * (1.0 - watered));
+  // Water, slope and aspect: damp hollows and river plains are greener and darker, ridges and sunny
+  // slopes drier and paler (the true compass: a north slope in Europe is moist wherever the light is).
+  float pole = clamp(rs.y * sign(latN), -1.0, 1.0) * smoothstep(8.0, 25.0, abs(latN));
+  float region = vnoise(xz * 0.065 + 13.0) * 0.6 + vnoise(xz * 0.16 + 29.0) * 0.4 - 0.5;
+  float damp = 0.5 + 0.35 * smoothstep(0.05, 0.8, rv) + 0.9 * (1.0 - rel.b) + 0.16 * pole - 0.2 * gSlope - 0.12 * smoothstep(0.35, 0.8, md.z) * min(1.0, amp) + 0.55 * region + 0.3 * (vnoise(xz * 0.9 + 5.0) - 0.5);
+  damp = clamp(damp, 0.0, 1.0);
+  vec3 shift = damp < 0.5 ? mix(vec3(1.1, 1.02, 0.92), vec3(1.0), damp * 2.0) : mix(vec3(1.0), vec3(0.82, 0.93, 0.84), damp * 2.0 - 1.0);
+  diffuseColor.rgb = open0 * mix(vec3(1.0), shift, 1.0 - 0.6 * dry) * (1.0 + 0.1 * region);
+  // Higher: paler and browner where it is moist, greener where it is dry.
+  diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(1.05, 0.97, 0.9), vec3(0.92, 1.0, 0.94), dry), smoothstep(400.0, 2200.0, metres) * 0.8);
+  diffuseColor.rgb *= 0.9 + 0.2 * n;
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.128, 0.178, 0.05) * (0.75 + 0.5 * n), watered * 0.9);
+  float green = lush;
   float flat0 = smoothstep(0.75, 0.92, vWNormal.y);
   // (Speed: each kind of detail is worked out only where it shows: close-in grass only close in,
   // dunes only on dry ground, gullies only on mountains.)
-  // Green lands: meadows in two greens, sunlit and shaded hollows, and larger patches.
-  float meadow = 0.5;
   float tuft = 0.5;
-  if (green > 0.01) {
-    meadow = fbm(vWPos.xz * 4.0);
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.1, 1.08, 0.92), green * smoothstep(0.55, 0.8, meadow) * 0.6);
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.82, 0.92, 0.86), green * (1.0 - smoothstep(0.2, 0.45, meadow)) * 0.5);
-    float patchy = vnoise(vWPos.xz * 0.9 + 5.0) * 0.65 + vnoise(vWPos.xz * 1.9 + 21.0) * 0.35;
-    diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.8, 0.93, 0.76), vec3(1.1, 1.04, 0.88), smoothstep(0.3, 0.7, patchy)), green * mid * 0.6);
-  }
   // Close in: the ground's own texture. Tufts of grass in several greens, bare soil and worn
   // patches; only where it is larger than a pixel (no shimmer far away).
   if (fine > 0.01) {
-    tuft = vnoise(vWPos.xz * 38.0) * 0.6 + vnoise(vWPos.xz * 83.0 + 5.0) * 0.4;
-    float soil = smoothstep(0.62, 0.78, vnoise(vWPos.xz * 9.0 + 3.0) * 0.6 + vnoise(vWPos.xz * 19.0) * 0.4) * (1.0 - dry * 0.5);
-    vec3 grassVar = mix(vec3(0.74, 0.86, 0.68), vec3(1.16, 1.1, 0.84), tuft);
+    tuft = vnoise(xz * 38.0) * 0.6 + vnoise(xz * 83.0 + 5.0) * 0.4;
+    float soil = smoothstep(0.62, 0.78, vnoise(xz * 9.0 + 3.0) * 0.6 + vnoise(xz * 19.0) * 0.4) * (1.0 - dry * 0.5);
+    vec3 grassVar = mix(vec3(0.82, 0.9, 0.76), vec3(1.12, 1.08, 0.9), tuft);
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * grassVar, green * fine * 0.9);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.29, 0.2) * (0.8 + 0.4 * tuft), soil * fine * 0.45 * (green + dry * 0.4));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.26, 0.21, 0.14) * (0.8 + 0.4 * tuft), soil * fine * 0.35 * (green + dry * 0.4));
   }
-  // Woodland seen from above: a carpet of crowns, lit on top and dark in the gaps between them
-  // (the single trees drawn close in stand on it). Forest ground is the dark green of the
-  // forest and jungle terrain colours.
-  float woods = cov.r * gLand;
-  float canopy = 0.0;
-  if (woods > 0.01 && mid > 0.01) {
-    vec2 cp = vWPos.xz * 7.0;
-    float crowns = vnoise(cp) * 0.6 + vnoise(cp * 2.3 + 7.0) * 0.4;
-    canopy = smoothstep(0.35, 0.75, crowns);
-    float clearing = smoothstep(0.7, 0.8, vnoise(vWPos.xz * 0.8 + 41.0));
-    vec3 crownCol = diffuseColor.rgb * mix(vec3(0.55, 0.62, 0.55), vec3(1.25, 1.22, 1.05), canopy);
-    diffuseColor.rgb = mix(diffuseColor.rgb, crownCol, woods * mid * (1.0 - clearing));
-    canopy *= woods * mid * (1.0 - clearing);
-  }
-  // Lowland farmland: a faint patchwork of fields on flat green and dry-grass plains.
-  float lowland = flat0 * (1.0 - smoothstep(0.35, 0.6, vWPos.y)) * (1.0 - smoothstep(0.08, 0.25, amp)) * gLand * mid * (1.0 - dry * 0.7);
+  // Lowland farmland: a faint patchwork of fields on flat moist plains, between the woods.
+  // (No tree stands in the river or on the strand: forests.ts leaves the same places free.)
+  float woods = woodShare(xz, cov.r, cov.g) * smoothstep(0.1, 0.25, S) * (1.0 - smoothstep(0.83, 0.91, rv) * (1.0 - smoothstep(0.03, 0.065, px)));
+  float lowland = flat0 * (1.0 - smoothstep(900.0, 1800.0, metres)) * (1.0 - smoothstep(0.08, 0.25, amp)) * gLand * mid * lush * (1.0 - smoothstep(0.05, 0.4, woods)) * (1.0 - smoothstep(0.5, 0.75, cov.r));
 #ifdef LITE
   lowland = 0.0;
 #endif
   if (lowland > 0.01) {
-    vec2 cell = floor(vWPos.xz * vec2(5.0, 7.0) + vec2(vnoise(vWPos.xz * 0.7) * 3.0, 0.0));
+    vec2 cell = floor(xz * vec2(5.0, 7.0) + vec2(vnoise(xz * 0.7) * 3.0, 0.0));
     float pick = h21(cell);
-    float farm = lowland * smoothstep(0.45, 0.7, vnoise(vWPos.xz * 0.35 + 9.0));
+    float farm = lowland * smoothstep(0.45, 0.7, vnoise(xz * 0.35 + 9.0));
     gW[3] = farm;
-    vec3 crop = pick < 0.33 ? vec3(1.18, 1.08, 0.7) : pick < 0.66 ? vec3(0.86, 1.02, 0.8) : vec3(1.05, 0.92, 0.78);
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * crop, farm * 0.55);
+    vec3 crop = pick < 0.33 ? vec3(1.14, 1.07, 0.84) : pick < 0.66 ? vec3(0.88, 1.0, 0.84) : vec3(1.07, 0.95, 0.84);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * crop, farm * 0.6);
   }
   // Sand dunes in the deserts: seas of sand alternate with flat gravel plains.
   float dune = 0.0;
   float dunes = 0.0;
   if (dry > 0.01 && mid > 0.01) {
-    float warp = fbm(vWPos.xz * 0.6) * 4.0 + vnoise(vWPos.xz * 2.7) * 0.8;
+    float warp = fbm(xz * 0.6) * 4.0 + vnoise(xz * 2.7) * 0.8;
     // (Fixed direction and spacing: scaling the absolute position by a varying factor would
     // shimmer into rings.)
-    dune = 0.5 + 0.5 * sin(dot(vWPos.xz, vec2(0.8, 2.6)) * 3.2 + warp * 3.0);
+    dune = 0.5 + 0.5 * sin(dot(xz, vec2(0.8, 2.6)) * 3.2 + warp * 3.0);
     dune = pow(dune, 2.5);
-    float erg = smoothstep(0.42, 0.62, fbm(vWPos.xz * 0.22 + 3.0));
+    float erg = smoothstep(0.35, 0.65, cov.b + (fbm(xz * 0.45 + 3.0) - 0.5) * 0.7);
     gW[5] = dry * erg * flat0;
     gW[6] = dry * (1.0 - erg);
-    dunes = dry * flat0 * smoothstep(0.55, 0.75, base0.r + base0.g * 0.5) * mid * erg;
+    dunes = dry * flat0 * mid * erg;
     diffuseColor.rgb *= 1.0 + (dune - 0.3) * 0.16 * dunes;
     // Gravel plains between the dune seas: darker, speckled.
-    diffuseColor.rgb *= 1.0 - dry * (1.0 - erg) * 0.08 * (0.6 + 0.8 * vnoise(vWPos.xz * 14.0)) * mid;
+    diffuseColor.rgb *= 1.0 - dry * (1.0 - erg) * 0.08 * (0.6 + 0.8 * vnoise(xz * 14.0)) * mid;
   }
+  // The woods from above: a carpet of crowns in the colour of their kind and season, light on top and
+  // dark in the gaps. The single trees close in stand in it, in the same places and colours, so that
+  // nothing changes its colour when they come and go.
+  float canopy = 0.0;
+  float shown = treesShown(length(vViewPosition));
+  if (woods > 0.004) {
+    vec3 leaf = climeAt(4, cuv, latN);
+    // (Turned against the map's own lines, or the small waves would show as stripes from afar.)
+    vec2 turned = mat2(0.8, -0.6, 0.6, 0.8) * xz;
+    // (Each size of crown fades before it gets smaller than two pixels: no stripes from afar.)
+    float crowns = mix(0.5, vnoise(xz * 7.0), 1.0 - smoothstep(0.03, 0.08, px)) * 0.5 + mix(0.5, vnoise(turned * 15.1 + 7.0), 1.0 - smoothstep(0.015, 0.04, px)) * 0.5;
+    canopy = smoothstep(0.25, 0.75, crowns);
+    float stand_ = mix(0.5, vnoise(turned * 1.7 + 31.0), 1.0 - smoothstep(0.05, 0.14, px)) * 0.5 + vnoise(turned * 0.45 + 3.0) * 0.5;
+    leaf *= mix(vec3(1.0), mix(vec3(0.8, 1.04, 0.95), vec3(1.2, 0.94, 0.9), smoothstep(0.3, 0.7, stand_)), seasonHere(latN).z * 0.8);
+    leaf *= (0.78 + 0.44 * canopy) * (0.86 + 0.28 * stand_) * mix(vec3(1.0), shift, 0.5);
+    diffuseColor.rgb = mix(diffuseColor.rgb, leaf, woods);
+    canopy *= woods * mid;
+  }
+  vec3 base0 = diffuseColor.rgb;
   // Beaches and pale shallows along the coast; dark wet sand at the waterline.
   // (Land never sits below LAND_MIN, 0.025, so only the slope down to the sea is beach.)
   float shore = 1.0 - smoothstep(0.05, 0.2, S + (n - 0.5) * 0.16);
@@ -512,24 +500,19 @@ if (uFogOn > 0.0) {
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.2, 0.17), smoothstep(0.0, 0.5, -S));
   // Damp, silty banks beside a river.
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.165, 0.1) * (0.8 + 0.4 * n), smoothstep(0.8, 0.98, rv) * 0.55 * mid * gLand);
-  // Highlands turn browner and sparser, then to bare stony ground.
   float alt = smoothstep(0.6, 1.5, vWPos.y);
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.05, 0.95, 0.85), alt * 0.5);
   // Mountains: ridged, gullied rock that catches the light (crags, scree, ridgelines).
   float mtn = smoothstep(0.3, 0.85, amp);
   // Ridges stand bare, ravines gather soil and shade.
   float crag = mtn * smoothstep(0.0, 0.45, md.z) * (0.55 + 0.45 * vnoise(vWPos.xz * 17.0));
   // Relief for the light: bumps, crags and dune ridges.
-  float bumps = mid > 0.01 ? fbm(vWPos.xz * 6.0) * (0.6 + 0.8 * slope0()) * 0.014 : 0.0;
+  float bumps = mid > 0.01 ? fbm(xz * 6.0) * (0.6 + 0.8 * slope0()) * 0.014 : 0.0;
   if (fine > 0.01) bumps += (vnoise(vWPos.xz * 22.0) * 0.6 + vnoise(vWPos.xz * 45.0) * 0.4) * 0.004 * fine;
   gTerrainH = bumps * mid
     + mtn * mid * (vnoise(vWPos.xz * 13.0) * 0.6 + vnoise(vWPos.xz * 29.0) * 0.4) * 0.022
     + tuft * 0.0025 * fine
-    + canopy * 0.02
+    + canopy * 0.035
     + dune * dunes * 0.01;
-  // Richer ground colour (the light and haze wash it out otherwise).
-  float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
-  diffuseColor.rgb = max(vec3(0.0), mix(vec3(lum), diffuseColor.rgb, 1.0));
   // Rock on steep slopes, snow on high peaks.
   float slope = gSlope;
   // (Grey limestone and granite in the north, warm sandstone in dry lands.)
@@ -538,21 +521,20 @@ if (uFogOn > 0.0) {
   float bare = max(smoothstep(0.4, 0.72, slope + (n - 0.5) * 0.25), crag * 0.7) * smoothstep(0.12, 0.45, amp);
   bare = max(bare, mtn * smoothstep(treeline, treeline + 0.35, vWPos.y + (n - 0.5) * 0.3) * 0.9);
   diffuseColor.rgb = mix(diffuseColor.rgb, rock, bare * gLand);
-  // Valleys and the feet of slopes lie in their own shade; ridges catch more light.
-  diffuseColor.rgb *= mix(1.0, gAO, 0.85 * gLand);
-  // Permanent snow only on the highest ground (above about 5,500 m; the Tibetan and Andean high
-  // plains stay bare in summer), thickest on ridges.
-  float snowline = mix(1.95, 0.62, smoothstep(28.0, 66.0, latDeg));
-  float peak = smoothstep(snowline, snowline + 0.2, vWPos.y + (n - 0.5) * 0.25 + md.z * 0.15) * smoothstep(0.3, 0.6, amp);
+  // Permanent snow only on the highest ground (5,900 m in the tropics and Tibet, 2,650 m in the
+  // Alps, 900 m at the polar circle), lower on the shady side, thickest on ridges.
+  float snowline = ${LAND_MIN} + (latDeg < 46.5 ? mix(5900.0, 2650.0, clamp((latDeg - 33.0) / 13.5, 0.0, 1.0)) : mix(2650.0, 900.0, clamp((latDeg - 46.5) / 21.5, 0.0, 1.0))) * ${LAND_SCALE.toFixed(7)};
+  float peak = smoothstep(snowline - 0.03, snowline + 0.14, vWPos.y + (n - 0.5) * 0.2 + md.z * 0.12 + pole * 0.06) * smoothstep(0.25, 0.55, amp);
   gW[7] = peak * 1.5;
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.98), peak * (1.0 - 0.75 * smoothstep(0.62, 0.95, slope)));
+  diffuseColor.rgb = mix(diffuseColor.rgb, SNOW, peak * (1.0 - 0.75 * smoothstep(0.62, 0.95, slope)));
   // Seasonal snow (the simulation's climate rule, by hemisphere; seasons.ts), blending in and out.
   float snowAmt = S > 0.0 ? seasonalSnow(tc, vWPos.xz) : 0.0;
   if (snowAmt > 0.0) {
     gW[7] = max(gW[7], snowAmt * 1.5);
     // Snow lies thinner under woods (the dark canopy shows through) and on steep rock.
-    float cover = (0.82 - 0.25 * smoothstep(0.4, 0.7, slope)) * (1.0 - 0.5 * woods * (0.6 + 0.4 * canopy));
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.95, 1.0), cover * snowAmt);
+    // (Where the trees are drawn it lies white between them; from afar the crowns hide it.)
+    float cover = (0.94 - 0.3 * smoothstep(0.4, 0.7, slope)) * (1.0 - mix(0.62, 0.25, shown) * woods);
+    diffuseColor.rgb = mix(diffuseColor.rgb, SNOW, cover * snowAmt);
   }
   // Photographed ground materials, by the landscape: grass, dry grass, forest floor, fields, rock,
   // sand, stony ground and snow. Each adds its surface's detail (its brightness against its own
@@ -594,19 +576,16 @@ if (uFogOn > 0.0) {
       wsum += w;
     }
     if (wsum > 0.0) {
-      float strength = mid * uGroundOn * gLand;
+      // (Gone before its repeat can show as stripes from afar.)
+      float strength = mid * uGroundOn * gLand * (1.0 - smoothstep(0.03, 0.065, px));
       diffuseColor.rgb *= mix(vec3(1.0), clamp(detail / wsum, vec3(0.35), vec3(1.9)), strength);
       gDetailN = nsum / wsum * strength;
     }
   }
-  // Seasons and weather (Phase 14a; seasons.ts): the seasonal colour grade, then weather fronts,
-  // river mist in the cool seasons and heat haze over hot deserts in summer. All before the
+  // Weather (Phase 14a; seasons.ts; the seasons are in the ground's colours): weather fronts, river
+  // mist in the cool seasons and heat haze over hot deserts in summer. All before the
   // political tint and the fog of war, which stay as they were.
-  float latN = (uEquatorRow - tc.y) / 4.0;
   if (gLand > 0.0 && uPaper < 1.0) {
-    float veg = clamp(max(green, woods) * (1.0 - bare), 0.0, 1.0);
-    vec3 graded = seasonGrade(diffuseColor.rgb, latN, veg, 0.0, 0.5);
-    diffuseColor.rgb = mix(diffuseColor.rgb, graded, gLand * (1.0 - 0.7 * snowAmt) * (1.0 - uPaper));
     float wsh = uWeatherShow * (1.0 - uPaper) * (1.0 - 0.8 * uPolitical) * gLand;
 #ifdef LITE
     wsh = 0.0;
@@ -641,7 +620,8 @@ if (uFogOn > 0.0) {
     vec3 parchment = vec3(0.80, 0.70, 0.50) * (0.9 + 0.12 * grain) * (0.92 + 0.12 * blot);
     vec3 wash = mix(parchment, diffuseColor.rgb, 0.3);
     // Hill shading in ink: slopes away from the light darken.
-    float lit = dot(gReliefN, normalize(vec3(-0.6, 0.7, -0.4)));
+    // (By the landscape's own sun, so that no ridge turns inside out on the way.)
+    float lit = dot(gReliefN, uSunDir) + 0.11;
     float shadeInk = smoothstep(0.95, 0.55, lit) * gLand;
     wash *= 1.0 - 0.42 * shadeInk;
     // Mountains hatched with short strokes across the slope.
@@ -716,119 +696,6 @@ if (uFogOn > 0.0) {
   return { material, uniforms };
 }
 
-const HIGH = new Set(['hills', 'mountains', 'high_mountains']);
-const aridCache = new WeakMap<HeightField, Float32Array>();
-/** How desert-like the country round each relief sample is (0–1), from the tiles within about 4. */
-export function aridity(map: MapInput, f: HeightField): Float32Array {
-  return aridCache.get(f) ?? atOnce(ariditySteps(map, f));
-}
-function* ariditySteps(map: MapInput, f: HeightField): Generator<void, Float32Array> {
-  // (High ground itself does not count either way: it takes its neighbours' climate.)
-  const dryOf = map.terrainKeys.map((k) => (k === 'desert' ? 1 : k === 'steppe' ? 0.3 : 0));
-  const says = map.terrainKeys.map((k) => (HIGH.has(k) || SEA.has(k) ? 0.04 : 1));
-  const dry = new Float32Array(f.w * f.h);
-  const all = new Float32Array(f.w * f.h);
-  for (let sy = 0, i = 0; sy < f.h; sy++) {
-    const row = Math.floor(sy / f.per) * map.cols;
-    for (let sx = 0; sx < f.w; sx++, i++) {
-      const t = map.terrain[row + Math.floor(sx / f.per)]!;
-      dry[i] = dryOf[t]! * says[t]!;
-      all[i] = says[t]!;
-    }
-  }
-  yield;
-  let d = boxBlur(dry, f.w, f.h, 6);
-  yield;
-  d = boxBlur(d, f.w, f.h, 4);
-  yield;
-  let a = boxBlur(all, f.w, f.h, 6);
-  yield;
-  a = boxBlur(a, f.w, f.h, 4);
-  yield;
-  for (let i = 0; i < d.length; i++) {
-    const v = Math.min(1, Math.max(0, (d[i]! / Math.max(0.02, a[i]!) - 0.3) / 0.4));
-    d[i] = v * v * (3 - 2 * v);
-  }
-  aridCache.set(f, d);
-  return d;
-}
-
-const SEA = new Set(['deep_ocean', 'shallow_sea', 'coastal_water', 'lake']);
-
-/**
- * Ground colour per relief sample (linear RGB): the terrain colours blurred over about a tile, so
- * climates blend into each other instead of meeting in squares.
- */
-function colorField(map: MapInput, f: HeightField): Float32Array {
-  return colorCache.get(f) ?? atOnce(colorSteps(map, f));
-}
-
-/**
- * Works the ground's colours out in steps (speed pass 5: before the first chunk asks for them, so
- * that the page can paint and answer clicks in between).
- */
-export function* colorSteps(map: MapInput, f: HeightField): Generator<void, Float32Array> {
-  const n = f.w * f.h;
-  const lut = map.terrainKeys.map((k) => {
-    const c = GROUND[k] ?? GROUND['plains']!;
-    return [(c[0] / 255) ** 2.2, (c[1] / 255) ** 2.2, (c[2] / 255) ** 2.2] as const;
-  });
-  const wet = map.terrainKeys.map((k) => SEA.has(k));
-  // Each sample looks up its tile a little to one side, by a slow wave, so climates meet along
-  // wandering lines; water is left out of the blend, so coasts keep the land's own colour.
-  const ch = [0, 1, 2, 3].map(() => new Float32Array(n));
-  const row = (sy: number) => {
-    const z = (sy + 0.5) / f.per;
-    for (let sx = 0; sx < f.w; sx++) {
-      const x = (sx + 0.5) / f.per;
-      const wx = 0.42 * Math.sin(z * 1.9 + x * 0.6) + 0.25 * Math.sin(z * 4.3 - x * 2.1);
-      const wz = 0.42 * Math.sin(x * 1.7 - z * 0.5) + 0.25 * Math.sin(x * 3.9 + z * 2.6);
-      const c = Math.floor(x + wx + map.cols) % map.cols;
-      const r = Math.min(map.rows - 1, Math.max(0, Math.floor(z + wz)));
-      const t = map.terrain[r * map.cols + c]!;
-      const i = sy * f.w + sx;
-      if (wet[t]) continue;
-      const q = lut[t]!;
-      ch[0]![i] = q[0];
-      ch[1]![i] = q[1];
-      ch[2]![i] = q[2];
-      ch[3]![i] = 1;
-    }
-  };
-  for (let sy = 0; sy < f.h; sy++) {
-    row(sy);
-    if (sy % 64 === 63) yield;
-  }
-  // Hills and mountains take the climate round them: bare and tawny among deserts.
-  const arid = aridCache.get(f) ?? (yield* ariditySteps(map, f));
-  for (let i = 0; i < n; i++) {
-    const a = arid[i]!;
-    if (a <= 0 || !ch[3]![i]) continue;
-    const t =
-      map.terrain[
-        Math.floor(Math.floor(i / f.w) / f.per) * map.cols + Math.floor((i % f.w) / f.per)
-      ]!;
-    if (!HIGH.has(map.terrainKeys[t]!)) continue;
-    ch[0]![i] = ch[0]![i]! * (1 - a) + 0.42 * a;
-    ch[1]![i] = ch[1]![i]! * (1 - a) + 0.295 * a;
-    ch[2]![i] = ch[2]![i]! * (1 - a) + 0.165 * a;
-  }
-  yield;
-  const soft: Float32Array[] = [];
-  for (const c of ch) {
-    soft.push(boxBlur(c, f.w, f.h, 2));
-    yield;
-  }
-  const sand = lut[map.terrainKeys.indexOf('coastal_water')] ?? [0.3, 0.3, 0.2];
-  const out = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) {
-    const w = soft[3]![i]!;
-    for (let k = 0; k < 3; k++) out[i * 3 + k] = w > 0.001 ? soft[k]![i]! / w : sand[k]!;
-  }
-  colorCache.set(f, out);
-  return out;
-}
-
 /**
  * Builds one chunk's geometry at a level of detail (step = samples per vertex; below 1 the
  * heights between samples follow smooth curves, so coasts and ridges are rounded, not angular).
@@ -841,7 +708,6 @@ export function buildChunkGeometry(
   step: number,
 ): THREE.BufferGeometry {
   const per = f.per;
-  const colors = colorField(map, f);
   const sx0 = cx * CHUNK * per;
   const sy0 = cy * CHUNK * per;
   const span = Math.min(CHUNK, map.rows - cy * CHUNK) * per;
@@ -849,7 +715,6 @@ export function buildChunkGeometry(
   const nx = Math.round(spanX / step) + 1;
   const nz = Math.round(span / step) + 1;
   const pos = new Float32Array(nx * nz * 3);
-  const col = new Float32Array(nx * nz * 3);
   // The far level leaves the ridges to the light: its vertices are too few to follow them.
   const at = (fx: number, fy: number): number =>
     f.form
@@ -872,19 +737,6 @@ export function buildChunkGeometry(
       pos[k * 3] = (fxRaw + 0.5) / per;
       pos[k * 3 + 1] = grid[(j + 1) * gx + i + 1]!;
       pos[k * 3 + 2] = (fy + 0.5) / per;
-      // Colour: bilinear between samples.
-      const ix = Math.floor(fxRaw);
-      const iy = Math.floor(fy);
-      const tx = fxRaw - ix;
-      const ty = fy - iy;
-      const c00 = (Math.min(f.h - 1, iy) * f.w + (((ix % f.w) + f.w) % f.w)) * 3;
-      const c10 = (Math.min(f.h - 1, iy) * f.w + ((((ix + 1) % f.w) + f.w) % f.w)) * 3;
-      const c01 = (Math.min(f.h - 1, iy + 1) * f.w + (((ix % f.w) + f.w) % f.w)) * 3;
-      const c11 = (Math.min(f.h - 1, iy + 1) * f.w + ((((ix + 1) % f.w) + f.w) % f.w)) * 3;
-      for (let ch = 0; ch < 3; ch++)
-        col[k * 3 + ch] =
-          (colors[c00 + ch]! * (1 - tx) + colors[c10 + ch]! * tx) * (1 - ty) +
-          (colors[c01 + ch]! * (1 - tx) + colors[c11 + ch]! * tx) * ty;
     }
   }
   // Normals from the height grid (central differences), so neighbouring chunks match exactly.
@@ -919,17 +771,14 @@ export function buildChunkGeometry(
   const base = nx * nz;
   const total = base + ring.length;
   const P = new Float32Array(total * 3);
-  const C = new Float32Array(total * 3);
   const N = new Float32Array(total * 3);
   P.set(pos);
-  C.set(col);
   N.set(nrm);
   ring.forEach((v, r) => {
     const k = (base + r) * 3;
     P[k] = pos[v * 3]!;
     P[k + 1] = pos[v * 3 + 1]! - 0.35;
     P[k + 2] = pos[v * 3 + 2]!;
-    C.set(col.subarray(v * 3, v * 3 + 3), k);
     N.set(nrm.subarray(v * 3, v * 3 + 3), k);
   });
   for (let r = 0; r < ring.length; r++) {
@@ -941,7 +790,6 @@ export function buildChunkGeometry(
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(P, 3));
-  g.setAttribute('color', new THREE.BufferAttribute(C, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
   g.setIndex(idx);
   g.computeBoundingSphere();

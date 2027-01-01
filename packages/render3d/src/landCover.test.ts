@@ -1,0 +1,243 @@
+import { afterAll, describe, expect, it, vi } from 'vitest';
+import * as THREE from 'three';
+import type { MapInput } from '@anno/render';
+import { buildHeights } from './heights.ts';
+import { forestFor, thinOut } from './forests.ts';
+import {
+  COVER_GLSL,
+  coverAt,
+  landCover,
+  SHEETS,
+  TREES_FULL,
+  TREES_GONE,
+  treesShown,
+  vnoise,
+  woodShare,
+} from './landCover.ts';
+import {
+  coverOf,
+  GROUND,
+  groundOf,
+  linear,
+  srgb,
+  treeLine,
+  WOOD,
+  woodOf,
+  type Place,
+} from './landPalette.ts';
+import { VARIANT_NAMES } from './treeImpostors.ts';
+
+const CODES =
+  'Af Am Aw BWh BWk BSh BSk Csa Csb Csc Cwa Cwb Cwc Cfa Cfb Cfc Dsa Dsb Dsc Dsd Dwa Dwb Dwc Dwd Dfa Dfb Dfc Dfd ET EF none'.split(
+    ' ',
+  );
+const LANDS =
+  'plains grassland steppe desert forest jungle tundra ice hills mountains high_mountains marsh'.split(
+    ' ',
+  );
+const place = (p: Partial<Place>): Place => ({
+  code: 'Cfb',
+  terrain: 'plains',
+  lat: 48,
+  lon: 2,
+  metres: 200,
+  ...p,
+});
+
+describe('the colours of the land', () => {
+  it('knows every climate and terrain, on every side of the world', () => {
+    for (const code of CODES)
+      for (const terrain of LANDS)
+        for (const [lat, lon] of [
+          [48, 8],
+          [-35, -60],
+          [20, 78],
+          [5, 20],
+          [64, 120],
+        ] as const)
+          for (const metres of [0, 1500, 4500]) {
+            const p = place({ code, terrain, lat, lon, metres });
+            const cover = coverOf(p);
+            expect(cover).toBeGreaterThanOrEqual(0);
+            expect(cover).toBeLessThanOrEqual(1);
+            const sum = (m: [string, number][]) => m.reduce((s, [, k]) => s + k, 0);
+            const ground = groundOf(p);
+            for (const [key, k] of ground) {
+              expect(GROUND[key]).toBeDefined();
+              expect(k).toBeGreaterThanOrEqual(0);
+            }
+            if (code !== 'none') expect(sum(ground)).toBeCloseTo(1, 5);
+            const wood = woodOf(p);
+            for (const [key] of wood) expect(WOOD[key]).toBeDefined();
+            expect(sum(wood)).toBeGreaterThan(0.5);
+          }
+  });
+
+  it('has no straight line between Atlantic and central Europe', () => {
+    const share = (lon: number) => groundOf(place({ lon })).find(([k]) => k === 'CEF')![1];
+    expect(share(0)).toBe(0);
+    expect(share(11)).toBe(1);
+    for (let lon = 0; lon < 11; lon += 0.25)
+      expect(share(lon + 0.25) - share(lon)).toBeLessThan(0.06);
+  });
+
+  it('lets the trees end lower towards the poles', () => {
+    expect(treeLine(47)).toBeGreaterThan(1700);
+    expect(treeLine(47)).toBeLessThan(2200);
+    for (let lat = 30; lat < 75; lat++)
+      expect(treeLine(lat + 1)).toBeLessThanOrEqual(treeLine(lat));
+    expect(treeLine(-50)).toBeLessThan(treeLine(50));
+  });
+
+  it('turns colours into light and back', () => {
+    for (const hex of ['000000', '6b8047', 'ffffff'])
+      expect(
+        linear(hex)
+          .map((v) => srgb(v).toString(16).padStart(2, '0'))
+          .join(''),
+      ).toBe(hex);
+  });
+});
+
+describe('how thickly trees stand', () => {
+  const mean = (wood: number, dry: number) => {
+    let s = 0;
+    for (let i = 0; i < 60; i++)
+      for (let j = 0; j < 60; j++) s += woodShare(i * 0.83 + 0.1, j * 0.77 + 0.3, wood, dry);
+    return s / 3600;
+  };
+  it('follows the map from open land to closed forest', () => {
+    for (const dry of [0, 0.5]) {
+      let last = -1;
+      for (const wood of [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1]) {
+        const m = mean(wood, dry);
+        expect(m).toBeGreaterThanOrEqual(last);
+        expect(Math.abs(m - wood)).toBeLessThan(0.2);
+        last = m;
+      }
+    }
+    expect(mean(0, 0)).toBe(0);
+    expect(mean(1, 0)).toBeGreaterThan(0.98);
+  });
+  it('fades with the distance, never in steps', () => {
+    expect(treesShown(TREES_FULL)).toBe(1);
+    expect(treesShown(TREES_GONE)).toBe(0);
+    for (let d = TREES_FULL; d < TREES_GONE; d++)
+      expect(treesShown(d) - treesShown(d + 1)).toBeLessThan(0.05);
+  });
+  it('has the same noise everywhere, without jumps', () => {
+    for (let x = -3; x < 3; x += 0.1) {
+      expect(vnoise(x, 1.3)).toBeGreaterThanOrEqual(0);
+      expect(vnoise(x, 1.3)).toBeLessThanOrEqual(1);
+      expect(Math.abs(vnoise(x, 1.3) - vnoise(x + 0.01, 1.3))).toBeLessThan(0.02);
+    }
+    expect(vnoise(256.4, 3.2)).toBeCloseTo(vnoise(0.4, 3.2), 6);
+  });
+  it('writes whole numbers to the shader as fractions', () => {
+    expect(COVER_GLSL).not.toMatch(/p \* \d+\b(?!\.)/);
+  });
+});
+
+const COLS = 48;
+const ROWS = 32;
+const map: MapInput = {
+  cols: COLS,
+  rows: ROWS,
+  // Sea on the left, open plains, then forest.
+  terrain: Uint8Array.from({ length: COLS * ROWS }, (_, i) =>
+    i % COLS < 6 ? 0 : i % COLS < 24 ? 1 : 2,
+  ),
+  terrainKeys: ['shallow_sea', 'plains', 'forest'],
+  climate: new Uint8Array(COLS * ROWS).fill(1),
+  climateKeys: ['none', 'Cfb'],
+  flags: new Uint8Array(COLS * ROWS),
+  flagBits: { riverEast: 1, riverSouth: 2, coastal: 4 },
+  equatorRow: 200,
+  sites: [{ col: 36, row: 16 }],
+} as unknown as MapInput;
+
+describe('the woods on the map', () => {
+  // (The trees' sheets are not needed here, and there is no page to load them in.)
+  const loading = vi
+    .spyOn(THREE.TextureLoader.prototype, 'load')
+    .mockImplementation(() => new THREE.Texture());
+  afterAll(() => loading.mockRestore());
+
+  const f = buildHeights(map);
+  const cover = landCover(map, f);
+  const trees = (few = false) => {
+    const g = new THREE.Group();
+    for (let cx = 0; cx < COLS / 16; cx++)
+      for (let cy = 0; cy < ROWS / 16; cy++) g.add(forestFor(map, f, cx, cy, 16, false, few));
+    return g;
+  };
+  const all = (g: THREE.Group) => {
+    const list: THREE.Mesh<THREE.InstancedBufferGeometry>[] = [];
+    g.traverse((o) => {
+      if (o instanceof THREE.Mesh) list.push(o as (typeof list)[number]);
+    });
+    return list;
+  };
+  const places = (g: THREE.Group) =>
+    all(g).flatMap((m) => {
+      const a = m.geometry.getAttribute('aPlace');
+      return Array.from({ length: a.count }, (_, i) => [a.getX(i), a.getZ(i)] as const);
+    });
+
+  it('makes one map for the ground and the trees', () => {
+    expect(cover.cover.length).toBe(f.w * f.h * 4);
+    expect(cover.clime.length).toBe(COLS * ROWS * SHEETS * 4);
+    expect(coverAt(cover, 2, 16, 0)).toBe(0);
+    expect(coverAt(cover, 14, 16, 0)).toBeLessThan(0.45);
+    expect(coverAt(cover, 30, 6, 0)).toBeGreaterThan(0.8);
+    // Cleared round the town, and nothing inside it.
+    expect(coverAt(cover, 36.5, 16.5, 0)).toBeLessThan(0.02);
+  });
+
+  it('puts trees exactly where the ground shows wood', () => {
+    const at = places(trees());
+    expect(at.length).toBeGreaterThan(3000);
+    for (const [x, z] of at) {
+      expect(woodShare(x, z, coverAt(cover, x, z, 0), coverAt(cover, x, z, 1))).toBeGreaterThan(0);
+      expect(Math.hypot(x - 36.5, z - 16.5)).toBeGreaterThan(0.7);
+    }
+  });
+
+  it('sets no trees in rows', () => {
+    // Within a closed wood each tree keeps to its own cell, but no line holds more than its share.
+    const inWood = places(trees()).filter(([x, z]) => x > 27 && x < 31 && z > 2 && z < 10);
+    for (const axis of [0, 1]) {
+      const bins = new Array<number>(20).fill(0);
+      for (const p of inWood) bins[Math.floor((p[axis]! % 1) * 20)]!++;
+      expect(Math.max(...bins)).toBeLessThan((inWood.length / 20) * 1.6);
+    }
+  });
+
+  it('plants the same wood every time, and fewer trees on Low', () => {
+    expect(places(trees())).toEqual(places(trees()));
+    const [full, low] = [places(trees()).length, places(trees(true)).length];
+    expect(low).toBeLessThan(full * 0.5);
+    expect(low).toBeGreaterThan(full * 0.3);
+  });
+
+  it('thins out tree by tree, and the rest stay where they are', () => {
+    const g = trees();
+    for (const o of g.children) {
+      for (const m of all(o as THREE.Group)) {
+        const look = m.geometry.getAttribute('aLook');
+        for (let i = 1; i < look.count; i++)
+          expect(look.getW(i)).toBeGreaterThanOrEqual(look.getW(i - 1));
+        for (let i = 0; i < look.count; i++)
+          expect(VARIANT_NAMES[Math.round(look.getZ(i) * 255)]).toBeDefined();
+      }
+      let last = Infinity;
+      for (let d = TREES_FULL; d <= TREES_GONE; d += 2) {
+        thinOut(o, treesShown(d));
+        const n = all(o as THREE.Group).reduce((s, m) => s + m.geometry.instanceCount, 0);
+        expect(n).toBeLessThanOrEqual(last);
+        last = n;
+      }
+      expect(last).toBe(0);
+    }
+  });
+});
