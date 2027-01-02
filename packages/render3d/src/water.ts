@@ -237,23 +237,26 @@ vec3 swell(vec2 p, float size, vec2 gx, vec2 gy) {
   vec3 b = textureGrad(uWaves, B * p + vec2(-t * 1.2, 40.0) / 256.0, B * gx, B * gy).rgb - 0.5;
   return a * 0.62 + b * 0.38;
 }
+#ifndef PLAIN
 /**
- * Close in, waves have edges: a choppy water of short ridges across the wind that run into one
- * another, in two sizes that pass through each other. \`size\`: from one to the next (tiles);
- * \`run\`: along the wind. About -0.4 to 0.6.
+ * A sea on the move: two trains of long-crested waves that cross at a small angle, in groups that
+ * swell and die away. \`size\`: from crest to crest (tiles); \`k\`: the number of this size of wave, for
+ * each runs a little differently. The slope towards the west (x), south (y) and the height (z).
  */
-float ridge(vec2 q) {
-  // (Asked for at full fineness: where the zoom changes step the size jumps, see swell.)
-  float n = 1.0 - abs(textureLod(uNoise, (q + 0.5) / 256.0, 0.0).r * 2.0 - 1.0);
-  return n * n;
+vec3 train(vec2 p, float size, float k) {
+  float turn = -0.42 + 0.5 * sin(k * 2.4);
+  vec2 a = vec2(cos(turn), sin(turn)), b = vec2(cos(turn + 0.62), sin(turn + 0.62));
+  float w = 6.2832 / size, t = uTime * 0.55 / sqrt(size) * 0.16;
+  // (Crests bend and end: no furrows of a plough.)
+  vec2 q = p / size;
+  float bend = textureLod(uNoise, (q * 0.21 + k * 17.3 + 0.5) / 256.0, 0.0).r;
+  float group = textureLod(uNoise, (q * vec2(0.27, 0.17) - t * 0.05 + k * 31.7 + 0.5) / 256.0, 0.0).r;
+  float pa = dot(p, a) * w - t * 6.2832 + bend * 8.0, pb = dot(p, b) * w * 1.37 - t * 7.4 + bend * 5.0 + k;
+  float ga = smoothstep(0.2, 0.75, group), gb = smoothstep(0.8, 0.25, group);
+  vec2 slope = a * cos(pa) * ga * 0.6 + b * cos(pb) * gb * 0.5;
+  return vec3(slope, sin(pa) * ga * 0.6 + sin(pb) * gb * 0.5);
 }
-float chop(vec2 p, float size, vec2 run) {
-  vec2 q = vec2(dot(p, run), dot(p, vec2(-run.y, run.x)) * 0.55) / size;
-  float t = uTime * 0.05 / sqrt(size);
-  q += vec2(textureLod(uNoise, (q * 0.43 + 7.5) / 256.0, 0.0).r, textureLod(uNoise, (q * 0.43 + 77.5) / 256.0, 0.0).r) * 2.4;
-  return ridge(q - vec2(t, 0.0)) * 0.55 + ridge(q * vec2(2.3, 2.0) + vec2(-t * 1.7, 31.0)) * 0.3
-    + ridge(q * vec2(4.9, 4.1) + vec2(-t * 2.3, 63.0)) * 0.15 - 0.38;
-}
+#endif
 void main() {
   vec2 tc = vec2(mod(vW.x, uCols), clamp(vW.z, 0.0, uRows));
   vec2 uv = tc / vec2(uCols, uRows);
@@ -282,12 +285,16 @@ void main() {
   float steep = clamp(max(kRock.x * 0.85, kSilt.y), 0.0, 1.0);
   float shelfW = mix(0.10 + 0.34 * kRock.y + 0.3 * kMud.x, 0.05, steep) * (0.12 + 1.8 * smoothstep(0.2, 0.85, vnoise(vW.xz * 0.72 + 21.0) * 0.6 + n1 * 0.4));
   d = max(d, 0.11 * steep * smoothstep(0.0, 0.12, out_));
+  // (Round an island it would be a glowing ring: there the shallows come and go along the shore.)
+#ifndef PLAIN
+  shelfW *= mix(1.0, 0.45, nearLand * smoothstep(0.62, 0.3, vnoise(vW.xz * 0.5 + 77.0)));
+#endif
   float onShelf = smoothstep(0.0, shelfW, out_) * mix(smoothstep(0.012, 0.06, d), 1.0, 0.5 * nearLand);
   float inDeep = smoothstep(0.085, 0.34, d + (n1 - 0.5) * 0.03) * smoothstep(0.05, 0.6, out_);
   vec4 shallow = seaColour(tc, 0.0);
-  vec3 col = shallow.rgb;
+  vec3 col = shallow.rgb * 0.88;
   // (Sand and weed on the floor of the shallows.)
-  col *= 1.0 + (n2 - 0.5) * 0.5 * (1.0 - onShelf);
+  col *= 1.0 + (n2 - 0.5) * 0.5 * (1.0 - onShelf) * (1.0 - smoothstep(0.05, 0.35, out_));
   col = mix(col, seaColour(tc, 1.0).rgb, onShelf);
   col = mix(col, seaColour(tc, 2.0).rgb, inDeep);
   // Mud coasts: olive water without an edge.
@@ -307,15 +314,13 @@ void main() {
     reefFoam = (1.0 - smoothstep(0.0, 0.014 + px * 0.7, abs(out_ - line - 0.02))) * gap * coral * smoothstep(0.42, 0.62, vnoise(vW.xz * 7.0)) * smoothstep(0.45, 0.65, n1) * (0.1 + 0.4 * open_) * (1.0 - smoothstep(0.012, 0.03, px));
   }
 #endif
-  // Silt before the mouths of great rivers: torn, drawn out, never a round stain.
+  // Silt before the mouths of great rivers: a soft cloud, drawn out, never a round stain.
 #ifndef PLAIN
   if (kSilt.x > 0.02) {
-    vec2 bent = vW.xz + vec2(vnoise(vW.xz * 0.55), vnoise(vW.xz * 0.55 + 9.0)) * 2.2;
-    float silt = coastKind(bent - 1.1, KIND_SILT_ICE).x;
-    float torn = vnoise(bent * vec2(0.9, 1.6)) * 0.6 + vnoise(bent * vec2(2.3, 4.0)) * 0.4;
-    // (Right at the mouth only, and never so much that the sea could be taken for land.)
-    silt = smoothstep(0.5, 1.05, silt + (torn - 0.5) * 0.5);
-    col = mix(col, vec3(0.215, 0.235, 0.155), silt * 0.55);
+    vec2 bent = vW.xz + vec2(vnoise(vW.xz * 0.28), vnoise(vW.xz * 0.28 + 9.0)) * 3.0;
+    float silt = coastKind(bent - 1.5, KIND_SILT_ICE).x * 0.6 + kSilt.x * 0.4;
+    // (Green-brown water that thins out evenly; never so much that the sea could be taken for land.)
+    col = mix(col, vec3(0.165, 0.20, 0.105), smoothstep(0.1, 1.1, silt) * 0.62);
   }
 #endif
   // Currents and great patches of wind, so that the open sea is never one flat colour.
@@ -336,13 +341,18 @@ void main() {
   vec3 wave = swell(vW.xz, size, gx, gy) * 0.75 * (1.0 - f) + swell(vW.xz, size * 2.0, gx, gy) * (1.0 - 0.25 * f)
     + swell(vW.xz, size * 4.0, gx, gy) * f;
 #endif
-  float sharp = 1.0 - smoothstep(0.018, 0.05, px);
-  float crisp = 0.0;
+  float sharp = 1.0 - smoothstep(0.05, 0.13, px);
+#ifdef PLAIN
+  // (There the long waves are left out, and the noise keeps more of its strength.)
+  sharp *= 0.6;
+#endif
+  vec3 run = vec3(0.0);
 #ifndef PLAIN
   if (sharp > 0.0) {
-    vec2 run = vec2(0.90, -0.436);
-    crisp = (chop(vW.xz, size * 1.6, run) * (1.0 - f) + chop(vW.xz, size * 3.2, run)
-      + chop(vW.xz, size * 6.4, run) * f) * sharp;
+    // (Waves of about ten picture points, and the longer ones they ride on.)
+    float no = floor(step_), s0 = size * 1.5;
+    run = (train(vW.xz, s0, no) * 0.55 * (1.0 - f) + train(vW.xz, s0 * 2.0, no + 1.0) * mix(0.8, 0.55, f)
+      + train(vW.xz, s0 * 4.0, no + 2.0) * mix(1.0, 0.8, f) + train(vW.xz, s0 * 8.0, no + 3.0) * f) * sharp;
   }
 #endif
   float gusts = vnoise(vec2(vW.x * 0.82 + vW.z * 0.57, (vW.z * 0.82 - vW.x * 0.57) * 2.2) * 0.33 - uTime * 0.02);
@@ -350,8 +360,10 @@ void main() {
   rough *= mix(1.0, 0.3, smoothstep(0.035, 0.12, px)) * smoothstep(0.0, 0.1, out_ + 0.04);
   vec2 toSun = normalize(uSun.xz);
   float lit = -dot(wave.xy, toSun);
-  col *= max(0.5, 1.0 + (lit * 1.25 + wave.z * 0.42) * rough * (1.0 - 0.45 * sharp) + crisp * 0.5 * rough);
-  vec3 n = normalize(vec3(-wave.x * 0.5 * rough, 1.0, -wave.y * 0.5 * rough));
+  // (Calm: what the noise draws is only a breath on the longer waves.)
+  float rolled = -dot(run.xy, toSun);
+  col *= max(0.5, 1.0 + (lit * 1.25 + wave.z * 0.42) * rough * mix(1.0, 0.30, sharp) + (rolled * 0.10 + run.z * 0.06) * (0.35 + 0.65 * rough) * mix(0.75, 1.45, smoothstep(0.03, 0.008, px)));
+  vec3 n = normalize(vec3(-(wave.x * mix(0.5, 0.1, sharp) + run.x * 0.05) * rough, 1.0, -(wave.y * mix(0.5, 0.1, sharp) + run.y * 0.05) * rough));
   vec3 v = normalize(uCam - vW);
   // Sky reflection (Schlick's fresnel): more at grazing angles, the sky's colour toward the horizon.
   float fres = 0.02 + 0.98 * pow(1.0 - max(dot(v, n), 0.0), 5.0);
@@ -360,25 +372,31 @@ void main() {
   // The sun's glitter, where the waves turn to it.
   float glit = pow(max(dot(n, normalize(uSun + v)), 0.0), 110.0);
   col += vec3(1.0, 0.93, 0.8) * glit * 0.16 * waveFine * rough;
-  // White horses on the open sea, close in.
-  float crest = smoothstep(0.36, 0.5, (wave.z + lit * 0.6) * rough) * smoothstep(0.5, 0.75, gusts);
-  crest *= smoothstep(0.42, 0.62, vnoise(vW.xz * vec2(19.0, 31.0)));
-  float foam = crest * 0.45 * (1.0 - smoothstep(0.008, 0.016, px)) * smoothstep(0.5, 0.9, open_);
+  // Glints on the sunny side of the waves, here and there, close in.
+  float foam = 0.0;
+#ifndef PLAIN
+  float spark = 1.0 - smoothstep(0.009, 0.026, px);
+  if (spark > 0.0) {
+    float fleck = textureLod(uNoise, (vW.xz / (size * 0.42) * vec2(1.25, 0.6) + vec2(uTime * 0.6, 0.0) + 0.5) / 256.0, 0.0).r;
+    col += vec3(0.20, 0.225, 0.23) * smoothstep(0.70, 0.9, fleck) * smoothstep(0.1, 0.8, rolled) * rough * spark * smoothstep(0.45, 0.8, gusts);
+  }
+#endif
 
   // Surf, where the waves reach an open coast: lines rolling in over sand, a narrow bright seam
   // under cliffs, none on mud or in closed bays. It comes and goes along the shore.
-  float surfy = smoothstep(0.1, 0.5, open_) * (1.0 - kMud.x) * (1.0 - 0.45 * kSilt.y);
+  float surfy = smoothstep(-0.1, 0.35, open_) * (1.0 - kMud.x) * (1.0 - 0.45 * kSilt.y);
   float along = vnoise(vW.xz * 1.9 + 40.0) * 0.55 + vnoise(vW.xz * 5.3 + 8.0) * 0.45;
-  float here = smoothstep(0.56 - 0.3 * open_, 0.78 - 0.3 * open_, along);
+  float here = smoothstep(0.48 - 0.25 * open_, 0.66 - 0.25 * open_, along);
 #ifndef PLAIN
   if (surfy > 0.01) {
     float lace = vnoise(vW.xz * 23.0 + uTime * 0.25) * 0.6 + vnoise(vW.xz * 51.0 - uTime * 0.2) * 0.4;
     float wide = mix(0.2, 0.05, steep) * (0.6 + 0.8 * n1);
     float roll = out_ / 0.062 + uTime * 0.16 + n1 * 2.0 + n2 * 0.9;
     float rollers = smoothstep(0.72, 0.98, 1.0 - abs(fract(roll) * 2.0 - 1.0)) * (1.0 - smoothstep(wide * 0.5, wide, out_));
-    float wash = 1.0 - smoothstep(0.006, 0.03 + 0.02 * n2, out_);
+    // (The last wave is a thin bright line that breaks off and begins again.)
+    float wash = smoothstep(0.011 + px * 0.6, 0.0, abs(out_ - 0.014 - 0.012 * n2)) + 0.45 * (1.0 - smoothstep(0.004, 0.022, out_));
     float closeIn = 1.0 - smoothstep(0.012, 0.035, px);
-    foam = max(foam, clamp(rollers * smoothstep(0.35, 0.6, lace) * 0.8 + wash * (0.35 + 0.6 * lace), 0.0, 1.0) * here * surfy * closeIn);
+    foam = max(foam, clamp(rollers * smoothstep(0.35, 0.6, lace) * 0.6 + wash * (0.4 + 0.75 * lace), 0.0, 1.0) * here * surfy * closeIn);
     // Further off it is a pale broken thread.
     float thread = (1.0 - smoothstep(0.0, 0.02 + px * 1.3, out_)) * here * surfy;
     foam = max(foam, thread * 0.5 * (1.0 - closeIn) * (1.0 - smoothstep(0.08, 0.2, px)));
