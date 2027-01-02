@@ -675,7 +675,7 @@ float drainAt(vec2 p, float px, out float valley) {
   float u = (dot(w, vec2(0.456, 0.89)) + off * 1.15) / ${SIDE_BEDS.toFixed(1)} + bits(ivec2(int(k), 0), 21);
   float j = floor(u + 0.5);
   float reach = 0.2 + 2.7 * bits(ivec2(int(k) * 2 + (d > 0.0 ? 1 : 0), int(j)), 22);
-  valley = goes * (1.0 - smoothstep(0.02, 0.16 + 0.2 * goes, off + 0.16 * (vnoise(p * 3.1 + 70.0) - 0.5))) * (1.0 - smoothstep(0.06, 0.12, px));
+  if (off < 0.46 && px < 0.12) valley = goes * (1.0 - smoothstep(0.02, 0.16 + 0.2 * goes, off + 0.16 * (vnoise(p * 3.1 + 70.0) - 0.5))) * (1.0 - smoothstep(0.06, 0.12, px));
   float side = abs(u - j) * ${(SIDE_BEDS / 1.52).toFixed(4)};
   return max(1.0 - smoothstep(0.012, 0.012 + 0.05 * goes + px * 0.5, off), 0.8 * (1.0 - smoothstep(0.006, 0.006 + 0.032 * goes + px * 0.5, side)) * (1.0 - smoothstep(reach * 0.55, reach, off)) * (1.0 - smoothstep(0.03, 0.06, px))) * goes * (1.0 - smoothstep(0.05, 0.12, px));
 }

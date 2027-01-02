@@ -318,6 +318,7 @@ float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); 
 float vnoise(vec2 p) { return texture(uNoise, (p + 0.5) / 256.0).r; }
 // (The same at its finest, for places where only some picture points ask: there the chip cannot tell
 // how fine to read, and draws dashes.)
+float fineNoise(vec2 p) { return textureLod(uNoise, (p + 0.5) / 256.0, 0.0).r; }
 float roundNoise0(vec2 p) {
   p = mat2(0.79, -0.61, 0.61, 0.79) * p;
   vec2 f = fract(p);
@@ -663,7 +664,7 @@ if (uFogOn > 0.0) {
     if (desert > 0.01) {
       // (From afar a sand sea runs out slowly, or it would lie there like a patch sewn on.)
       erg = desert * smoothstep(0.42 - 0.06 * smoothstep(0.02, 0.06, px), 0.6 + 0.28 * smoothstep(0.02, 0.06, px), max(0.0, cov.b * 2.0 - 1.0) + (roundNoise(xz * 0.5 + 3.0) - 0.5) * 0.5 + (roundNoise(xz * 1.9 + 8.0) - 0.5) * 0.16);
-      if (erg > 0.01) {
+      if (erg > 0.02 && px < 0.15) {
         dune = duneField(xz, px) * erg * erg * (1.0 - smoothstep(0.3, 0.8, steep)) * (1.0 - smoothstep(0.075, 0.15, px));
         rs += dune.yz * 0.2 * (1.0 - 0.45 * smoothstep(0.012, 0.04, px));
       }
@@ -675,12 +676,13 @@ if (uFogOn > 0.0) {
       plain *= smoothstep(0.47, 0.6, roundNoise(xz * 0.14 + 9.0) + 0.25 * smoothstep(300.0, 900.0, cov.a * METRES) * vnoise(xz * 0.3)) * (1.0 - smoothstep(0.035, 0.06, px)) * (1.0 - smoothstep(41.0, 46.0, abs(uEquatorRow - xz.y) * 0.25));
       if (plain > 0.01) {
         float e = max(0.02, px);
-        float rough = (vnoise(xz * 6.3 + 5.0) - 0.5) * 0.06 * (1.0 - smoothstep(0.025, 0.05, px)) + (vnoise(xz * 15.0) - 0.5) * 0.028 * (1.0 - smoothstep(0.008, 0.02, px));
         #define RISE(q) (roundNoise0((q) * 0.47 + 130.0) * 0.87 + roundNoise0((q) * 1.7 + 60.0) * 0.13 + rough)
         #define TABLE(q) smoothstep(0.605, 0.650 + px * 0.8, RISE(q))
-        float rise = RISE(xz), top_ = smoothstep(0.605, 0.650 + px * 0.8, rise);
+        float rough = 0.0, rise = RISE(xz), top_ = smoothstep(0.605, 0.650 + px * 0.8, rise);
         // (Only near a wall are the neighbours asked: on the flat, which is most of it, they say nothing.)
-        if (rise > 0.48 && rise < 0.72 + px) {
+        if (rise > 0.48 && rise < 0.74 + px) {
+          rough = (fineNoise(xz * 6.3 + 5.0) - 0.5) * 0.06 * (1.0 - smoothstep(0.025, 0.05, px)) + (fineNoise(xz * 15.0) - 0.5) * 0.028 * (1.0 - smoothstep(0.008, 0.02, px));
+          top_ = TABLE(xz);
           vec2 drop = (vec2(TABLE(xz + vec2(e, 0.0)), TABLE(xz + vec2(0.0, e))) - top_) * 0.11 / e * plain;
           scarp = smoothstep(0.25, 0.8, length(drop));
           rs += drop * 1.5;
