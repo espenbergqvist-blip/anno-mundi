@@ -276,12 +276,27 @@ export const STANCES = [
   'pole',
   'javelin',
   'free',
+  // The same without a shield: the left hand is free, or goes to the shaft.
+  'spearBare',
+  'swordBare',
+  'javelinBare',
+  // Civilians (agents and those about them): speaking with a staff in hand, offering goods, treating
+  // with somebody, watching with a hand over the eyes, waiting with folded arms, listening.
+  'speak',
+  'offer',
+  'treat',
+  'watch',
+  'wait',
+  'listen',
   'bearer',
   'rideLance',
   'rideSword',
   'rideBow',
 ] as const;
 export type Stance = (typeof STANCES)[number];
+/** How somebody stands who holds his weapon so, but has no shield. */
+export const bareHanded = (s: Stance): Stance =>
+  s === 'spear' || s === 'sword' || s === 'javelin' ? `${s}Bare` : s;
 export const isRiding = (s: Stance): boolean => s.startsWith('ride');
 
 interface Moment {
@@ -294,6 +309,8 @@ interface Moment {
   effort: number;
   /** Which of his ways of standing (0, 1, 2), or −1 on the move. */
   way: number;
+  /** The moment itself (0 to 1), for gestures. */
+  t: number;
 }
 const n = (x: number, y: number, z: number): P3 => [x, y, z];
 
@@ -322,7 +339,81 @@ function hands(s: Stance, m: Moment): [HandPose, HandPose] {
     up: n(1, 0.3, 0),
     edge: n(0, -1, 0.1 * side),
   });
+  const ges = (k: number, ph: number) => Math.sin(TAU * k * m.t + ph);
   switch (s) {
+    case 'spearBare': {
+      const [right] = hands('spear', m);
+      // One rests both hands on his shaft.
+      return m.way === 2
+        ? [
+            { at: n(22, 108 + b, 15), up: n(-0.05, 1, 0.04 + m.sway * 0.015), edge: n(1, 0, 0) },
+            { at: n(21, 122 + b, 14.5), up: n(-0.05, 1, 0.04), edge: n(1, 0, 0) },
+          ]
+        : [
+            right,
+            m.way === 1 ? { at: n(3, 97 + b, -23), up: n(0.3, 0, 1), edge: n(1, 0, 0) } : free(-1),
+          ];
+    }
+    case 'swordBare':
+    case 'javelinBare': {
+      const [right] = hands(s === 'swordBare' ? 'sword' : 'javelin', m);
+      return [
+        right,
+        m.way === 2 ? { at: n(14, 98 + b, -14), up: n(0.8, 0, 0.6), edge: n(0, -1, 0) } : free(-1),
+      ];
+    }
+    case 'speak': {
+      // A staff in the right hand; the left opens and closes towards the listeners.
+      const g = 0.5 + 0.5 * ges(2, 0.4);
+      return [
+        { at: n(19, 112 + b, 25), up: n(0.03, 1, 0.03), edge: n(1, 0, 0) },
+        {
+          at: n(28 + g * 9, 112 + g * 15 + ges(5, 1) * 2, -20 - g * 9),
+          up: n(0.9, 0.35, -0.3),
+          edge: n(0, -0.5, 0.9),
+        },
+      ];
+    }
+    case 'offer': {
+      const g = ges(2, 0);
+      return [
+        { at: n(34 + g * 4, 108 + g * 3, 12), up: n(1, 0.1, 0), edge: n(0, -1, 0) },
+        { at: n(24, 103 + ges(3, 1.2) * 5, -17), up: n(0.9, 0.3, 0), edge: n(0, -1, 0.3) },
+      ];
+    }
+    case 'treat': {
+      const g = ges(2, 1.1);
+      return [
+        {
+          at: n(27 + g * 5, 110 + g * 6, 17 + g * 3),
+          up: n(0.9, 0.4, 0.2),
+          edge: n(0, -0.6, -0.8),
+        },
+        { at: n(18, 102 + b, -14), up: n(0.2, 1, 0.25), edge: n(1, 0, 0) },
+      ];
+    }
+    case 'watch': {
+      // The right hand goes up to the brow for a while.
+      const g = smooth(0.06, 0.14, m.t) * (1 - smooth(0.5, 0.58, m.t));
+      return [
+        {
+          at: n(lerp(14, 19, g), lerp(92, 161, g) + b, lerp(20, 10, g)),
+          up: n(0.2, 0.1, -1),
+          edge: n(1, 0.2, 0),
+        },
+        { at: n(9, 97 + b, -20), up: n(0.5, 0, 0.8), edge: n(1, 0, 0) },
+      ];
+    }
+    case 'wait':
+      return [
+        { at: n(20, 120 + b, -9), up: n(0.15, 0.1, -1), edge: n(1, 0, 0) },
+        { at: n(23, 115 + b, 8), up: n(0.15, 0.1, 1), edge: n(1, 0, 0) },
+      ];
+    case 'listen':
+      return [
+        { at: n(19, 101 + b, 4), up: n(0.5, 0.2, -0.8), edge: n(0, -1, 0) },
+        { at: n(20, 99 + b, -4), up: n(0.5, 0.2, 0.8), edge: n(0, -1, 0) },
+      ];
     case 'spear':
       // Upright beside him; on the march sloped a little, clear of the ground.
       return [
@@ -442,8 +533,13 @@ function manAt(s: Stance, motion: string, t: number): ManPose {
   if (standing) {
     const breath = Math.sin(TAU * 3 * t);
     const sway = Math.sin(TAU * t + way);
-    const look = looking((t + way * 0.31) % 1, way === 2 ? 0.75 : 0.45);
-    const m: Moment = { breath, sway, look, swing: 0, effort: 0, way };
+    const look = looking((t + way * 0.31) % 1, way === 2 ? 0.75 : 0.45) * (s === 'watch' ? 1.5 : 1);
+    const m: Moment = { breath, sway, look, swing: 0, effort: 0, way, t };
+    // Talkers lean towards each other and nod.
+    const talk = s === 'offer' || s === 'treat' || s === 'listen' ? 1 : 0;
+    const nod = talk
+      ? 0.06 * Math.sin(TAU * 4 * t) * smooth(0.55, 0.65, t) * (1 - smooth(0.85, 0.95, t))
+      : 0;
     // The weight on one leg, the other eased.
     const lean = way === 1 ? 2.4 : way === 2 ? -2.2 : 0.6;
     const z = lean + sway * 0.7;
@@ -452,11 +548,11 @@ function manAt(s: Stance, motion: string, t: number): ManPose {
       hips: ride ? [0, 96, 0] : [0.5, up, z],
       turn: { roll: ride ? 0 : -lean * 0.018, yaw: way === 1 ? -0.12 : way === 2 ? 0.14 : 0 },
       chest: {
-        lean: 0.02 + breath * 0.008 + (ride ? 0.03 : 0),
-        yaw: look * 0.18 + (way === 2 ? -0.12 : 0),
+        lean: 0.02 + breath * 0.008 + (ride ? 0.03 : 0) + talk * (0.07 + 0.03 * sway),
+        yaw: look * (s === 'watch' ? 0.5 : 0.18) + (way === 2 ? -0.12 : 0),
         roll: ride ? 0 : lean * 0.02,
       },
-      head: { yaw: look, lean: 0.03 + breath * 0.01 + (way === 2 ? 0.08 : 0) },
+      head: { yaw: look, lean: 0.03 + breath * 0.01 + (way === 2 ? 0.08 : 0) + nod },
       hands: hands(s, m),
       feet: ride
         ? stirrups(0)
@@ -474,7 +570,7 @@ function manAt(s: Stance, motion: string, t: number): ManPose {
   const swing = Math.cos(TAU * (t - g.down / 2 + 0.25));
   const bounce = -Math.cos(2 * TAU * (t - g.down / 2));
   if (ride) {
-    const m: Moment = { breath: 0, sway: 0, look: 0, swing: bounce * 0.5, effort, way: 0 };
+    const m: Moment = { breath: 0, sway: 0, look: 0, swing: bounce * 0.5, effort, way: 0, t };
     return {
       hips: [0, 96 + (effort ? 1 + bounce * 1.4 * effort : 0), 0],
       turn: { yaw: swing * 0.03 },
@@ -486,7 +582,7 @@ function manAt(s: Stance, motion: string, t: number): ManPose {
       knees: 0.5,
     };
   }
-  const m: Moment = { breath: 0, sway: 0, look: 0, swing, effort, way: -1 };
+  const m: Moment = { breath: 0, sway: 0, look: 0, swing, effort, way: -1, t };
   const r = step(g, t, BALL);
   const l = step(g, t + 0.5, BALL);
   const lift = bounce * (1.6 + 4 * effort);
@@ -567,8 +663,8 @@ const PACER = {
 } as const;
 const CAMEL: Beast = {
   body: [0, 150, 0],
-  neck: [50, 146, 0],
-  head: [106, 212, 0],
+  neck: [48, 134, 0],
+  head: [95, 216, 0],
   tail: [-66, 160, 0],
   fore: [
     [42, 142, 15],
@@ -660,7 +756,7 @@ function beastAt(name: BeastName, motion: string, t: number): THREE.Matrix4[] {
       ? Math.sin(TAU * 6 * t) * smooth(0.5, 0.56, t) * (1 - smooth(0.66, 0.74, t))
       : 0;
   const neckLean = standing
-    ? 0.02 * Math.sin(TAU * t) + graze * 0.55 - toss * 0.07
+    ? 0.02 * Math.sin(TAU * t) + graze * (name === 'horse' ? 0.5 : 0.22) - toss * 0.07
     : (Math.sin(phase * 2 + 0.6) * 0.045 - pitch * 0.6 + effort * 0.2) * fast;
   const aside = standing ? looking((t + way * 0.4) % 1, 0.28) : 0;
   const neck = body
@@ -735,26 +831,25 @@ function beastAt(name: BeastName, motion: string, t: number): THREE.Matrix4[] {
 /** Poses in a movement, and its lines in the picture (the first comes again at the end). */
 const FRAMES = 32;
 export const LINES = FRAMES + 1;
-const WIDE = MOUNT * 3;
-const MOST = 112;
+/** The picture has several columns of movements, so that it is no taller than any chip can take. */
+export const COLUMN = MOUNT * 3;
+const COLUMNS = 3;
+const IN_COLUMN = 62;
+export const ROWS = LINES * IN_COLUMN;
+const WIDE = COLUMN * COLUMNS;
+const MOST = IN_COLUMN * COLUMNS;
 
 /** One movement: whose, and which. */
 export type Motion = 'stand0' | 'stand1' | 'stand2' | GaitName;
 
 /** All movements worked out so far. `line` names one by its first line in the picture. */
 class Poses {
-  private readonly data = new Uint16Array(WIDE * LINES * MOST * 4);
+  private readonly data = new Uint16Array(WIDE * ROWS * 4);
   private readonly at = new Map<string, number>();
   readonly texture: THREE.DataTexture;
-  readonly size = new THREE.Vector2(WIDE, LINES * MOST);
+  readonly size = new THREE.Vector2(WIDE, ROWS);
   constructor() {
-    const t = new THREE.DataTexture(
-      this.data,
-      WIDE,
-      LINES * MOST,
-      THREE.RGBAFormat,
-      THREE.HalfFloatType,
-    );
+    const t = new THREE.DataTexture(this.data, WIDE, ROWS, THREE.RGBAFormat, THREE.HalfFloatType);
     t.minFilter = t.magFilter = THREE.LinearFilter;
     t.generateMipmaps = false;
     this.texture = t;
@@ -773,7 +868,8 @@ class Poses {
       bones.forEach((m, b) => {
         const e = m.elements;
         for (let r = 0; r < 3; r++) {
-          const o = ((k * LINES + i) * WIDE + b * 3 + r) * 4;
+          const row = (k % IN_COLUMN) * LINES + i;
+          const o = (row * WIDE + Math.floor(k / IN_COLUMN) * COLUMN + b * 3 + r) * 4;
           this.data[o] = half(e[r]!);
           this.data[o + 1] = half(e[4 + r]!);
           this.data[o + 2] = half(e[8 + r]!);

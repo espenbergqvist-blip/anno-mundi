@@ -11,7 +11,17 @@
 import * as THREE from 'three';
 import { swayTime, type RGB } from './geometry.ts';
 import { CM, type Detail } from './sculpt.ts';
-import { LIFE_SEC, MOUNT, poses, type GaitName, type Motion } from './skeleton.ts';
+import {
+  COLUMN,
+  GAITS,
+  LIFE_SEC,
+  MOUNT,
+  PACES,
+  poses,
+  ROWS,
+  type GaitName,
+  type Motion,
+} from './skeleton.ts';
 
 // ---- what one soldier is ----
 
@@ -48,6 +58,10 @@ export interface Model {
   lines: (man: Motion, mount: Motion) => readonly [man: number, mount: number];
   /** Where a rider sits (centimetres), and his mount's size. */
   seat: readonly [x: number, y: number, size: number];
+  /** How long his mount's strides are beside a horse's (its own size counted in). */
+  stride?: number;
+  /** Holds the standard, which stands fast in the army's own ground: he never leaves its side. */
+  bearer?: boolean;
 }
 /**
  * How an army is going, set by `marching.ts` on its group as `userData.going`. Each foot goes by
@@ -56,10 +70,16 @@ export interface Model {
 export interface Going {
   motion: GaitName;
   mountMotion: GaitName;
-  /** Turns of the gait so far, of people on foot and of mounts (they may keep different ones). */
-  turns: number;
-  mountTurns: number;
+  /** Centimetres of a soldier's own size walked so far. */
+  cm: number;
   near: number;
+  /**
+   * The way itself, for a column that bends round its corners: where somebody is who goes `ahead`
+   * of the middle (map units), counted from there, and his heading. `bend` 0 to 1: how far the ranks
+   * follow it (0: they stand square).
+   */
+  way?: (ahead: number) => readonly [dx: number, dz: number, heading: number];
+  bend?: number;
 }
 
 // ---- the material ----
@@ -84,8 +104,9 @@ uniform float uLife;
 varying vec3 vTone;
 varying vec4 vCloth; // surface, pattern x, pattern y (cm), shade
 mat4 poseLine(float b, float line) {
-  float y = (line + 0.5) / uPoseSize.y;
-  float x = b * 3.0;
+  float column = floor(line / ${ROWS.toFixed(1)});
+  float y = (line - column * ${ROWS.toFixed(1)} + 0.5) / uPoseSize.y;
+  float x = b * 3.0 + column * ${COLUMN.toFixed(1)};
   vec4 a = texture2D(uPoses, vec2((x + 0.5) / uPoseSize.x, y));
   vec4 c = texture2D(uPoses, vec2((x + 1.5) / uPoseSize.x, y));
   vec4 d = texture2D(uPoses, vec2((x + 2.5) / uPoseSize.x, y));
@@ -245,7 +266,14 @@ void figureLook(inout vec3 c) {
     c *= mix(0.9, 0.5 + 0.65 * smoothstep(0.0, 0.5, 0.95 - length(f * vec2(1.3, 1.0))), mid);
     figRough = 0.5; figMetal = 0.2;
   } else if (s < 14.5) { figRough = 0.38; figMetal = 0.35; c *= 0.85 + 0.3 * worn; }
-  else c *= 1.0 + mid * 0.2 * sin(p.y * 2.4);
+  else if (s < 15.5) c *= 1.0 + mid * 0.2 * sin(p.y * 2.4);
+  else {
+    // Thick skin: fine wrinkles across, deep folds here and there, dust in pale patches.
+    float fold = fn2(vec2(p.x * 0.05, p.y * 0.55)) * 0.6 + fn2(p * vec2(0.35, 0.12) + 3.0) * 0.4;
+    c *= 1.0 + mid * 0.4 * (smoothstep(0.15, 0.7, fold) - 0.7);
+    c = mix(c, vec3(0.3, 0.24, 0.18), 0.3 * smoothstep(0.5, 0.85, worn));
+    figRough = 0.86;
+  }
 }`;
 
 /** The soldiers' material, and the one that draws their shadows. */
@@ -476,7 +504,7 @@ export class Crowd {
     const going = o.userData['going'] as Going | undefined;
     const near = going?.near ?? 0;
     const at = o.position;
-    const place = `${at.x},${at.y},${at.z},${o.rotation.y},${o.scale.x},${this.detail},${this.near.x},${this.near.z},${soldiers.length},${near ? `${going!.turns},${going!.mountTurns},${near},${going!.motion}` : ''}`;
+    const place = `${at.x},${at.y},${at.z},${o.rotation.y},${o.scale.x},${this.detail},${this.near.x},${this.near.z},${soldiers.length},${near ? `${going!.cm},${near},${going!.motion},${going!.bend}` : ''}`;
     let kept = o.userData['kept'] as (Kept & { of: readonly Soldier[] }) | undefined;
     if (!kept || kept.key !== place || kept.of !== soldiers) {
       const data =
@@ -493,25 +521,45 @@ export class Crowd {
         if (!shape || !this.shapes.has(`${this.detail}|${f.model.key}`)) whole = false;
         shapes.push(shape!);
         if (!shape) return;
-        const x = at.x + (c * f.x + s * f.z) * k;
-        const z = at.z + (c * f.z - s * f.x) * k;
+        let x = at.x + (c * f.x + s * f.z) * k;
+        let z = at.z + (c * f.z - s * f.x) * k;
+        let a = o.rotation.y;
+        const bend = f.model.bearer ? 0 : (going?.bend ?? 0);
+        if (bend > 0 && going?.way) {
+          const [dx, dz, h] = going.way(f.x * k);
+          x += (at.x + dx + Math.sin(h) * f.z * k - x) * bend;
+          z += (at.z + dz + Math.cos(h) * f.z * k - z) * bend;
+          a += Math.atan2(Math.sin(h - a), Math.cos(h - a)) * bend;
+        }
+        a += f.turn * (1 - near * 0.7);
         const y = p.ground(x, z);
-        const a = o.rotation.y + f.turn;
+        // Near by the ground's slope goes through him: every foot and hoof is on it, he stays upright.
+        let gx = 0;
+        let gz = 0;
+        if (this.detail < 2) {
+          const e = (f.model.seat[2] ? 90 : 35) * CM * k;
+          gx = Math.max(-0.8, Math.min(0.8, (p.ground(x + e, z) - p.ground(x - e, z)) / (2 * e)));
+          gz = Math.max(-0.8, Math.min(0.8, (p.ground(x, z + e) - p.ground(x, z - e)) / (2 * e)));
+        }
         const [ca, sa] = [Math.cos(a) * k, Math.sin(a) * k];
         const [b, t] = [f.broad, f.tall];
         const [stand, standM] = f.model.lines(`stand${f.way}`, `stand${f.way}`);
         const [go, goM] = near > 0 ? f.model.lines(going!.motion, going!.mountMotion) : [0, 0];
         // Each keeps his own step, a little before or behind the next man's.
-        const own = (f.lots[1] - 0.5) * 0.22;
+        const own = f.lots[1] * 0.45;
+        const turns = near ? going!.cm / (GAITS[going!.motion].reach * b) + own : 0;
+        const mountTurns = near
+          ? going!.cm / (PACES[going!.mountMotion].reach * b * (f.model.stride ?? 1)) + own
+          : 0;
         data.set(
           [
             ca * b,
             0,
             sa * b,
             x - this.near.x,
-            0,
+            (gx * ca - gz * sa) * b,
             k * t,
-            0,
+            (gx * sa + gz * ca) * b,
             y,
             -sa * b,
             0,
@@ -524,16 +572,14 @@ export class Crowd {
             f.lots[0],
             f.lots[1],
             f.lots[2],
-            near ? (going!.mountTurns + own * 2 + 8) % 1 : 0,
+            mountTurns % 1,
             stand,
             f.beat,
             f.pace / LIFE_SEC,
             standM,
             go,
             near,
-            near
-              ? ((f.model.seat[2] ? going!.mountTurns + own * 2 : going!.turns + own) + 8) % 1
-              : 0,
+            (f.model.seat[2] ? mountTurns : turns) % 1,
             goM,
             f.model.seat[0] * CM,
             f.model.seat[1] * CM,

@@ -21,6 +21,7 @@ import {
 import {
   CM,
   coat,
+  contrast,
   darker,
   LEATHER,
   mane,
@@ -35,7 +36,17 @@ import {
   type Paint,
   type Ring,
 } from './sculpt.ts';
-import { B, BEASTS, M, poseMan, poses, type BeastName, type Stance } from './skeleton.ts';
+import {
+  B,
+  bareHanded,
+  BEASTS,
+  M,
+  poseMan,
+  poses,
+  type BeastName,
+  type ManPose,
+  type Stance,
+} from './skeleton.ts';
 
 // ---- people ----
 
@@ -213,9 +224,9 @@ function leg(m: Sculpt, side: 0 | 1, o: Outfit): void {
 
 /** Skirts go with the nearer leg, the more the lower they hang. */
 const skirtBone =
-  (top: number, share: number) =>
+  (top: number, share: number, over = 34) =>
   (p: P3): Bone => {
-    const down = smooth(top, top - 34, p[1]);
+    const down = smooth(top, top - over, p[1]);
     const w = down * share * smooth(0, 7, Math.abs(p[2]));
     return [p[2] > 0 ? B.thighR : B.thighL, B.hips, w];
   };
@@ -256,7 +267,10 @@ function garment(m: Sculpt, g: Garment, off: number, from: number, riding: boole
       const hip = smooth(0, 0.3, d);
       rings.push({
         at: [0.2, y, 0],
-        r: [10.5 + off + hip * 2.4 + d * 5.5 * flare, 14.2 + off + hip * 3.2 + d * 4.5 * flare],
+        r: [
+          10.5 + off + hip * (riding ? 4 : 2.4) + d * 5.5 * flare,
+          14.2 + off + hip * (riding ? 4.4 : 3.2) + d * 4.5 * flare,
+        ],
         ao: 1 - 0.1 * t,
         ...(g.border && i === n ? { paint: g.border } : {}),
       });
@@ -273,7 +287,7 @@ function garment(m: Sculpt, g: Garment, off: number, from: number, riding: boole
         last,
       );
     }
-    const bones = skirtBone(100, riding ? 0.95 : 0.72);
+    const bones = riding ? skirtBone(101, 1, 15) : skirtBone(100, 0.72);
     m.loft(rings, 16, g.paint, {
       bones,
       // Folds, deeper towards the hem.
@@ -533,6 +547,7 @@ function horse(m: Sculpt, d: MountDress, clad: boolean): void {
 
 function camel(m: Sculpt): void {
   const c = paint([178, 142, 98], 'hide', 'cloth');
+  const wool = darker(paint([178, 142, 98], 'hair', 'cloth'), 0.74);
   m.on(M.body, () =>
     m.loft(
       (
@@ -551,27 +566,60 @@ function camel(m: Sculpt): void {
       { caps: [2, 3], front: [0, 1, 0] },
     ),
   );
-  m.on(M.body, () => m.blob([-8, 182, 0], [24, 22, 13], darker(c, 0.9), 10, 6));
+  m.on(M.body, () => m.blob([-8, 180, 0], [26, 25, 14], wool, 10, 6));
   m.loft(
     [
-      { at: [40, 142, 0], r: [20, 13], bone: M.body },
-      { at: [60, 138, 0], r: [14, 9.5], bone: [M.neck, M.body, 0.5] },
-      { at: [80, 150, 0], r: [11.5, 8], bone: M.neck },
-      { at: [93, 178, 0], r: [9.5, 7], bone: M.neck },
-      { at: [99, 205, 0], r: [8, 6.4], bone: M.neck },
-      { at: [104, 216, 0], r: [7.5, 6.4], bone: [M.neck, M.head, 0.4] },
+      { at: [34, 142, 0], r: [22, 15], bone: M.body },
+      { at: [52, 132, 0], r: [16.5, 11], bone: [M.neck, M.body, 0.4], paint: wool },
+      { at: [68, 133, 0], r: [13.5, 9], bone: M.neck, paint: wool },
+      { at: [80, 147, 0], r: [11.5, 7.8], bone: M.neck, paint: wool },
+      { at: [87, 170, 0], r: [9.4, 6.8], bone: M.neck },
+      { at: [90, 196, 0], r: [7.8, 6.2], bone: M.neck },
+      { at: [93, 215, 0], r: [7.6, 6.4], bone: [M.neck, M.head, 0.4] },
     ],
-    9,
+    10,
     c,
+    { front: [-0.5, 1, 0] },
   );
+  // Its saddle: a cloth over the back in the owner's colour, and the pad the rider sits on.
+  m.on(M.body, () => {
+    const n = m.fine ? 8 : 5;
+    m.sheet(n, 3, (i, j) => {
+      const a = ((i / n) * 2 - 1) * 1.5;
+      const x = -36 + j * 19;
+      return {
+        p: [
+          x,
+          154 + Math.cos(a) * 33 + (j === 1 || j === 2 ? 14 * Math.cos(a) ** 4 : 0),
+          Math.sin(a) * 30,
+        ],
+        u: a * 30,
+        v: x,
+        paint: i === 0 || i === n ? contrast() : realm(),
+      };
+    });
+  });
+  // A halter and its rope.
+  if (m.middling) {
+    m.on(M.head, () => m.bar([113, 226, 0], [115, 210, 0], 7.2, 6.4, darker(LEATHER, 0.9), 8));
+    m.loft(
+      [
+        { at: [116, 212, 5], r: 0.9, bone: M.head },
+        { at: [84, 176, 10], r: 0.9, bone: M.neck },
+        { at: [30, 186, 9], r: 0.9, bone: M.body },
+      ],
+      4,
+      darker(LEATHER, 0.7),
+    );
+  }
   m.on(M.head, () => {
     m.loft(
       [
-        { at: [98, 219, 0], r: [6, 5.6] },
-        { at: [108, 219, 0], r: [8.6, 6.6] },
-        { at: [122, 214, 0], r: [6.6, 5] },
-        { at: [134, 209, 0], r: [5.6, 4.6] },
-        { at: [138, 207, 0], r: [3.6, 3.6] },
+        { at: [88, 223, 0], r: [6, 5.6] },
+        { at: [98, 223.5, 0], r: [9, 7] },
+        { at: [112, 219, 0], r: [7, 5.4] },
+        { at: [124, 213.5, 0], r: [6.4, 5.2] },
+        { at: [129, 211, 0], r: [4.4, 4.2], paint: darker(c, 0.72) },
       ],
       8,
       c,
@@ -581,15 +629,15 @@ function camel(m: Sculpt): void {
       for (const s of [-1, 1])
         m.leaf(
           [
-            [99, 223, s * 3],
-            [103, 224, s * 6],
-            [101, 231, s * 6],
+            [88, 227, s * 3],
+            [93, 228, s * 7],
+            [90, 237, s * 7],
           ],
           c,
         );
     if (m.fine)
       for (const s of [-1, 1])
-        m.blob([112, 222.5, s * 5.8], [1.6, 1.5, 1], paint([26, 20, 18], 'plain'), 6, 4);
+        m.blob([102, 227, s * 6.2], [1.6, 1.5, 1], paint([26, 20, 18], 'plain'), 6, 4);
   });
   m.on(M.tail, () => m.bar([-66, 160, 0], [-76, 112, 0], 2.6, 2.2, darker(c, 0.7), 5));
   const toe = darker(c, 0.6);
@@ -624,8 +672,9 @@ function camel(m: Sculpt): void {
   for (const i of [0, 1, 2, 3]) beastLeg(m, i, 14.5, i < 2 ? fore : hind, c);
 }
 
-function elephant(m: Sculpt): void {
-  const c = paint([110, 103, 97], 'hide', 'cloth');
+/** `bare`: no harness has been made for it, so it gets a plain cloth and frame. */
+function elephant(m: Sculpt, bare: boolean): void {
+  const c = paint([110, 103, 97], 'creased', 'cloth');
   m.on(M.body, () =>
     m.loft(
       (
@@ -732,6 +781,7 @@ function elephant(m: Sculpt): void {
     ],
   };
   for (const i of [0, 1, 2, 3]) beastLeg(m, i, 38, i < 2 ? fore : hind, c);
+  if (!bare) return;
   // The cloth, a low open frame on a pad, and the girth.
   m.on(M.body, () => {
     const n = m.fine ? 10 : 6;
@@ -829,11 +879,21 @@ export function castModel(c: Cast): Model {
   const outfit = outfitOf(d, c.period, c.look, riding);
   const mount = beast ? d.mounts[beast] : null;
   const who: Wearer = { group: c.group, outfit, riding, mount, beast };
-  const stance: Stance = c.bearer ? 'bearer' : riding ? HELD[c.weapon].ride : HELD[c.weapon].foot;
+  const held = HELD[c.weapon];
+  const shielded = held.shield && !!outfit.shield;
+  const stance: Stance = c.bearer
+    ? 'bearer'
+    : riding
+      ? held.ride
+      : shielded
+        ? held.foot
+        : bareHanded(held.foot);
   const size = mount?.size ?? 1;
   const model: Model = {
     key,
     seat: beast ? [BEASTS[beast].seat[0], BEASTS[beast].seat[1], size] : [0, 0, 0],
+    ...(beast ? { stride: BEASTS[beast].size * size } : {}),
+    ...(c.bearer ? { bearer: true } : {}),
     lines: (a, b) => [
       // (Whoever stands on an elephant's back does not walk there.)
       poses.line(stance, beast && !riding ? 'stand0' : a),
@@ -846,7 +906,8 @@ export function castModel(c: Cast): Model {
         if (beast === 'horse') horse(m, mount!, !!outfit.harness?.includes('caparison'));
         if (beast === 'camel') camel(m);
         if (beast === 'elephant') {
-          elephant(m);
+          const worn = outfit.harness ?? mount?.harness ?? [];
+          elephant(m, !worn.length);
           // The driver on its neck.
           const sits = poseMan({
             hips: [0, 96, 0],
@@ -859,10 +920,54 @@ export function castModel(c: Cast): Model {
           });
           const driver: Wearer = { ...who, riding: true, outfit: { ...outfit, over: [] } };
           m.frozen(sits, [84, 262, 0], M.neck, () => man(m, driver, null));
+          // In a large frame more fighters stand beside the one who lives (`crowd.ts` moves him).
+          if (worn.includes('howdah') && m.middling) {
+            const fights = (z: number): ManPose => ({
+              hips: [0, 95, 0],
+              turn: { yaw: z > 0 ? -0.5 : 0.5 },
+              hands: [
+                { at: [18, 128, z > 0 ? 24 : 12], up: [0.25, 1, 0], edge: [1, 0, 0] },
+                { at: [24, 112, -14], up: [0.1, 1, 0], edge: [0.8, 0, -0.5] },
+              ],
+              feet: [{ at: [2, 8.5, 9] }, { at: [-2, 8.5, -9] }],
+            });
+            const mate: Wearer = { ...who, outfit: { ...outfit, over: [] } };
+            m.frozen(poseMan(fights(1)), [-46, 292, 13], M.body, () => man(m, mate, 'javelin'));
+            m.frozen(poseMan(fights(-1)), [4, 292, -14], M.body, () => man(m, mate, null));
+          }
         }
         for (const h of outfit.harness ?? mount?.harness ?? []) call(m, 'harness', h, who);
         man(m, who, c.bearer ? null : c.weapon, d.weapons?.[c.weapon]);
       }
+      return m.finish();
+    },
+  };
+  models.set(key, model);
+  return model;
+}
+
+/**
+ * A civilian (an agent, those about him, people of a camp): a body in this outfit, standing and
+ * walking so; `more` adds what he holds.
+ */
+export function personModel(
+  key: string,
+  group: string,
+  outfit: () => Outfit,
+  stance: Stance,
+  more?: (m: Sculpt) => void,
+): Model {
+  const had = models.get(key);
+  if (had) return had;
+  const model: Model = {
+    key,
+    seat: [0, 0, 0],
+    lines: (a) => [poses.line(stance, a), 0],
+    make: (detail) => {
+      const m = new Sculpt(detail);
+      const who: Wearer = { group, outfit: outfit(), riding: false, mount: null, beast: null };
+      man(m, who, null);
+      more?.(m);
       return m.finish();
     },
   };

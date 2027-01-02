@@ -8,19 +8,23 @@
 import * as THREE from 'three';
 import type { MapInput } from '@anno/render';
 import { groundAt, type HeightField } from './heights.ts';
-import { box, cyl, mergeParts, part } from './geometry.ts';
+import { cyl, mergeParts, part } from './geometry.ts';
 import { Wakes } from './wakes.ts';
 import { CM } from './sculpt.ts';
-import { GAITS, gaitFor, PACES } from './skeleton.ts';
+import { gaitFor } from './skeleton.ts';
 import type { Going } from './crowd.ts';
 
 /** Seconds per tile of the route, and the shortest and longest march. */
 const SEC_PER_TILE = 0.32;
 const MIN_SEC = 1;
 const MAX_SEC = 4;
-/** Seconds in which those who stand fall into step, and stand again. */
-const START_SEC = 0.2;
-const STOP_SEC = 0.25;
+/** Seconds in which a march gathers way, and comes to rest. */
+const EASE_SEC = 0.38;
+/** Tiles before and after a corner in which the way bends round it. */
+const ROUND = 0.45;
+/** How fast a host turns on the spot: radians a second at most, and the share of a second it lags. */
+const TURN_RATE = 11;
+const TURN_LAG = 0.07;
 
 export interface MarchPoint {
   x: number;
@@ -72,22 +76,64 @@ interface March {
   fleet: boolean;
   boat: THREE.Object3D | null;
   nextPuff: number;
+  /** When it was last placed (for turning). */
+  last: number;
   /** One person on the road (an agent): no dust, and a small boat over rivers. */
   lone: boolean;
   /** Phase 17a (M3): called when the march ends (a merged army is then taken off the map). */
   onDone?: () => void;
 }
 
-const BOAT = (() => {
-  const wood: [number, number, number] = [92, 64, 40];
-  return mergeParts([
-    part(box(0.34, 0.02, 0.16), wood, [0, -0.01, 0]),
-    part(box(0.34, 0.03, 0.012), wood, [0, 0.005, 0.075]),
-    part(box(0.34, 0.03, 0.012), wood, [0, 0.005, -0.075]),
-    part(cyl(0.004, 0.004, 0.12, 4), [70, 50, 34], [0.19, 0.03, 0.04]),
-  ]);
-})();
-const BOAT_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
+/** An open boat `long` and `wide`, pointed at both ends, its floor low between the sides. */
+function hull(long: number, wide: number, z: number): THREE.BufferGeometry[] {
+  const shaped = (g: THREE.BufferGeometry, k: number, rise: number) => {
+    const p = g.getAttribute('position');
+    for (let i = 0; i < p.count; i++) {
+      const t = Math.min(1, Math.abs(p.getX(i) / (long / 2)));
+      const foot = p.getY(i) < 0 ? 0.72 : 1;
+      p.setZ(i, p.getZ(i) * (1 - t ** 2.6) * k * foot + (p.getZ(i) > 0 ? 0.001 : -0.001));
+      p.setY(i, p.getY(i) + rise * t ** 3);
+    }
+    g.computeVertexNormals();
+    return g;
+  };
+  const side = new THREE.CylinderGeometry(1, 1, 0.022, 28, 1, true);
+  const q = side.getAttribute('position');
+  // (The rim of an open drum, drawn out to a boat: its walls are the planks.)
+  for (let i = 0; i < q.count; i++) {
+    const a = Math.atan2(q.getZ(i), q.getX(i));
+    const x = Math.cos(a);
+    q.setXYZ(i, (x * long) / 2, q.getY(i), (Math.sign(Math.sin(a)) * wide) / 2);
+  }
+  const rim = shaped(side, 1, 0.014);
+  const floor = shaped(new THREE.BoxGeometry(long * 0.97, 0.002, wide * 0.94, 12, 1, 1), 1, 0);
+  const out = [part(rim, [104, 74, 46], [0, 0.008, z]), part(floor, [74, 54, 36], [0, 0.002, z])];
+  for (const x of [-0.24, 0, 0.24])
+    out.push(
+      part(new THREE.BoxGeometry(0.006, 0.003, wide * 0.8), [126, 94, 60], [x * long, 0.013, z]),
+    );
+  // Oars over the sides.
+  for (const s of [-1, 1])
+    out.push(
+      part(
+        cyl(0.0012, 0.0012, 0.07, 4),
+        [126, 98, 64],
+        [0.1 * long, 0.016, z + s * wide * 0.45],
+        0,
+        [1, 1, 1],
+        s * 1.9,
+      ),
+    );
+  return out;
+}
+/** A host crosses in several boats side by side, a traveller in one. */
+const BOATS = mergeParts([-0.1, 0, 0.1].flatMap((z) => hull(0.36, 0.085, z)));
+const BOAT = mergeParts(hull(0.14, 0.05, 0));
+const BOAT_MAT = new THREE.MeshStandardMaterial({
+  vertexColors: true,
+  roughness: 0.85,
+  side: THREE.DoubleSide,
+});
 
 /** Dust lives for so many seconds, and rises; marks in snow stay on the ground. */
 const DUST_SEC = 1.8;
@@ -159,8 +205,8 @@ void main() {
     col = vec3(0.16, 0.17, 0.2);
   } else {
     // Dust: a warm brown haze (linear colour).
-    a = soft * smoothstep(0.0, 0.15, vLife) * (1.0 - vLife) * 0.6;
-    col = vec3(0.42, 0.31, 0.18);
+    a = soft * smoothstep(0.0, 0.05, vLife) * (1.0 - vLife) * 0.6;
+    col = vec3(0.5, 0.38, 0.24);
   }
   gl_FragColor = vec4(col, a);
   #include <colorspace_fragment>
@@ -197,25 +243,47 @@ void main() {
 const walk = (obj: THREE.Object3D, on: boolean): void =>
   (obj.userData['walk'] as ((on: boolean) => void) | undefined)?.(on);
 
-/**
- * Tells the crowd how an army goes: its feet by the ground it has covered (crowd.ts). `gone` tiles so
- * far at `speed` tiles a second; a man on the map is `scale` times his own size; `near` 0 to 1: from
- * standing to being fully under way.
- */
-function goes(obj: THREE.Object3D, gone: number, speed: number, scale: number, near: number): void {
-  // (Setting off and halting, the legs do not change their gait: they go round more slowly.)
-  const cm = 1 / (scale * CM);
-  const motion = gaitFor(speed * cm, false);
-  const mountMotion = gaitFor(speed * cm, true);
-  const going: Going = {
-    motion,
-    mountMotion,
-    turns: (gone * cm) / GAITS[motion].reach,
-    mountTurns: (gone * cm) / PACES[mountMotion].reach,
-    near,
-  };
-  obj.userData['going'] = going;
+/** How far along (0 to 1) a march of `sec` seconds is at the share `k` of its time, and how fast. */
+export function eased(k: number, sec: number): { at: number; speed: number } {
+  // Setting off and halting gently; steady in between.
+  const u = Math.min(0.3, Math.max(0.15, EASE_SEC / sec));
+  if (k < u) return { at: (k * k) / (2 * u * (1 - u)), speed: k / u };
+  if (k > 1 - u) return { at: 1 - ((1 - k) * (1 - k)) / (2 * u * (1 - u)), speed: (1 - k) / u };
+  return { at: (k - u / 2) / (1 - u), speed: 1 };
 }
+
+/** A place on the straight pieces of a route, `d` along it; before and after it, straight on. */
+function onRoute(pts: readonly MarchPoint[], cum: readonly number[], d: number): [number, number] {
+  let i = 1;
+  while (i < cum.length - 1 && cum[i]! < d) i++;
+  const [a, b] = [pts[i - 1]!, pts[i]!];
+  const seg = cum[i]! - cum[i - 1]!;
+  const t = seg > 0 ? (d - cum[i - 1]!) / seg : 1;
+  return [a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t];
+}
+/** The same with its corners rounded: the middle of the way from `w` before it to `w` after it. */
+function onCurve(
+  pts: readonly MarchPoint[],
+  cum: readonly number[],
+  d: number,
+  w: number,
+): { x: number; z: number; heading: number | null } {
+  let [x, z] = [0, 0];
+  const N = 8;
+  for (let i = 0; i < N; i++) {
+    const p = onRoute(pts, cum, d + w * ((2 * i + 1) / N - 1));
+    x += p[0] / N;
+    z += p[1] / N;
+  }
+  const a = onRoute(pts, cum, d - ROUND);
+  const b = onRoute(pts, cum, d + ROUND);
+  const [dx, dz] = [b[0] - a[0], b[1] - a[1]];
+  // (Where a route turns straight back there is no heading: who turns keeps the old one meanwhile.)
+  return { x, z, heading: Math.hypot(dx, dz) > 0.02 ? Math.atan2(-dz, dx) : null };
+}
+/** The way round from one heading to another, the short way. */
+const between = (from: number, to: number): number =>
+  Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
 export class Marches {
   readonly group = new THREE.Group();
@@ -264,6 +332,7 @@ export class Marches {
       fleet,
       boat: null,
       nextPuff: 0,
+      last: now,
       lone,
       ...(onDone ? { onDone } : {}),
     });
@@ -349,23 +418,23 @@ export class Marches {
 
   /** How far along its route a march is. */
   private gone(m: March, now: number): number {
-    const k = Math.min(1, Math.max(0, (now - m.t0) / m.sec));
-    // Setting off and halting gently; steady in between.
-    const e =
-      k < 0.15 ? (k * k) / 0.3 : k > 0.85 ? 1 - ((1 - k) * (1 - k)) / 0.3 : (k - 0.075) / 0.85;
-    return Math.min(m.length, Math.max(0, e * m.length));
+    return m.length * eased(Math.min(1, Math.max(0, (now - m.t0) / m.sec)), m.sec).at;
   }
 
   private step(m: March, now: number): void {
-    const d = this.gone(m, now);
+    const k = Math.min(1, Math.max(0, (now - m.t0) / m.sec));
+    const { at, speed } = eased(k, m.sec);
+    const d = m.length * at;
     let i = 1;
     while (i < m.cum.length - 1 && m.cum[i]! < d) i++;
     const a = m.pts[i - 1]!;
     const b = m.pts[i]!;
     const seg = m.cum[i]! - m.cum[i - 1]!;
     const t = seg > 0 ? (d - m.cum[i - 1]!) / seg : 1;
-    const x = a.x + (b.x - a.x) * t;
-    const z = a.z + (b.z - a.z) * t;
+    // The host itself keeps to the squares of its route; its ranks bend round the corners (`way`).
+    const round = Math.max(0, Math.min(ROUND, d, m.length - d));
+    const [x, z] = onRoute(m.pts, m.cum, d);
+    const here = onCurve(m.pts, m.cum, d, 0);
     const y = m.fleet ? m.entry.y : groundAt(this.field, x, z);
     m.entry.x = x;
     m.entry.z = z;
@@ -373,25 +442,36 @@ export class Marches {
     // (x is placed by the view each frame, on the copy of the world nearest the camera.)
     m.obj.position.y = y;
     m.obj.position.z = z;
-    // Figures face +x: turn the formation the way it walks.
-    if (Math.hypot(b.x - a.x, b.z - a.z) > 1e-4)
-      m.obj.rotation.y = Math.atan2(-(b.z - a.z), b.x - a.x);
+    // Figures face +x: the formation wheels into the way it walks, and keeps that heading at the end.
+    const dt = Math.max(0, now - m.last);
+    m.last = now;
+    const off = here.heading === null ? 0 : between(m.obj.rotation.y, here.heading);
+    const most = TURN_RATE * dt;
+    m.obj.rotation.y += Math.max(-most, Math.min(most, off * (1 - Math.exp(-dt / TURN_LAG))));
     if (m.fleet) return;
-    if (!m.lone)
-      goes(
-        m.obj,
-        d,
-        m.length / m.sec,
-        m.obj.scale.x,
-        Math.max(0.01, Math.min(1, (now - m.t0) / START_SEC, (m.t0 + m.sec - now) / STOP_SEC)),
-      );
+    // Its feet go by the ground it has covered. (Setting off and halting, the legs do not change
+    // their gait: they go round more slowly, and pass into standing.)
+    const cm = 1 / (m.obj.scale.x * CM);
+    const steady = (m.length / m.sec / (1 - Math.min(0.3, Math.max(0.15, EASE_SEC / m.sec)))) * cm;
+    const heading = m.obj.rotation.y;
+    const going: Going = {
+      motion: gaitFor(steady, false),
+      mountMotion: gaitFor(steady, true),
+      cm: d * cm,
+      near: Math.max(0.01, Math.min(1, speed * 1.5)),
+      bend: Math.min(1, speed * 1.5) * (1 - Math.min(1, Math.abs(off))),
+      way: (ahead) => {
+        const q = onCurve(m.pts, m.cum, d + ahead, round);
+        return [q.x - x, q.z - z, q.heading ?? heading];
+      },
+    };
+    m.obj.userData['going'] = going;
     // Ferried over a river: a boat under the army while it crosses.
     const crossing =
       a.tile >= 0 && b.tile >= 0 && t > 0.3 && t < 0.7 && crossesRiver(this.map, a.tile, b.tile);
     if (crossing && !m.boat) {
-      m.boat = new THREE.Mesh(BOAT, BOAT_MAT);
+      m.boat = new THREE.Mesh(m.lone ? BOAT : BOATS, BOAT_MAT);
       m.boat.position.y = 0.005;
-      if (m.lone) m.boat.scale.setScalar(0.3);
       m.obj.add(m.boat);
     } else if (!crossing && m.boat) {
       m.obj.remove(m.boat);
@@ -407,12 +487,12 @@ export class Marches {
         const r = m.obj.rotation.y;
         const fx = Math.cos(r);
         const fz = -Math.sin(r);
-        for (let k = 0; k < 2; k++) {
-          // Behind the column and across its width (hash-like jitter from the time).
+        for (let k = 0; k < 3; k++) {
+          // Among the rear ranks and across their width (hash-like jitter from the time).
           const j1 = ((now * 97.13 + k * 0.37) % 1) - 0.5;
           const j2 = ((now * 53.71 + k * 0.61) % 1) - 0.5;
-          const back = (0.06 + (j2 + 0.5) * 0.18) * sc;
-          const side = j1 * 0.16 * sc;
+          const back = (0.02 + (j2 + 0.5) * 0.16) * sc;
+          const side = j1 * 0.24 * sc;
           const px = x - fx * back - fz * side;
           const pz = z - fz * back + fx * side;
           this.puffs.add(px, groundAt(this.field, px, pz), pz, g, now, sc);

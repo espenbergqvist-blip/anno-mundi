@@ -1433,13 +1433,20 @@ async function buildMapView3D(
         if (Math.hypot(o.obj.position.x - cam.tx, o.z - cam.tz) < cam.dist * 2.2 + 8)
           crowd.army(o.obj, men);
       }
-    built += crowd.end();
-    if (crowd.more) dirty = true;
+    // (Soldiers, January 2027: agents and those about them are drawn with the crowd.)
     for (const [, o] of agentObjs) {
       o.obj.position.x = wrapX(o.x);
       o.obj.scale.setScalar(unitScale);
       (o.obj.userData['near'] as (on: boolean) => void)(cam.dist < COMPANY_DIST);
+      if (
+        agentRoot.visible &&
+        o.obj.visible &&
+        Math.hypot(o.obj.position.x - cam.tx, o.z - cam.tz) < cam.dist * 2.2 + 8
+      )
+        crowd.army(o.obj, o.obj.userData['men'] as readonly Soldier[]);
     }
+    built += crowd.end();
+    if (crowd.more) dirty = true;
     for (const [, a] of alertObjs) a.obj.position.x = wrapX(a.obj.userData['x'] as number);
     // (A town's festival or riot never shows before the town itself.)
     for (const [id, a] of moodObjs) {

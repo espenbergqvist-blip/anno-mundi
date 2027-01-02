@@ -34,6 +34,8 @@ export const SURFACES = {
   scale: 13,
   gilt: 14,
   straw: 15,
+  /** The thick folded skin of elephants. */
+  creased: 16,
 } as const;
 export type Surface = keyof typeof SURFACES;
 
