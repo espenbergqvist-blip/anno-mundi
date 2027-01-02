@@ -1281,3 +1281,39 @@ File: `data/presentation/sacred_places.json` (display only: scenery without any 
 - **Assumed:** Utrecht from 1295 (choir ambulatory ready) and Magdeburg from 1266 (transept roofed not before then): the pages do not say that the choirs were in use.
 - **Left out for want of evidence** that this building stood in 1000 (33 towns, which show the ordinary house of worship): Ayodhya, Bacatá, Beruas, Blambangan, Butuan, Champotón, Chaul, Chitradurga, Ghogha, Honnavar, Hunza, Jajpur, Kottar, Muang Sua, Muttama, Nashik, Omkareshwar, Panthalayini, Pataliputra, Pithapuram, Pratishthana, Rajahmundry, Salin, Saundatti, Shakambhari, Tagaung, Thandwe, Thanesar, Thaton, Tonghai, Vellore, Wiang Chan and Yap. Others without a checked page stay where the building or its ruin is well known to be older than 1000 (Swayambhu, Vat Phou, Mahiyangana, the Muaro Jambi and Mỹ Sơn temples): model knowledge - needs verification.
 - **Hagia Sophia** has one brick minaret and no cross while its town is Muslim. Which minaret came first, and when, is debated `[U]`.
+
+## Soldiers on the map (January 2027)
+
+What each people wears is in `docs/SOLDIERS_ART_GUIDE.md` (section 3), with the pages opened (section 7); numbers in the code are in `packages/render3d/src/dressWest.ts` and `dressEast.ts`. These are the uncertain choices.
+
+- **Method.** Dress on the map is a simplification: one coat per culture group, rank and period. Most pages opened were encyclopedia articles; the Met and British Museum pages could not be read. Nothing here is marked `documented` in the data.
+- **[U] Change in one year.** Armies change dress together at 1150, 1200, 1250, 1300, 1350, 1370 and 1400. Alternative: mix old and new for 30 years.
+- **[U] Latin kite shields from the year 1000.** They spread during the 11th century. Alternative: round shields until about 1050.
+- **[U] Sallet from 1430, steel horse heads from 1350.** Alternatives: 1440; 1400.
+- **[U] Norse and Gaelic change at 1250.** Chosen because galloglass are first recorded in 1259. Alternative: 1200 for Scandinavia.
+- **[U] Saffron shirts of Gaelic light troops** before 1500: known mainly from later pictures and writers. Alternative: undyed linen.
+- **[U] Slavic split at 1300, lamellar in Rus.** Alternative: 1240, with the Mongol conquest.
+- **[U] Byzantine armoured horses** after 1100: no picture of the Komnenian age shows them. Kept only for the kataphraktoi. Late Byzantine dress is not separated.
+- **[U] Mamluk red caps from 1250.** They were yellow until about 1290, then red. The game's `aa_mamluk_cavalry` should follow those years. Nothing was found about hair, coats or armour in detail. Alternative source to read: L. A. Mayer, *Mamluk Costume* (1952), not opened.
+- **[U] Almohads in the veil.** The Almoravids wore it as a badge; the Almohads mocked it according to a search summary. All `berber` realms wear it here. Alternative: veil only for the Almoravids (`almoravids`), turban for the others. **Recommended** if the realm's id is at hand.
+- **[U] Persianate single look from 1000 to 1399,** although Mongol dress came in after 1260. Alternative: a step at 1260.
+- **[U] Khitan shaven crowns, Turkic plaits, steppe shields.**
+- **[U] Quilted horses in the Sahel before 1500.** The picture evidence is of the 19th century. Alternative: mail and leather only. The data's own unit `sh_quilted_horsemen` already assumes them.
+- **[U] Mali hunters' brown cloth, Yoruba guard dress.**
+- **[U] Nubian and Ethiopian soldiers.** Court murals show rulers and saints, not the ranks. The long narrow shield is from a 14th-century Arabic report quoted in an encyclopedia.
+- **[U] Shields and armour of southern Africa before 1500.** Nothing opened describes them. Alternative: no shields inland.
+- **[U] South Asian dress** in every rank: no source read describes it. Textile body armour is an assumption.
+- **[U] Song helmets and the length of the armour coat;** change of China, Korea and Japan in the same year, 1370.
+- **[U] Khmer armour.** A witness of 1296 saw none; temple reliefs show helmets. Regular soldiers go without, guards have it.
+- **[U] Clubs edged with obsidian before about 1200.** The map shows them from 1000, since one people has one make of each weapon there. Alternative: plain hardwood clubs until 1200.
+- **[U] Mesoamerica before 1400** is drawn from Aztec-age sources. Feathered suits start at 1400. This goes a little beyond the portrait decision to leave animal helmets out; the owner may prefer feather crests only.
+- **[U] Tiwanaku and Sicán soldiers.** Inca sources are 500 years younger. No Inca chequer.
+- **[U] Tonga, Cahokia, Chaco and the Caribbean.** Reports are from 1500 to 1900. Chaco should have its own dress.
+- **Realm colour is invention.** Few armies of the age wore one colour. It stands on shields and cloth so that the player can read the map.
+- **[U] Korean and Vietnamese soldiers** stand in white hemp coats under Chinese-like armour, and in short jackets with cane shields and woven cone hats (one man in two or three among common soldiers). Alternative: the same dress as Song China.
+- **[U] Japan changes at 1460,** when broad lacquered hats spread among foot soldiers. The helmet's gilt horns are of sheet metal and worn by guards only.
+- **[U] The neck cloths, yokes and shoulder cloths in the owner's colour** in Mesoamerica, the Sahel and on the Swahili coast carry the colour where the player sees it. No source is claimed for them.
+- **[U] Spotted hide capes** in southern Africa: one guard in four, as a sign of rank. Alternative: none.
+- **[U] Arms without iron** in Mesoamerica, the Andes, the Americas and Oceania: wooden, stone, obsidian-edged and bronze arms, and sieges with mantlets and ladders only. This is general knowledge, no source was opened for it. Alternative for the Andes: no bronze on common spears.
+- **[U] Byzantine line foot** wear a short scale corselet over the padded coat; heavy foot and horse wear lamellar. General knowledge. Alternative: padded coat only for the line.
+- **[U] Natural dyes in Persian-speaking armies** (madder, undyed wool, walnut, dull indigo, by lot) are an assumption. So is the dress of armies without a realm, which follows the culture of their first unit.

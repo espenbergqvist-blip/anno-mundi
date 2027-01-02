@@ -73,10 +73,9 @@ describe('armies on the 3D map (Phase 18e)', () => {
 
   it("a holy war's pennant has a cross for the churches and is plain for other faiths", () => {
     for (const f of ['latin_christianity', 'eastern_orthodox', 'reformed_church'])
-      expect(pennant(f, 0.1), f).toHaveLength(3);
+      expect(pennant(f).cross, f).toBe(true);
     for (const f of ['sunni_islam', 'hinduism', 'buddhism', 'mesoamerican_religion'])
-      expect(pennant(f, 0.1), f).toHaveLength(1);
-    for (const g of pennant('latin_christianity', 0.1)) box(g);
+      expect(pennant(f).cross, f).toBe(false);
   });
 });
 

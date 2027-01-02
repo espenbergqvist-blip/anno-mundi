@@ -1,6 +1,16 @@
 // What the page and the 3D map (packages/render3d) share.
 export type { Camera, GraphicsLevel, MapView, MapViewOptions } from './mapView.ts';
 export { defaultCameraKey, HeldKeys, type CameraKey } from './cameraKeys.ts';
+export {
+  DRESS_YEARS,
+  dressYear,
+  unitLook,
+  WEAPON_UNITS,
+  type UnitLook,
+  type UnitRank,
+  type UnitWeapon,
+  type UnitWear,
+} from './unitLook.ts';
 export type {
   AgentMarker,
   ArmyMarker,
