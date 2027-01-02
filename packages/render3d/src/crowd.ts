@@ -156,7 +156,8 @@ vec3 unpack(float c) {
   return vec3(floor(c / 65536.0), floor(mod(c, 65536.0) / 256.0), mod(c, 256.0)) / 255.0;
 }`;
 const PLACE = `
-mat4 figure = figureMatrix();
+bool hidden = notHis(); // (Nothing is worked out for what he does not wear.)
+mat4 figure = hidden ? mat4(1.0) : figureMatrix();
 mat4 place = placeMatrix();`;
 const POINT = `
 {
@@ -166,7 +167,7 @@ const POINT = `
     transformed.z += sin(ph) * wind * 0.0035;
     transformed.y += sin(ph * 0.7 + 1.3) * wind * 0.0012;
   }
-  transformed = notHis() ? vec3(0.0) : (place * figure * vec4(transformed, 1.0)).xyz;
+  transformed = hidden ? vec3(0.0) : (place * figure * vec4(transformed, 1.0)).xyz;
 }`;
 const COLOURS = `
 {
@@ -324,6 +325,8 @@ function materials(): { look: THREE.MeshStandardMaterial; depth: THREE.MeshDepth
     // (Nothing shows through them, but they are drawn after the land's roads and borders, which lie a
     // little nearer to the eye than the ground and would be painted over people's legs.)
     transparent: true,
+    // (Not mixed with what is behind: so the graphics chip leaves out whatever is hidden.)
+    blending: THREE.NoBlending,
     // (Or three.js draws them twice, their backs and then their fronts.)
     forceSinglePass: true,
   });
@@ -385,6 +388,11 @@ export const FAR_TO = 68;
 const KEPT = 260;
 const IDLE_PICTURES = 600;
 
+/** The level of detail of whoever throws the shadow of a finer figure. */
+const SHADE: Detail = 3;
+/** With so many people in the picture they become simpler sooner: at this part of each distance. */
+const THRONG = { from: 130, until: 100, part: 0.4 };
+
 interface Shape {
   geometry: THREE.InstancedBufferGeometry;
   mesh: THREE.Mesh;
@@ -402,6 +410,35 @@ const LAYOUT: readonly string[] = [
   'iWalk',
   'iSeat',
 ];
+
+/**
+ * One shape with a simpler one behind it: a shadow needs no fingers and folds, and close by it was
+ * half the work of drawing an army. `full` says how many corners belong to the first.
+ */
+export function withShade(
+  g: THREE.InstancedBufferGeometry,
+  light: THREE.InstancedBufferGeometry,
+): { geometry: THREE.InstancedBufferGeometry; full: number; shade: number } {
+  const both = new THREE.InstancedBufferGeometry();
+  for (const [name, a] of Object.entries(g.attributes)) {
+    const b = light.getAttribute(name);
+    const list = a.array;
+    const all = new (list.constructor as new (n: number) => typeof list)(
+      list.length + b.array.length,
+    );
+    all.set(list);
+    all.set(b.array, list.length);
+    both.setAttribute(name, new THREE.BufferAttribute(all, a.itemSize, a.normalized));
+  }
+  const [n, full, shade] = [g.getAttribute('position').count, g.index!.count, light.index!.count];
+  const total = n + light.getAttribute('position').count;
+  const index = new (total > 65535 ? Uint32Array : Uint16Array)(full + shade);
+  index.set(g.index!.array);
+  light.index!.array.forEach((v, i) => (index[full + i] = v + n));
+  both.setIndex(new THREE.BufferAttribute(index, 1));
+  both.setDrawRange(0, full);
+  return { geometry: both, full, shade };
+}
 
 /** What the crowd needs to know of a picture. */
 export interface Picture {
@@ -440,6 +477,7 @@ export class Crowd {
   private spent = 0;
   private made = 0;
   private count = 0;
+  private throng = false;
   private stamp = '';
   private was = '';
   private readonly blocks: { data: Float32Array; shapes: Shape[] }[] = [];
@@ -472,11 +510,12 @@ export class Crowd {
     this.spent = 0;
     this.made = 0;
     this.stamp = '';
-    this.blocks.length = 0;
     const d = p.dist;
     far.value = farOf(d, 4, 15);
     this.grown = 1 + GROWN * farOf(d);
-    const to = (limit: number, level: Detail) => limit * (this.detail <= level ? 1.06 : 1);
+    this.blocks.length = 0;
+    const part = this.throng ? THRONG.part : 1;
+    const to = (limit: number, level: Detail) => limit * part * (this.detail <= level ? 1.06 : 1);
     this.detail =
       d < to(NEAR_TO, 0) && !p.low ? 0 : d < to(MIDDLE_TO, 1) ? 1 : d < to(FAR_TO, 2) ? 2 : 3;
     if (p.plain && this.detail < 2) this.detail = 2;
@@ -493,7 +532,7 @@ export class Crowd {
     let s = this.shapes.get(key(this.detail));
     if (!s && (this.made === 0 || this.spent < this.picture!.spare)) {
       const from = performance.now();
-      s = this.add(key(this.detail), m.make(this.detail));
+      s = this.add(key(this.detail), m);
       this.spent += performance.now() - from;
       this.made++;
     }
@@ -505,8 +544,15 @@ export class Crowd {
     return s ?? null;
   }
 
-  private add(key: string, geometry: THREE.InstancedBufferGeometry): Shape {
+  private add(key: string, m: Model): Shape {
+    const own = m.make(this.detail);
+    const two = this.detail < SHADE ? withShade(own, m.make(SHADE)) : null;
+    const geometry = two?.geometry ?? own;
     const mesh = new THREE.Mesh(geometry, this.mats.look);
+    if (two) {
+      mesh.onBeforeShadow = () => geometry.setDrawRange(two.full, two.shade);
+      mesh.onAfterShadow = () => geometry.setDrawRange(0, two.full);
+    }
     mesh.customDepthMaterial = this.mats.depth;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
@@ -666,6 +712,10 @@ export class Crowd {
         s.buffer.needsUpdate = true;
       }
     }
+    const people = this.blocks.reduce((n, b) => n + b.shapes.length, 0);
+    const throng = people > (this.throng ? THRONG.until : THRONG.from);
+    if (throng !== this.throng) this.more = true;
+    this.throng = throng;
     if (this.shapes.size > KEPT) this.tidy();
     return this.made;
   }

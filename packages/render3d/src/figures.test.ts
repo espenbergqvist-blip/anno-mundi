@@ -16,6 +16,7 @@ import {
   type GearSet,
   type LookName,
 } from './dress.ts';
+import { Crowd, MIDDLE_TO, NEAR_TO, withShade } from './crowd.ts';
 import { CM, DETAILS, type Detail } from './sculpt.ts';
 import { NO_ENGINES, PLAIN_WORKS_AT, WORKS_AT } from './siegeCamp.ts';
 import {
@@ -271,4 +272,50 @@ describe('movement', () => {
       if (v <= 2430) expect(v / GAITS[order[k]!].reach).toBeLessThanOrEqual(2.75);
     }
   });
+});
+
+it('a figure close by carries a simpler one that throws its shadow', () => {
+  const cast: Cast = {
+    kind: 'cavalry',
+    group: 'latin_west',
+    look: 'heavy',
+    weapon: 'lance',
+    period: 1,
+  };
+  const [near, light] = [castModel(cast).make(0), castModel(cast).make(3)];
+  const two = withShade(near, light);
+  const index = two.geometry.index!;
+  const n = near.getAttribute('position').count;
+  expect(two.full).toBe(near.index!.count);
+  expect(index.count).toBe(two.full + light.index!.count);
+  expect(two.shade * 5).toBeLessThan(two.full);
+  // The picture takes only its own corners, the shadow only its own.
+  expect(two.geometry.drawRange).toEqual({ start: 0, count: two.full });
+  for (let i = 0; i < index.count; i++) expect(index.getX(i) < n).toBe(i < two.full);
+  const at = two.geometry.getAttribute('position');
+  expect(at.getY(index.getX(two.full))).toBe(
+    light.getAttribute('position').getY(light.index!.getX(0)),
+  );
+});
+
+it('in a great throng people become simpler sooner, and one army keeps its full detail', () => {
+  const { men } = soldiers({ id: 'a', col: 0, row: 0, color: [150, 40, 40], units: 20 } as never);
+  const one = new THREE.Object3D();
+  const crowd = new Crowd();
+  const show = (dist: number, armies: number) => {
+    crowd.begin({ dist, tx: 0, tz: 0, low: false, ground: () => 0, spare: 1e9 });
+    for (let i = 0; i < armies; i++) crowd.army(one, men);
+    crowd.end();
+    return crowd.level;
+  };
+  const many = Math.ceil(300 / men.length);
+  show(NEAR_TO - 1, 1);
+  expect(show(NEAR_TO - 1, 1)).toBe(0);
+  show(NEAR_TO - 1, many);
+  expect(crowd.more).toBe(true); // (drawn once more, more simply)
+  expect(show(NEAR_TO - 1, many)).toBe(1);
+  expect(show(MIDDLE_TO - 1, many)).toBe(2);
+  expect(show(3, many)).toBe(0); // (close enough for fingers)
+  show(NEAR_TO - 1, 1);
+  expect(show(NEAR_TO - 1, 1)).toBe(0);
 });
