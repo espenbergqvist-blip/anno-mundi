@@ -160,7 +160,7 @@ const COLOURS = `
     c *= vec3(1.0 + (b - 0.5) * 0.14, 1.0, 1.0 - (b - 0.5) * 0.16);
     // Cloth too like the realm's colour gives way to it.
     if (distance(c, realm) < 0.235) c *= 0.66;
-  } else if (slot > 5.5) c = unpack(iCols.w) * shade * (luma < 0.0 ? 1.0 : 0.42);
+  } else if (slot > 5.5) c = unpack(iCols.w) * shade * 0.42;
   else if (slot > 4.5) c = unpack(iCols.w) * shade;
   else if (slot > 3.5) c = unpack(iCols.z) * shade;
   else if (slot > 2.5) c = unpack(iCols.y) * shade;
@@ -312,7 +312,8 @@ gl_Position.z -= projectionMatrix[2][2] * length(place[1].xyz) * ${(7 * CM).toFi
 
 /** Camera distances at which figures become simpler (a little later on the way back). */
 export const NEAR_TO = 11;
-export const MIDDLE_TO = 58;
+export const MIDDLE_TO = 30;
+export const FAR_TO = 68;
 /** Shapes not drawn for so many pictures make room for others, when there are more than this many. */
 const KEPT = 260;
 const IDLE_PICTURES = 600;
@@ -378,6 +379,13 @@ export class Crowd {
     this.group.userData['crowd'] = this;
   }
 
+  /** Something in the soldiers' material, so its shader can be made ready while the map opens. */
+  sample(): THREE.Object3D {
+    const o = new THREE.Mesh(new THREE.BufferGeometry(), this.mats.look);
+    o.receiveShadow = true;
+    return o;
+  }
+
   /** The level of detail now (tests and tools). */
   get level(): Detail {
     return this.detail;
@@ -396,11 +404,9 @@ export class Crowd {
     this.stamp = '';
     this.blocks.length = 0;
     const d = p.dist;
-    const [a, b] = [
-      NEAR_TO * (this.detail === 0 ? 1.06 : 1),
-      MIDDLE_TO * (this.detail <= 1 ? 1.06 : 1),
-    ];
-    this.detail = d < a && !p.low ? 0 : d < b ? 1 : 2;
+    const to = (limit: number, level: Detail) => limit * (this.detail <= level ? 1.06 : 1);
+    this.detail =
+      d < to(NEAR_TO, 0) && !p.low ? 0 : d < to(MIDDLE_TO, 1) ? 1 : d < to(FAR_TO, 2) ? 2 : 3;
     // (Places are counted from near the camera, or a far longitude would make limbs tremble.)
     const [x, z] = [Math.round(p.tx / 8) * 8, Math.round(p.tz / 8) * 8];
     this.near.x = x;
@@ -420,7 +426,7 @@ export class Crowd {
     }
     if (!s) {
       this.more = true;
-      for (const d of [1, 2, 0]) s ??= this.shapes.get(key(d));
+      for (const d of [1, 2, 3, 0]) s ??= this.shapes.get(key(d));
     }
     if (s) s.seen = this.count;
     return s ?? null;
@@ -430,6 +436,7 @@ export class Crowd {
     const mesh = new THREE.Mesh(geometry, this.mats.look);
     mesh.customDepthMaterial = this.mats.depth;
     mesh.castShadow = true;
+    mesh.receiveShadow = true;
     mesh.frustumCulled = false;
     mesh.visible = false;
     this.group.add(mesh);

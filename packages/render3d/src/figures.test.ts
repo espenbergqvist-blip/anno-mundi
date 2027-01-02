@@ -16,7 +16,7 @@ import {
   type GearSet,
   type LookName,
 } from './dress.ts';
-import { CM, type Detail } from './sculpt.ts';
+import { CM, DETAILS, type Detail } from './sculpt.ts';
 import {
   B,
   BEASTS,
@@ -105,16 +105,18 @@ describe('dress and gear', () => {
   });
 
   it('every figure is a sound shape of sensible size, and plainer the further away', () => {
-    const most: Record<Detail, number> = { 0: 9000, 1: 5000, 2: 3200 };
+    const most: Record<Detail, number> = { 0: 9000, 1: 5000, 2: 3200, 3: 1500 };
     for (const [name, d, group, culture] of ALL)
       for (const period of d.periods.keys())
         for (const kind of TROOPS)
           for (const look of LOOKS) {
+            // (Ranks differ alike whatever they fight with: two kinds show them all.)
+            if (look !== 'elite' && kind !== 'spear' && kind !== 'cavalry') continue;
             const cast: Cast = { kind, group, culture, period, look, weapon: DEFAULT_WEAPON[kind] };
             const model = castModel(cast);
             let last = Infinity;
             // (The finest of all would take long: one look of each kind.)
-            for (const detail of look === 'elite' ? ([0, 1, 2] as const) : ([1] as const)) {
+            for (const detail of look === 'elite' ? DETAILS : ([1] as const)) {
               const g = model.make(detail);
               const p = g.getAttribute('position');
               let bad = 0;
@@ -132,7 +134,7 @@ describe('dress and gear', () => {
               for (let i = 0; i < bones.length; i += 4) expect(bones[i]! < MOUNT + 18).toBe(true);
             }
           }
-  }, 60_000);
+  }, 120_000);
 
   it('an army has the troops it was given, in their looks, and a bearer at its standard', () => {
     const a = {

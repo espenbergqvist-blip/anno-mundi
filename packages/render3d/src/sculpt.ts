@@ -90,8 +90,9 @@ export const WOOD = paint([120, 90, 58], 'wood');
 export const LINEN = paint([212, 203, 182], 'cloth');
 export const WOOL = paint([138, 122, 98], 'cloth');
 
-/** How finely a figure is made: 0 near the camera, 1 in the middle, 2 far away. */
-export type Detail = 0 | 1 | 2;
+/** How finely a figure is made: 0 near the camera, 1 in the middle, 2 far away, 3 a few dots high. */
+export type Detail = 0 | 1 | 2 | 3;
+export const DETAILS: readonly Detail[] = [0, 1, 2, 3];
 
 /** One ring of a limb or body. */
 export interface Ring {
@@ -126,6 +127,25 @@ export const smooth = (a: number, b: number, x: number): number => {
 };
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
+/**
+ * The rings worth keeping of a body a few dots high: none of what is smaller than a hand, else
+ * every other one and those where the colour changes.
+ */
+function fewer(rings: readonly Ring[], color: Paint): number[] {
+  const mean = (r: Ring) => (typeof r.r === 'number' ? r.r : (r.r[0] + r.r[1]) / 2);
+  let run = 0;
+  rings.forEach((r, i) => {
+    if (i) run += v3(r.at).distanceTo(v3(rings[i - 1]!.at));
+  });
+  const wide = rings.reduce((s, r) => s + mean(r), 0) / rings.length;
+  if (run * wide < 42 || (run < 7 && wide < 12)) return [];
+  const last = rings.length - 1;
+  return rings.flatMap((r, i) => {
+    const turn = (r.paint ?? color) !== (rings[i - 1]?.paint ?? color);
+    return i === 0 || i === last || turn || (i % 2 === 0 && last > 2) ? [i] : [];
+  });
+}
+
 export class Sculpt {
   private readonly pos: number[] = [];
   private readonly nor: number[] = [];
@@ -154,6 +174,7 @@ export class Sculpt {
   }
   /** Sides of something round: `n` near by, fewer further off. */
   sides(n: number): number {
+    if (this.detail === 3) return n > 10 ? 4 : 3;
     return this.detail === 0
       ? n
       : Math.max(this.detail === 1 ? 5 : 4, Math.round(n * (this.detail === 1 ? 0.6 : 0.4)));
@@ -292,8 +313,11 @@ export class Sculpt {
   }
 
   /** A body through rings: limbs, torsos, skirts, helmets, shafts. */
-  loft(rings: readonly Ring[], sides: number, color: Paint, o: LoftOptions = {}): void {
+  loft(all: readonly Ring[], sides: number, color: Paint, o: LoftOptions = {}): void {
     const n = this.sides(sides);
+    const which = this.detail === 3 ? fewer(all, color) : all.map((_, i) => i);
+    if (!which.length) return;
+    const rings = which.map((i) => all[i]!);
     const pts = rings.map((r) => v3(r.at));
     const front0 = o.front ? v3(o.front) : new THREE.Vector3(1, 0, 0);
     const frames = pts.map((p, j) => {
@@ -321,14 +345,14 @@ export class Sculpt {
     const point = (i: number, j: number) => {
       const a = lerp(a0, a1, i / n);
       const [rf, rs] = size(j);
-      const k = o.shape?.(a, j) ?? 1;
+      const k = o.shape?.(a, which[j]!) ?? 1;
       const { f, s } = frames[j]!;
       const c = pts[j]!;
       const [x, y] = [Math.cos(a) * rf * k, Math.sin(a) * rs * k];
       const p: P3 = [c.x + f.x * x + s.x * y, c.y + f.y * x + s.y * y, c.z + f.z * x + s.z * y];
       const ring = rings[j]!;
-      const bone = o.bones?.(p, j) ?? ring.bone;
-      const wave = o.wave?.(j, a);
+      const bone = o.bones?.(p, which[j]!) ?? ring.bone;
+      const wave = o.wave?.(which[j]!, a);
       return {
         p,
         u: a * mean,
@@ -401,6 +425,7 @@ export class Sculpt {
 
   /** A block between two corners. */
   block(a: P3, b: P3, color: Paint, ao = 1): void {
+    if (this.detail === 3 && Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) < 12) return;
     const c = (x: number, y: number, z: number): P3 => [
       x ? b[0] : a[0],
       y ? b[1] : a[1],

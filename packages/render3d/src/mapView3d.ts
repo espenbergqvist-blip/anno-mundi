@@ -2560,6 +2560,8 @@ async function buildMapView3D(
           if (!same) dropArmy(old.obj);
         }
         const obj = same ? old.obj : lazyArmy(a);
+        // (Soldiers go on facing the way they came.)
+        if (old && !same && !a.fleet) obj.rotation.y = old.obj.rotation.y;
         note(obj);
         obj.position.set(x, y, z);
         armyRoot.add(obj);
@@ -3024,7 +3026,8 @@ async function buildMapView3D(
   applyGraphics();
   setTimeout(beginDrawing, SHADERS_LIMIT_MS);
   void post
-    .prepare([chunks[0]!.far, water.mesh, sky, ...(isLow() ? [] : [cloudGroup])])
+    // (and the soldiers')
+    .prepare([chunks[0]!.far, water.mesh, sky, crowd.sample(), ...(isLow() ? [] : [cloudGroup])])
     .catch((e: unknown) => console.warn('shaders not prepared', e))
     .then(beginDrawing);
   return view;
