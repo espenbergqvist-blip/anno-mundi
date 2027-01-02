@@ -84,6 +84,8 @@ export interface Going {
 
 // ---- the material ----
 
+/** When people are drawn: after roads and borders (2), before dust, rings and weather (5 and up). */
+export const PEOPLE_ORDER = 4.5;
 const FLOATS = 32;
 const HEAD = `
 attribute vec4 aTone;
@@ -101,6 +103,7 @@ attribute vec4 iSeat;
 uniform sampler2D uPoses;
 uniform vec2 uPoseSize;
 uniform float uLife;
+uniform float uFar;
 varying vec3 vTone;
 varying vec4 vCloth; // surface, pattern x, pattern y (cm), shade
 mat4 poseLine(float b, float line) {
@@ -180,13 +183,17 @@ const COLOURS = `
     c *= 0.84 + 0.3 * a;
     c *= vec3(1.0 + (b - 0.5) * 0.14, 1.0, 1.0 - (b - 0.5) * 0.16);
     // Cloth too like the realm's colour gives way to it.
-    if (distance(c, realm) < 0.235) c *= 0.66;
+    // (Near by it is darker then. From afar that made whole armies black: there it is paler.)
+    if (distance(c, realm) < 0.235) c = mix(c * 0.66, mix(c, vec3(0.78, 0.72, 0.6), 0.45), uFar);
+    c = mix(c, realm, 0.16 * uFar);
   } else if (slot > 5.5) c = unpack(iCols.w) * shade * 0.42;
   else if (slot > 4.5) c = unpack(iCols.w) * shade;
   else if (slot > 3.5) c = unpack(iCols.z) * shade;
   else if (slot > 2.5) c = unpack(iCols.y) * shade;
   else if (slot > 1.5) c = (luma > 0.42 ? vec3(0.2, 0.16, 0.13) : vec3(0.83, 0.8, 0.71)) * shade;
   else if (slot > 0.5) c = mix(realm, vec3(0.5, 0.44, 0.36), 0.12) * shade * (0.93 + 0.12 * iLots.z);
+  // A man a few points high is mostly his own shade: from afar his clothes are lighter for it.
+  c = pow(max(c, 0.0), vec3(1.0 - 0.36 * uFar));
   // Dust and mud of the road about the feet and hems.
   float low = 1.0 - smoothstep(0.0, 0.030, position.y);
   c = mix(c, c * 0.55 + vec3(0.10, 0.08, 0.055), low * 0.6);
@@ -276,17 +283,30 @@ void figureLook(inout vec3 c) {
   }
 }`;
 
+/** 0 near by, 1 where a man is a few points high: colours grow lighter and figures a little larger. */
+const far = { value: 0 };
+export const farOf = (dist: number, from = 8, to = 22): number => {
+  const t = Math.min(1, Math.max(0, (dist - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
+/** How much larger people are from afar, beside the room they have in their ranks. */
+export const GROWN = 0.2;
+
 /** The soldiers' material, and the one that draws their shadows. */
 function materials(): { look: THREE.MeshStandardMaterial; depth: THREE.MeshDepthMaterial } {
   const uniforms = {
     uPoses: { value: poses.texture },
     uPoseSize: { value: poses.size },
     uLife: swayTime,
+    uFar: far,
   };
   const look = new THREE.MeshStandardMaterial({
     roughness: 1,
     metalness: 1,
     side: THREE.DoubleSide,
+    // (Nothing shows through them, but they are drawn after the land's roads and borders, which lie a
+    // little nearer to the eye than the ground and would be painted over people's legs.)
+    transparent: true,
   });
   look.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
@@ -396,6 +416,7 @@ export class Crowd {
   private readonly shapes = new Map<string, Shape>();
   private readonly mats = materials();
   private detail: Detail = 1;
+  private grown = 1;
   private picture: Picture | null = null;
   private spent = 0;
   private made = 0;
@@ -434,6 +455,8 @@ export class Crowd {
     this.stamp = '';
     this.blocks.length = 0;
     const d = p.dist;
+    far.value = farOf(d, 4, 15);
+    this.grown = 1 + GROWN * farOf(d);
     const to = (limit: number, level: Detail) => limit * (this.detail <= level ? 1.06 : 1);
     this.detail =
       d < to(NEAR_TO, 0) && !p.low ? 0 : d < to(MIDDLE_TO, 1) ? 1 : d < to(FAR_TO, 2) ? 2 : 3;
@@ -469,6 +492,7 @@ export class Crowd {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.frustumCulled = false;
+    mesh.renderOrder = PEOPLE_ORDER;
     mesh.visible = false;
     this.group.add(mesh);
     const s: Shape = { geometry, mesh, buffer: null!, n: 0, seen: this.count };
@@ -504,7 +528,7 @@ export class Crowd {
     const going = o.userData['going'] as Going | undefined;
     const near = going?.near ?? 0;
     const at = o.position;
-    const place = `${at.x},${at.y},${at.z},${o.rotation.y},${o.scale.x},${this.detail},${this.near.x},${this.near.z},${soldiers.length},${near ? `${going!.cm},${near},${going!.motion},${going!.bend}` : ''}`;
+    const place = `${at.x},${at.y},${at.z},${o.rotation.y},${o.scale.x},${this.grown},${this.detail},${this.near.x},${this.near.z},${soldiers.length},${near ? `${going!.cm},${near},${going!.motion},${going!.bend}` : ''}`;
     let kept = o.userData['kept'] as (Kept & { of: readonly Soldier[] }) | undefined;
     if (!kept || kept.key !== place || kept.of !== soldiers) {
       const data =
@@ -541,15 +565,18 @@ export class Crowd {
           gx = Math.max(-0.45, Math.min(0.45, (p.ground(x + e, z) - p.ground(x - e, z)) / (2 * e)));
           gz = Math.max(-0.45, Math.min(0.45, (p.ground(x, z + e) - p.ground(x, z - e)) / (2 * e)));
         }
-        const [ca, sa] = [Math.cos(a) * k, Math.sin(a) * k];
+        // (Whoever holds the standard, too: its pole is only a hair beside him.)
+        const large = k * this.grown;
+        const [ca, sa] = [Math.cos(a) * large, Math.sin(a) * large];
         const [b, t] = [f.broad, f.tall];
         const [stand, standM] = f.model.lines(`stand${f.way}`, `stand${f.way}`);
         const [go, goM] = near > 0 ? f.model.lines(going!.motion, going!.mountMotion) : [0, 0];
         // Each keeps his own step, a little before or behind the next man's.
         const own = f.lots[1] * 0.45;
-        const turns = near ? going!.cm / (GAITS[going!.motion].reach * b) + own : 0;
+        const turns = near ? going!.cm / (GAITS[going!.motion].reach * b * this.grown) + own : 0;
         const mountTurns = near
-          ? going!.cm / (PACES[going!.mountMotion].reach * b * (f.model.stride ?? 1)) + own
+          ? going!.cm / (PACES[going!.mountMotion].reach * b * this.grown * (f.model.stride ?? 1)) +
+            own
           : 0;
         data.set(
           [
@@ -558,7 +585,7 @@ export class Crowd {
             sa * b,
             x - this.near.x,
             (gx * ca - gz * sa) * b,
-            k * t,
+            large * t,
             (gx * sa + gz * ca) * b,
             y,
             -sa * b,

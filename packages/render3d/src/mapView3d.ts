@@ -58,6 +58,7 @@ import {
   campCrew,
   CREW_DIST,
   CREW_SCALE,
+  campSample,
   siegeCamp,
   siegeStage,
   type CampSpots,
@@ -1025,6 +1026,14 @@ async function buildMapView3D(
             : markers.find((x) => x.id === hit.id);
       if (src) return { kind: hit.kind, id: hit.id, col: src.col, row: src.row, button };
     }
+    // (Only to choose an army: an order to march goes to the land that a flag hides.)
+    const flag = button === 0 ? armyField.flagAt(px, py, project) : null;
+    if (flag)
+      for (const [id, o] of armyObjs) {
+        if (o.obj !== flag || flag.userData['ghost']) continue;
+        const a = armies.find((x) => x.id === id);
+        if (a) return { kind: 'army', id, col: a.col, row: a.row, button };
+      }
     const p = ground();
     if (!p) return null;
     const tile = tileOfPoint(p);
@@ -3190,7 +3199,7 @@ async function buildMapView3D(
     water.mesh,
     sky,
     // (`samples`: the soldiers and their standards.)
-    ...(soft ? [] : [laterShaders(), ...armyField.samples()]),
+    ...(soft ? [] : [laterShaders(), ...armyField.samples(), campSample()]),
     ...(isLow() ? [] : [cloudGroup]),
   ];
   void post

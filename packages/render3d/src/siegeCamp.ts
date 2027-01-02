@@ -19,7 +19,7 @@ import {
 } from './geometry.ts';
 import { limb } from './soldiers.ts';
 import { colouring, personModel, type Cast } from './bodies.ts';
-import type { Model, Soldier } from './crowd.ts';
+import { PEOPLE_ORDER, type Model, type Soldier } from './crowd.ts';
 import { dressOf, periodOf } from './dress.ts';
 import { inHand } from './gear.ts';
 import { paint } from './sculpt.ts';
@@ -27,7 +27,19 @@ import type { Stance } from './skeleton.ts';
 import { groundAt, heightAt, type HeightField } from './heights.ts';
 import { buildSmoke, type SmokeSource } from './smoke.ts';
 
-const MAT = swayMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 });
+// (Drawn after the roads, as people are, or a road would lie across the tents beside it: crowd.ts.)
+const MAT = swayMaterial({
+  vertexColors: true,
+  roughness: 0.85,
+  metalness: 0,
+  transparent: true,
+});
+/** Something in the camp's material, so that its shader can be made ready while the map opens. */
+export const campSample = (): THREE.Object3D => {
+  const o = new THREE.Mesh(new THREE.BufferGeometry(), MAT);
+  o.castShadow = o.receiveShadow = true;
+  return o;
+};
 const CANVAS: RGB[] = [
   [222, 210, 184],
   [206, 192, 162],
@@ -432,6 +444,7 @@ export function siegeCamp(
   const g = new THREE.Group();
   if (parts.length) {
     const mesh = new THREE.Mesh(mergeParts(parts), MAT);
+    mesh.renderOrder = PEOPLE_ORDER - 0.1;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     g.add(mesh);

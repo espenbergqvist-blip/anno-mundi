@@ -59,6 +59,8 @@ export class ArmyField {
   readonly standards = new Standards();
   private readonly shade = new ContactShade();
   private readonly near = new THREE.Vector3();
+  /** Whose standards are in the picture, and how large. */
+  private readonly drawn: { o: THREE.Object3D; size: number }[] = [];
   private stamp = '';
   private readonly frustum = new THREE.Frustum();
   private readonly seenBy = new THREE.Matrix4();
@@ -131,6 +133,7 @@ export class ArmyField {
     this.near.set(this.crowd.group.position.x, 0, this.crowd.group.position.z);
     this.standards.begin({ dist: p.dist, camera: p.camera }, this.near);
     this.shade.begin(shade, this.near);
+    this.drawn.length = 0;
     let stamp = '';
     // Only those in the picture are drawn: with the length of their shadows and the height of their flags.
     const { camera } = p;
@@ -153,11 +156,35 @@ export class ArmyField {
           stamp += `${o.id}:${spots.key};`;
         }
       }
+      this.drawn.push({ o, size: sign * s.sign });
       this.standards.add(o, o.userData['standard'] as Standard, sign * s.sign, o === p.chosen);
     }
     this.standards.end();
     this.shade.end(stamp !== this.stamp);
     this.stamp = stamp;
+  }
+
+  /**
+   * The army or fleet whose flag or plate is at a place in the picture: from far away they are all
+   * that is seen of it, so a player clicks on them. Of several the one drawn in front.
+   */
+  flagAt(
+    x: number,
+    y: number,
+    project: (x: number, y: number, z: number) => { x: number; y: number; on: boolean },
+  ): THREE.Object3D | null {
+    let front: { o: THREE.Object3D; z: number } | null = null;
+    for (const { o, size } of this.drawn) {
+      const standard = o.userData['standard'] as Standard | undefined;
+      if (!standard) continue;
+      const [a, b] = this.standards.hangs(o, standard, size);
+      const [p, q] = [project(a.x, a.y, a.z), project(b.x, b.y, b.z)];
+      if (!p.on && !q.on) continue;
+      if (x < Math.min(p.x, q.x) || x > Math.max(p.x, q.x)) continue;
+      if (y < Math.min(p.y, q.y) || y > Math.max(p.y, q.y)) continue;
+      if (!front || o.position.z > front.z) front = { o, z: o.position.z };
+    }
+    return front?.o ?? null;
   }
 
   /** When everybody has come, also those who belong to no army: how many shapes were made. */

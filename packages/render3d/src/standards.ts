@@ -9,6 +9,7 @@
  * light one; one led by the ruling family has a crown.
  */
 import * as THREE from 'three';
+import { PEOPLE_ORDER } from './crowd.ts';
 import { lin, swayTime, type RGB } from './geometry.ts';
 
 /** What an army's standard shows. `at` is the pole's foot in the army's own measures. */
@@ -243,13 +244,18 @@ attribute vec4 iFoot;
 attribute vec4 iRealm;
 attribute vec4 iWhat;
 attribute vec4 iHoly;
-uniform vec3 uRight, uUp, uToEye;
+uniform vec3 uRight, uUp, uToEye, uMast;
 uniform float uTilt;
+#ifndef MAST
+#define MAST uMast
+#endif
 bool has(float bit) { return mod(floor(iWhat.w / bit), 2.0) > 0.5; }
 /** The pole's top, and "up" for what hangs from it. */
-vec3 mastTop() { return iFoot.xyz + vec3(0.0, iWhat.x * iFoot.w, 0.0); }
+vec3 mastTop() { return iFoot.xyz + MAST * (iWhat.x * iFoot.w); }
 vec3 hang() { return normalize(mix(vec3(0.0, 1.0, 0.0), uUp, uTilt)); }
 float flagTop() { return iHoly.w > 0.5 ? ${(PENNANT[1] + 0.01).toFixed(4)} : 0.004; }`;
+/** Shadows are those of a pole that stands upright. */
+const UPRIGHT = '#define MAST vec3(0.0, 1.0, 0.0)\n';
 /** Drawn as if it were a little nearer to the eye: no tree or rise of the ground cuts a sign in two. */
 const FORWARD = (by: string) => `
 {
@@ -258,8 +264,8 @@ const FORWARD = (by: string) => `
 }`;
 
 const POLE_POINT = `
-if (aPart < 0.5) transformed = vec3(position.x, position.y * iWhat.x, position.z);
-else transformed = vec3(0.0, iWhat.x, 0.0) + position * ((aPart > 1.5) == has(${ROYAL}.0) ? 1.0 : 0.0);
+if (aPart < 0.5) transformed = vec3(position.x, 0.0, position.z) + MAST * (position.y * iWhat.x);
+else transformed = MAST * iWhat.x + position * ((aPart > 1.5) == has(${ROYAL}.0) ? 1.0 : 0.0);
 transformed = iFoot.xyz + transformed * iFoot.w;`;
 
 const CLOTH_POINT = `
@@ -442,6 +448,7 @@ export class Standards {
     uUp: { value: new THREE.Vector3(0, 1, 0) },
     uToEye: { value: new THREE.Vector3(0, 0, 1) },
     uNear: { value: new THREE.Vector3() },
+    uMast: { value: new THREE.Vector3(0, 1, 0) },
     uTilt: { value: 0 },
     uPlate: { value: 1 },
     uShadow: { value: 1 },
@@ -457,7 +464,7 @@ export class Standards {
 
   constructor() {
     const u = this.uniforms;
-    const pole = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
+    const pole = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, transparent: true });
     pole.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader
@@ -482,7 +489,10 @@ export class Standards {
     poleDepth.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader
-        .replace('#include <common>', `#include <common>\n${COMMON}\nattribute float aPart;`)
+        .replace(
+          '#include <common>',
+          `#include <common>\n${UPRIGHT}${COMMON}\nattribute float aPart;`,
+        )
         // (A crown throws no shadow of its own: it lay on the ground as a great ring.)
         .replace(
           '#include <begin_vertex>',
@@ -531,7 +541,7 @@ uniform float uSway;`;
     clothDepth.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader
-        .replace('#include <common>', `#include <common>\n${COMMON}${varyings}`)
+        .replace('#include <common>', `#include <common>\n${UPRIGHT}${COMMON}${varyings}`)
 
         .replace('uniform float uSway;', 'uniform float uSway;\nuniform float uShadow;')
         // (From further up the shadow of a flag lay far from its army, as if it belonged to none.)
@@ -564,7 +574,7 @@ uniform float uSway;`;
       this.group.add(m);
       return m;
     };
-    const poles = mesh(poleShape(), pole, 0);
+    const poles = mesh(poleShape(), pole, PEOPLE_ORDER);
     poles.castShadow = true;
     poles.customDepthMaterial = poleDepth;
     const cloths = mesh(clothShape(), cloth, 6);
@@ -601,6 +611,9 @@ uniform float uSway;`;
     u.uRight.value.set(e[0]!, e[1]!, e[2]!);
     u.uUp.value.set(e[4]!, e[5]!, e[6]!);
     u.uToEye.value.set(e[8]!, 0, e[10]!).normalize();
+    // Seen from above an upright pole is short, and its flag would lie on the men beside it: it leans
+    // away from the player just so far that it is as high in the picture as from the side.
+    u.uMast.value.set(0, 1, 0).addScaledVector(u.uUp.value, Math.max(0, 0.9 - e[5]!));
     // The higher the eye, the more the cloth leans back to face it: gently, from 9 to 50.
     const t = Math.min(1, Math.max(0, (eye.dist - 9) / 41));
     u.uTilt.value = 0.25 + 0.7 * t * t * (3 - 2 * t);
@@ -652,6 +665,27 @@ uniform float uSway;`;
       all[at + i] = x;
       this.changed = true;
     }
+  }
+
+  /** Where the cloth and plate of an army's standard hang: the pole's top, and the far lower corner. */
+  hangs(o: THREE.Object3D, s: Standard, size: number): readonly [THREE.Vector3, THREE.Vector3] {
+    const u = this.uniforms;
+    const k = o.scale.x;
+    const [c, z] = [Math.cos(o.rotation.y), Math.sin(o.rotation.y)];
+    const top = new THREE.Vector3(
+      o.position.x + (c * s.at[0] + z * s.at[2]) * k,
+      o.position.y + s.at[1] * k,
+      o.position.z + (c * s.at[2] - z * s.at[0]) * k,
+    ).addScaledVector(u.uMast.value, s.height * size);
+    const down = new THREE.Vector3(0, 1, 0).lerp(u.uUp.value, u.uTilt.value).normalize();
+    const low = (s.holy ? PENNANT[1] + 0.01 : 0.004) + FLAG[1] + 0.011 + PLATE[1] * u.uPlate.value;
+    return [
+      top,
+      top
+        .clone()
+        .addScaledVector(u.uRight.value, FLAG[0] * size)
+        .addScaledVector(down, -low * size),
+    ];
   }
 
   end(): void {
