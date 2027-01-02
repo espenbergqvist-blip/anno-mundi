@@ -1024,10 +1024,10 @@ async function buildMapView3D(
     scan('agent', agentObjs, 0.9, 0.06);
     scan('settlement', markerObjs, 1, 0.1);
     const hit = best as { kind: 'army' | 'agent' | 'settlement'; id: string; d: number } | null;
-    // A flag or a number chooses its army, also where it hides others; but a town behind it keeps
-    // its middle. (Only to choose: an order to march goes to what lies behind the flag.)
+    // A flag or a number chooses its army, also where it hides other armies; but a town or an agent
+    // (who has no flag) behind it keeps its middle. (Only to choose: an order to march goes to what lies behind the flag.)
     const flag = button === 0 ? armyField.flagAt(px, py, project) : null;
-    if (flag && (hit?.kind !== 'settlement' || (flag.plate && hit.d > radius / 2)))
+    if (flag && (!hit || hit.kind === 'army' || (flag.plate && hit.d > radius / 2)))
       for (const [id, o] of armyObjs) {
         if (o.obj !== flag.o) continue;
         const a = armies.find((x) => x.id === id);
