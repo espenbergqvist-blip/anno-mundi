@@ -201,7 +201,8 @@ async function buildMapView3D(
   const { breathe, inSteps } = pacer(opts.stopped);
   const field: HeightField = await inSteps(heightSteps(map));
   // (Beside the page, while the page goes on with the rest.)
-  const atlas = field.form!.fine && startFineAtlas(field.form!.fine, inSteps);
+  const atlas =
+    !opts.light && field.form!.fine ? startFineAtlas(field.form!.fine, inSteps) : undefined;
   if (atlas) undo.push(atlas.stop);
   await inSteps(fineShoreSteps(map, field.form!));
 
@@ -319,7 +320,31 @@ async function buildMapView3D(
   // ---- terrain ----
   const overlays = makeOverlays(map);
   await breathe();
-  const landTex = makeLandTextures(field.form!, map.mountains, atlas && (await atlas.ready()));
+  // (Without a graphics chip the processor sends and shrinks these pictures itself: the two biggest,
+  // the real ridges and the finer shoreline, held the whole browser up for many seconds.)
+  let landWhole = !soft;
+  if (soft) atlas?.stop();
+  const landTex = makeLandTextures(
+    field.form!,
+    map.mountains,
+    soft ? undefined : atlas && (await atlas.ready()),
+    !soft,
+  );
+  /** Fetches them after all: the player has chosen a level that shows them. */
+  async function wholeLand(): Promise<void> {
+    landWhole = true;
+    const form = field.form!;
+    const late = form.fine && startFineAtlas(form.fine, inSteps);
+    if (late) undo.push(late.stop);
+    const fine = late && (await late.ready());
+    if (gone.signal.aborted) return fine?.dispose();
+    const next = makeLandTextures(form, map.mountains, fine);
+    for (const k of ['uCoast', 'uFine'] as const) {
+      landTex[k].value.dispose();
+      landTex[k].value = next[k].value;
+    }
+    dirty = true;
+  }
   await breathe();
   const relief = await inSteps(reliefSteps(field));
   const cover = coverTextures(await inSteps(coverSteps(map, field)));
@@ -1787,6 +1812,8 @@ async function buildMapView3D(
     const low = isLow();
     const wasSoft = soft;
     soft = isSoft(graphics);
+    if (!soft && !landWhole)
+      wholeLand().catch((e: unknown) => console.warn('the finer land did not come', e));
     // (The mountains were built coarsely: they are made again as finely as this level has them.)
     if (wasSoft && !soft)
       for (const c of chunks) {

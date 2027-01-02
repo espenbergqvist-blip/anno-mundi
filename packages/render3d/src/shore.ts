@@ -33,21 +33,26 @@ export interface LandTextures {
 /** Slopes of the mountain tile up to this many (per unit of detail height) fit in a byte. */
 const SLOPE_MAX = 4;
 
-/** `fine`: from `startFineAtlas`; without it the shader finds no ridges anywhere. */
+/**
+ * `fine`: from `startFineAtlas`; without it the shader finds no ridges anywhere. `finer`: with the
+ * finer shoreline, which makes the texture much bigger (without it the coast is COAST_PER fine).
+ */
 export function makeLandTextures(
   l: Landform,
   raw: Uint8Array | undefined,
   fine?: THREE.DataTexture,
+  finer = true,
 ): LandTextures {
+  const shore = finer ? l.shore : undefined;
   const width = l.cols * COAST_PER;
   const table = l.rows * COAST_PER;
   const across = Math.floor(width / SHORE_CELL);
-  const blocks = l.shore ? l.shore.data.length / SHORE_CELL / SHORE_CELL : 0;
+  const blocks = shore ? shore.data.length / SHORE_CELL / SHORE_CELL : 0;
   const bands = Math.ceil(blocks / 2 / across);
   const first = table + l.rows / SHORE_BLOCK;
-  const bytes = new Uint8Array(width * (l.shore ? first + bands * SHORE_CELL : table) * 2);
-  if (l.shore) {
-    const { index, kinds, data } = l.shore;
+  const bytes = new Uint8Array(width * (shore ? first + bands * SHORE_CELL : table) * 2);
+  if (shore) {
+    const { index, kinds, data } = shore;
     const nx = l.cols / SHORE_BLOCK;
     for (let z = 0, i = 0; z < l.rows / SHORE_BLOCK; z++)
       for (let x = 0; x < nx; x++, i++) {
