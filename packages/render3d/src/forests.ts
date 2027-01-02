@@ -21,7 +21,7 @@ import {
   vnoise,
   woodShare,
 } from './landCover.ts';
-import { placeReader, woodOf, type Place, type WoodKey } from './landPalette.ts';
+import { placeReader, smooth, woodOf, type Place, type WoodKey } from './landPalette.ts';
 import { CARD, frameOf, impostorMaterials, type VariantName } from './treeImpostors.ts';
 
 /**
@@ -274,12 +274,25 @@ export function* forestSteps(
         if (lone && luck >= share && luck < 0.3 * lone)
           share = lone * Math.max(0.004, 0.3 * drainAt(x, z));
         if (luck >= share) continue;
-        if (f.form && (shoreAt(f.form, x, z) < 0.22 || riverAt(f.form, x, z) > riverEdge(closed)))
+        // Closed woods have thick and thin places too: clumps of tall trees, and hollows with few low ones.
+        const lie =
+          vnoise(x * 1.3 + 211, z * 1.3 + 211) * 0.6 + vnoise(x * 3.1 + 67, z * 3.1 + 67) * 0.4;
+        if (share > 0.5) share *= 1 - 0.62 * (1 - smooth(0.3, 0.5, lie));
+        if (luck >= share) continue;
+        if (
+          f.form &&
+          (shoreAt(f.form, x, z) < (Math.abs(map.equatorRow - z) < 96 ? 0.14 : 0.2) ||
+            riverAt(f.form, x, z) > riverEdge(closed))
+        )
           continue;
         // (On the near bank the crowns would hide the water from the eye, which looks north.)
         if (
           f.form &&
-          Math.max(riverAt(f.form, x, z - 0.1), riverAt(f.form, x, z - 0.2)) > riverEdge(closed)
+          Math.max(
+            riverAt(f.form, x, z - 0.1),
+            riverAt(f.form, x, z - 0.2),
+            riverAt(f.form, x, z - 0.3),
+          ) > 0.9
         )
           continue;
         const y = groundAt(f, x, z);
@@ -314,13 +327,18 @@ export function* forestSteps(
         );
         let kind = stand.find((e) => which < e[1])?.[0] ?? stand[0]![0];
         // (A few giants stand out of the rainforest, each by itself.)
-        if (kind === 'jungle' && lot(i, k, 3) > 0.95 && Math.abs(map.equatorRow - z) < 92)
+        if (
+          kind === 'jungle' &&
+          lot(i, k, 3) > 0.985 - 0.1 * smooth(0.45, 0.7, lie) &&
+          Math.abs(map.equatorRow - z) < 92
+        )
           kind = 'giant';
         // Many middling trees, a few great ones; smaller at the edges of the woods.
         const own2 = lot(i, k, 4);
         const size =
           (0.48 + 0.5 * own2 * own2 + 0.42 * own2 ** 9 + 0.16 * lot(i, k, 5)) *
           (0.78 + 0.22 * share) *
+          (0.68 + 0.64 * lie) *
           (few ? 1.3 : 1);
         plants.add(
           kind,

@@ -127,7 +127,7 @@ export function wear(
     const relief = Math.max(0.01, crest[i]! - floor[i]!);
     // Where the land is high in truth the ridges rise, and where a valley lies in truth it stays one.
     const t = (near[i]! - floor[i]!) / relief;
-    const top = crest[i]! + 0.1 * relief + 0.5 * Math.max(0, Math.min(3.5, crest[i]! - wide[i]!));
+    const top = crest[i]! + 0.2 * relief + 0.5 * Math.max(0, Math.min(3.5, crest[i]! - wide[i]!));
     const x = i % W;
     const y = Math.floor(i / W);
     const luck =
@@ -136,7 +136,7 @@ export function wear(
         Math.sin(x * 0.31 + 2.1 * Math.sin(y * 0.17)) *
         Math.sin(y * 0.27 + 1.7 * Math.sin(x * 0.13)) +
       0.22 * Math.sin(x * 0.83 + y * 0.61 + 2 * Math.sin(y * 0.41 - x * 0.2));
-    crest[i] = floor[i]! + (top - floor[i]!) * ease(0.04, 0.5, t) * (0.72 + 0.4 * luck);
+    crest[i] = floor[i]! + (top - floor[i]!) * ease(0.03, 0.4, t) * (0.78 + 0.36 * luck);
     // Rock stands steeper where ice has cut it.
     steepest[i] = 0.95 + 0.5 * ease(1300, 3400, top / k);
     // A river keeps the valley it has: everything round it drains to it.

@@ -82,7 +82,7 @@ const TINT: Partial<Record<VariantName, [number, number, number]>> = {
   oak_c: [0.94, 0.96, 0.9],
   scots_pine: [0.95, 0.98, 1.12],
   jungle_b: [1.06, 1.05, 0.92],
-  jungle_c: [1.3, 1.16, 1.1],
+  jungle_c: [1.14, 1.08, 1.0],
   jungle_d: [0.78, 0.9, 0.9],
   palm: [1.08, 1.06, 0.9],
 };
@@ -260,7 +260,8 @@ const VERT_PROJECT = /* glsl */ `
     bbSize *= smoothstep(0.75, 1.1, distance(bbBase.xz, uClear[i].xy) / uClear[i].z);
   }
   // Each tree's own shade of green, and noise of its own to ruffle its outline.
-  vBbTree = vec4(fract(sin(dot(bbBase.xz, vec2(12.99, 78.23))) * 4375.85), fract(sin(dot(bbBase.xz, vec2(39.35, 11.14))) * 2461.41), position.xy);
+  // (Neighbours are alike: light and dark come in patches, not tree by tree.)
+  vBbTree = vec4(0.5 * fract(sin(dot(bbBase.xz, vec2(12.99, 78.23))) * 4375.85) + 0.25 + 0.25 * sin(bbBase.x * 2.1 + 2.0 * sin(bbBase.z * 1.3)) * sin(bbBase.z * 2.6 + 1.7 * sin(bbBase.x * 1.1)), fract(sin(dot(bbBase.xz, vec2(39.35, 11.14))) * 2461.41), position.xy);
   float bbWide = 0.5 + aLook.x;
   vBbWorld = bbCentre + (bbRight * position.x * bbWide + bbUp * position.y) * bbSize;
   vec4 mvPosition = viewMatrix * vec4(vBbWorld, 1.0);

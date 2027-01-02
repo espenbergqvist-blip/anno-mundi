@@ -778,7 +778,7 @@ if (uFogOn > 0.0) {
     stillWood = mix(wooded, mix(wooded, wide.r, 0.85), distant * smoothstep(0.02, 0.1, wide.g));
   }
 #endif
-  float woods = foothold(high - treeEnd, steep) * woodShare(xz, stillWood, cov.g, 1.0 - max(distant, 0.8 * smoothstep(0.012, 0.03, px)), distant) * smoothstep(0.1 - 0.12 * distant, 0.25 - 0.15 * distant, S) * (1.0 - smoothstep(-0.07, 0.01, rv - 0.9 - 0.07 * smoothstep(0.8, 0.95, cov.r)) * (1.0 - smoothstep(0.03, 0.065, px)));
+  float woods = foothold(high - treeEnd, steep) * woodShare(xz, stillWood, cov.g, 1.0 - max(distant, 0.8 * smoothstep(0.012, 0.03, px)), distant) * smoothstep(0.07 - 0.1 * distant, 0.2 - 0.12 * distant, S) * (1.0 - smoothstep(-0.07, 0.01, rv - 0.9 - 0.07 * smoothstep(0.8, 0.95, cov.r)) * (1.0 - smoothstep(0.03, 0.065, px)));
 #ifndef PLAIN
   float eyePx = vViewPosition.z * abs(dFdy(vViewPosition.y / vViewPosition.z));
   if (woods > 0.002) {
@@ -1037,13 +1037,13 @@ if (uFogOn > 0.0) {
 #else
       float tall = crown.x, sunny = crown.y;
 #endif
-      vec3 wood_ = mix(vec3(0.112, 0.080, 0.056), vec3(0.022, 0.056, 0.054), firs) * (0.55 + 0.7 * tall) * (1.0 + 1.1 * sunny) * (0.75 + 0.5 * stand_);
+      vec3 wood_ = mix(vec3(0.112, 0.080, 0.056), vec3(0.023, 0.062, 0.050), firs) * (0.55 + 0.7 * tall) * (1.0 + 1.1 * sunny) * (0.75 + 0.5 * stand_);
       diffuseColor.rgb = mix(diffuseColor.rgb, wood_, woods * (1.0 - 0.45 * near_) * snowAmt);
       // (White shows in the gaps and, a little, on the sunny tops.)
       // (From afar they run together: a light powder on a dark wood, more here, less there.)
       float together = smoothstep(0.018, 0.045, px);
       float gaps = 1.0 - smoothstep(0.16 - 0.2 * together, 0.36 + 0.2 * together, tall - 0.06 * (1.0 - firs));
-      float laden = mix(0.05, 0.01 + 0.08 * smoothstep(0.35, 0.75, 1.0 - stand_), together) + mix(0.6, 0.24, together) * gaps + mix(0.2, 0.1, together) * smoothstep(0.1, 0.4, sunny) * tall;
+      float laden = mix(0.05, 0.01 + 0.08 * smoothstep(0.35, 0.75, 1.0 - stand_), together) + mix(0.6, 0.24 - 0.1 * smoothstep(0.045, 0.08, px), together) * gaps + mix(0.2, 0.1, together) * smoothstep(0.1, 0.4, sunny) * tall;
       dusted = mix(1.0 - laden, 0.52, near_) * woods;
     }
     float cover = 0.96 * mix(1.0, mix(0.22, 1.0, hold), smoothstep(0.1, 0.35, amp)) * (1.0 - dusted);
@@ -1154,7 +1154,8 @@ if (uFogOn > 0.0) {
   if (uPaper > 0.0) {
     vec2 far_ = (textureLod(uRelief, vec2(vWPos.x / uCols, uv.y), 1.0).rg * 255.0 - 128.0) / 31.75;
     vec2 broad_ = (textureLod(uRelief, vec2(vWPos.x / uCols, uv.y), 3.0).rg * 255.0 - 128.0) / 31.75;
-    vec3 wash = atlasLand(diffuseColor.rgb, vWPos.xz, far_, broad_, amp, woods, max(peak, snowAmt), S, uSunDir);
+    // (No ink strokes on the ranges: on Tibet and the Andes they looked like a fault. Hence the nought.)
+    vec3 wash = atlasLand(diffuseColor.rgb, vWPos.xz, far_, broad_, 0.0, woods, max(peak, snowAmt), S, uSunDir);
     diffuseColor.rgb = mix(diffuseColor.rgb, wash, uPaper);
   }
   // Political tint and borders.

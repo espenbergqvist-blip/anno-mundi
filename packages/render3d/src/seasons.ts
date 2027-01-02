@@ -208,11 +208,13 @@ float seasonalSnow(vec2 tc, vec2 xz, float lift) {
   float covered = (snowTiles(tc - 0.5 + way + wide, level) + snowTiles(tc - 0.5 - way * 0.9 + wide, level)) * 0.5;
 #endif
 #ifdef SNOW_BELT
-  gBelt = (covered * 2.0 + snowTiles(tc - 0.5 + wide + vec2(3.0, 1.2), level) + snowTiles(tc - 0.5 + wide + vec2(-1.2, 3.0), level) + snowTiles(tc - 0.5 + wide - vec2(3.0, 1.2), level) + snowTiles(tc - 0.5 + wide - vec2(-1.2, 3.0), level)) / 6.0;
+  // (Each of the four strays in its own way, or the shapes of the tiles would show.)
+  vec2 a = way * 2.2 + wide, b = vec2(-way.y, way.x) * 2.2 + wide;
+  gBelt = (covered * 2.0 + snowTiles(tc - 0.5 + a + vec2(3.0, 1.2), level) + snowTiles(tc - 0.5 + b + vec2(-1.2, 3.0), level) + snowTiles(tc - 0.5 - a - vec2(3.0, 1.2), level) + snowTiles(tc - 0.5 - b - vec2(-1.2, 3.0), level)) / 6.0;
 #endif
 #ifdef SNOW_BELT
   if (gBelt + told <= 0.0) return 0.0;
-  if (gBelt * told >= 1.0) return 1.0;
+  if (gBelt * told >= 1.0 && abs(uEquatorRow - tc.y) > 132.0) return 1.0;
 #else
   if (covered + told <= 0.0) return 0.0;
   if (covered * told >= 1.0) return 1.0;
@@ -222,11 +224,13 @@ float seasonalSnow(vec2 tc, vec2 xz, float lift) {
 #ifdef SNOW_BELT
   // Patches by height and shade: deep snow far inside, thin snow with bare places towards its edge, and
   // the last patches some tiles out on the free land. (A lone white tile among green ones is a thin one.)
-  float lean = told * 0.3 + gBelt * 0.7;
+  // (Under a high sun, in the Andes and the Himalaya, it melts off the sunny slopes and the valley floors.)
+  float melts = 1.0 - smoothstep(22.0, 33.0, abs(uEquatorRow - tc.y) * 0.25);
+  float lean = told * 0.3 + gBelt * 0.7 - 0.4 * melts;
   float patches = (vnoise(xz * 0.9 + 131.0) - 0.5) * 0.5 + (drift - 0.5) * 1.9 + lift * 0.34;
   float patchy = smoothstep(0.26, 0.74, lean + patches);
   float inner = smoothstep(0.4, 0.85, gBelt);
-  return clamp(patchy, (0.3 + 0.6 * inner) * smoothstep(0.5, 0.85, told), (0.1 + 0.6 * smoothstep(0.0, 0.35, patches)) * smoothstep(0.02, 0.3, gBelt) + 0.7 * smoothstep(0.1, 0.6, told));
+  return clamp(patchy, min(0.9, 0.3 + 0.6 * inner + 0.4 * smoothstep(0.15, 0.4, gBelt) * smoothstep(0.0, 0.4, lift)) * (1.0 - 0.6 * melts) * smoothstep(0.5, 0.85, told), (0.1 + 0.6 * smoothstep(0.0, 0.35, patches)) * smoothstep(0.02, 0.3, gBelt) + 0.7 * smoothstep(0.1, 0.6, told));
 #endif
   // A tile that is snowed in stays clearly white; one that is not gets no more than a dusting.
   return clamp(lies, 0.8 * smoothstep(0.5, 0.85, told), (0.14 + 0.28 * drift) + 0.7 * smoothstep(0.08, 0.5, told));

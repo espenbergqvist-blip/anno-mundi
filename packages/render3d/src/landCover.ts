@@ -344,7 +344,14 @@ function* workOut(
   const open = new Float32Array(w * h).fill(1);
   const towns = new Float32Array(w * h);
   for (const t of map.sites ?? []) {
-    const R = t.great ? 3.2 : 2.7;
+    // (On a small island the trees stay: there is no room for a clearing as wide as on the mainland.)
+    let dry_ = 0;
+    for (let j = -2; j <= 2; j++)
+      for (let i = -2; i <= 2; i++)
+        dry_ +=
+          on[Math.min(rows - 1, Math.max(0, t.row + j)) * cols + ((t.col + i + cols) % cols)]!;
+    const islet = dry_ < 11;
+    const R = islet ? 1.25 : t.great ? 3.2 : 2.7;
     const wall = WALLS[Math.min(6, Math.max(1, t.tier ?? 2)) - 1]!;
     const [x0, z0] = [(t.col + 0.5) * per - 0.5, (t.row + 0.5) * per - 0.5];
     const far = Math.max(R, wall + TOWN_REACH) * per;
@@ -358,7 +365,9 @@ function* workOut(
         // (Long tongues of it along the lowlands, and the wood close by elsewhere: no discs.)
         const tongue =
           vnoise(px * 0.43 + 19, pz * 0.43 + 41) * 0.65 + vnoise(px * 1.3 + 3, pz * 1.3) * 0.35;
-        const near = Math.max(wall + 0.5, (t.great ? 1.35 : 1) + (tongue - 0.5) * 0.9);
+        const near = islet
+          ? wall + 0.15 + (tongue - 0.5) * 0.3
+          : Math.max(wall + 0.5, (t.great ? 1.35 : 1) + (tongue - 0.5) * 0.9);
         towns[i] = Math.max(towns[i]!, townNear(d - wall));
         open[i] = Math.min(
           open[i]!,
@@ -428,7 +437,8 @@ function* workOut(
         if (coast) {
           const s =
             (coast[Math.floor((sy + 0.5) * fine) * W + Math.floor((sx + 0.5) * fine)]! - 128) / 127;
-          k *= smooth(0.1, 0.5, s);
+          // (In the tropics the trees come down to the beach.)
+          k *= Math.abs(north) < 24 ? smooth(0.04, 0.24, s) : smooth(0.1, 0.5, s);
         }
         k *= open[i]!;
       }
