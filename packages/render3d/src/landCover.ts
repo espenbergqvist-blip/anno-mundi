@@ -560,23 +560,44 @@ export function roundNoise(x: number, z: number): number {
   const [u, v] = [a - i, b - j];
   return vnoise(i + u * u * (3 - 2 * u), j + v * v * (3 - 2 * v));
 }
+/** The shader's `bits`: a chance number (0–1) for a place in a grid, in whole numbers. */
+function bits(c: number, r: number, k: number): number {
+  let h = Math.imul(c, 0x9e3779b1) ^ Math.imul(r, 0x85ebca77) ^ Math.imul(k, 0xc2b2ae3d);
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+  return (Math.imul(h ^ (h >>> 12), 0x297a2d39) >>> 16) / 65535;
+}
+/** Main beds lie so far apart, and the side beds that run into them (tiles). */
+const BEDS = 6.4;
+const SIDE_BEDS = 2.3;
 /**
  * The dry river beds of the deserts and the grassy gullies of the steppe (0–1): thin winding lines
- * that come and go. The shader has the same.
+ * that come and go. They are main beds side by side with side beds that run into them on a slant,
+ * as water does: such lines can never close in a ring. The shader has the same.
  */
 export function drainAt(x: number, z: number): number {
-  const wx =
-    x + 1.5 * vnoise(x * 0.55 + 11, z * 0.55 + 11) + 0.4 * vnoise(x * 2.1 + 5, z * 2.1 + 5);
-  const wz =
-    z + 1.5 * vnoise(x * 0.55 + 83, z * 0.55 + 83) + 0.4 * vnoise(x * 2.1 + 47, z * 2.1 + 47);
-  const goes = smooth(0.38, 0.6, vnoise(x * 0.21 + 151, z * 0.21 + 151));
-  const trunk = Math.abs(roundNoise(wx * 0.33 + 23, wz * 0.33 + 23) - 0.5);
-  const branch = Math.abs(roundNoise(wx * 0.9 + 71, wz * 0.9 + 71) - 0.5);
+  const goes = smooth(0.34, 0.52, vnoise(x * 0.17 + 151, z * 0.17 + 151));
+  if (goes <= 0) return 0;
+  const way = (o: number): number =>
+    2.6 * vnoise(x * 0.23 + o, z * 0.23 + o) +
+    0.8 * vnoise(x * 0.61 + o, z * 0.61 + o) +
+    0.16 * vnoise(x * 2.3 + o, z * 2.3 + o);
+  const wx = x + way(11);
+  const wz = z + way(83);
+  const t = (wx * 0.89 - wz * 0.456) / BEDS;
+  const k = Math.floor(t + 0.5);
+  const d = (t - k) * BEDS;
+  const off = Math.abs(d);
+  const u = (wx * 0.456 + wz * 0.89 + off * 1.15) / SIDE_BEDS + bits(k, 0, 21);
+  const j = Math.floor(u + 0.5);
+  const reach = 0.2 + 2.7 * bits(k * 2 + (d > 0 ? 1 : 0), j, 22);
+  const side = (Math.abs(u - j) * SIDE_BEDS) / 1.52;
   return (
     Math.max(
-      1 - smooth(0.006, 0.02 * goes + 0.006, trunk),
-      0.8 * (1 - smooth(0.008, 0.022 * goes + 0.008, branch + 0.25 * trunk)),
-    ) * smooth(0, 0.3, goes)
+      1 - smooth(0.012, 0.012 + 0.05 * goes, off),
+      0.8 *
+        (1 - smooth(0.006, 0.006 + 0.032 * goes, side)) *
+        (1 - smooth(reach * 0.55, reach, off)),
+    ) * goes
   );
 }
 
@@ -642,19 +663,27 @@ float roundNoise(vec2 p) {
   return vnoise(floor(p) + f * f * (3.0 - 2.0 * f));
 }
 // Dry river beds in the desert, grassy gullies on the steppe (drainAt).
-float drainAt(vec2 p, float px) {
-  float goes = smoothstep(0.38, 0.6, vnoise(p * 0.21 + 151.0));
+// (valley: the green meadows on both sides of a stream, wider further down.)
+float drainAt(vec2 p, float px, out float valley) {
+  valley = 0.0;
+  float goes = smoothstep(0.34, 0.52, vnoise(p * 0.17 + 151.0));
   if (goes <= 0.0 || px > 0.12) return 0.0;
-  vec2 w = p + 1.5 * vec2(vnoise(p * 0.55 + 11.0), vnoise(p * 0.55 + 83.0)) + 0.4 * vec2(vnoise(p * 2.1 + 5.0), vnoise(p * 2.1 + 47.0));
-  float trunk = abs(roundNoise(w * 0.33 + 23.0) - 0.5);
-  float branch = abs(roundNoise(w * 0.9 + 71.0) - 0.5);
-  return max(1.0 - smoothstep(0.006, 0.02 * goes + 0.006 + px * 0.12, trunk), 0.8 * (1.0 - smoothstep(0.008, 0.022 * goes + 0.008 + px * 0.3, branch + 0.25 * trunk))) * smoothstep(0.0, 0.3, goes) * (1.0 - smoothstep(0.05, 0.12, px));
+  vec2 w = p + 2.6 * vec2(vnoise(p * 0.23 + 11.0), vnoise(p * 0.23 + 83.0)) + 0.8 * vec2(vnoise(p * 0.61 + 11.0), vnoise(p * 0.61 + 83.0)) + 0.16 * vec2(vnoise(p * 2.3 + 11.0), vnoise(p * 2.3 + 83.0));
+  float t = dot(w, vec2(0.89, -0.456)) / ${BEDS.toFixed(1)};
+  float k = floor(t + 0.5);
+  float d = (t - k) * ${BEDS.toFixed(1)}, off = abs(d);
+  float u = (dot(w, vec2(0.456, 0.89)) + off * 1.15) / ${SIDE_BEDS.toFixed(1)} + bits(ivec2(int(k), 0), 21);
+  float j = floor(u + 0.5);
+  float reach = 0.2 + 2.7 * bits(ivec2(int(k) * 2 + (d > 0.0 ? 1 : 0), int(j)), 22);
+  valley = goes * (1.0 - smoothstep(0.02, 0.16 + 0.2 * goes, off + 0.16 * (vnoise(p * 3.1 + 70.0) - 0.5))) * (1.0 - smoothstep(0.06, 0.12, px));
+  float side = abs(u - j) * ${(SIDE_BEDS / 1.52).toFixed(4)};
+  return max(1.0 - smoothstep(0.012, 0.012 + 0.05 * goes + px * 0.5, off), 0.8 * (1.0 - smoothstep(0.006, 0.006 + 0.032 * goes + px * 0.5, side)) * (1.0 - smoothstep(reach * 0.55, reach, off)) * (1.0 - smoothstep(0.03, 0.06, px))) * goes * (1.0 - smoothstep(0.05, 0.12, px));
 }
 // The land under the colour of its realm or faith (owner: colour and strength). The land is calmed
 // first: dark woods and pale fields made two colours of one realm.
 vec3 tinted(vec3 c, vec4 owner, float cover, float on, float paper) {
   float calm = dot(c, vec3(0.3, 0.6, 0.1));
-  vec3 quiet = mix(c, vec3(calm), 0.5) * mix(1.0, 0.16 / max(0.04, calm), 0.4);
+  vec3 quiet = mix(c, vec3(calm), 0.7) * mix(1.0, 0.17 / max(0.03, calm), 0.72);
   c = mix(c, quiet, owner.a * on * (1.0 - paper));
   return mix(c, owner.rgb, owner.a * (cover + 0.08 - 0.18 * paper) * on);
 }

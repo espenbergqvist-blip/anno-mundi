@@ -11,9 +11,9 @@ type Four = readonly [string, string, string, string];
 
 export const GROUND = {
   /** Atlantic pasture. */
-  ATL: ['76884f', '6e8049', '7a7c4e', '6e7a50'],
+  ATL: ['76894d', '6e8049', '828350', '6e7a50'],
   /** Central European farmland. (Greener than first planned: a whole continent of straw looks dried out.) */
-  CEF: ['7b8753', '788250', '857a50', '777352'],
+  CEF: ['7a884f', '788250', '8c8252', '777352'],
   /** Mediterranean scrub and dry fields: green in winter, straw in summer. */
   MED: ['7c8450', '989062', '93835a', '7b8052'],
   /** North China plain and loess. */
