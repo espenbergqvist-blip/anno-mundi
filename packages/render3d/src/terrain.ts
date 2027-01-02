@@ -340,9 +340,6 @@ ${CLOUD_GLSL}
 ${SEASON_GLSL}
 #define METRES ${METRES_MAX.toFixed(1)}
 ${COVER_GLSL}
-float fbm(vec2 p) {
-  return vnoise(p) * 0.5 + vnoise(p * 2.03 + 17.0) * 0.3 + vnoise(p * 4.01 + 41.0) * 0.2;
-}
 float gTerrainH = 0.0;
 vec2 h22(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
 // Gullies and ribs down a slope: across is the way along the contour, as long as they are deep.
@@ -616,11 +613,11 @@ if (uFogOn > 0.0) {
   float rv = cr.y;
   vec4 rel = texture(uRelief, vec2(vWPos.x / uCols, uv.y));
   float amp = rel.a * AMP_MAX;
-  vec4 md = mountDetail(vWPos.xz);
   // (Mountains may stand right at the sea.)
   float steepShore = smoothstep(0.12, 0.55, amp);
   float open_ = smoothstep(0.1 * (1.0 - 0.85 * steepShore), 0.6 - 0.45 * steepShore, S) * (1.0 - smoothstep(0.05 + 0.67 * min(1.0, amp * 1.4), 0.75 + 0.2 * min(1.0, amp * 1.4), rv));
   amp *= open_;
+  vec4 md = amp > 0.002 ? mountDetail(vWPos.xz) : vec4(0.0);
   // The real ridges and valleys (height fr.w above or below the smooth land).
   vec4 fr = fineRelief(vWPos.xz, px);
   vec2 smooth_ = (rel.rg * 255.0 - 128.0) / 31.75;
@@ -660,10 +657,12 @@ if (uFogOn > 0.0) {
   vec3 dune = vec3(0.0);
 #ifndef PLAIN
   if (desert + grassy > 0.01 && near0 > 0.01) {
-    drain = drainAt(xz, px, valley) * (1.0 - smoothstep(0.4, 0.9, steep)) * (1.0 - smoothstep(0.3, 0.7, townHere));
+    // (Speed: each noise is asked only where its answer can show. Written out without these questions
+    // the dry lands cost a seventh of every picture at distances 33 to 50.)
+    float sandy = max(0.0, cov.b * 2.0 - 1.0);
     if (desert > 0.01) {
       // (From afar a sand sea runs out slowly, or it would lie there like a patch sewn on.)
-      erg = desert * smoothstep(0.42 - 0.06 * smoothstep(0.02, 0.06, px), 0.6 + 0.28 * smoothstep(0.02, 0.06, px), max(0.0, cov.b * 2.0 - 1.0) + (roundNoise(xz * 0.5 + 3.0) - 0.5) * 0.5 + (roundNoise(xz * 1.9 + 8.0) - 0.5) * 0.16);
+      if (sandy > 0.03) erg = desert * smoothstep(0.42 - 0.06 * smoothstep(0.02, 0.06, px), 0.6 + 0.28 * smoothstep(0.02, 0.06, px), sandy + (roundNoise(xz * 0.5 + 3.0) - 0.5) * 0.5 + (roundNoise(xz * 1.9 + 8.0) - 0.5) * 0.16);
       if (erg > 0.02 && px < 0.15) {
         dune = duneField(xz, px) * erg * erg * (1.0 - smoothstep(0.3, 0.8, steep)) * (1.0 - smoothstep(0.075, 0.15, px));
         rs += dune.yz * 0.2 * (1.0 - 0.45 * smoothstep(0.012, 0.04, px));
@@ -673,8 +672,8 @@ if (uFogOn > 0.0) {
       // to see that they stand high. (Only here and there, and gone where the walls would be thin lines;
       // in the cold deserts they would be scribbles in the snow.)
       float plain = desert * (1.0 - erg) * (1.0 - smoothstep(0.35, 0.8, steep)) * (1.0 - smoothstep(0.35, 0.6, townHere));
-      plain *= smoothstep(0.47, 0.6, roundNoise(xz * 0.14 + 9.0) + 0.25 * smoothstep(300.0, 900.0, cov.a * METRES) * vnoise(xz * 0.3)) * (1.0 - smoothstep(0.035, 0.06, px)) * (1.0 - smoothstep(41.0, 46.0, abs(uEquatorRow - xz.y) * 0.25));
-      if (plain > 0.01) {
+      if (plain > 0.01 && px < 0.06) plain *= smoothstep(0.47, 0.6, roundNoise(xz * 0.14 + 9.0) + 0.25 * smoothstep(300.0, 900.0, cov.a * METRES) * vnoise(xz * 0.3)) * (1.0 - smoothstep(0.035, 0.06, px)) * (1.0 - smoothstep(41.0, 46.0, abs(uEquatorRow - xz.y) * 0.25));
+      if (plain > 0.01 && px < 0.06) {
         float e = max(0.02, px);
         #define RISE(q) (roundNoise0((q) * 0.47 + 130.0) * 0.87 + roundNoise0((q) * 1.7 + 60.0) * 0.13 + rough)
         #define TABLE(q) smoothstep(0.605, 0.650 + px * 0.8, RISE(q))
@@ -690,7 +689,6 @@ if (uFogOn > 0.0) {
         }
         table = top_ * plain;
       }
-      drain *= 1.0 - erg;
       // From further up the long swells of the land, or the whole desert would be one sheet.
       float wide_ = desert * smoothstep(0.034, 0.07, px) * (1.0 - smoothstep(0.35, 0.8, steep)) * (1.0 - 0.6 * erg);
       if (wide_ > 0.01) {
@@ -698,9 +696,16 @@ if (uFogOn > 0.0) {
         rs += (vec2(SWELLS(xz + vec2(0.6, 0.0)), SWELLS(xz + vec2(0.0, 0.6))) - SWELLS(xz)) / 0.6 * (1.0 - 0.6 * smoothstep(0.07, 0.13, px)) * (0.35 + 0.65 * smoothstep(0.35, 0.6, roundNoise(xz * 0.06 + 70.0))) * wide_;
       }
     }
+    // (The pale beds of the desert are hair lines from distance 50 on, and go there.)
+    float streams = max(grassy, desert * (1.0 - smoothstep(0.032, 0.046, px))) * (1.0 - smoothstep(0.4, 0.9, steep)) * (1.0 - smoothstep(0.3, 0.7, townHere)) * (1.0 - erg);
+    if (streams > 0.01) {
+      float shown_ = streams / max(grassy, desert);
+      drain = drainAt(xz, px, valley) * shown_;
+      valley *= shown_;
+    }
     if (grassy > 0.01 && px < 0.06) {
 #ifndef LITE
-      if (px < 0.028) track = trackAt(xz, px) * grassy * (1.0 - smoothstep(0.014, 0.028, px)) * (1.0 - smoothstep(0.4, 0.8, steep));
+      if (px < 0.022) track = trackAt(xz, px) * grassy * (1.0 - smoothstep(0.012, 0.022, px)) * (1.0 - smoothstep(0.4, 0.8, steep));
 #endif
       float e = 0.12;
       #define SWELL(q) (roundNoise((q) * 0.8 + 77.0) + (px < 0.02 ? 0.3 * (1.0 - smoothstep(0.01, 0.02, px)) * roundNoise((q) * 2.1 + 12.0) : 0.0))
@@ -734,9 +739,9 @@ if (uFogOn > 0.0) {
   walls = 0.0;
 #else
   if (walls > 0.01) {
-    float turn = smoothstep(0.4, 0.6, abs(fall.y) / max(abs(fall.x) + abs(fall.y), 0.001));
+    float turn = smoothstep(0.45, 0.55, abs(fall.y) / max(abs(fall.x) + abs(fall.y), 0.001));
     // (On gentler slopes from above: from the side it would be drawn out into stripes there.)
-    float lying = 1.0 - smoothstep(0.65, 1.15, steep);
+    float lying = 1.0 - smoothstep(0.75, 1.05, steep);
     vec3 q = vec3(vWPos.x, vWPos.y + 0.3 * (vWPos.x + vWPos.z), vWPos.z);
     // (How much of the rock one picture point covers: seen along a wall, far more than of the map.)
     float ps = length(fwidth(vWPos));
@@ -1061,12 +1066,12 @@ if (uFogOn > 0.0) {
 #ifdef PLAIN
   float bumps = 0.0;
 #else
-  float bumps = mid > 0.01 ? fbm(xz * 6.0) * (0.6 + 0.8 * slope0()) * 0.014 : 0.0;
+  float bumps = mid > 0.01 ? (vnoise(xz * 6.0) * 0.5 + vnoise(xz * 12.18 + 17.0) * 0.3 + (px < 0.03 ? vnoise(xz * 24.06 + 41.0) : 0.5) * 0.2) * (0.6 + 0.8 * slope0()) * 0.014 : 0.0;
 #endif
   if (fine > 0.01) bumps += (vnoise(vWPos.xz * 22.0) * 0.6 + vnoise(vWPos.xz * 45.0) * 0.4) * 0.004 * fine;
   gTerrainH = bumps * mid
 #ifndef PLAIN
-    + mtn * mid * (1.0 - walls) * (vnoise(vWPos.xz * 13.0) * 0.6 + vnoise(vWPos.xz * 29.0) * 0.4) * 0.022
+    + (mtn > 0.0 ? mtn * mid * (1.0 - walls) * (vnoise(vWPos.xz * 13.0) * 0.6 + vnoise(vWPos.xz * 29.0) * 0.4) * 0.022 : 0.0)
 #endif
     + tuft * 0.0025 * fine
     + ridged * farm * 0.0022
@@ -1177,7 +1182,7 @@ if (uFogOn > 0.0) {
   // average, and some of its hue) to the map's colour; two samplings at different sizes and
   // angles hide the repeat. Gone where it would be smaller than a pixel.
 #ifndef PLAIN
-  if (uGroundOn > 0.0 && px < 0.04 && gLand > 0.01) {
+  if (uGroundOn > 0.0 && px < 0.031 && gLand > 0.01) {
     gW[0] = green * (1.0 - woods) * (1.0 - gW[3]);
     gW[1] = dry * (1.0 - gW[5] - gW[6] * 0.5) + (1.0 - green - dry) * 0.35 * (1.0 - woods);
     gW[2] = woods;
@@ -1226,7 +1231,7 @@ if (uFogOn > 0.0) {
     }
     if (wsum > 0.0) {
       // (Gone before its repeat can show as stripes from afar.)
-      float strength = mid * uGroundOn * gLand * (1.0 - smoothstep(0.012, 0.04, px));
+      float strength = mid * uGroundOn * gLand * (1.0 - smoothstep(0.013, 0.031, px));
       diffuseColor.rgb *= mix(vec3(1.0), clamp(detail / wsum, vec3(0.35), vec3(1.9)), strength);
       gDetailN = nsum / wsum * strength;
     }
