@@ -113,8 +113,9 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
     wood[i] = coverOf(p);
     dry[i] = drynessOf(p);
     sand[i] = sandAt(p)[0];
-    farms[i] = farmOf(p) * 60;
-    till[i] = tillOf(p);
+    const farm = farmOf(p);
+    farms[i] = farm * 60;
+    till[i] = tillOf(p, farm);
     high[0]![i] = treeLine(p.lat, p.code) / METRES_MAX;
     high[1]![i] = snowLine(p.lat, p.code) / METRES_MAX;
     rockAt(p).forEach((v, j) => (high[2 + j]![i] = v));

@@ -486,15 +486,20 @@ const PLOUGHLANDS: [lon: number, lat: number, rx: number, ry: number, share: num
   [-91.5, 31.5, 1, 3, 0.25],
 ];
 /** How much of a place is under the plough, towns apart (0–1). */
-export function tillOf(p: Place): number {
+export function tillOf(p: Place, farm = farmOf(p)): number {
   const { code, terrain, lat, lon } = p;
-  if (farmOf(p) === FARM.none || farmOf(p) === FARM.canals) return 0;
+  if (terrain === 'mountains' || terrain === 'high_mountains') return 0;
+  if (farm === FARM.none || farm === FARM.canals) return 0;
   let most = lon < -30 || lat < -11 ? 0.05 : /^[CD][fw][ab]|^Cs/.test(code) ? 0.22 : 0.1;
   for (const [x, z, rx, ry, k] of PLOUGHLANDS)
-    most = Math.max(most, k * (1 - smooth(0.7, 1.35, Math.hypot((lon - x) / rx, (lat - z) / ry))));
+    if (Math.abs(lon - x) < 1.35 * rx && Math.abs(lat - z) < 1.35 * ry)
+      most = Math.max(
+        most,
+        k * (1 - smooth(0.7, 1.35, Math.hypot((lon - x) / rx, (lat - z) / ry))),
+      );
   const ease =
     terrain === 'plains' || terrain === 'grassland' ? 1 : terrain === 'hills' ? 0.45 : 0.25;
-  return terrain === 'mountains' || terrain === 'high_mountains' ? 0 : most * ease;
+  return most * ease;
 }
 
 /** sRGB (hex) to linear light. */
