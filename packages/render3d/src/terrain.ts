@@ -695,7 +695,7 @@ if (uFogOn > 0.0) {
       float wide_ = desert * smoothstep(0.034, 0.07, px) * (1.0 - smoothstep(0.35, 0.8, steep)) * (1.0 - 0.6 * erg);
       if (wide_ > 0.01) {
         #define SWELLS(q) (roundNoise((q) * 0.15 + 44.0) * 1.5)
-        rs += (vec2(SWELLS(xz + vec2(0.6, 0.0)), SWELLS(xz + vec2(0.0, 0.6))) - SWELLS(xz)) / 0.6 * (1.0 + 0.9 * smoothstep(0.08, 0.2, px)) * (0.35 + 0.65 * smoothstep(0.35, 0.6, roundNoise(xz * 0.06 + 70.0))) * wide_;
+        rs += (vec2(SWELLS(xz + vec2(0.6, 0.0)), SWELLS(xz + vec2(0.0, 0.6))) - SWELLS(xz)) / 0.6 * (1.0 + 0.25 * smoothstep(0.08, 0.2, px)) * (0.35 + 0.65 * smoothstep(0.35, 0.6, roundNoise(xz * 0.06 + 70.0))) * wide_;
       }
     }
     if (grassy > 0.01 && px < 0.06) {
@@ -918,7 +918,8 @@ if (uFogOn > 0.0) {
           vec4 rice = mix(vec4(sg.x * 0.7 + sg.y * 0.2 + sg.z * 0.05 + sg.w * 0.12, sg.x * 0.3 + sg.y * 0.8 + sg.z * 0.2, sg.z * 0.75, sg.w * 0.88), vec4(0.2, 0.55, 0.17, 0.08), 1.0 - smoothstep(10.0, 18.0, abs(latN)));
           // (Water is mostly young rice with the sky between the plants: in flat grey-blue the basins
           // looked like paving, or mould.)
-          vec3 young = vec3(0.122, 0.240, 0.042), water_ = vec3(0.108, 0.206, 0.078), ripe = vec3(0.34, 0.285, 0.09), stubble = mix(open0, vec3(0.27, 0.22, 0.13), 0.5);
+          float calm_ = smoothstep(0.03, 0.08, px);
+          vec3 young = mix(vec3(0.122, 0.240, 0.042), vec3(0.136, 0.196, 0.062), calm_), water_ = mix(vec3(0.108, 0.206, 0.078), vec3(0.116, 0.176, 0.080), calm_), ripe = vec3(0.34, 0.285, 0.09), stubble = mix(open0, vec3(0.27, 0.22, 0.13), 0.5);
           rice.y += rice.x * 0.45;
           rice.x *= 0.55;
           crop = c < rice.x ? water_ * (0.85 + 0.3 * at.x) : c < rice.x + rice.y ? young * (0.8 + 0.5 * fract(c * 17.0)) : c < rice.x + rice.y + rice.z ? ripe : stubble;
@@ -1125,19 +1126,19 @@ if (uFogOn > 0.0) {
       // What stands here, by the winter colour of the country's woods: green or bare, or stands of both.
       vec3 kind_ = textureLod(uClime, vec3(cuv0, 7.0), 0.0).rgb;
       float stand_ = vnoise(tw * 0.8 + 11.0) * 0.5 + vnoise(tw * 0.3 + 71.0) * 0.5;
-      float firs = smoothstep(0.80, 1.06, kind_.g / max(kind_.r, 0.01) + (stand_ - 0.5) * 1.1);
+      float firs = smoothstep(0.66, 1.22, kind_.g / max(kind_.r, 0.01) + (stand_ - 0.5) * 0.9);
+      float together = smoothstep(0.018, 0.045, px);
 #ifdef PLAIN
       float tall = vnoise(tw * 2.1 + 3.0), sunny = 0.0;
 #else
       float tall = crown.x, sunny = crown.y;
 #endif
-      vec3 wood_ = mix(vec3(0.112, 0.080, 0.056), vec3(0.023, 0.062, 0.050), firs) * (0.55 + 0.7 * tall) * (1.0 + 1.1 * sunny) * (0.75 + 0.5 * stand_);
+      vec3 wood_ = mix(mix(vec3(0.112, 0.080, 0.056), vec3(0.100, 0.088, 0.076), together), mix(vec3(0.023, 0.062, 0.050), vec3(0.038, 0.066, 0.058), together), firs) * (0.55 + 0.7 * tall) * (1.0 + 1.1 * sunny) * (0.75 + 0.5 * stand_);
       diffuseColor.rgb = mix(diffuseColor.rgb, wood_, woods * (1.0 - 0.45 * near_) * snowAmt);
       // (White shows in the gaps and, a little, on the sunny tops.)
       // (From afar they run together: a light powder on a dark wood, more here, less there.)
-      float together = smoothstep(0.018, 0.045, px);
       float gaps = 1.0 - smoothstep(0.16 - 0.2 * together, 0.36 + 0.2 * together, tall - 0.06 * (1.0 - firs));
-      float laden = mix(0.05, 0.01 + 0.08 * smoothstep(0.35, 0.75, 1.0 - stand_), together) + mix(0.6, 0.24 - 0.1 * smoothstep(0.045, 0.08, px), together) * gaps + mix(0.2, 0.1, together) * smoothstep(0.1, 0.4, sunny) * tall;
+      float laden = mix(0.05, 0.07 + 0.13 * smoothstep(0.3, 0.8, 1.0 - stand_), together) + mix(0.6, 0.24 - 0.1 * smoothstep(0.045, 0.08, px), together) * gaps + mix(0.2, 0.1, together) * smoothstep(0.1, 0.4, sunny) * tall;
       dusted = mix(1.0 - laden, 0.52, near_) * woods;
     }
     float cover = 0.96 * mix(1.0, mix(0.22, 1.0, hold), smoothstep(0.1, 0.35, amp)) * (1.0 - dusted);
@@ -1156,7 +1157,7 @@ if (uFogOn > 0.0) {
       #define DRIFT(q) (roundNoise((q) * vec2(0.85, 3.1) + 5.0) + 0.5 * roundNoise((q) * vec2(0.5, 1.4) + 75.0))
       #define CRUST(q) roundNoise((q) * vec2(2.6, 9.5) + 31.0)
       const float E = 0.05;
-      vec2 lean_ = (vec2(DRIFT(sq + vec2(E, 0.0)), DRIFT(sq + vec2(0.0, E))) - DRIFT(sq)) / E * 0.13;
+      vec2 lean_ = (vec2(DRIFT(sq + vec2(E, 0.0)), DRIFT(sq + vec2(0.0, E))) - DRIFT(sq)) / E * mix(0.078, 0.06, smoothstep(0.008, 0.02, px));
       float hard = smoothstep(0.4, 0.66, roundNoise(xz * 1.1 + 110.0)) * (1.0 - smoothstep(0.008, 0.018, px));
       if (hard > 0.01) lean_ += (vec2(CRUST(sq + vec2(E * 0.4, 0.0)), CRUST(sq + vec2(0.0, E * 0.4))) - CRUST(sq)) / E * 2.5 * 0.035 * hard;
       lean_ = transpose(WIND) * lean_ * blown;
@@ -1164,7 +1165,7 @@ if (uFogOn > 0.0) {
       float tipped = max(grassy, 0.5 * smoothstep(-0.7, -0.1, climb)) * (1.0 - smoothstep(0.009, 0.02, px)) * (1.0 - woods);
       if (tipped > 0.01) {
         vec2 tu = tufts(xz * 15.0, 0.55 * smoothstep(0.4, 0.66, vnoise(xz * 1.2 + 140.0)), px * 15.0);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.235, 0.185, 0.105), tu.x * 0.62 * tipped * blown);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.235, 0.185, 0.105), tu.x * 0.34 * tipped * blown);
       }
       diffuseColor.rgb = mix(diffuseColor.rgb, SNOW * vec3(0.66, 0.68, 0.74), track * 0.75 * blown);
     }
@@ -1235,7 +1236,7 @@ if (uFogOn > 0.0) {
   // afar: trodden, mown and open, and it fades out before its edge could be seen.
   // On snow and pale sand it is the other way round: there the trodden ground is darker than the land.
   if (townHere > 0.0 && uPaper < 1.0) {
-    float out_ = smoothstep(0.012, 0.032, px) * (1.0 - uPaper) * gLand;
+    float out_ = smoothstep(0.012, 0.032, px) * (1.0 - smoothstep(0.085, 0.14, px)) * gLand;
     float pale = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1));
     float pool = smoothstep(0.12, ${AT_WALL.toFixed(3)}, townHere) * (1.0 - smoothstep(0.07, 0.15, pale));
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.45 + vec3(0.035, 0.03, 0.012), pool * out_);
@@ -1283,7 +1284,7 @@ if (uFogOn > 0.0) {
     vec2 broad_ = (textureLod(uRelief, vec2(vWPos.x / uCols, uv.y), 3.0).rg * 255.0 - 128.0) / 31.75;
 #ifndef PLAIN
     // (The swells of the deserts, which the relief has too flat to be seen.)
-    if (desert > 0.01 && uPaper > 0.0) broad_ += vec2(SWELLS(xz + vec2(1.0, 0.0)) - SWELLS(xz - vec2(1.0, 0.0)), SWELLS(xz + vec2(0.0, 1.0)) - SWELLS(xz - vec2(0.0, 1.0))) * 0.16 * desert;
+    if (desert > 0.01 && uPaper > 0.0) broad_ += vec2(SWELLS(xz + vec2(1.0, 0.0)) - SWELLS(xz - vec2(1.0, 0.0)), SWELLS(xz + vec2(0.0, 1.0)) - SWELLS(xz - vec2(0.0, 1.0))) * 0.028 * desert;
 #endif
     vec3 wash = atlasLand(diffuseColor.rgb, vWPos.xz, far_, broad_, woods, max(peak, snowAmt), S, uSunDir);
     diffuseColor.rgb = mix(diffuseColor.rgb, wash, uPaper);

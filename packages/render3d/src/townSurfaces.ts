@@ -304,7 +304,7 @@ if (uTownOn > 0.5 && vSurf > 0.5) {
 if (vSnowed > 0.0) {
   // Snow lies on roofs, wall tops and fields; walls and trodden streets show through. (Thin enough
   // on warm roofs that a snowed-in town keeps its colours and does not fade into the land.)
-  float lie = vSurf < -2.5 ? vSnowed : vSnowed * smoothstep(0.35, 0.75, vWN.y) * (vWN.y > 0.985 && vSurf > -0.5 ? 0.38 : vSurf > -0.5 ? 0.46 : vSurf > -1.5 ? 0.4 : 0.74);
+  float lie = vSurf < -2.5 ? vSnowed : vSnowed * smoothstep(0.35, 0.75, vWN.y) * (vWN.y > 0.985 && vSurf > -0.5 ? 0.38 : vSurf > -0.5 ? 0.46 : vSurf > -1.5 ? 0.8 : 0.74);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.64, 0.68, 0.75), lie);
 }
 if (vVeil > 0.0) {

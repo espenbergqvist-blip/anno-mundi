@@ -257,17 +257,23 @@ function* workOut(
       const foot = metresAt(
         Math.min(land[s]!, land[Math.round(z * per) * w + Math.round(x * per)]!),
       );
+      // (Heights end at METRES_MAX here: a cone on a high foot is reckoned lower, as a whole, or all of
+      // it would lie above its own snow line. In the Andes cones were white to the foot.)
+      const over = Math.max(0, trees - foot - 3000 * k.rise * (1 - k.bare));
+      const top = foot + over + 3000 * k.rise;
       lifts.push({
         x,
         z,
         r: k.radius,
-        by: Math.max(0, trees - foot - 3000 * k.rise * (1 - k.bare)),
+        by: top > METRES_MAX ? METRES_MAX - 100 - top : over,
       });
       // (Without snow: so high that the top is bare ash and rock, but never white.)
       const white =
-        trees +
-        3000 * k.rise * (k.snow > 0 ? k.bare - k.snow : k.bare * 0.9) +
-        (k.snow > 0 ? 0 : 250);
+        top > METRES_MAX
+          ? METRES_MAX - 100 - 3000 * k.rise * Math.max(0.1, k.snow)
+          : trees +
+            3000 * k.rise * (k.snow > 0 ? k.bare - k.snow : k.bare * 0.9) +
+            (k.snow > 0 ? 0 : 250);
       for (let j = -3; j <= 3; j++)
         for (let i = -3; i <= 3; i++)
           if (on[c + j * cols + i]) high[1]![c + j * cols + i] = white / METRES_MAX;
@@ -456,7 +462,9 @@ function* workOut(
       let up = m;
       for (const k of cones) {
         const d = Math.hypot((sx + 0.5) / per - k.x, (sy + 0.5) / per - k.z) / k.r;
-        if (d < 1.5) up = Math.max(up, m + k.by * (1 - smooth(0.9, 1.5, d)));
+        if (d >= 1.5) continue;
+        const own = m + k.by * (1 - smooth(0.9, 1.5, d));
+        up = k.by < 0 ? Math.min(up, own) : Math.max(up, own);
       }
       cover[i * 4 + 3] = 255 * Math.min(1, up / METRES_MAX);
     }
@@ -585,8 +593,8 @@ export function drainAt(x: number, z: number): number {
   const goes = smooth(0.34, 0.52, vnoise(x * 0.17 + 151, z * 0.17 + 151));
   if (goes <= 0) return 0;
   const way = (o: number): number =>
-    2.6 * vnoise(x * 0.23 + o, z * 0.23 + o) +
-    0.8 * vnoise(x * 0.61 + o, z * 0.61 + o) +
+    4.4 * vnoise(x * 0.2 + o, z * 0.2 + o) +
+    1.3 * vnoise(x * 0.61 + o, z * 0.61 + o) +
     0.16 * vnoise(x * 2.3 + o, z * 2.3 + o);
   const wx = x + way(11);
   const wz = z + way(83);
@@ -675,7 +683,7 @@ float drainAt(vec2 p, float px, out float valley) {
   valley = 0.0;
   float goes = smoothstep(0.34, 0.52, vnoise(p * 0.17 + 151.0));
   if (goes <= 0.0 || px > 0.12) return 0.0;
-  vec2 w = p + 2.6 * vec2(vnoise(p * 0.23 + 11.0), vnoise(p * 0.23 + 83.0)) + 0.8 * vec2(vnoise(p * 0.61 + 11.0), vnoise(p * 0.61 + 83.0)) + 0.16 * vec2(vnoise(p * 2.3 + 11.0), vnoise(p * 2.3 + 83.0));
+  vec2 w = p + 4.4 * vec2(vnoise(p * 0.2 + 11.0), vnoise(p * 0.2 + 83.0)) + 1.3 * vec2(vnoise(p * 0.61 + 11.0), vnoise(p * 0.61 + 83.0)) + 0.16 * vec2(vnoise(p * 2.3 + 11.0), vnoise(p * 2.3 + 83.0));
   float t = dot(w, vec2(0.89, -0.456)) / ${BEDS.toFixed(1)};
   float k = floor(t + 0.5);
   float d = (t - k) * ${BEDS.toFixed(1)}, off = abs(d);

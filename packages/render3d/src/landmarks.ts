@@ -67,6 +67,8 @@ export interface Landmark {
   keep?: readonly string[];
   /** Which way from the middle of the town (radians, x east and z south). */
   dir?: number;
+  /** … which counts for more than level ground: in sight of its town, across the river. */
+  firm?: boolean;
   /** The wonder that this building is (`model`: drawn as the wonder is) … */
   wonder?: string;
   model?: boolean;
@@ -80,7 +82,9 @@ export interface Landmark {
 }
 
 const join = (...p: Parts[]): Parts => p.flat();
-type Extra = Partial<Pick<Landmark, 'from' | 'until' | 'faiths' | 'worship' | 'keep' | 'dir'>>;
+type Extra = Partial<
+  Pick<Landmark, 'from' | 'until' | 'faiths' | 'worship' | 'keep' | 'dir' | 'firm'>
+>;
 const ISLAM = ['sunni_islam', 'shia_islam', 'ibadi_islam'];
 const centre = (r: number, build: () => Parts, x: Extra = {}): Landmark => ({
   at: 'centre',
@@ -324,12 +328,16 @@ const SCENES: Readonly<Record<string, readonly Landmark[]>> = {
   cairo: [
     own(
       'great_pyramid',
-      outside(0.15, () =>
-        join(
-          put(gizaPyramid(0.1), -0.07, 0, -0.04),
-          put(gizaPyramid(0.095), 0.03, 0, 0.03),
-          put(gizaPyramid(0.05), 0.1, 0, 0.085),
-        ),
+      outside(
+        0.15,
+        () =>
+          join(
+            put(gizaPyramid(0.1), -0.07, 0, -0.04),
+            put(gizaPyramid(0.095), 0.03, 0, 0.03),
+            put(gizaPyramid(0.05), 0.1, 0, 0.085),
+          ),
+        // (West of the Nile, a little south of the town.)
+        { dir: Math.PI * 0.8, firm: true },
       ),
     ),
   ],
@@ -1416,6 +1424,8 @@ export function historyShows(
 /** The side of its town on which a wonder really stands, if it is told. */
 export const wonderSide = (town: string, wonder: string | undefined): number | undefined =>
   LANDMARKS[town]?.find((l) => l.wonder === wonder)?.dir;
+export const wonderFirm = (town: string, wonder: string | undefined): boolean =>
+  LANDMARKS[town]?.find((l) => l.wonder === wonder)?.firm === true;
 
 /** Which landmarks stand in a year, as a short text: a town is drawn anew when it changes. */
 export function landmarkStage(id: string, year: number): string {

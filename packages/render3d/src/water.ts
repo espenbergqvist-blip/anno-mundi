@@ -249,9 +249,9 @@ vec3 train(vec2 p, float size, float k) {
   float w = 6.2832 / size, t = uTime * 0.55 / sqrt(size) * 0.16;
   // (Crests bend and end: no furrows of a plough.)
   vec2 q = p / size;
-  float bend = textureLod(uNoise, (q * 0.21 + k * 17.3 + 0.5) / 256.0, 0.0).r;
+  float bend = textureLod(uNoise, (q * 0.36 + k * 17.3 + 0.5) / 256.0, 0.0).r;
   float group = textureLod(uNoise, (q * vec2(0.27, 0.17) - t * 0.05 + k * 31.7 + 0.5) / 256.0, 0.0).r;
-  float pa = dot(p, a) * w - t * 6.2832 + bend * 8.0, pb = dot(p, b) * w * 1.37 - t * 7.4 + bend * 5.0 + k;
+  float pa = dot(p, a) * w - t * 6.2832 + bend * 11.0, pb = dot(p, b) * w * 1.37 - t * 7.4 - bend * 7.0 + k;
   float ga = smoothstep(0.2, 0.75, group), gb = smoothstep(0.8, 0.25, group);
   vec2 slope = a * cos(pa) * ga * 0.6 + b * cos(pb) * gb * 0.5;
   return vec3(slope, sin(pa) * ga * 0.6 + sin(pb) * gb * 0.5);
@@ -341,7 +341,7 @@ void main() {
   vec3 wave = swell(vW.xz, size, gx, gy) * 0.75 * (1.0 - f) + swell(vW.xz, size * 2.0, gx, gy) * (1.0 - 0.25 * f)
     + swell(vW.xz, size * 4.0, gx, gy) * f;
 #endif
-  float sharp = 1.0 - smoothstep(0.05, 0.13, px);
+  float sharp = 1.0 - smoothstep(0.018, 0.045, px);
 #ifdef PLAIN
   // (There the long waves are left out, and the noise keeps more of its strength.)
   sharp *= 0.6;
@@ -351,8 +351,8 @@ void main() {
   if (sharp > 0.0) {
     // (Waves of about ten picture points, and the longer ones they ride on.)
     float no = floor(step_), s0 = size * 1.5;
-    run = (train(vW.xz, s0, no) * 0.55 * (1.0 - f) + train(vW.xz, s0 * 2.0, no + 1.0) * mix(0.8, 0.55, f)
-      + train(vW.xz, s0 * 4.0, no + 2.0) * mix(1.0, 0.8, f) + train(vW.xz, s0 * 8.0, no + 3.0) * f) * sharp;
+    run = (train(vW.xz, s0 * 1.5, no) * 0.8 * (1.0 - f) + train(vW.xz, s0 * 3.0, no + 1.0) * mix(1.0, 0.8, f)
+      + train(vW.xz, s0 * 6.0, no + 2.0) * f) * sharp;
   }
 #endif
   float gusts = vnoise(vec2(vW.x * 0.82 + vW.z * 0.57, (vW.z * 0.82 - vW.x * 0.57) * 2.2) * 0.33 - uTime * 0.02);
@@ -362,8 +362,8 @@ void main() {
   float lit = -dot(wave.xy, toSun);
   // (Calm: what the noise draws is only a breath on the longer waves.)
   float rolled = -dot(run.xy, toSun);
-  col *= max(0.5, 1.0 + (lit * 1.25 + wave.z * 0.42) * rough * mix(1.0, 0.30, sharp) + (rolled * 0.10 + run.z * 0.06) * (0.35 + 0.65 * rough) * mix(0.75, 1.45, smoothstep(0.03, 0.008, px)));
-  vec3 n = normalize(vec3(-(wave.x * mix(0.5, 0.1, sharp) + run.x * 0.05) * rough, 1.0, -(wave.y * mix(0.5, 0.1, sharp) + run.y * 0.05) * rough));
+  col *= max(0.5, 1.0 + (lit * 1.25 + wave.z * 0.42) * rough * mix(0.62, 0.48, sharp) + (rolled * 0.05 + run.z * 0.032) * (0.35 + 0.65 * rough) * mix(0.75, 1.45, smoothstep(0.03, 0.008, px)));
+  vec3 n = normalize(vec3(-(wave.x * mix(0.36, 0.1, sharp) + run.x * 0.05) * rough, 1.0, -(wave.y * mix(0.36, 0.1, sharp) + run.y * 0.05) * rough));
   vec3 v = normalize(uCam - vW);
   // Sky reflection (Schlick's fresnel): more at grazing angles, the sky's colour toward the horizon.
   float fres = 0.02 + 0.98 * pow(1.0 - max(dot(v, n), 0.0), 5.0);

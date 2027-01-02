@@ -88,7 +88,7 @@ varying vec2 vAt;
 void main() {
   // instanceColor: half the river, the road's width factor, stone (1) or timber (0).
   vKind = instanceColor;
-  float river = max(vKind.x, uMin * (0.5 + 11.0 * vKind.x)) * 1.25;
+  float river = max(vKind.x, uMin * (0.72 + 13.0 * vKind.x)) * 1.25;
   float road = max(uRoad * vKind.y * 1.15, 0.022);
   float along = river + road * 1.3;
   vec3 p = vec3(position.x * along, position.y * max(0.026, road * 0.55), position.z * road);

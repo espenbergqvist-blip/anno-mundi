@@ -33,7 +33,7 @@ import { RADIUS, TOWN_SCALE } from './townSize.ts';
 import { Pen } from './pen.ts';
 import { plainer } from './plainer.ts';
 import { TownPlan, type Pt } from './townPlan.ts';
-import { historyShows, landmarksOf, landmarkYears, wonderSide } from './landmarks.ts';
+import { historyShows, landmarksOf, landmarkYears, wonderFirm, wonderSide } from './landmarks.ts';
 import { bedded, PATH, treesOf } from './monuments/ground.ts';
 import { MONUMENT_MODELS, monumentParts } from './monuments/index.ts';
 import {
@@ -2674,10 +2674,34 @@ export function townShape(
     const own = wonder && l === marks[0];
     let size = k;
     const side = own ? wonderSide(m.id, shown?.id) : l.dir;
+    const firm = own && wonderFirm(m.id, shown?.id);
     let p =
-      own && (side === undefined || l.at !== 'inside')
+      own && !firm && (side === undefined || l.at !== 'inside')
         ? plan.spot(l.at === 'inside' ? 0.62 : 1.3, l.r * k * 0.86)
         : null;
+    if (firm && side !== undefined) {
+      // Across the river from the town: the nearest dry ground there, as near to its side as may be.
+      const r = l.r * 0.9;
+      let least = Infinity;
+      for (let i = -6; i <= 6; i++) {
+        const a = side + i * 0.08;
+        const [ca, sa] = [Math.cos(a), Math.sin(a)];
+        let over = false;
+        for (let d = plan.edge(a); d < plan.edge(a) + 1.2; d += 0.02) {
+          if (!dryAt(ca * d, sa * d)) over = true;
+          else if (over && d + Math.abs(i) * 0.05 < least) {
+            const far = d + r * 1.25;
+            const free = [0, 1, 2, 3, 4, 5, 6, 7].every((q) =>
+              dryAt(ca * far + Math.cos(q * 0.785) * r, sa * far + Math.sin(q * 0.785) * r),
+            );
+            if (!free) continue;
+            least = d + Math.abs(i) * 0.05;
+            p = { x: ca * far, z: sa * far, a };
+          }
+        }
+      }
+      if (p) plan.taken.push({ x: p.x, z: p.z, r });
+    }
     if (!p && (!own || side !== undefined)) {
       // An iconic building is always seen, on its own side of the town.
       const to = plan.towards(l.at === 'outside' || l.at === 'shore', l.r * k * 0.86, side);
@@ -2685,7 +2709,7 @@ export function townShape(
     }
     if (own) {
       // Out in the country it takes the most level of several places, so that it needs no mound.
-      if (l.at !== 'inside' && p) {
+      if (l.at !== 'inside' && p && !firm) {
         const steep = (q: { x: number; z: number }) => {
           const y = [0, 1, 2, 3, 4, 5].map((i) =>
             gy(q.x + Math.cos(i) * l.r * 0.8, q.z + Math.sin(i) * l.r * 0.8),

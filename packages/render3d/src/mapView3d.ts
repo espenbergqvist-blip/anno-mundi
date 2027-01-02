@@ -875,7 +875,7 @@ async function buildMapView3D(
     roadShow.value = (1 - smoothstep(90, 180, cam.dist)) * (politicalOn ? 0.45 : 1);
     cloudShow.value = politicalOn
       ? 0
-      : smoothstep(24, 60, cam.dist) * (1 - smoothstep(110, 240, cam.dist));
+      : smoothstep(33, 66, cam.dist) * (1 - smoothstep(110, 240, cam.dist));
     cloudShade.value = politicalOn || isLow() ? 0 : 1;
     for (const f of fading) f.o.visible = !f.drawn || f.show.value > f.least;
     dirty = true;

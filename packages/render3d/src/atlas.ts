@@ -26,7 +26,7 @@ float polarBillow(vec2 xz) {
   return vnoise(xz * vec2(0.11, 0.17) + 31.0) * 0.65 + vnoise(xz * vec2(0.31, 0.43) + 7.0) * 0.35;
 #endif
   vec2 p = mat2(0.80, 0.60, -0.60, 0.80) * xz, r = mat2(0.28, 0.96, -0.96, 0.28) * xz;
-  return vnoise(p * 0.16 + 31.0) * 0.6 + vnoise(r * 0.38 + 7.0) * 0.31 + vnoise(p * 0.9 + 17.0) * 0.09;
+  return vnoise(p * 0.13 + 31.0) * 0.72 + vnoise(r * 0.33 + 7.0) * 0.25 + vnoise(p * 0.9 + 17.0) * 0.03;
 }
 float polarMistAt(vec2 xz, float paper) {
   if (xz.y > 16.0) return 0.0;
@@ -44,7 +44,7 @@ vec3 polarToneAt(vec2 xz, float paper) {
   float west = polarBillow(xz + vec2(-1.3, 0.2));
 #endif
   float lit = clamp(0.5 + (b - west) * 2.6 + (b - 0.5) * 1.1, 0.0, 1.0);
-  vec3 cloud = mix(vec3(0.47, 0.53, 0.59), vec3(0.74, 0.77, 0.78), lit);
+  vec3 cloud = mix(vec3(0.44, 0.50, 0.56), vec3(0.62, 0.66, 0.68), lit);
   cloud = mix(cloud, vec3(0.40, 0.47, 0.53), 0.75 * smoothstep(2.0, -26.0, xz.y));
   if (paper <= 0.0) return cloud;
   // The chart's own edge: parchment, and the ruled frame with a mark for every five degrees.
@@ -90,9 +90,11 @@ vec3 atlasLand(vec3 land, vec2 xz, vec2 slope, vec2 broad, float woods, float sn
   at_ += vec2(0.5 * mod(floor(at_.y), 2.0) + vnoise(xz * 0.11) * 3.0, 0.0);
   vec2 cell = floor(at_), in_ = fract(at_) - 0.5;
   float own = vnoise(cell * vec2(7.0, 13.0) + 90.0), other_ = vnoise(cell * vec2(11.0, 5.0) + 15.0);
-  in_ += (vec2(own, other_) - 0.5) * 0.9;
+  in_ = (in_ + (vec2(own, other_) - 0.5) * 1.1) * (0.85 + 0.9 * own);
   float cone = smoothstep(0.06, -0.06, abs(in_.x) - 0.20 * (0.42 + in_.y)) * smoothstep(0.42, 0.34, in_.y) * step(-0.42, in_.y);
-  wash *= 1.0 - (0.26 + 0.12 * snow) * cone * smoothstep(0.35, 0.7, woods) * smoothstep(0.36, 0.44, other_);
+  // (In groves, with open forest between: evenly strewn they were a printed pattern.)
+  float grove = smoothstep(0.42, 0.66, vnoise(xz * 0.13 + 33.0) * 0.6 + vnoise(xz * 0.31 + 71.0) * 0.4);
+  wash *= 1.0 - 0.27 * cone * grove * smoothstep(0.35, 0.7, woods) * smoothstep(0.36, 0.44, other_);
 #endif
   // Hills in light and shade, by the landscape's own sun. (Slopes as small as the steps in the
   // heights' numbers are left out: on the ice of Greenland they drew rings.)

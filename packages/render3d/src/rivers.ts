@@ -51,8 +51,8 @@ void main() {
   // Great rivers stay wide enough to see; brooks fade away instead.
   // (uMin: about one picture point and a tenth. The smallest river that shows has two and a half
   // of them across, the great ones up to six.)
-  float half_ = max(side.z, uMin * (0.5 + 11.0 * side.z) * smoothstep(0.0, 0.012, side.z));
-  float shown = smoothstep(0.1, 0.5, side.z / (min(uMin, 0.19) * 0.42));
+  float half_ = max(side.z, uMin * (0.72 + 13.0 * side.z) * smoothstep(0.0, 0.012, side.z));
+  float shown = smoothstep(0.06, 0.4, side.z / (min(uMin, 0.19) * 0.42));
 #ifdef BANKS
   float reach = half_ * 1.5 + 0.022;
 #else
@@ -129,8 +129,9 @@ void main() {
   float cold = mix(uSeasonW.y, uSeasonW.w, step(vW.z, uEquatorRow)) * smoothstep(30.0, 42.0, abs(uEquatorRow - vW.z) * 360.0 / uTiles.x);
   col = mix(col, vec3(0.90, 1.0, 1.05) * dot(col, vec3(0.3, 0.55, 0.15)), 0.34 + 0.14 * cold);
   // (From afar only a thread of it is left, which has to stand out from woods and meadows.)
-  col = mix(col * 0.62 + vec3(0.0, 0.032, 0.105), col, smoothstep(0.1, 1.0, close));
-  col *= mix(vec3(1.0), vec3(0.50, 0.58, 0.66), cold);
+  col = mix(col * 0.62 + vec3(0.0, 0.034, 0.125), col, smoothstep(0.1, 1.0, close));
+  // (From afar they keep more light: dark on dark winter woods they were gone.)
+  col *= mix(vec3(1.0), vec3(0.50, 0.58, 0.66), cold * mix(0.25, 1.0, close));
   col = mix(col, vec3(0.36, 0.33, 0.23), (1.0 - smoothstep(0.02, 0.35, 1.0 - e)) * max(inner, 0.0) * 0.5 * close);
   col *= 1.0 + 0.5 * (s.x + s.y) * close;
   float fres = 0.02 + 0.98 * pow(1.0 - max(dot(v, n), 0.0), 5.0);
@@ -147,7 +148,7 @@ void main() {
   float soft = clamp(w_ * 1.2, 0.06, 0.5);
   float a = 1.0 - smoothstep(1.0 - soft, 1.0, e);
   float rimW = max(${RIM.toFixed(2)} * 0.8, w_ * 1.1);
-  float rim = (1.0 - smoothstep(0.25, 1.0, (e - 1.0 + soft * 0.5) / rimW)) * 0.36 * far_ * (1.0 - uPaper);
+  float rim = (1.0 - smoothstep(0.25, 1.0, (e - 1.0 + soft * 0.5) / rimW)) * 0.5 * far_ * (1.0 - uPaper);
   vec3 bankTone = vec3(0.045, 0.062, 0.050);
   col = mix(bankTone, col, a);
   a = max(a, rim);
