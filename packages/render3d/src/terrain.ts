@@ -1157,7 +1157,7 @@ if (uFogOn > 0.0) {
       #define DRIFT(q) (roundNoise((q) * vec2(0.85, 3.1) + 5.0) + 0.5 * roundNoise((q) * vec2(0.5, 1.4) + 75.0))
       #define CRUST(q) roundNoise((q) * vec2(2.6, 9.5) + 31.0)
       const float E = 0.05;
-      vec2 lean_ = (vec2(DRIFT(sq + vec2(E, 0.0)), DRIFT(sq + vec2(0.0, E))) - DRIFT(sq)) / E * mix(0.078, 0.06, smoothstep(0.008, 0.02, px));
+      vec2 lean_ = (vec2(DRIFT(sq + vec2(E, 0.0)), DRIFT(sq + vec2(0.0, E))) - DRIFT(sq)) / E * mix(0.036, 0.05, smoothstep(0.008, 0.02, px));
       float hard = smoothstep(0.4, 0.66, roundNoise(xz * 1.1 + 110.0)) * (1.0 - smoothstep(0.008, 0.018, px));
       if (hard > 0.01) lean_ += (vec2(CRUST(sq + vec2(E * 0.4, 0.0)), CRUST(sq + vec2(0.0, E * 0.4))) - CRUST(sq)) / E * 2.5 * 0.035 * hard;
       lean_ = transpose(WIND) * lean_ * blown;
