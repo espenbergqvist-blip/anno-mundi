@@ -159,7 +159,7 @@ vec2 coastRiver(vec2 p, float px) {
   ivec2 is = textureSize(uCoast, 0);
   vec2 size = vec2(is);
   vec2 q = p * ${f1(COAST_PER)};
-  vec2 cr = textureLod(uCoast, q / size, px > 0.2 ? log2(px * ${f1(COAST_PER)}) : 0.0).rg;
+  vec2 cr = textureLod(uCoast, q / size, px > 0.2 ? log2(px * ${f1(COAST_PER)}) + smoothstep(0.2, 0.26, px) : 0.0).rg;
   // (Speed: inland and out at sea, away from rivers, nothing changes from sample to sample.)
   if (px > 0.2 || (abs(cr.x - 0.5) > 0.46 && cr.y < 0.004)) return vec2((cr.x * 255.0 - 128.0) / 127.0, cr.y);
   float s = (cr.x * 255.0 - 128.0) / 127.0;
@@ -231,7 +231,9 @@ vec3 strand(vec3 ground, float S, vec2 tc, vec2 xz, float n, float slope, out fl
   }
   // Sand: broad on open coasts, in pockets between the rocks.
   float pocket = mix(1.0, smoothstep(0.42, 0.62, a * 0.6 + b * 0.4), smoothstep(0.15, 0.6, rs.x));
-  float width = rs.y * 0.2 * (0.45 + 1.1 * a) * pocket * (1.0 - 0.6 * mt.x);
+  // (Nowhere one even ring: a beach narrows, ends at a point of land and begins again in the next bay.)
+  pocket *= 0.12 + 0.88 * smoothstep(0.42, 0.62, vnoise(xz * 1.9 + 33.0) * 0.75 + b * 0.25);
+  float width = (rs.y * 0.2 + 0.05 * rs.x) * (0.45 + 1.1 * a) * pocket * (1.0 - 0.6 * mt.x);
   beach = (1.0 - smoothstep(width * 0.65, width + 0.004, in_ + (b - 0.5) * 0.035)) * smoothstep(0.004, 0.02, width) * (1.0 - smoothstep(0.6, 0.9, slope));
   vec3 sand = strandTone(mt.y) * (0.88 + 0.24 * n);
   col = mix(col, sand, beach * 0.88);

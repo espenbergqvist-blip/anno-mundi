@@ -432,7 +432,14 @@ function* workOut(
         // Trees along the water: both banks green, in dry country as well.
         if (river) {
           const q = river[Math.floor((sy + 0.5) * fine) * W + Math.floor((sx + 0.5) * fine)]! / 255;
-          if (q > 0.1) k += smooth(0.15, 0.55, q) * 0.3 * (1 - k) * smooth(0.02, 0.08, k + d * 0.1);
+          // (In dry country only close to the water: further out they drew an olive rim round the belt.)
+          const far = smooth(0.35, 0.7, d);
+          if (q > 0.1)
+            k +=
+              smooth(0.15 + 0.25 * far, 0.55 + 0.3 * far, q) *
+              0.3 *
+              (1 - k) *
+              smooth(0.02, 0.08, k + d * 0.1);
         }
         if (coast) {
           const s =

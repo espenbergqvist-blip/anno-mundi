@@ -17,7 +17,8 @@ import { drawnHeight, landHeight, riverAt, shoreAt } from './landform.ts';
 import { fineThere } from './fineRelief.ts';
 import { vnoise } from './landCover.ts';
 import { SEASON_GLSL } from './seasons.ts';
-import { RoadFile, type Way } from './roadFile.ts';
+import { RoadFile, strung, type Bridge, type Part, type Way } from './roadFile.ts';
+import { TownEdges, type Edge } from './roadEnds.ts';
 
 /** Ribbon half-width in world units per unit of camera distance, and the lift above ground. */
 export const roadWidth = { value: 0.002 };
@@ -76,27 +77,40 @@ function takeLeast(heap: number[]): number {
   return top;
 }
 
+/**
+ * A stretch of road between two forks, or a whole road that shares its way with no other. Roads that
+ * go the same way share a stretch, which is drawn once.
+ */
+interface Stretch {
+  /** Points along it, close enough together to lie on the ground; world x/z without a jump. */
+  pts: Way;
+  /** The roads that run over it. */
+  roads: string[];
+}
+
 interface Route {
-  /** Points along the road, world x/z (x unwrapped from the first settlement). */
-  pts: [number, number][];
+  from: { col: number; row: number };
+  parts: Part[];
   a: string;
   b: string;
 }
 
 /** The roads' shape, finished or being made: what is left to draw and how far it has come. */
 interface RoadMesh {
-  list: { key: string; pts: [number, number][]; v: number; i: number }[];
+  list: { on: number; pts: Way; v: number; i: number }[];
   next: number;
   P: Float32Array;
   S: Float32Array;
   C: Float32Array;
+  /** How far outside the towns (see `TownEdges`). */
+  T: Float32Array;
   I: Uint32Array;
-  /** Where each road drawn so far stands: its first corner, and how many it has. */
-  at: Map<string, { v: number; n: number }>;
+  /** Where each stretch drawn so far stands: its first corner, and how many it has. */
+  at: Map<number, { v: number; n: number }>;
   /** The state of the ground it lies on (see `relay`). */
   ground: number;
-  /** Roads with a new level whose part has not been sent to the graphics chip yet. */
-  unsent: Set<string>;
+  /** Stretches with a new level whose part has not been sent to the graphics chip yet. */
+  unsent: Set<number>;
 }
 
 /** So many roads, those nearest to the camera, are seen before all the others are laid. */
@@ -140,12 +154,12 @@ export interface Search {
   steps: number;
   /** No further than this from the way over the tiles. */
   aside: number;
-  /** A road likes to run along one that is there already, instead of beside it. */
-  join?: boolean;
 }
-/** In the page, where somebody waits; and beforehand, in `npm run bake-roads`. */
+/**
+ * In the page, where somebody waits. (Only for a pair that is not in the file: `npm run bake-roads`
+ * finds the ways of all roads together, tools/lib/roadWeb.ts.)
+ */
 const QUICK: Search = { steps: 5, aside: 1.5 };
-export const THOROUGH: Search = { steps: 8, aside: 3, join: true };
 
 export class RoadNetwork {
   private readonly map: MapInput;
@@ -161,6 +175,11 @@ export class RoadNetwork {
     to: { col: number; row: number };
   }[] = [];
   private readonly routes = new Map<string, Route | null>();
+  /** All stretches known, by number; those of the file first come first. */
+  private readonly stretches: Stretch[] = [];
+  private readonly ofFile = new Map<number, number>();
+  /** Where the towns' walls are. */
+  private readonly edges: TownEdges;
   /** The level of each road that the realm knows of now. */
   private levels = new Map<string, number>();
   private queue: RoadView[] = [];
@@ -199,6 +218,7 @@ export class RoadNetwork {
     this.map = map;
     this.f = f;
     this.file = new RoadFile(map.roads);
+    this.edges = new TownEdges(map.cols, map.sites ?? []);
     const n = map.cols * map.rows;
     this.cost = new Uint8Array(n);
     const byId = map.terrainKeys.map((k) => COST[k] ?? 0);
@@ -226,12 +246,15 @@ export class RoadNetwork {
       },
       vertexShader: `
 attribute vec3 side;
+attribute float town;
 uniform float uWidth, uLift;
 varying vec3 vColor;
 varying float vEdge;
 varying vec2 vRoadW;
 varying float vGrade;
+varying float vTown;
 void main() {
+  vTown = town;
   // A road the realm has never heard of (HIDDEN) is taken out of the picture: without a width, but
   // with its edges at their own heights, it used to show as a thin black crack in the ground.
   if (side.z <= 0.0) {
@@ -264,6 +287,7 @@ varying vec3 vColor;
 varying float vEdge;
 varying vec2 vRoadW;
 varying float vGrade;
+varying float vTown;
 void main() {
   // Trodden earth with darker edges: one even line that can be followed on meadow, rock, sand and
   // snow, and never looks like water. Still quiet (owner request, December 2026): it sits in the
@@ -272,19 +296,24 @@ void main() {
   float px = length(fwidth(vRoadW));
   float close = 1.0 - smoothstep(0.006, 0.016, px);
   float wear = vnoise(vRoadW * 21.0) * 0.6 + vnoise(vRoadW * 47.0) * 0.4;
-  float e = vEdge + (wear - 0.5) * 0.3 * close;
+  float e = vEdge + (wear - 0.5) * 0.7 * close;
   float w = max(0.1, fwidth(vEdge));
-  float bed = 1.0 - smoothstep(0.66 - w * 0.5, 0.66 + w * 0.5, e);
+  float soft = max(w * 0.5, 0.17 * close);
+  float bed = 1.0 - smoothstep(0.62 - soft, 0.62 + soft, e);
   float rim = 1.0 - smoothstep(0.72, 1.0, e);
   float dry = smoothstep(0.35, 0.8, texture(uCover, tc / vec2(uCols, uRows)).g);
   float snow = seasonalSnow(tc, vRoadW);
   // (Darker than sand and than snow, paler than grass.)
   vec3 earth = vColor * mix(vec3(1.16, 1.14, 1.10), mix(vec3(0.98, 0.92, 0.88), vec3(1.2, 0.98, 0.76), smoothstep(0.02, 0.06, px)), dry) * (0.9 + 0.2 * wear);
-  earth *= 1.0 - close * 0.16 * smoothstep(0.16, 0.0, abs(vEdge - 0.3));
+  // (Two ruts, and between them a strip that is not trodden so bare; sand and mud by turns.)
+  float lane = vnoise(vRoadW * 3.1);
+  earth *= 1.0 - close * 0.26 * smoothstep(0.17, 0.0, abs(vEdge - 0.3)) * (0.5 + lane);
+  earth *= mix(1.0, 0.84 + 0.32 * lane, close);
   earth = mix(earth, mix(vec3(0.265, 0.235, 0.205), vec3(0.40, 0.385, 0.375), smoothstep(0.02, 0.06, px)), snow * 0.85);
   vec3 edge = mix(mix(vec3(0.085, 0.066, 0.042), mix(vec3(0.20, 0.135, 0.075), vec3(0.33, 0.215, 0.115), smoothstep(0.02, 0.06, px)), dry), vec3(0.34, 0.33, 0.33), snow * 0.8 * smoothstep(0.02, 0.06, px));
   earth = mix(edge, earth, bed);
-  float a = mix(rim * mix(0.58, 0.66, max(dry, snow)), 0.8, bed) * uShow;
+  float a = mix(rim * mix(mix(0.58, 0.34, close), 0.66, max(dry, snow) * (1.0 - close * 0.5)), 0.8, bed) * uShow;
+  a *= 1.0 - close * 0.35 * smoothstep(0.14, 0.02, vEdge) * smoothstep(0.35, 0.7, lane) * smoothstep(1.2, 0.8, vGrade);
   // From further up the roads step back behind rivers and towns, worn tracks most and paved ones
   // least: from there they were one loud web of equal lines in which the towns were lost.
   a *= mix(1.0, mix(0.64, 0.92, smoothstep(0.7, 1.35, vGrade)) * mix(1.0, 1.08, snow), smoothstep(0.025, 0.06, px));
@@ -292,6 +321,8 @@ void main() {
   // chart's inked edge.
   if (uFogOn > 0.0)
     a *= smoothstep(0.62, 0.75, texture2D(uKnown, vec2(mod(vRoadW.x, uTiles.x), vRoadW.y) / uTiles).r);
+  // It ends at the town's gate.
+  a *= smoothstep(-0.02, 0.05, vTown + (wear - 0.5) * 0.06);
   if (a < 0.01) discard;
   gl_FragColor = vec4(earth, a);
   #include <colorspace_fragment>
@@ -334,8 +365,12 @@ void main() {
       if (roadLook(was.get(k)) !== roadLook(r.level)) this.relevel(k);
       if (!this.routes.has(k)) {
         this.routes.set(k, null);
-        const ready = this.file.way(r.from, r.to, this.map.cols);
-        if (ready) this.join(r, this.laidOut(ready));
+        const ready = this.file.parts(r.from, r.to);
+        if (ready)
+          this.join(
+            r,
+            ready.map(({ on, back }) => ({ on: this.fromFile(on), back })),
+          );
         else if (ready === undefined) this.queue.push(r);
       }
     }
@@ -407,7 +442,7 @@ void main() {
     while (this.queue.length && performance.now() - t0 < budgetMs) {
       const r = this.queue.shift()!;
       const pts = this.route(r.from, r.to);
-      if (pts) this.join(r, pts);
+      if (pts) this.join(r, [{ on: this.addStretch(pts), back: false }]);
     }
     if (this.newWays) news.ways = true;
     this.newWays = false;
@@ -445,8 +480,14 @@ void main() {
   }
 
   /** A way between two towns is known from now on. */
-  private join(r: RoadView, pts: Way): void {
-    this.routes.set(this.key(r.a, r.b), { pts, a: r.a, b: r.b });
+  private join(r: RoadView, parts: Part[]): void {
+    const key = this.key(r.a, r.b);
+    this.routes.set(key, { from: r.from, parts, a: r.a, b: r.b });
+    for (const { on } of parts) {
+      this.stretches[on]!.roads.push(key);
+      // (Drawn already, for another road: now it may be a better or a broader one.)
+      this.repaint(on);
+    }
     if (!this.graph.has(r.a)) this.graph.set(r.a, new Set());
     if (!this.graph.has(r.b)) this.graph.set(r.b, new Set());
     this.graph.get(r.a)!.add(r.b);
@@ -456,23 +497,80 @@ void main() {
   }
   private newWays = false;
 
-  /** A way from the file, with points close enough together to lie on the ground. */
+  /** The bridges of the roads in the file, and how the road over one looks now. */
+  get bridges(): readonly Bridge[] {
+    return this.file.bridges;
+  }
+  bridgeLook(b: Bridge): { width: number; paved: boolean } {
+    const on = this.ofFile.get(b.on);
+    const [r, , , width] = on === undefined ? HIDDEN : this.lookOf(on);
+    return { width, paved: r === PAVED[0] || r === ROAD[0] };
+  }
+
+  private addStretch(pts: Way): number {
+    return this.stretches.push({ pts, roads: [] }) - 1;
+  }
+  private fromFile(on: number): number {
+    let n = this.ofFile.get(on);
+    if (n === undefined)
+      this.ofFile.set(on, (n = this.addStretch(this.laidOut(this.file.line(on)))));
+    return n;
+  }
+
+  /** A stretch from the file as a smooth curve, its points close enough together to lie on the ground. */
   private laidOut(way: Way): Way {
     const fine = this.f.form?.fine;
+    const long = (i: number) =>
+      Math.hypot(way[i]![0] - way[i - 1]![0], way[i]![1] - way[i - 1]![1]);
+    /** Which way it runs at a point: between its two neighbours, more the way of the nearer one. */
+    const run = (i: number): [number, number] => {
+      const [a, b] = [Math.max(1, i), Math.min(way.length - 1, i + 1)];
+      const [p, q] = [long(a) || 1e-6, long(b) || 1e-6];
+      const at = (k: 0 | 1) =>
+        (((way[a]![k] - way[a - 1]![k]) / p) * q + ((way[b]![k] - way[b - 1]![k]) / q) * p) /
+        (p + q);
+      return [at(0), at(1)];
+    };
     const out: Way = [way[0]!];
+    let u = run(0);
     for (let i = 1; i < way.length; i++) {
-      const [ax, az] = way[i - 1]!;
-      const [bx, bz] = way[i]!;
-      const close = fine && (fineThere(fine, ax, az) || fineThere(fine, bx, bz)) ? 0.11 : 0.45;
-      const n = Math.ceil(Math.hypot(bx - ax, bz - az) / close);
-      for (let k = 1; k <= n; k++) out.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]);
+      const [[ax, az], [bx, bz]] = [way[i - 1]!, way[i]!];
+      const v = run(i);
+      const close = fine && (fineThere(fine, ax, az) || fineThere(fine, bx, bz)) ? 0.13 : 0.3;
+      const L = long(i);
+      const n = Math.max(1, Math.ceil(L / close));
+      for (let k = 1; k < n; k++) {
+        const t = k / n;
+        const [e, g] = [t * t * (3 - 2 * t), t * (1 - t) * L];
+        out.push([
+          ax + (bx - ax) * e + g * (u[0] * (1 - t) - v[0] * t),
+          az + (bz - az) * e + g * (u[1] * (1 - t) - v[1] * t),
+        ]);
+      }
+      out.push(way[i]!);
+      u = v;
     }
     return out;
   }
 
-  /** Where roads run already (only when they shall be joined): tiles, and places of the finer net. */
-  private readonly trodden = new Set<number>();
-  private readonly worn = new Set<number>();
+  /** Tells where the towns' walls are now: roads end there. */
+  setTowns(towns: readonly Edge[]): void {
+    if (!this.edges.set(towns)) return;
+    for (const m of [this.pending, this.shown]) {
+      if (!m) continue;
+      for (let i = 0; i < m.T.length; i++) m.T[i] = this.edges.at(m.P[i * 3]!, m.P[i * 3 + 2]!);
+    }
+    if (this.mesh) this.mesh.geometry.getAttribute('town').needsUpdate = true;
+  }
+
+  /** The direction (radians, x east and z south) in which the road to a neighbour leaves a town. */
+  leaves(a: string, b: string): number | null {
+    const way = this.graph.get(a)?.has(b) ? this.pathBetween(a, b) : null;
+    if (!way) return null;
+    const [x, z] = way[0]!;
+    const out = way.find((p) => Math.hypot(p[0] - x, p[1] - z) > 0.85) ?? way.at(-1)!;
+    return Math.atan2(out[1] - z, out[0] - x);
+  }
 
   /** The way between two towns, found now (`npm run bake-roads`). */
   find(from: { col: number; row: number }, to: { col: number; row: number }): Way | null {
@@ -536,7 +634,7 @@ void main() {
     const h = (c: number, r: number) => {
       const dx = Math.abs(c - bc);
       const dy = Math.abs(r - b.row);
-      return (Math.max(dx, dy) + 0.41 * Math.min(dx, dy)) * (this.search.join ? 6 : 10);
+      return (Math.max(dx, dy) + 0.41 * Math.min(dx, dy)) * 10;
     };
     this.g[start] = 0;
     this.stamp[start] = OPEN;
@@ -562,7 +660,7 @@ void main() {
           if (this.stamp[n] === CLOSED) continue;
           const base = n === goal ? 10 : costs[n]!;
           if (!base) continue;
-          const step = base * (dr && dc ? 1.41 : 1) * (this.trodden.has(n) ? 0.6 : 1);
+          const step = base * (dr && dc ? 1.41 : 1);
           const ng = this.g[t]! + step;
           if (this.stamp[n] !== OPEN || ng < this.g[n]!) {
             this.g[n] = ng;
@@ -580,8 +678,6 @@ void main() {
       if (t === start) break;
     }
     tiles.reverse();
-    if (this.search.join && costs === this.cost)
-      for (const [x, z] of tiles) this.trodden.add(idx(Math.floor(x), Math.floor(z)));
     const passes = costs === this.cost ? this.throughHills(tiles) : null;
     if (passes) return passes;
     // The corners of the net of tiles are worn off over some distance, wherever the land allows it.
@@ -664,12 +760,6 @@ void main() {
             if (cz + dz >= 0 && cz + dz < h && cx + dx >= 0 && cx + dx < w) open[i] = 1;
           }
     }
-    /** The same place for all roads (the nets of all of them lie on one another). */
-    const place = (i: number): number => {
-      const x = Math.round((x0 + (i % w) / STEPS) * STEPS * 2);
-      const all = this.map.cols * STEPS * 2;
-      return Math.round((z0 + Math.floor(i / w) / STEPS) * STEPS * 2) * all + ((x + all) % all);
-    };
     /** Height and what a step costs there, looked up once. */
     const high = new Float32Array(w * h);
     const toll = new Float32Array(w * h);
@@ -688,7 +778,6 @@ void main() {
             1.3 * vnoise(x * 0.9 + 5, z * 0.9 + 90) +
             (riverAt(form, x, z) > 0.94 ? 2.5 : 0) +
             9 * Math.max(0, y - 0.35);
-      if (this.worn.has(place(i))) toll[i]! *= 0.5;
     };
     const at = ([x, z]: readonly [number, number]) =>
       Math.round((z - z0) * STEPS) * w + Math.round((x - x0) * STEPS);
@@ -720,18 +809,13 @@ void main() {
           if (c >= cost[n]!) continue;
           cost[n] = c;
           from[n] = i;
-          putIn(
-            heap,
-            c + (Math.hypot(nx - gx, nz - gz) / STEPS) * (this.search.join ? 0.6 : 1.1),
-            n,
-          );
+          putIn(heap, c + (Math.hypot(nx - gx, nz - gz) / STEPS) * 1.1, n);
         }
     }
     if (!done[goal]) return null;
     let p: [number, number][] = [];
     for (let i = goal; i !== -1; i = from[i]!)
       p.push([x0 + (i % w) / STEPS, z0 + Math.floor(i / w) / STEPS]);
-    if (this.search.join) for (let i = goal; i !== -1; i = from[i]!) this.worn.add(place(i));
     p.reverse();
     // (On level ground nothing bends it: there it wanders by itself, as every other road does.)
     p = p.map(([x, z], i): [number, number] => {
@@ -740,30 +824,11 @@ void main() {
       return [x + k * Math.sin(z * 2.3 + x * 0.9), z + k * Math.sin(x * 2.1 - z * 0.7)];
     });
     // Rounded, and then with points close enough together to lie on the slopes.
-    for (let pass = 0; pass < (STEPS > 5 ? 4 : 6); pass++)
+    for (let pass = 0; pass < 6; pass++)
       p = p.map((q, i) => {
         const [a, b] = [p[i - 1], p[i + 1]];
         return a && b ? [(a[0] + q[0] * 2 + b[0]) / 4, (a[1] + q[1] * 2 + b[1]) / 4] : q;
       });
-    // (On level ground the eight directions of the net would show: there it is worn smooth.)
-    if (STEPS > 5) {
-      const level = p.map(([x, z]) => {
-        const y = landHeight(form, x, z);
-        return [0, 1, 2, 3].every((k) => {
-          const a = (k * Math.PI) / 2 + 0.4;
-          return (
-            Math.abs(landHeight(form, x + Math.cos(a) * 0.3, z + Math.sin(a) * 0.3) - y) < 0.035
-          );
-        });
-      });
-      for (let pass = 0; pass < 70; pass++)
-        p = p.map((q, i) => {
-          const [a, b] = [p[i - 1], p[i + 1]];
-          if (!a || !b || !level[i]) return q;
-          const to: [number, number] = [(a[0] + q[0] * 2 + b[0]) / 4, (a[1] + q[1] * 2 + b[1]) / 4];
-          return pass % 10 === 9 && shoreAt(form, to[0], to[1]) < 0.08 ? q : to;
-        });
-    }
     return p.flatMap((q, i): [number, number][] => {
       const b = p[i + 1];
       return b ? [q, [(q[0] + b[0]) / 2, (q[1] + b[1]) / 2]] : [q];
@@ -807,7 +872,8 @@ void main() {
       const r = this.routes.get(this.key(chain[i]!, chain[i + 1]!));
       if (!r) return null;
       // Each stored route runs from its own `a`; turn it round when needed.
-      let pts = r.a === chain[i] ? r.pts : [...r.pts].reverse();
+      let pts = strung(r.parts, (on) => this.stretches[on]!.pts, r.from, this.map.cols);
+      if (r.a !== chain[i]) pts = pts.reverse();
       // Keep x continuous with what came before (routes are unwrapped from their own start).
       if (out.length) {
         const [lx] = out[out.length - 1]!;
@@ -825,18 +891,23 @@ void main() {
   private startMesh(): RoadMesh {
     let points = 0;
     let steps = 0;
-    const list = [...this.routes].flatMap(([key, r]) => {
-      if (!r) return [];
-      // (Each has its place in the lists, in whatever order they are laid.)
-      const at = { key, pts: r.pts, v: points * 3, i: steps * 12 };
-      points += r.pts.length;
-      steps += Math.max(0, r.pts.length - 1);
-      return [at];
-    });
+    const there = new Set<number>();
+    const list = [...this.routes.values()].flatMap((r) =>
+      (r?.parts ?? []).flatMap(({ on }) => {
+        if (there.has(on)) return [];
+        there.add(on);
+        // (Each has its place in the lists, in whatever order they are laid.)
+        const { pts } = this.stretches[on]!;
+        const at = { on, pts, v: points * 3, i: steps * 12 };
+        points += pts.length;
+        steps += Math.max(0, pts.length - 1);
+        return [at];
+      }),
+    );
     if (!this.mesh) {
       // The nearest first: they are waited for.
       const { cols } = this.map;
-      const far = ({ pts }: { pts: [number, number][] }): number =>
+      const far = ({ pts }: { pts: Way }): number =>
         Math.min(
           ...[pts[0]!, pts.at(-1)!].map(([x, z]) => {
             const dx = ((((x - this.camX) % cols) + cols * 1.5) % cols) - cols / 2;
@@ -852,6 +923,7 @@ void main() {
       P: new Float32Array(points * 9),
       S: new Float32Array(points * 9),
       C: new Float32Array(points * 9),
+      T: new Float32Array(points * 3),
       I: new Uint32Array(steps * 12),
       at: new Map(),
       ground: this.ground,
@@ -864,13 +936,14 @@ void main() {
     // Speed pass 5: a road that is on the map already lies as it lay, unless the ground has moved.
     const old = this.shown?.ground === m.ground ? this.shown : null;
     while (m.next < m.list.length) {
-      const { key, pts, v: base, i: first } = m.list[m.next++]!;
+      const { on, pts, v: base, i: first } = m.list[m.next++]!;
       const count = pts.length * 3;
-      const lain = old?.at.get(key);
+      const lain = old?.at.get(on);
       if (lain) {
         const [from, to] = [lain.v * 3, (lain.v + lain.n) * 3];
         m.P.set(old!.P.subarray(from, to), base * 3);
         m.S.set(old!.S.subarray(from, to), base * 3);
+        m.T.set(old!.T.subarray(lain.v, lain.v + lain.n), base);
       }
       for (let i = 0; i < pts.length; i++) {
         if (!lain) this.lay(m, pts, i, base + i * 3);
@@ -885,8 +958,8 @@ void main() {
           }
         }
       }
-      m.at.set(key, { v: base, n: count });
-      this.paint(m, key);
+      m.at.set(on, { v: base, n: count });
+      this.paint(m, on);
       if (performance.now() >= until) break;
     }
     return m.next >= m.list.length;
@@ -911,7 +984,9 @@ void main() {
     );
     // (Where a fjord or a cove cuts across, the road ends at the water: there a boat takes over.)
     const dry = !this.f.form || shoreAt(this.f.form, x, z) > -0.04 ? 1 : 0;
+    const town = this.edges.at(x, z);
     for (const s of [1, 0, -1]) {
+      m.T[at] = town;
       const o = at++ * 3;
       m.P[o] = x;
       // (Each edge half on its own ground and half cut level into the slope: the road keeps its width.)
@@ -924,29 +999,53 @@ void main() {
     }
   }
 
-  /** The width and the colour of a road's level now, over all its corners. */
-  private paint(m: RoadMesh, key: string): void {
-    const { v, n } = m.at.get(key)!;
-    const [r, g, b, width] = roadLook(this.levels.get(key));
-    for (let o = v * 3; o < (v + n) * 3; o += 3) {
+  /**
+   * How a stretch looks now: as the best road on it that the realm knows of, and a little broader for
+   * every other one.
+   */
+  private lookOf(on: number): readonly [r: number, g: number, b: number, width: number] {
+    let best: number | undefined;
+    let roads = 0;
+    for (const key of this.stretches[on]!.roads) {
+      const level = this.levels.get(key);
+      if (level === undefined) continue;
+      roads++;
+      best = Math.max(best ?? 0, level);
+    }
+    const [r, g, b, width] = roadLook(best);
+    return [r, g, b, width * (1 + 0.1 * Math.min(4, Math.max(0, roads - 1)))];
+  }
+
+  /** The width and the colour of a stretch now, over all its corners; false if it has them already. */
+  private paint(m: RoadMesh, on: number): boolean {
+    const { v, n } = m.at.get(on)!;
+    const [r, g, b, width] = this.lookOf(on);
+    const o0 = v * 3;
+    const was = Math.fround(width) === m.S[o0 + 2] && Math.fround(r) === m.C[o0];
+    for (let o = o0; o < o0 + n * 3; o += 3) {
       m.S[o + 2] = width;
       m.C[o] = r;
       m.C[o + 1] = g;
       m.C[o + 2] = b;
     }
+    return !was;
+  }
+
+  /** A road has got better, or has come into sight or gone out of it. */
+  private relevel(key: string): void {
+    for (const { on } of this.routes.get(key)?.parts ?? []) this.repaint(on);
   }
 
   /**
-   * Speed pass 5: a road has got better, or has come into sight or gone out of it. Its own part of
-   * the shape is painted anew, and only that is sent to the graphics chip (all the roads of the world
-   * used to be drawn again). A road that has not been drawn yet takes its level when it is.
+   * Speed pass 5: only the part of the shape that looks different is painted anew, and only that is
+   * sent to the graphics chip (all the roads of the world used to be drawn again). A stretch that has
+   * not been drawn yet takes its look when it is.
    */
-  private relevel(key: string): void {
-    if (this.pending?.at.has(key)) this.paint(this.pending, key);
+  private repaint(on: number): void {
+    if (this.pending?.at.has(on)) this.paint(this.pending, on);
     const m = this.shown;
-    const part = m?.at.get(key);
-    if (!m || !part || !this.mesh) return;
-    this.paint(m, key);
+    const part = m?.at.get(on);
+    if (!m || !part || !this.mesh || !this.paint(m, on)) return;
     const lists = (['side', 'color'] as const).map(
       (name) => this.mesh!.geometry.getAttribute(name) as THREE.BufferAttribute,
     );
@@ -954,10 +1053,10 @@ void main() {
     // only once. (three.js empties the list of parts when it has sent them.)
     if (!lists[1]!.updateRanges.length) m.unsent.clear();
     for (const a of lists) {
-      if (!m.unsent.has(key)) a.addUpdateRange(part.v * 3, part.n * 3);
+      if (!m.unsent.has(on)) a.addUpdateRange(part.v * 3, part.n * 3);
       a.needsUpdate = true;
     }
-    m.unsent.add(key);
+    m.unsent.add(on);
   }
 
   private showMesh(m: RoadMesh): void {
@@ -972,12 +1071,14 @@ void main() {
     g.setAttribute('position', new THREE.BufferAttribute(m.P, 3));
     g.setAttribute('side', new THREE.BufferAttribute(m.S, 3));
     g.setAttribute('color', new THREE.BufferAttribute(m.C, 3));
+    g.setAttribute('town', new THREE.BufferAttribute(m.T, 1));
     g.setIndex(new THREE.BufferAttribute(m.I, 1));
     this.mesh = new THREE.Mesh(g, this.material);
     this.twin = new THREE.Mesh(g, this.material);
     for (const o of [this.mesh, this.twin]) {
       wholeWorldBall(o, this.map.cols, this.map.rows);
-      o.renderOrder = 2;
+      // (Under the rivers and their banks: a river runs over a road that has no bridge.)
+      o.renderOrder = 1.3;
     }
     this.group.add(this.mesh, this.twin);
     // (Both copies used to lie on the same spot until the camera next moved.)

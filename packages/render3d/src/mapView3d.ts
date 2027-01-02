@@ -66,6 +66,7 @@ import { buildSmoke, smokeScale, smokeShow, smokeTime } from './smoke.ts';
 import { borderLift, borderSteps, borderWidth, buildBorders } from './borders.ts';
 import { MapNames } from './names3d.ts';
 import { RoadNetwork, roadLift, roadShow, roadWidth } from './roads.ts';
+import { Bridges } from './bridges.ts';
 import { signRole, signShare, TownSigns, type SignRole } from './townSigns.ts';
 import { Traffic } from './merchants.ts';
 import { Wildlife } from './wildlife.ts';
@@ -555,6 +556,9 @@ async function buildMapView3D(
     uSnow: terrain.uniforms.uRegion,
   } as unknown as Readonly<Record<string, unknown>>);
   fxRoot.add(roads.group);
+  const bridges = new Bridges(roads.bridges, field, cols, (b) => roads.bridgeLook(b), {});
+  // (In the roads' group: where no roads are shown there are no bridges.)
+  roads.group.add(bridges.mesh);
   let tradeList: readonly TradeRouteView[] | null = null;
   const tradeLines = new TradeLines(field, cols, (a, b) => roads.pathBetween(a, b));
   still(tradeLines.group);
@@ -788,6 +792,11 @@ async function buildMapView3D(
     cam.tz = Math.min(rows - 2, Math.max(2, cam.tz));
     cam.tx = ((cam.tx % cols) + cols) % cols;
     const p = pitch();
+    // The world's northern edge never takes more than a strip at the top of the picture. (Looking
+    // north; the edge lies where the line of sight at four fifths of the half picture meets it.)
+    const up = p - Math.atan(0.8 * Math.tan((FOV * Math.PI) / 360));
+    const ahead = (Math.sin(p) / Math.tan(Math.max(0.25, up)) - Math.cos(p)) * cam.dist;
+    cam.tz = Math.max(cam.tz, Math.min(rows / 3, ahead * Math.max(0, Math.cos(cam.yaw))));
     const ty = groundAt(field, cam.tx, cam.tz);
     const horiz = Math.cos(p) * cam.dist;
     camera.position.set(
@@ -851,7 +860,7 @@ async function buildMapView3D(
     borderLift.value = 0.015 + cam.dist * 0.004;
     riverMin.value = cam.dist * 0.0011;
     names.look(ppt());
-    roadWidth.value = Math.min(0.2, Math.max(0.026, cam.dist * 0.00145));
+    roadWidth.value = Math.min(0.15, Math.max(0.024, cam.dist * 0.00115));
     roadLift.value = 0.01 + cam.dist * 0.003;
     sky.position.copy(camera.position);
     sky.scale.setScalar(camera.far * 0.9);
@@ -862,7 +871,8 @@ async function buildMapView3D(
     // Far out the map becomes the parchment atlas; the clouds clear away for it.
     // (Over a long stretch, so that it is never the whole picture that changes at once.)
     paperMix.value = smoothstep(165, 335, cam.dist);
-    roadShow.value = 1 - smoothstep(90, 180, cam.dist);
+    // (In the coloured views they are a faint hint: the realms and their names come first.)
+    roadShow.value = (1 - smoothstep(90, 180, cam.dist)) * (politicalOn ? 0.45 : 1);
     cloudShow.value = politicalOn
       ? 0
       : smoothstep(24, 60, cam.dist) * (1 - smoothstep(110, 240, cam.dist));
@@ -1521,6 +1531,9 @@ async function buildMapView3D(
       smokeMeshes[1]!.position.x = near + (cam.tx - near > cols / 2 ? cols : -cols);
     }
     roads.place(cam.tx, cam.tz);
+    // (Without a graphics chip there are none: the rivers run over the roads.)
+    if (soft) bridges.mesh.visible = false;
+    else bridges.place(cam.tx, cam.tz, cam.dist);
     names.place(cam.tx);
     if (borderMeshes.length === 2) {
       // The copy nearest the camera, and the next one on the side the camera looks toward.
@@ -1799,7 +1812,7 @@ async function buildMapView3D(
   }
   /** The lighter shaders of the Low level (and back). */
   function setLite(on: boolean): void {
-    for (const m of [terrain.material, water.mesh.material as THREE.Material]) {
+    for (const m of [terrain.material, water.mesh.material, clouds.material] as THREE.Material[]) {
       m.defines ??= {};
       for (const [name, want] of [
         ['LITE', on],
@@ -2352,6 +2365,7 @@ async function buildMapView3D(
         ? sieged.map((m) => (debugMoods[m.id] ? { ...m, mood: debugMoods[m.id] } : m))
         : sieged;
       rebuildSmoke(list);
+      roads.setTowns(list.map((m) => ({ col: m.col, row: m.row, tier: m.look?.tier })));
       wildlife.setTowns(list);
       markers = [...list];
       calmClouds();
@@ -2694,6 +2708,7 @@ async function buildMapView3D(
       wildlife.forgetTowns();
       wildlife.setTowns(markers);
       roads.relay();
+      bridges.renew(true);
       tradeLines.groundChanged();
       names.landChanged();
       // Speed pass 4: the map shows sooner than it did, so towns beside such a river may already
@@ -2955,6 +2970,7 @@ async function buildMapView3D(
     },
     setRoads(list) {
       roads.setRoads(list);
+      bridges.renew();
       roadList = list;
       waysStale = true;
       // Phase 18c: a town's gates open towards its neighbours.
@@ -2963,8 +2979,11 @@ async function buildMapView3D(
         let dx = v.to.col - v.from.col;
         if (dx > cols / 2) dx -= cols;
         if (dx < -cols / 2) dx += cols;
-        const a = Math.round(Math.atan2(v.to.row - v.from.row, dx) * 50) / 50;
-        const b = Math.round(Math.atan2(v.from.row - v.to.row, -dx) * 50) / 50;
+        // (Towards the road as it runs, if it has been found already.)
+        const a =
+          Math.round((roads.leaves(v.a, v.b) ?? Math.atan2(v.to.row - v.from.row, dx)) * 50) / 50;
+        const b =
+          Math.round((roads.leaves(v.b, v.a) ?? Math.atan2(v.from.row - v.to.row, -dx)) * 50) / 50;
         for (const [id, t] of [
           [v.a, a],
           [v.b, b],

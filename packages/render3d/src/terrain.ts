@@ -774,7 +774,7 @@ if (uFogOn > 0.0) {
   vec2 cuv = (vec2(vWPos.x, tc.y) + way) / vec2(uCols, uRows);
   vec3 open0 = climeAt(0, cuv, latN);
   // Along the rivers of dry lands the ground is watered: a green strip (Nile, Tigris, Indus).
-  float watered = smoothstep(0.22, 0.34, rv + (n - 0.5) * 0.2) * smoothstep(0.3, 0.75, cov.g) * gLand;
+  float watered = smoothstep(0.14, 0.62, rv + (n - 0.5) * 0.3) * smoothstep(0.3, 0.75, cov.g) * gLand;
   float dry = smoothstep(0.35, 0.8, cov.g) * (1.0 - watered);
   float lush = 1.0 - smoothstep(0.2, 0.6, cov.g * (1.0 - watered));
   // Water, slope and aspect: damp hollows and river plains are greener and darker, ridges and sunny
@@ -1285,8 +1285,7 @@ if (uFogOn > 0.0) {
     // (The swells of the deserts, which the relief has too flat to be seen.)
     if (desert > 0.01 && uPaper > 0.0) broad_ += vec2(SWELLS(xz + vec2(1.0, 0.0)) - SWELLS(xz - vec2(1.0, 0.0)), SWELLS(xz + vec2(0.0, 1.0)) - SWELLS(xz - vec2(0.0, 1.0))) * 0.16 * desert;
 #endif
-    // (No ink strokes on the ranges: on Tibet and the Andes they looked like a fault. Hence the nought.)
-    vec3 wash = atlasLand(diffuseColor.rgb, vWPos.xz, far_, broad_, 0.0, woods, max(peak, snowAmt), S, uSunDir);
+    vec3 wash = atlasLand(diffuseColor.rgb, vWPos.xz, far_, broad_, woods, max(peak, snowAmt), S, uSunDir);
     diffuseColor.rgb = mix(diffuseColor.rgb, wash, uPaper);
   }
   // Political tint and borders.

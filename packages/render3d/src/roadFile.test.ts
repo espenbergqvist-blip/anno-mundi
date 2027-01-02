@@ -65,3 +65,39 @@ it('leaves out what lies on a straight line', () => {
     [2, 2],
   ]);
 });
+
+it('keeps the stretch that two roads share only once, and a bridge with the stretch it is on', () => {
+  const [a, b, c] = [
+    { col: 10, row: 10 },
+    { col: 20, row: 6 },
+    { col: 20, row: 14 },
+  ];
+  // Both leave `a` together and part at (15, 10.5).
+  const trunk: Way = [
+    [10.5, 10.5],
+    [13, 11],
+    [15, 10.5],
+  ];
+  const file = new RoadFile(
+    packRoads(
+      [
+        { from: a, to: b, way: [...trunk, [20.5, 6.5]] },
+        { from: a, to: c, way: [...trunk, [20.5, 14.5]] },
+      ],
+      COLS,
+      (line) =>
+        line.some(([x, z]) => x === 13 && z === 11)
+          ? [{ x: 13, z: 11, angle: 0.2, half: 0.05 }]
+          : [],
+    ),
+  );
+  const [ab, ac] = [file.parts(a, b)!, file.parts(a, c)!];
+  const shared = ab.map((p) => p.on).filter((on) => ac.some((p) => p.on === on));
+  expect(shared).toHaveLength(1);
+  expect(file.bridges).toHaveLength(1);
+  expect(file.bridges[0]!.on).toBe(shared[0]);
+  expect(file.bridges[0]!.x).toBeCloseTo(13, 1);
+  // And each road is whole for all that.
+  expect(file.way(a, b, COLS)!.at(-1)).toEqual([20.5, 6.5]);
+  expect(file.way(c, a, COLS)![0]).toEqual([20.5, 14.5]);
+});
