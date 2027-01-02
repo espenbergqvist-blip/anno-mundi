@@ -10,11 +10,17 @@ import type { MapInput } from '@anno/render';
 import { groundAt, type HeightField } from './heights.ts';
 import { box, cyl, mergeParts, part } from './geometry.ts';
 import { Wakes } from './wakes.ts';
+import { CM } from './sculpt.ts';
+import { GAITS, gaitFor, PACES } from './skeleton.ts';
+import type { Going } from './crowd.ts';
 
 /** Seconds per tile of the route, and the shortest and longest march. */
 const SEC_PER_TILE = 0.32;
 const MIN_SEC = 1;
 const MAX_SEC = 4;
+/** Seconds in which those who stand fall into step, and stand again. */
+const START_SEC = 0.2;
+const STOP_SEC = 0.25;
 
 export interface MarchPoint {
   x: number;
@@ -187,9 +193,29 @@ void main() {
   }
 }
 
-/** Sets an army's legs going, or still again (armies.ts). */
+/** Sets an agent's legs going, or still again (agentFigures.ts). */
 const walk = (obj: THREE.Object3D, on: boolean): void =>
   (obj.userData['walk'] as ((on: boolean) => void) | undefined)?.(on);
+
+/**
+ * Tells the crowd how an army goes: its feet by the ground it has covered (crowd.ts). `gone` tiles so
+ * far at `speed` tiles a second; a man on the map is `scale` times his own size; `near` 0 to 1: from
+ * standing to being fully under way.
+ */
+function goes(obj: THREE.Object3D, gone: number, speed: number, scale: number, near: number): void {
+  // (Setting off and halting, the legs do not change their gait: they go round more slowly.)
+  const cm = 1 / (scale * CM);
+  const motion = gaitFor(speed * cm, false);
+  const mountMotion = gaitFor(speed * cm, true);
+  const going: Going = {
+    motion,
+    mountMotion,
+    turns: (gone * cm) / GAITS[motion].reach,
+    mountTurns: (gone * cm) / PACES[mountMotion].reach,
+    near,
+  };
+  obj.userData['going'] = going;
+}
 
 export class Marches {
   readonly group = new THREE.Group();
@@ -351,6 +377,14 @@ export class Marches {
     if (Math.hypot(b.x - a.x, b.z - a.z) > 1e-4)
       m.obj.rotation.y = Math.atan2(-(b.z - a.z), b.x - a.x);
     if (m.fleet) return;
+    if (!m.lone)
+      goes(
+        m.obj,
+        d,
+        m.length / m.sec,
+        m.obj.scale.x,
+        Math.max(0.01, Math.min(1, (now - m.t0) / START_SEC, (m.t0 + m.sec - now) / STOP_SEC)),
+      );
     // Ferried over a river: a boat under the army while it crosses.
     const crossing =
       a.tile >= 0 && b.tile >= 0 && t > 0.3 && t < 0.7 && crossesRiver(this.map, a.tile, b.tile);
@@ -395,7 +429,8 @@ export class Marches {
     if (!m.fleet) m.entry.y = groundAt(this.field, end.x, end.z);
     m.obj.position.y = m.entry.y;
     m.obj.position.z = end.z;
-    m.obj.rotation.y = 0;
+    delete m.obj.userData['going'];
+    if (m.fleet || m.lone) m.obj.rotation.y = 0;
     if (m.boat) m.obj.remove(m.boat);
     m.boat = null;
     m.onDone?.();

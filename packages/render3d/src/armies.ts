@@ -9,12 +9,14 @@ import type { ArmyMarker } from '@anno/render';
 import { cloth, cone, cyl, part, swayMaterial, type RGB } from './geometry.ts';
 import { ship, shipKindFor } from './ships.ts';
 import { squall } from './weatherFx.ts';
-import { bearer, DRESS, figureAt, figureMaterial, mergeFigures, type Troop } from './soldiers.ts';
+import { castModel, colouring, DEFAULT_WEAPON, type Cast, type Troop } from './bodies.ts';
+import type { Soldier } from './crowd.ts';
+import { dressOf, lookName, periodOf } from './dress.ts';
+import { figureMaterial, mergeFigures } from './soldiers.ts';
 
 export { SHIP, SHIP_KINDS, shipGeometry, shipKindFor, type Ship } from './ships.ts';
 
 const STANDING = figureMaterial(false);
-const MARCHING = figureMaterial(true);
 const DARK: RGB = [60, 44, 30];
 
 export const rgbOf = (css: string): RGB => {
@@ -50,39 +52,42 @@ export const figuresFor = (units: number): number =>
  */
 export function ranks(
   a: Pick<ArmyMarker, 'kinds' | 'units'>,
-): { kind: Troop; x: number; z: number }[] {
-  const kinds = [...(a.kinds ?? [])].sort((x, y) => ORDER.indexOf(x) - ORDER.indexOf(y));
-  if (!kinds.length) kinds.push('spear');
+): { kind: Troop; x: number; z: number; unit: number }[] {
+  /** Places in the army's list, foot first. */
+  const kinds = (a.kinds ?? []).map((kind, unit) => ({ kind, unit }));
+  kinds.sort((x, y) => ORDER.indexOf(x.kind) - ORDER.indexOf(y.kind) || x.unit - y.unit);
+  if (!kinds.length) kinds.push({ kind: 'spear', unit: 0 });
   const n = figuresFor(a.units);
-  const picks: Troop[] = [];
+  const picks: { kind: Troop; unit: number }[] = [];
   let beasts = 0;
   for (let i = 0; i < n; i++) {
     const k = kinds[Math.floor((i * kinds.length) / n)]!;
     // At most two of the large figures, so the formation stays readable.
-    if (isBig(k) && ++beasts > 2) continue;
+    if (isBig(k.kind) && ++beasts > 2) continue;
     picks.push(k);
   }
-  const rows: Troop[][] = [];
+  const rows: (typeof picks)[] = [];
   const kindOfRow = (k: Troop) => (isBig(k) ? 2 : isMounted(k) ? 1 : 0);
   const most = [5, 4, 2];
   for (const k of picks) {
     const row = rows[rows.length - 1];
-    const c = kindOfRow(k);
-    if (row && kindOfRow(row[0]!) === c && row.length < most[c]!) row.push(k);
+    const c = kindOfRow(k.kind);
+    if (row && kindOfRow(row[0]!.kind) === c && row.length < most[c]!) row.push(k);
     else rows.push([k]);
   }
   const depth = [0.068, 0.12, 0.2];
   const wide = [0.054, 0.068, 0.14];
-  const out: { kind: Troop; x: number; z: number }[] = [];
+  const out: { kind: Troop; x: number; z: number; unit: number }[] = [];
   let x = 0;
   rows.forEach((row, r) => {
-    const c = kindOfRow(row[0]!);
-    if (r) x -= (depth[c]! + depth[kindOfRow(rows[r - 1]![0]!)]!) / 2;
-    row.forEach((kind, i) => {
+    const c = kindOfRow(row[0]!.kind);
+    if (r) x -= (depth[c]! + depth[kindOfRow(rows[r - 1]![0]!.kind)]!) / 2;
+    row.forEach(({ kind, unit }, i) => {
       // Every other rank stands in the gaps of the one before; nobody stands quite in line.
       const shift = r % 2 && row.length > 1 ? wide[c]! * 0.25 : 0;
       out.push({
         kind,
+        unit,
         x: x + (((i * 7 + r * 5) % 5) - 2) * 0.0022,
         z: (i - (row.length - 1) / 2) * wide[c]! + shift,
       });
@@ -94,23 +99,109 @@ export function ranks(
   return out;
 }
 
+/** A number from 0 to 1 that is the same every time for the same army, man and matter. */
+function lot(seed: number, i: number, k: number): number {
+  const x = Math.sin(seed * 0.137 + i * 12.9898 + k * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+}
+const seedOf = (id: string): number => {
+  let h = 7;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 65521;
+  return h;
+};
+
 /**
- * An army that builds itself when first needed (Phase 18e): the map calls `userData.build(low)` as
+ * The army's men, each in his place with a look, a build and a life of his own. The crowd draws them
+ * (`crowd.ts`); `pole` is where the standard is.
+ */
+export function soldiers(a: ArmyMarker): {
+  men: Soldier[];
+  pole: readonly [number, number, number];
+} {
+  const group = a.group ?? 'latin_west';
+  const realm = rgbOf(a.color);
+  const period = periodOf(dressOf(group, a.culture), a.year ?? 1000);
+  const seed = seedOf(a.id ?? '');
+  const at = ranks(a);
+  const man = (
+    cast: Omit<Cast, 'group' | 'culture' | 'period'>,
+    x: number,
+    z: number,
+    i: number,
+  ): Soldier => {
+    const c: Cast = { ...cast, group, culture: a.culture, period };
+    const r = (k: number) => lot(seed, i, k);
+    return {
+      model: castModel(c),
+      x,
+      z,
+      turn: (r(1) - 0.5) * 0.24,
+      tall: 0.955 + r(2) * 0.09,
+      broad: 0.94 + r(3) * 0.13,
+      realm,
+      ...colouring(c, r(4), r(5), (i * 0.382 + seed * 0.03) % 1),
+      // (Neighbours never draw the same lot for headgear or beard.)
+      lots: [(i * 0.382 + seed * 0.01) % 1, (i * 0.618 + seed * 0.02) % 1, r(7), r(8)],
+      beat: r(9),
+      pace: 0.85 + r(10) * 0.3,
+      way: ((i * 2 + (seed % 3)) % 3) as 0 | 1 | 2,
+    };
+  };
+  const castOf = (kind: Troop, unit: number): Omit<Cast, 'group' | 'culture' | 'period'> => {
+    const l = a.looks?.[unit];
+    return {
+      kind,
+      look: l ? lookName(l.rank, l.wear) : 'line',
+      weapon: kind === 'siege' ? 'tool' : (l?.weapon ?? DEFAULT_WEAPON[kind]),
+    };
+  };
+  const men = at.map((f, i) => man(castOf(f.kind, f.unit), f.x, f.z, i));
+  // Those who serve the engines.
+  for (const [i, f] of at.entries())
+    if (f.kind === 'siege')
+      for (const [k, dx, dz] of [
+        [0, -0.05, 0.055],
+        [1, 0.035, -0.052],
+      ] as const)
+        men.push(
+          man(
+            { kind: 'infantry', look: 'levy', weapon: k ? 'sling' : 'tool' },
+            f.x + dx,
+            f.z + dz,
+            40 + i * 2 + k,
+          ),
+        );
+  const front = Math.max(...at.map((f) => f.x));
+  const side = Math.min(...at.map((f) => f.z));
+  const pole = [front - 0.02, 0, side - 0.056] as const;
+  // The standard bearer, both hands on the pole.
+  men.push({
+    ...man(
+      { kind: 'spear', look: 'elite', weapon: 'spear', bearer: true },
+      pole[0] - 0.0105,
+      pole[2],
+      77,
+    ),
+    turn: 0,
+    tall: 1,
+    broad: 1,
+    way: 0,
+  });
+  return { men, pole };
+}
+
+/**
+ * An army that builds itself when first needed (Phase 18e): the map calls `userData.build()` as
  * the camera comes near, so a new game does not build every army in the world at once.
  */
 export function lazyArmy(a: ArmyMarker): THREE.Group {
   const g = new THREE.Group();
-  let walking = false;
-  g.userData['walk'] = (on: boolean) => {
-    walking = on;
-  };
-  g.userData['build'] = (low: boolean) => {
+  g.userData['build'] = () => {
     delete g.userData['build'];
-    const m = armyModel(a, low);
+    const m = armyModel(a);
     g.add(...m.children);
     g.userData['flag'] = m.userData['flag'];
-    g.userData['walk'] = m.userData['walk'];
-    if (walking) (g.userData['walk'] as ((on: boolean) => void) | undefined)?.(true);
+    g.userData['men'] = m.userData['men'];
   };
   return g;
 }
@@ -166,12 +257,13 @@ export function pennant(faith: string, y: number): THREE.BufferGeometry[] {
   return out;
 }
 
-export function armyModel(a: ArmyMarker, low = false): THREE.Group {
+export function armyModel(a: ArmyMarker): THREE.Group {
   const banner = rgbOf(a.color);
   const parts: THREE.BufferGeometry[] = [];
   const group = a.group ?? 'latin_west';
   // Where the standard stands: beside the front rank, or at the stern of the first ship.
   let pole: readonly [number, number, number] = [-0.12, 0, -0.06];
+  let men: Soldier[] | undefined;
   if (a.fleet) {
     const kind = shipKindFor(group, a.culture);
     const n = Math.min(3, Math.max(1, Math.ceil(a.units / 3)));
@@ -185,18 +277,14 @@ export function armyModel(a: ArmyMarker, low = false): THREE.Group {
         ),
       );
   } else {
-    const d = DRESS[group] ?? DRESS['latin_west']!;
-    const at = ranks(a);
-    at.forEach((f, i) => parts.push(figureAt(f.kind, group, banner, f.x, f.z, i, low)));
-    const front = Math.max(...at.map((f) => f.x));
-    const side = Math.min(...at.map((f) => f.z));
-    pole = [front - 0.02, 0, side - 0.056];
-    parts.push(...bearer(d, banner, pole[0], pole[2]));
+    const all = soldiers(a);
+    men = all.men;
+    pole = all.pole;
   }
   // The realm's standard (with a crown when a member of the ruling family leads). The flag itself
   // is its own piece (below) that turns to face the camera, so its emblem can be seen.
   const poleH = a.fleet ? 0.34 : 0.27;
-  parts.push(part(cyl(0.0032, 0.0036, poleH, 6), DARK, pole));
+  parts.push(part(cyl(0.0015, 0.0019, poleH, 6), DARK, pole));
   if (a.royal)
     parts.push(
       part(
@@ -235,11 +323,8 @@ export function armyModel(a: ArmyMarker, low = false): THREE.Group {
   if (a.emblem) flag.add(emblemOnBanner(a.emblem, poleH));
   g.add(flag);
   g.userData['flag'] = flag;
-  // Phase 18e: the legs move only on the march (marching.ts calls this).
-  if (!a.fleet)
-    g.userData['walk'] = (on: boolean) => {
-      mesh.material = on ? MARCHING : STANDING;
-    };
+  // The soldiers themselves are drawn by the crowd, all armies together (crowd.ts).
+  g.userData['men'] = men;
   // A number plate showing the units (ships), facing the camera.
   const plate = numberSprite(a.units, a.color);
   plate.position.set(pole[0], poleH + 0.075, pole[2]);

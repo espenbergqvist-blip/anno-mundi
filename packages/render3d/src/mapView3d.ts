@@ -81,6 +81,7 @@ import { Wayfarers, type Way } from './wayfarers.ts';
 import { setClearings, treeEye } from './treeImpostors.ts';
 import { agentLook, COMPANY_DIST, dressAgent } from './agentFigures.ts';
 import { lazyArmy } from './armies.ts';
+import { Crowd, type Soldier } from './crowd.ts';
 import { agentPlace, besideTown, clearOfWalls, takeSlots, wayOut } from './standing.ts';
 import { forestFor, forestSteps, thinOut } from './forests.ts';
 import { coverSteps, coverTextures, treesShown, TREES_GONE } from './landCover.ts';
@@ -420,6 +421,9 @@ async function buildMapView3D(
   const agentRoot = new THREE.Group();
   const fxRoot = new THREE.Group();
   scene.add(settlementRoot, armyRoot, agentRoot, fxRoot);
+  // January 2027: the soldiers of all armies in sight are drawn together.
+  const crowd = new Crowd();
+  armyRoot.add(crowd.group);
   // (Never moved themselves: otherwise all they hold would be placed again in every picture.)
   for (const o of [scene, chunkRoot, settlementRoot, armyRoot, agentRoot, fxRoot])
     o.matrixAutoUpdate = false;
@@ -1412,6 +1416,24 @@ async function buildMapView3D(
             camera.position.x - o.obj.position.x,
           ) - o.obj.rotation.y;
     }
+    // The soldiers of those in reach, each on the ground under his own feet.
+    crowd.begin({
+      dist: cam.dist,
+      tx: cam.tx,
+      tz: cam.tz,
+      low: isLow(),
+      ground: (x, z) => groundAt(field, x, z),
+      spare: settling.covered ? COVERED_MS : 3,
+    });
+    if (armyRoot.visible)
+      for (const [, o] of armyObjs) {
+        const men = o.obj.userData['men'] as readonly Soldier[] | undefined;
+        if (!men || !o.obj.visible) continue;
+        if (Math.hypot(o.obj.position.x - cam.tx, o.z - cam.tz) < cam.dist * 2.2 + 8)
+          crowd.army(o.obj, men);
+      }
+    built += crowd.end();
+    if (crowd.more) dirty = true;
     for (const [, o] of agentObjs) {
       o.obj.position.x = wrapX(o.x);
       o.obj.scale.setScalar(unitScale);

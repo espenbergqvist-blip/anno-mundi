@@ -1,3 +1,5 @@
+import type { UnitLook } from './unitLook.ts';
+
 /** What the renderer needs to know about the map. Supplied by app. */
 export interface MapInput {
   cols: number;
@@ -173,6 +175,10 @@ export interface ArmyMarker {
   kinds?: readonly (
     'spear' | 'infantry' | 'archer' | 'cavalry' | 'horseArcher' | 'camel' | 'elephant' | 'siege'
   )[];
+  /** January 2027: each unit's rank, armour and weapon, in the same order as `kinds` (3D figures). */
+  looks?: readonly UnitLook[];
+  /** The year in which dress last changed somewhere (`dressYear`), not the year now (3D figures). */
+  year?: number;
   /**
    * Phase 17a (M3): an army that has just merged into another. It is shown only while it walks its
    * trail to the army it joined, then disappears.

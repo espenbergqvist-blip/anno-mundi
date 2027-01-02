@@ -195,7 +195,7 @@ import {
 } from './staticData.ts';
 import { factionColor, INDEPENDENT_COLOR, setColourBlind } from './colors.ts';
 import { knowsTown, mapKnowledge, seenBy } from './workerVis.ts';
-import type { SettlementLook } from '@anno/render';
+import { dressYear, unitLook, type SettlementLook } from '@anno/render';
 import { townWonder, wonderNews, wondersView, wonderUpkeepYear } from './workerMonuments.ts';
 import { chronicleStart, chronicleView, recordChronicle } from './chronicle.ts';
 import { achievementFacts, humanRealms, metAchievements } from './achievements.ts';
@@ -1423,12 +1423,15 @@ function armyMarkers() {
   // Merged armies walk to the army they joined (only where the player can see).
   const ghostIds = sortedIds(ghosts).filter((id) => !vis || vis[ghosts[id]!.tile] === 1);
   const armyOf = (id: string) => s.armies[id] ?? ghosts[id]!;
+  // (Only the year in which dress last changed: armies are not made anew every turn.)
+  const year = dressYear(dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year);
   // Phase 18e: who marches in a holy war (public knowledge) carries its pennant.
   const holy = new Map<string, string>();
   for (const w of s.sanctionedWars)
     if (!w.spoils) for (const f of w.joiners) if (!holy.has(f)) holy.set(f, w.religion);
   return [...sortedIds(s.armies).filter((id) => seen.has(id)), ...ghostIds].map((id) => {
     const a = armyOf(id);
+    const group = groupOf(world, world.factions[a.owner]?.culture ?? '');
     return {
       ...(s.armies[id] ? {} : { ghost: true }),
       id,
@@ -1441,7 +1444,7 @@ function armyMarkers() {
       royal: !!a.general && !!s.characters[a.general]?.family,
       // 3D map (Phase 10): soldiers dress by the owner's culture; riders when mostly mounted.
       culture: world.factions[a.owner]?.culture ?? '',
-      group: groupOf(world, world.factions[a.owner]?.culture ?? ''),
+      group,
       mountedPct: a.units.length
         ? Math.round(
             (100 *
@@ -1456,6 +1459,9 @@ function armyMarkers() {
         : 0,
       // What the army is made of, in order (3D figures by kind of troop).
       kinds: a.units.map((u) => figureKind(unitById.get(u.unit)?.tags ?? [])),
+      // January 2027: their rank, armour and weapon, and the year, for their dress.
+      looks: a.units.map((u) => lookOf(u.unit, group)),
+      year,
       ...trailOf(id),
       ...(ashore[id] ? { ashore: { fleet: ashore[id].fleet, ...colRow(ashore[id].tile) } } : {}),
       // (Another player's troops only if the town they come from is in sight.)
@@ -1465,6 +1471,11 @@ function armyMarkers() {
     };
   });
 }
+
+const lookOf = (id: string, group: string) => {
+  const u = unitById.get(id);
+  return unitLook({ id, tags: u?.tags ?? [], armour: u?.armour ?? 0 }, group);
+};
 
 /** The kind of figure that stands for a unit on the 3D map. */
 function figureKind(
