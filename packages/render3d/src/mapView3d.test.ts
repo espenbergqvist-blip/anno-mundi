@@ -147,6 +147,15 @@ describe('what a 3D map holds', () => {
   });
 });
 
+describe('the page around a lightly drawn map', () => {
+  it('is told to stand still, and let go again with the map', async () => {
+    const view = await open({ light: true });
+    expect(page.marks.has('data-no-chip')).toBe(true);
+    view.destroy();
+    expect(page.marks.has('data-no-chip')).toBe(false);
+  });
+});
+
 describe('a graphics chip that the browser takes away', () => {
   afterEach(() => vi.useRealTimers());
   async function losing() {

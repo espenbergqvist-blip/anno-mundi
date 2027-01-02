@@ -228,6 +228,11 @@ async function buildMapView3D(
   const isSoft = (level = opts.graphics) =>
     opts.light === true || (noChip && level !== 'high' && level !== 'medium');
   let soft = isSoft();
+  // (The page's own slow movements stand still then: frontdoor.module.css.)
+  const tellPage = () => document.documentElement.toggleAttribute('data-no-chip', soft);
+  tellPage();
+  const untellPage = () => document.documentElement.removeAttribute('data-no-chip');
+  undo.push(untellPage);
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1) * coarse);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   setTone(renderer);
@@ -1812,6 +1817,7 @@ async function buildMapView3D(
     const low = isLow();
     const wasSoft = soft;
     soft = isSoft(graphics);
+    tellPage();
     if (!soft && !landWhole)
       wholeLand().catch((e: unknown) => console.warn('the finer land did not come', e));
     // (The mountains were built coarsely: they are made again as finely as this level has them.)
@@ -3045,6 +3051,7 @@ async function buildMapView3D(
       return { cx: cam.tx, cy: cam.tz, ppt: ppt(), screenW: width, screenH: height };
     },
     destroy() {
+      untellPage();
       begun = true;
       cancelAnimationFrame(raf);
       towns.dispose();
