@@ -214,12 +214,16 @@ async function buildMapView3D(
     renderer.forceContextLoss();
   });
   const coarse = opts.light ? 0.25 : 1; // (light: browser tests only)
+  const noChip = softwareDrawn(renderer.getContext());
   /**
    * No graphics chip, or a test that asks for little work: every picture takes long here. The ground
-   * and the sea go without their finest drawing (`PLAIN` in the shaders) and the mountains without
-   * their finest mesh, nothing is made ready that may not be needed, and each picture builds more.
+   * and the sea go without their finest drawing (`PLAIN` in the shaders) and without photographs, the
+   * mountains without their finest mesh, nothing is made ready that may not be needed, and each
+   * picture builds more. (Who asks for High or Medium all the same gets it whole.)
    */
-  const soft = opts.light === true || softwareDrawn(renderer.getContext());
+  const isSoft = (level = opts.graphics) =>
+    opts.light === true || (noChip && level !== 'high' && level !== 'medium');
+  let soft = isSoft();
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1) * coarse);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   setTone(renderer);
@@ -321,7 +325,6 @@ async function buildMapView3D(
   const relief = await inSteps(reliefSteps(field));
   const cover = coverTextures(await inSteps(coverSteps(map, field)));
   const terrain = makeTerrainMaterial(map, overlays, relief, landTex, cover);
-  if (soft) terrain.material.defines = { ...terrain.material.defines, PLAIN: 1 };
   const closeDepth = groundDepth();
   linkTreeFog(terrain.uniforms.uFog, terrain.uniforms.uFogOn, map.cols, map.rows, overlays.known);
   linkRivers({
@@ -338,8 +341,8 @@ async function buildMapView3D(
   linkTownSeasons(terrain.uniforms as unknown as Record<string, unknown>);
   // The photographed ground materials arrive after the map is shown (art upgrade, step 1). (Used
   // further below, once the map is there; a fault is told there too.)
-  const groundTextures = loadGroundTextures();
-  groundTextures.catch(() => {});
+  const groundTextures = soft ? null : loadGroundTextures();
+  groundTextures?.catch(() => {});
   // Photographed building surfaces for the towns (Phase 14a): after the ground, and not on Low.
   const townSurfaces = (on: boolean): Promise<void> =>
     setTownSurfaces(on)
@@ -406,7 +409,6 @@ async function buildMapView3D(
     landTex,
     field.form!.shore,
   );
-  if (soft) (water.mesh.material as THREE.ShaderMaterial).defines = { PLAIN: 1 };
   water.uniforms.uSun.value.copy(sunDir);
   terrain.uniforms.uSunDir.value.copy(sunDir);
   const clouds = makeClouds(terrain.uniforms.uNoise.value, sunDir);
@@ -843,21 +845,27 @@ async function buildMapView3D(
   /** Speed pass 5: who waits for a finished picture, and whether a loading picture hides the map. */
   const settling = new Settling();
   /** The photographs of the ground and of the houses are there, or will not come. */
-  let photosThere = false;
-  void groundTextures
-    .then((g) => {
-      terrain.uniforms.uGroundA.value = g.albedo;
-      terrain.uniforms.uGroundN.value = g.normal;
-      terrain.uniforms.uGroundMean.value = g.means;
-      terrain.uniforms.uGroundOn.value = 1;
-      dirty = true;
-      return isLow() ? undefined : townSurfaces(true);
-    })
-    .catch((e: unknown) => console.warn('ground textures not loaded', e))
-    .finally(() => {
-      photosThere = true;
-      dirty = true;
-    });
+  let photosThere = true;
+  let photosAsked = false;
+  function showPhotos(photos: ReturnType<typeof loadGroundTextures>): void {
+    photosAsked = true;
+    photosThere = false;
+    void photos
+      .then((g) => {
+        terrain.uniforms.uGroundA.value = g.albedo;
+        terrain.uniforms.uGroundN.value = g.normal;
+        terrain.uniforms.uGroundMean.value = g.means;
+        terrain.uniforms.uGroundOn.value = 1;
+        dirty = true;
+        return isLow() ? undefined : townSurfaces(true);
+      })
+      .catch((e: unknown) => console.warn('ground textures not loaded', e))
+      .finally(() => {
+        photosThere = true;
+        dirty = true;
+      });
+  }
+  if (groundTextures) showPhotos(groundTextures);
 
   // ---- resizing ----
   function resize(): void {
@@ -1738,7 +1746,7 @@ async function buildMapView3D(
    * itself: at once when the browser draws without a graphics chip, else after two groups of
    * slow frames in a row (not for a single stall while something loads).
    */
-  let struggling = softwareDrawn(renderer.getContext());
+  let struggling = noChip;
   let groupFrames = 0;
   let groupSlow = 0;
   let slowGroups = 0;
@@ -1758,17 +1766,24 @@ async function buildMapView3D(
   function setLite(on: boolean): void {
     for (const m of [terrain.material, water.mesh.material as THREE.Material]) {
       m.defines ??= {};
-      if ('LITE' in m.defines === on) continue;
-      if (on) m.defines['LITE'] = 1;
-      else delete m.defines['LITE'];
-      m.needsUpdate = true;
+      for (const [name, want] of [
+        ['LITE', on],
+        ['PLAIN', soft],
+      ] as const) {
+        if (name in m.defines === want) continue;
+        if (want) m.defines[name] = 1;
+        else delete m.defines[name];
+        m.needsUpdate = true;
+      }
     }
     for (const c of chunks) for (const m of [c.near, c.close]) if (m) m.castShadow = !on;
   }
   let townsLow: boolean | null = null;
   function applyGraphics(): void {
     const low = isLow();
+    soft = isSoft(graphics);
     setLite(low);
+    if (!soft && !photosAsked) showPhotos(loadGroundTextures());
     // Towns are plainer on Low: those already built are made again (Phase 18c).
     if (townsLow !== null && townsLow !== low) for (const [, o] of markerObjs) towns.renew(o);
     townsLow = low;
