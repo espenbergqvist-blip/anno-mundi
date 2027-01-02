@@ -33,6 +33,20 @@ export function mapScript(): RegExp {
   return new RegExp(`/assets/${names[0]!.replaceAll('.', '\\.')}$`);
 }
 
+/** What is left of the machine's memory (GitHub's Linux machines): without any, all stands still. */
+function memory(): string {
+  try {
+    const lines = ['/proc/meminfo', '/proc/vmstat']
+      .flatMap((f) => readFileSync(f, 'utf8').split('\n'))
+      .filter((l) =>
+        /^(MemTotal|MemAvailable|SwapTotal|SwapFree|pswpin|pswpout|pgmajfault)/.test(l),
+      );
+    return lines.map((l) => l.replace(/\s+/g, ' ')).join(', ');
+  } catch {
+    return 'not told';
+  }
+}
+
 /**
  * The map shows. Until then a page without a graphics chip is busy with it for many seconds, and
  * hears little of what other pages do. Now and then, on a very busy machine, that took longer than
@@ -77,6 +91,8 @@ export async function mapShows(page: Page, timeout = 120_000): Promise<void> {
           .map((r) => r.name.split('/').pop()),
       };
     });
-    throw new Error(`the map does not show: ${JSON.stringify(state)}`, { cause: e });
+    throw new Error(`the map does not show: ${JSON.stringify({ ...state, machine: memory() })}`, {
+      cause: e,
+    });
   }
 }

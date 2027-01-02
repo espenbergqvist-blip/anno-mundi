@@ -796,7 +796,8 @@ async function buildMapView3D(
     sc.updateProjectionMatrix();
     // (Shadows fade out with the distance. They used to be switched off at 60, and every shader of the
     // map was made anew for it: a fifth of a second, in the middle of a zoom.)
-    sun.castShadow = true;
+    // (Without a graphics chip the shaders with shadows wait until there are any to be seen.)
+    sun.castShadow = !soft || cam.dist < 60;
     sun.shadow.intensity = 1 - THREE.MathUtils.smoothstep(cam.dist, 48, 60);
     // (Out there every place lies outside the shadows' picture, so that none is looked up in it. It
     // gets its real place back with the next shadows drawn.)
@@ -818,7 +819,7 @@ async function buildMapView3D(
     borderLift.value = 0.015 + cam.dist * 0.004;
     riverMin.value = cam.dist * 0.0011;
     names.look(ppt());
-    roadWidth.value = Math.min(0.2, Math.max(0.026, cam.dist * 0.0017));
+    roadWidth.value = Math.min(0.2, Math.max(0.026, cam.dist * 0.00145));
     roadLift.value = 0.01 + cam.dist * 0.003;
     sky.position.copy(camera.position);
     sky.scale.setScalar(camera.far * 0.9);

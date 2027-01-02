@@ -1397,7 +1397,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         kind = 'unsupported';
         throw new Error('WebGL 2 is missing');
       }
-      const shape = await loadLandShape();
+      const loaded = await loadLandShape();
+      const shape = { ...loaded };
+      // (35 MB that are unpacked once: not kept for a map that may have to be made again. That one
+      // works the cover out in the page, which only takes longer.)
+      delete loaded.cover;
       const sites = Object.entries(mapMeta.settlements).map(([id, t]) => ({
         col: t.col,
         row: t.row,

@@ -164,6 +164,8 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
   const { cols, rows } = map;
   const { per, w, h } = f;
   const ready = map.cover && (yield* unpackCover(map.cover, cols * rows * 4 * SHEETS, w * h * 4));
+  // (Unpacked, the file is of no more use: 35 MB.)
+  if (ready) delete map.cover;
   const { cover, clime } = ready || (yield* workOut(map, f));
   yield* ownColours(clime, map, f);
   const out: LandCover = { w, h, per, cols, rows, cover, clime };

@@ -230,6 +230,7 @@ uniform float uWidth, uLift;
 varying vec3 vColor;
 varying float vEdge;
 varying vec2 vRoadW;
+varying float vGrade;
 void main() {
   // A road the realm has never heard of (HIDDEN) is taken out of the picture: without a width, but
   // with its edges at their own heights, it used to show as a thin black crack in the ground.
@@ -242,6 +243,7 @@ void main() {
   float half_ = uWidth * side.z * 1.35;
   vec3 p = position + vec3(side.x * half_, uLift, side.y * half_);
   vColor = color;
+  vGrade = side.z;
   vEdge = abs(side.x) + abs(side.y) > 0.0 ? 1.0 : 0.0;
   vRoadW = (modelMatrix * vec4(p, 1.0)).xz;
   vec4 e = modelViewMatrix * vec4(p, 1.0);
@@ -261,6 +263,7 @@ uniform vec2 uTiles;
 varying vec3 vColor;
 varying float vEdge;
 varying vec2 vRoadW;
+varying float vGrade;
 void main() {
   // Trodden earth with darker edges: one even line that can be followed on meadow, rock, sand and
   // snow, and never looks like water. Still quiet (owner request, December 2026): it sits in the
@@ -282,6 +285,9 @@ void main() {
   vec3 edge = mix(mix(vec3(0.085, 0.066, 0.042), mix(vec3(0.20, 0.135, 0.075), vec3(0.33, 0.215, 0.115), smoothstep(0.02, 0.06, px)), dry), vec3(0.34, 0.33, 0.33), snow * 0.8 * smoothstep(0.02, 0.06, px));
   earth = mix(edge, earth, bed);
   float a = mix(rim * mix(0.58, 0.66, max(dry, snow)), 0.8, bed) * uShow;
+  // From further up the roads step back behind rivers and towns, worn tracks most and paved ones
+  // least: from there they were one loud web of equal lines in which the towns were lost.
+  a *= mix(1.0, mix(0.64, 0.92, smoothstep(0.7, 1.35, vGrade)) * mix(1.0, 1.08, snow), smoothstep(0.025, 0.06, px));
   // Never-known ground (owner request, 6 December 2026): the road fades out just inside the
   // chart's inked edge.
   if (uFogOn > 0.0)
