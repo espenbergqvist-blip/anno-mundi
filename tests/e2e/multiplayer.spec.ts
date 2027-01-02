@@ -293,7 +293,7 @@ test('two players on one computer: realms greyed, a turn clock', async ({ page }
 test('a guest whose map is not there when the host begins waits behind the loading picture', async ({
   browser,
 }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(420_000);
   const host = await newPage(browser);
   const guest = await newPage(browser);
   const errors = [...collectErrors(host), ...collectErrors(guest)];
@@ -317,6 +317,7 @@ test('a guest whose map is not there when the host begins waits behind the loadi
   await expect(guest.getByTestId('realm-byzantium')).toBeDisabled();
   await guest.getByTestId('realm-fatimids').click();
   await expect(host.getByTestId('chooser-start')).toBeEnabled();
+  const begun = Date.now();
   await host.getByTestId('chooser-start').click();
   const loading = guest.getByTestId('loading');
   await expect(guest.getByTestId('faction')).toContainText('Fatimid', { timeout: 60_000 });
@@ -324,8 +325,14 @@ test('a guest whose map is not there when the host begins waits behind the loadi
   await guest.waitForTimeout(700);
   await expect(loading).toBeVisible();
   bringMap();
-  await expect(loading).toHaveCount(0, { timeout: 60_000 });
-  await expect(guest.locator('.mapHost')).toHaveAttribute('data-map', 'now');
+  await expect(loading).toHaveCount(0, { timeout: 90_000 });
+  // The picture makes way for the map, which then shows at once. But no picture stays longer than 45
+  // seconds (LOADING_MOST_MS in App.tsx), and GitHub's slowest machines need more than that for two
+  // maps: there the map comes after the picture has gone, and only has to come. (2 January 2027: the
+  // published version failed here in 7 of 9 runs on such machines, for that reason alone.)
+  const inTime = Date.now() - begun < 45_000;
+  await mapShows(guest);
+  if (inTime) await expect(guest.locator('.mapHost')).toHaveAttribute('data-map', 'now');
   // Both are in the same game.
   await mapThere(host);
   await expect.poll(async () => (await sharedHash(guest)) === (await sharedHash(host))).toBe(true);

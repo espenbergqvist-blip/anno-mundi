@@ -66,7 +66,7 @@ import {
 import { Precipitation, setSquallScale } from './weatherFx.ts';
 import { townMood } from './townMood.ts';
 import { makePost } from './post.ts';
-import { Rhythm, wakeOnCalls, workTime } from './rhythm.ts';
+import { Rhythm, Turns, wakeOnCalls, workTime } from './rhythm.ts';
 import { Sharpness } from './sharpness.ts';
 import { makeSky } from './sky.ts';
 import { swayTime, wholeWorldBall } from './geometry.ts';
@@ -287,6 +287,7 @@ async function buildMapView3D(
     opts.maxFps ? 1000 / opts.maxFps : opts.light ? 200 : 0,
     opts.light ? 1000 : 0,
   );
+  const turns = new Turns(renderer.getContext() as WebGL2RenderingContext);
   const sunDir = SUN.dir.clone();
   // The shadow camera's own right and up (as three.js aims it), to move it by whole pixels.
   const shadowU = new THREE.Vector3(0, 1, 0).cross(sunDir).normalize();
@@ -1339,7 +1340,7 @@ async function buildMapView3D(
         moveTo(c.rivers, offset);
         c.rivers.visible = d < riverDist;
         // (Their banks are thinner than a picture point from far off.)
-        if (c.rivers.children[0]) c.rivers.children[0].visible = banksShown;
+        if (c.rivers.children[0]) c.rivers.children[0].visible = banksShown && !soft;
       }
       if (c.trees) moveTo(c.trees, offset);
       if (c.under) moveTo(c.under, offset);
@@ -1983,6 +1984,7 @@ async function buildMapView3D(
       marches.active ||
       atmosphere.blending ||
       (judged && rhythm.covered === 'no' && sharpness.settling);
+    rhythm.notBefore = soft ? (turns.next(now) ?? rhythm.notBefore) : -Infinity;
     if (!rhythm.draws(now, working, moving)) return;
     const since = now - last;
     last = now;
@@ -2184,6 +2186,7 @@ async function buildMapView3D(
       layoutLabels();
     }
     post.render();
+    if (soft) turns.ordered(now);
     for (const f of fading)
       if (!f.drawn && f.o.visible && f.o.children.some((o) => o.visible)) f.drawn = true;
     // (While the player looks on, roads and towns come when they are ready, as they always did. A
