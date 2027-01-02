@@ -9,7 +9,7 @@
  * light one; one led by the ruling family has a crown.
  */
 import * as THREE from 'three';
-import { PEOPLE_ORDER } from './crowd.ts';
+import { PEOPLE_ORDER, STAND_IN } from './crowd.ts';
 import { lin, swayTime, type RGB } from './geometry.ts';
 
 /** What an army's standard shows. `at` is the pole's foot in the army's own measures. */
@@ -585,9 +585,7 @@ uniform float uSway;`;
     cloths.castShadow = true;
     cloths.customDepthMaterial = clothDepth;
     this.meshes = [poles, cloths, mesh(quad, plate, 7)];
-    this.samples = [pole, cloth, plate].map(
-      (m) => new THREE.Mesh(new THREE.BufferGeometry(), m) as THREE.Object3D,
-    );
+    this.samples = [pole, cloth, plate].map((m) => new THREE.Mesh(STAND_IN, m) as THREE.Object3D);
     this.room(this.buffer);
     // (What tells an owner apart: the picture tool can hide it.)
     this.group.userData['sign'] = true;

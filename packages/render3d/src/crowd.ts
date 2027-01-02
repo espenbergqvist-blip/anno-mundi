@@ -292,6 +292,14 @@ export const farOf = (dist: number, from = 8, to = 22): number => {
 /** How much larger people are from afar, beside the room they have in their ranks. */
 export const GROWN = 0.2;
 
+/**
+ * For making shaders ready. With normals, like the shapes that are drawn later: without them the
+ * browser makes another shader, and the first army still held the page up.
+ */
+export const STAND_IN = new THREE.BufferGeometry();
+for (const name of ['position', 'normal'])
+  STAND_IN.setAttribute(name, new THREE.BufferAttribute(new Float32Array(9), 3));
+
 /** The soldiers' material, and the one that draws their shadows. */
 function materials(): { look: THREE.MeshStandardMaterial; depth: THREE.MeshDepthMaterial } {
   const uniforms = {
@@ -434,7 +442,7 @@ export class Crowd {
 
   /** Something in the soldiers' material, so its shader can be made ready while the map opens. */
   sample(): THREE.Object3D {
-    const o = new THREE.Mesh(new THREE.BufferGeometry(), this.mats.look);
+    const o = new THREE.Mesh(STAND_IN, this.mats.look);
     o.receiveShadow = true;
     return o;
   }

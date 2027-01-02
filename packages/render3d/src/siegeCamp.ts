@@ -19,7 +19,7 @@ import {
 } from './geometry.ts';
 import { limb } from './soldiers.ts';
 import { colouring, personModel, type Cast } from './bodies.ts';
-import { PEOPLE_ORDER, type Model, type Soldier } from './crowd.ts';
+import { PEOPLE_ORDER, STAND_IN, type Model, type Soldier } from './crowd.ts';
 import { dressOf, periodOf } from './dress.ts';
 import { inHand } from './gear.ts';
 import { paint } from './sculpt.ts';
@@ -35,8 +35,13 @@ const MAT = swayMaterial({
   transparent: true,
 });
 /** Something in the camp's material, so that its shader can be made ready while the map opens. */
+/** (The camp's shapes carry their colours.) */
+const STAND_IN_COLOURED = STAND_IN.clone().setAttribute(
+  'color',
+  new THREE.BufferAttribute(new Float32Array(9), 3),
+);
 export const campSample = (): THREE.Object3D => {
-  const o = new THREE.Mesh(new THREE.BufferGeometry(), MAT);
+  const o = new THREE.Mesh(STAND_IN_COLOURED, MAT);
   o.castShadow = o.receiveShadow = true;
   return o;
 };

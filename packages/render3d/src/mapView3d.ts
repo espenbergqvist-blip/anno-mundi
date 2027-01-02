@@ -3215,7 +3215,18 @@ async function buildMapView3D(
       if (!gone.signal.aborted) askShaders(renderer, first);
     })
     .catch((e: unknown) => console.warn('shaders not prepared', e))
-    .then(beginDrawing);
+    .then(beginDrawing)
+    .then(() => {
+      if (!soft || gone.signal.aborted) return;
+      // (There the soldiers' follow behind the map that shows already, with the one of the lines of
+      // a march: made when it was first needed, it held the page up for five seconds.)
+      const line = new THREE.MeshBasicMaterial({ transparent: true, depthTest: false });
+      const men = [...armyField.samples(), new THREE.Mesh(DOT, line)];
+      return post.prepare(men).then(() => {
+        if (!gone.signal.aborted) askShaders(renderer, men);
+      });
+    })
+    .catch((e: unknown) => console.warn('soldiers not prepared', e));
   return view;
 }
 
