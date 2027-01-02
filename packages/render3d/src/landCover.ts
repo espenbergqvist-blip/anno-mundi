@@ -257,23 +257,24 @@ function* workOut(
       const foot = metresAt(
         Math.min(land[s]!, land[Math.round(z * per) * w + Math.round(x * per)]!),
       );
-      // (Heights end at METRES_MAX here: a cone on a high foot is reckoned lower, as a whole, or all of
-      // it would lie above its own snow line. In the Andes cones were white to the foot.)
+      // (Heights end at METRES_MAX here: a cone far above it is reckoned lower, as a whole, so
+      // that the country's own snow line cuts it where it should. In the Andes cones were white to the
+      // foot.)
       const over = Math.max(0, trees - foot - 3000 * k.rise * (1 - k.bare));
       const top = foot + over + 3000 * k.rise;
+      const tall = top > METRES_MAX + 400;
       lifts.push({
         x,
         z,
         r: k.radius,
-        by: top > METRES_MAX ? METRES_MAX - 100 - top : over,
+        by: tall ? high[1]![c]! * METRES_MAX + 3000 * k.rise * k.snow - top : over,
       });
       // (Without snow: so high that the top is bare ash and rock, but never white.)
       const white =
-        top > METRES_MAX
-          ? METRES_MAX - 100 - 3000 * k.rise * Math.max(0.1, k.snow)
-          : trees +
-            3000 * k.rise * (k.snow > 0 ? k.bare - k.snow : k.bare * 0.9) +
-            (k.snow > 0 ? 0 : 250);
+        trees +
+        3000 * k.rise * (k.snow > 0 ? k.bare - k.snow : k.bare * 0.9) +
+        (k.snow > 0 ? 0 : 250);
+      if (tall) continue;
       for (let j = -3; j <= 3; j++)
         for (let i = -3; i <= 3; i++)
           if (on[c + j * cols + i]) high[1]![c + j * cols + i] = white / METRES_MAX;

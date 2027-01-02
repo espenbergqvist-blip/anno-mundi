@@ -99,7 +99,7 @@ float heap(vec2 q) {
   return a * 0.50 + b * 0.28 + d * 0.15 + vnoise(p * 2.6 + 5.0) * 0.07;
 }
 void main() {
-  float c = cloudCover(vW.xz);
+  float cover = cloudCover(vW.xz), c = cover;
   if (c < 0.01 || uShow < 0.01) discard;
   // Billows and wisps: a bank that is thick in the middle and frays at its edges.
   vec2 q = vW.xz + vec2(uCloudTime * 0.25, uCloudTime * 0.08);
@@ -118,13 +118,13 @@ void main() {
   if (c < 0.01) discard;
 #ifdef PLAIN
   float toward = cloudCover(vW.xz + normalize(uSun.xz) * 1.6);
-  float lit = clamp(0.72 + (cloudCover(vW.xz) - toward) * 0.35 + (high - 0.5) * 0.9, 0.3, 1.0);
+  float lit = clamp(0.72 + (cover - toward) * 0.35 + (high - 0.5) * 0.9, 0.3, 1.0);
   gl_FragColor = vec4(mix(vec3(0.76, 0.80, 0.85), vec3(0.98, 0.97, 0.95), lit), c * 0.58 * uShow);
 #else
   // Heads that stand in the sun, and the blue-grey side and hollows away from it.
   vec2 to = normalize(uSun.xz);
   float near_ = heap(q + to * 0.55), far_ = heap(q + to * 1.7);
-  float bank = cloudCover(vW.xz) - cloudCover(vW.xz + to * 3.0);
+  float bank = cover - cloudCover(vW.xz + to * 3.0);
   float lit = clamp(0.60 + (high - near_) * 1.5 + (high - far_) * 1.1 + bank * 0.45 + (high - 0.55) * 0.8 + 0.3 * (1.0 - c), 0.0, 1.0);
   vec3 col = mix(vec3(0.50, 0.56, 0.64), vec3(0.97, 0.96, 0.93), smoothstep(0.1, 1.0, lit));
   // (Coming and going with the zoom it is a white veil, not grey murk.)

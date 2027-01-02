@@ -695,7 +695,7 @@ if (uFogOn > 0.0) {
       float wide_ = desert * smoothstep(0.034, 0.07, px) * (1.0 - smoothstep(0.35, 0.8, steep)) * (1.0 - 0.6 * erg);
       if (wide_ > 0.01) {
         #define SWELLS(q) (roundNoise((q) * 0.15 + 44.0) * 1.5)
-        rs += (vec2(SWELLS(xz + vec2(0.6, 0.0)), SWELLS(xz + vec2(0.0, 0.6))) - SWELLS(xz)) / 0.6 * (1.0 + 0.25 * smoothstep(0.08, 0.2, px)) * (0.35 + 0.65 * smoothstep(0.35, 0.6, roundNoise(xz * 0.06 + 70.0))) * wide_;
+        rs += (vec2(SWELLS(xz + vec2(0.6, 0.0)), SWELLS(xz + vec2(0.0, 0.6))) - SWELLS(xz)) / 0.6 * (1.0 - 0.6 * smoothstep(0.07, 0.13, px)) * (0.35 + 0.65 * smoothstep(0.35, 0.6, roundNoise(xz * 0.06 + 70.0))) * wide_;
       }
     }
     if (grassy > 0.01 && px < 0.06) {
@@ -1138,7 +1138,7 @@ if (uFogOn > 0.0) {
       // (White shows in the gaps and, a little, on the sunny tops.)
       // (From afar they run together: a light powder on a dark wood, more here, less there.)
       float gaps = 1.0 - smoothstep(0.16 - 0.2 * together, 0.36 + 0.2 * together, tall - 0.06 * (1.0 - firs));
-      float laden = mix(0.05, 0.07 + 0.13 * smoothstep(0.3, 0.8, 1.0 - stand_), together) + mix(0.6, 0.24 - 0.1 * smoothstep(0.045, 0.08, px), together) * gaps + mix(0.2, 0.1, together) * smoothstep(0.1, 0.4, sunny) * tall;
+      float laden = mix(0.05, 0.12 + 0.14 * smoothstep(0.3, 0.8, 1.0 - stand_), together) + mix(0.6, 0.24 - 0.1 * smoothstep(0.045, 0.08, px), together) * gaps + mix(0.2, 0.1, together) * smoothstep(0.1, 0.4, sunny) * tall;
       dusted = mix(1.0 - laden, 0.52, near_) * woods;
     }
     float cover = 0.96 * mix(1.0, mix(0.22, 1.0, hold), smoothstep(0.1, 0.35, amp)) * (1.0 - dusted);
