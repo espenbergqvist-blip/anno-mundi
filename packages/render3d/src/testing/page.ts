@@ -6,6 +6,9 @@ import type { MapInput, MapView } from '@anno/render';
 
 type Heard = (e: Record<string, unknown>) => void;
 
+/** What the map has marked the page's outermost element with. */
+export const marks = new Set<string>();
+
 /** An element of the page, as far as the map uses one. */
 export class Element {
   style: Record<string, unknown> = {};
@@ -191,8 +194,13 @@ export function newPage(put: (name: string, value: unknown) => void, dpr = 1): v
     matchMedia: () => ({ matches: false }),
   });
   put('window', win);
+  marks.clear();
   put('document', {
     hidden: false,
+    documentElement: {
+      toggleAttribute: (name: string, on: boolean) => (on ? marks.add(name) : marks.delete(name)),
+      removeAttribute: (name: string) => marks.delete(name),
+    },
     createElement: make,
     createElementNS: (_: string, tag: string) => make(tag),
     createTextNode: () => new Element('#text'),

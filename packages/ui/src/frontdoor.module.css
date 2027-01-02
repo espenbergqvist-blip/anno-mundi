@@ -737,6 +737,16 @@
   gap: 8px;
 }
 
+/*
+ * Without a graphics chip (the map says so, mapView3d.ts) each step of these is a whole new picture
+ * of the page, worked out by the processor just when the map needs it to open: they stand still.
+ */
+:global(html[data-no-chip]) .dawn {
+  animation: none;
+}
+:global(html[data-no-chip]) .loadingImage {
+  animation-play-state: paused;
+}
 @media (prefers-reduced-motion: reduce) {
   .dawn,
   .titleBlock,
