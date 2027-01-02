@@ -326,7 +326,9 @@ function install(): void {
       // (Shadows, tracks and dust on the ground are not feet.)
       root.traverse((m) => {
         const mat = (m as Drawn).material as THREE.Material | undefined;
-        if (m.visible && (mat?.transparent === true || m.userData['notFeet'] === true)) {
+        // (People are drawn among the transparent things, but nothing shows through them: crowd.ts.)
+        const people = m.parent?.userData['crowd'] !== undefined;
+        if (m.visible && !people && (mat?.transparent === true || m.userData['notFeet'] === true)) {
           m.visible = false;
           through.push(m);
         }
