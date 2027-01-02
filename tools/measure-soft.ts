@@ -22,7 +22,12 @@ const server = await preview({
   preview: { port, strictPort: true },
 });
 const browser = await chromium.launch({
-  args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--enable-webgl'],
+  args: [
+    '--enable-unsafe-swiftshader',
+    '--use-angle=swiftshader',
+    '--enable-webgl',
+    '--mute-audio',
+  ],
 });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 // (tsx wraps functions in a helper the page does not have.)

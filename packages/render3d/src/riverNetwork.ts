@@ -565,9 +565,9 @@ export function stampRivers(rivers: readonly River[], l: Landform): void {
       const wide = [-1, 1].map((side) => {
         const a = r.along[i]!;
         const v =
-          0.45 +
-          0.95 * slow(a * 0.41 + own + side * 2.3) +
-          0.35 * (slow(a * 1.9 + own * 3 + side * 5.1) - 0.5);
+          0.3 +
+          1.45 * between(0.2, 0.8, slow(a * 0.41 + own + side * 2.3)) +
+          0.5 * (slow(a * 1.9 + own * 3 + side * 5.1) - 0.5);
         return 1 + (v - 1) * (1 - high) * Math.min(1, r.half[i]! / 0.03);
       });
       const n = Math.ceil(reach * Math.max(1, ...wide) * COAST_PER);
