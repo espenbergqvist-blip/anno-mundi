@@ -419,7 +419,8 @@ const HIND: LegShape = {
   ],
 };
 
-function horse(m: Sculpt, d: MountDress): void {
+/** `clad`: in cloth to the ears, which hides the mane. */
+function horse(m: Sculpt, d: MountDress, clad: boolean): void {
   const c = coat();
   const k = d.stout ?? 1;
   m.on(M.body, () =>
@@ -495,23 +496,24 @@ function horse(m: Sculpt, d: MountDress): void {
   // Mane, forelock and tail.
   const n = m.fine ? 7 : 3;
   const h = mane();
-  m.sheet(n, 2, (i, j) => {
-    const t = i / n;
-    // Along the crest of the neck (its rings are above), falling to the right.
-    const [x, y] = [32 + 46 * t, 129 + 57 * t];
-    const [deep, wide] = [27 - 16.5 * t ** 0.85, (16 - 8.2 * t) * k];
-    const a = [-0.16, 0.42, m.fine && i % 2 ? 1.5 : 1.2][j]!;
-    const out = [2.4, 2.6, 2.2][j]!;
-    const d = Math.cos(a) * (deep + out);
-    return {
-      p: [x - d * 0.77, y + d * 0.63, Math.sin(a) * (wide + out)],
-      u: t * 50,
-      v: j * 8,
-      paint: h,
-      bone: t > 0.85 ? M.head : t < 0.2 ? M.body : M.neck,
-      wave: j * 0.12,
-    };
-  });
+  if (!clad)
+    m.sheet(n, 2, (i, j) => {
+      const t = i / n;
+      // Along the crest of the neck (its rings are above), falling to the right.
+      const [x, y] = [32 + 46 * t, 129 + 57 * t];
+      const [deep, wide] = [27 - 16.5 * t ** 0.85, (16 - 8.2 * t) * k];
+      const a = [-0.16, 0.42, m.fine && i % 2 ? 1.5 : 1.2][j]!;
+      const out = [2.4, 2.6, 2.2][j]!;
+      const d = Math.cos(a) * (deep + out);
+      return {
+        p: [x - d * 0.77, y + d * 0.63, Math.sin(a) * (wide + out)],
+        u: t * 50,
+        v: j * 8,
+        paint: h,
+        bone: t > 0.85 ? M.head : t < 0.2 ? M.body : M.neck,
+        wave: j * 0.12,
+      };
+    });
   m.on(M.tail, () =>
     m.loft(
       [
@@ -841,7 +843,7 @@ export function castModel(c: Cast): Model {
       const m = new Sculpt(detail);
       if (beast === 'engine') engine(m);
       else {
-        if (beast === 'horse') horse(m, mount!);
+        if (beast === 'horse') horse(m, mount!, !!outfit.harness?.includes('caparison'));
         if (beast === 'camel') camel(m);
         if (beast === 'elephant') {
           elephant(m);

@@ -312,7 +312,7 @@ gl_Position.z -= projectionMatrix[2][2] * length(place[1].xyz) * ${(7 * CM).toFi
 
 /** Camera distances at which figures become simpler (a little later on the way back). */
 export const NEAR_TO = 11;
-export const MIDDLE_TO = 30;
+export const MIDDLE_TO = 26;
 export const FAR_TO = 68;
 /** Shapes not drawn for so many pictures make room for others, when there are more than this many. */
 const KEPT = 260;

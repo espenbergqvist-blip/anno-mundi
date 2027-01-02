@@ -1156,13 +1156,37 @@ const harness: Record<string, Make> = {
   caparison: (m) => {
     const c = realm();
     const edge = contrast();
-    saddlecloth(m, c, { from: -75, to: 4, low: 62, border: edge, k: 1.12, lift: 4 });
-    saddlecloth(m, c, { from: 2, to: 50, low: 64, border: edge, k: 1.06, lift: 1 });
+    // Two bells of cloth, over the quarters and over the breast, meeting under the saddle.
+    const bell = (x: number, far: number, top: number, hem: number) =>
+      m.loft(
+        [
+          { at: [x, top, 0], r: [far * 0.72, 4] },
+          { at: [x, top - 2.5, 0], r: [far * 0.86, 13] },
+          { at: [x, top - 10, 0], r: [far * 0.95, 23] },
+          { at: [x, top - 26, 0], r: [far, 30] },
+          { at: [x, (top + hem) / 2 - 8, 0], r: [far * 1.02, 32] },
+          { at: [x, hem + 5, 0], r: [far * 1.06, 34.5], ao: 0.92 },
+          { at: [x, hem + 4.9, 0], r: [far * 1.06 + 0.3, 34.8], paint: edge },
+          { at: [x, hem, 0], r: [far * 1.07, 35.2], paint: edge },
+        ],
+        18,
+        c,
+        {
+          caps: [0.5, false],
+          shape: (a, j) => 1 + 0.007 * j * Math.sin(a * (m.fine ? 9 : 4)),
+          wave: (j) => (j > 4 ? 0.25 : 0),
+        },
+      );
+    m.on(M.body, () => {
+      bell(-37, 43, 152, 62);
+      bell(28, 34, 149, 64);
+    });
     m.loft(
       [
-        { at: [40, 128, 0], r: [32, 22], bone: M.body },
-        { at: [60, 153, 0], r: [22, 15], bone: M.neck },
-        { at: [80, 181, 0], r: [16.5, 10.5], bone: [M.neck, M.head, 0.5] },
+        { at: [30, 126, 0], r: [31, 21], bone: M.body },
+        { at: [46, 143, 0], r: [26, 17.5], bone: [M.neck, M.body, 0.5] },
+        { at: [61, 161, 0], r: [20, 13.5], bone: M.neck },
+        { at: [80, 185, 0], r: [14.5, 10.5], bone: [M.neck, M.head, 0.5] },
       ],
       10,
       c,
