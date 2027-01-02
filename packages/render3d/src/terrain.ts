@@ -793,9 +793,9 @@ if (uFogOn > 0.0) {
           vec3 water_ = vec3(0.185, 0.245, 0.215), young = vec3(0.150, 0.222, 0.070), ripe = vec3(0.36, 0.29, 0.10), stubble = mix(open0, vec3(0.27, 0.22, 0.13), 0.5);
           crop = c < rice.x ? water_ * (0.85 + 0.3 * at.x) : c < rice.x + rice.y ? young * (0.8 + 0.5 * fract(c * 17.0)) : c < rice.x + rice.y + rice.z ? ripe : stubble;
           mean_ = rice.x * mix(young, water_, 0.5) + rice.y * young * 1.05 + rice.z * ripe + rice.w * stubble;
-          crop = mix(crop, mean_, 0.25);
+          crop = mix(crop, mean_, 0.3 + 0.35 * sg.w);
           soil = vec3(1.0);
-          balk = mix(vec3(0.13, 0.165, 0.06), open0 * 0.62, sg.w * smoothstep(10.0, 18.0, abs(latN))) / max(crop, vec3(0.05));
+          balk = mix(vec3(0.13, 0.165, 0.06), open0 * 0.84, sg.w * smoothstep(10.0, 18.0, abs(latN))) / max(crop, vec3(0.05));
           line = 0.009;
         } else {
           if (kind == 1) {
@@ -935,11 +935,11 @@ if (uFogOn > 0.0) {
       float dark = woods * (1.0 - 0.75 * near_);
       // (Stands of firs, dark green, among the bare woods, grey-brown.)
       float firs = smoothstep(0.35, 0.65, vnoise(tw * 0.42 + 71.0) * 0.55 + big * 0.45);
-      vec3 wood_ = mix(diffuseColor.rgb, mix(vec3(0.086, 0.080, 0.074), vec3(0.026, 0.066, 0.062), firs), 0.8) * (0.55 + 0.35 * big + 0.55 * small);
+      vec3 wood_ = mix(diffuseColor.rgb, mix(vec3(0.078, 0.080, 0.084), vec3(0.030, 0.066, 0.066), firs), 0.88) * (0.55 + 0.35 * big + 0.55 * small);
       diffuseColor.rgb = mix(diffuseColor.rgb, wood_, dark * snowAmt);
       // (Snow lies on the crowns too; more of it on the bare woods than on the firs, and most where the
       // stand is thin, so that a clearing has no cut edge.)
-      float laden = 0.07 + 0.3 * smoothstep(0.3, 0.72, big * 0.45 + small * 0.55) + 0.07 * (1.0 - firs);
+      float laden = 0.13 + 0.3 * smoothstep(0.3, 0.72, big * 0.45 + small * 0.55) + 0.05 * (1.0 - firs) + 0.1 * smoothstep(0.06, 0.14, px);
       dusted = mix(1.0 - laden, 0.3, near_) * woods * mix(1.0, smoothstep(0.1, 1.0, woods), 1.0 - near_);
     }
     float cover = 0.96 * mix(1.0, mix(0.22, 1.0, hold), smoothstep(0.1, 0.35, amp)) * (1.0 - dusted);
@@ -1007,10 +1007,10 @@ if (uFogOn > 0.0) {
       gDetailN = nsum / wsum * strength;
     }
   }
-  // Towns lie in a pool of lighter ground where the land is dark, so that the eye finds them from
+  // Towns lie in a pool of lighter ground where the land is dark (on meadows it would be a pale dot), so that the eye finds them from
   // afar: trodden, mown and open, and it fades out before its edge could be seen.
   if (townHere > 0.0 && uPaper < 1.0) {
-    float pool = smoothstep(0.12, ${AT_WALL.toFixed(3)}, townHere) * smoothstep(0.012, 0.032, px) * (1.0 - smoothstep(0.1, 0.34, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))));
+    float pool = smoothstep(0.12, ${AT_WALL.toFixed(3)}, townHere) * smoothstep(0.012, 0.032, px) * (1.0 - smoothstep(0.07, 0.15, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))));
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.45 + vec3(0.035, 0.03, 0.012), pool * (1.0 - uPaper));
   }
   // Weather (Phase 14a; seasons.ts; the seasons are in the ground's colours): weather fronts, river
