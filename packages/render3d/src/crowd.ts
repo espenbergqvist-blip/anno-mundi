@@ -307,6 +307,8 @@ function materials(): { look: THREE.MeshStandardMaterial; depth: THREE.MeshDepth
     // (Nothing shows through them, but they are drawn after the land's roads and borders, which lie a
     // little nearer to the eye than the ground and would be painted over people's legs.)
     transparent: true,
+    // (Or three.js draws them twice, their backs and then their fronts.)
+    forceSinglePass: true,
   });
   look.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);

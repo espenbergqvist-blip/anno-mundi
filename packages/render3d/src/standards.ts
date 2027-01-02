@@ -464,7 +464,11 @@ export class Standards {
 
   constructor() {
     const u = this.uniforms;
-    const pole = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, transparent: true });
+    const pole = new THREE.MeshLambertMaterial({
+      side: THREE.DoubleSide,
+      transparent: true,
+      forceSinglePass: true,
+    });
     pole.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader
