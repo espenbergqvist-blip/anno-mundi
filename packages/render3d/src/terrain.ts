@@ -594,7 +594,8 @@ if (uFogOn > 0.0) {
   if (desert + grassy > 0.01 && near0 > 0.01) {
     drain = drainAt(xz, px) * (1.0 - smoothstep(0.4, 0.9, steep)) * (1.0 - smoothstep(0.3, 0.7, townHere));
     if (desert > 0.01) {
-      erg = desert * smoothstep(0.42, 0.6, max(0.0, cov.b * 2.0 - 1.0) + (roundNoise(xz * 0.5 + 3.0) - 0.5) * 0.5 + (roundNoise(xz * 1.9 + 8.0) - 0.5) * 0.16);
+      // (From afar a sand sea runs out slowly, or it would lie there like a patch sewn on.)
+      erg = desert * smoothstep(0.42 - 0.06 * smoothstep(0.02, 0.06, px), 0.6 + 0.28 * smoothstep(0.02, 0.06, px), max(0.0, cov.b * 2.0 - 1.0) + (roundNoise(xz * 0.5 + 3.0) - 0.5) * 0.5 + (roundNoise(xz * 1.9 + 8.0) - 0.5) * 0.16);
       if (erg > 0.01) {
         dune = duneField(xz, px) * erg * (1.0 - smoothstep(0.3, 0.8, steep)) * near0;
         rs += dune.yz * 0.2 * (1.0 - 0.45 * smoothstep(0.012, 0.04, px));
@@ -934,9 +935,12 @@ if (uFogOn > 0.0) {
       float dark = woods * (1.0 - 0.75 * near_);
       // (Stands of firs, dark green, among the bare woods, grey-brown.)
       float firs = smoothstep(0.35, 0.65, vnoise(tw * 0.42 + 71.0) * 0.55 + big * 0.45);
-      vec3 wood_ = mix(diffuseColor.rgb, mix(vec3(0.074, 0.066, 0.062), vec3(0.026, 0.045, 0.046), firs), 0.72) * (0.55 + 0.35 * big + 0.55 * small);
+      vec3 wood_ = mix(diffuseColor.rgb, mix(vec3(0.086, 0.080, 0.074), vec3(0.026, 0.066, 0.062), firs), 0.8) * (0.55 + 0.35 * big + 0.55 * small);
       diffuseColor.rgb = mix(diffuseColor.rgb, wood_, dark * snowAmt);
-      dusted = woods * mix(0.98 - 0.17 * smoothstep(0.35, 0.8, big * 0.5 + small * 0.5), 0.3, near_);
+      // (Snow lies on the crowns too; more of it on the bare woods than on the firs, and most where the
+      // stand is thin, so that a clearing has no cut edge.)
+      float laden = 0.07 + 0.3 * smoothstep(0.3, 0.72, big * 0.45 + small * 0.55) + 0.07 * (1.0 - firs);
+      dusted = mix(1.0 - laden, 0.3, near_) * woods * mix(1.0, smoothstep(0.1, 1.0, woods), 1.0 - near_);
     }
     float cover = 0.96 * mix(1.0, mix(0.22, 1.0, hold), smoothstep(0.1, 0.35, amp)) * (1.0 - dusted);
     // Ploughed ridges show through as thin lines, and round a town it is trodden to slush.

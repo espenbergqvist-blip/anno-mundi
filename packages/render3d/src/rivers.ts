@@ -123,7 +123,7 @@ void main() {
   // (Less blue than its name: the light and the sky's shine add that themselves.)
   vec3 col = vHue * vec3(0.92, 0.94, 0.92) * mix(1.2, 0.78, deep);
   // (From afar only a thread of it is left, which has to stand out from woods and meadows.)
-  col = mix(col * 1.12 + vec3(0.004, 0.022, 0.045), col, smoothstep(0.0, 0.9, close));
+  col = mix(col * 0.6 + vec3(0.0, 0.036, 0.135), col, smoothstep(0.1, 1.0, close));
   col = mix(col, vec3(0.36, 0.33, 0.23), (1.0 - smoothstep(0.02, 0.35, 1.0 - e)) * max(inner, 0.0) * 0.5 * close);
   col *= 1.0 + 0.5 * (s.x + s.y) * close;
   float fres = 0.02 + 0.98 * pow(1.0 - max(dot(v, n), 0.0), 5.0);

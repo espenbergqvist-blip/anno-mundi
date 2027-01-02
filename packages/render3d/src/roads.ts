@@ -276,10 +276,10 @@ void main() {
   float dry = smoothstep(0.35, 0.8, texture(uCover, tc / vec2(uCols, uRows)).g);
   float snow = seasonalSnow(tc, vRoadW);
   // (Darker than sand and than snow, paler than grass.)
-  vec3 earth = vColor * mix(vec3(1.16, 1.14, 1.10), vec3(0.98, 0.92, 0.88), dry) * (0.9 + 0.2 * wear);
+  vec3 earth = vColor * mix(vec3(1.16, 1.14, 1.10), mix(vec3(0.98, 0.92, 0.88), vec3(1.2, 0.98, 0.76), smoothstep(0.02, 0.06, px)), dry) * (0.9 + 0.2 * wear);
   earth *= 1.0 - close * 0.16 * smoothstep(0.16, 0.0, abs(vEdge - 0.3));
-  earth = mix(earth, vec3(0.265, 0.235, 0.205), snow * 0.8);
-  vec3 edge = mix(vec3(0.085, 0.066, 0.042), vec3(0.20, 0.135, 0.075), dry);
+  earth = mix(earth, mix(vec3(0.265, 0.235, 0.205), vec3(0.40, 0.385, 0.375), smoothstep(0.02, 0.06, px)), snow * 0.85);
+  vec3 edge = mix(mix(vec3(0.085, 0.066, 0.042), mix(vec3(0.20, 0.135, 0.075), vec3(0.33, 0.215, 0.115), smoothstep(0.02, 0.06, px)), dry), vec3(0.34, 0.33, 0.33), snow * 0.8 * smoothstep(0.02, 0.06, px));
   earth = mix(edge, earth, bed);
   float a = mix(rim * mix(0.58, 0.66, max(dry, snow)), 0.8, bed) * uShow;
   // Never-known ground (owner request, 6 December 2026): the road fades out just inside the

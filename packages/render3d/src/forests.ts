@@ -276,6 +276,12 @@ export function* forestSteps(
         if (luck >= share) continue;
         if (f.form && (shoreAt(f.form, x, z) < 0.22 || riverAt(f.form, x, z) > riverEdge(closed)))
           continue;
+        // (On the near bank the crowns would hide the water from the eye, which looks north.)
+        if (
+          f.form &&
+          Math.max(riverAt(f.form, x, z - 0.1), riverAt(f.form, x, z - 0.2)) > riverEdge(closed)
+        )
+          continue;
         const y = groundAt(f, x, z);
         if (y <= low) continue;
         // (In the mountains: how high it really is here, and how steep.)
