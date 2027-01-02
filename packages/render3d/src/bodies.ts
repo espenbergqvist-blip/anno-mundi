@@ -527,7 +527,7 @@ function horse(m: Sculpt, d: MountDress, clad: boolean): void {
       const [p0, p1] = [NECK[q]!, NECK[q + 1]!];
       const f = s - q;
       const mix = (k: 0 | 1 | 2 | 3 | 4) => p0[k] + (p1[k] - p0[k]) * f;
-      const a = [-0.2, 0.42, 1.1][j]! * smooth(-0.12, 0.45, i / n);
+      const a = [-0.3, 0.05, 0.4][j]!;
       const d = Math.cos(a) * (mix(2) + 3.2);
       const neck = mix(4);
       return {
