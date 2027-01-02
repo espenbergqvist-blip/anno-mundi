@@ -91,8 +91,8 @@ const light = time('today’s light', () => atOnce(reliefSteps(field))).image.da
 const bytes = packed(join(terrainDir, 'fine.bin.gz'));
 const fine = time('finer relief read', () => atOnce(fineSteps(bytes)));
 time('towns levelled', () => levelTowns(fine, sites));
-const tex = time('finer light', () => atOnce(fineAtlasSteps(fine)));
-const atlas = tex.image as { data: Uint8Array; width: number; height: number };
+const made = time('finer light', () => atOnce(fineAtlasSteps(fine)));
+const atlas = { data: made.full, width: made.width, height: made.height };
 console.log(
   `[pictures] held: ${((fine.data.length + fine.index.byteLength + fine.floor.byteLength) / 1048576).toFixed(1)} MB; ` +
     `texture ${atlas.width} × ${atlas.height}, ${((atlas.data.length * 1.25) / 1048576).toFixed(1)} MB`,

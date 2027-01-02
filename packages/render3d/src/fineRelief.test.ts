@@ -133,11 +133,11 @@ describe('the finer relief', () => {
 
 describe('the finer relief as a texture', () => {
   const f = land();
-  const levels = atOnce(fineAtlasSteps(f)).mipmaps as unknown as {
-    data: Uint8Array;
-    width: number;
-    height: number;
-  }[];
+  const made = atOnce(fineAtlasSteps(f));
+  const levels = [
+    { data: made.full, width: made.width, height: made.height },
+    { data: made.half, width: made.width / 2, height: made.height / 2 },
+  ];
   const nx = COLS / 4;
   const head = 2;
   /** A texel of a level: block, and place in it counted from its border. */

@@ -48,7 +48,7 @@ import {
 import { makeDepthTexture, makeWater, waveTexture } from './water.ts';
 import { fineShoreSteps } from './landform.ts';
 import { makeLandTextures, refreshLandTextures } from './shore.ts';
-import { fineAtlasSteps } from './fineRelief.ts';
+import { startFineAtlas } from './fineAtlas.ts';
 import { reliefSteps } from './relief.ts';
 import { loadGroundTextures } from './groundTextures.ts';
 import { linkTownSeasons, setTownSurfaces } from './townSurfaces.ts';
@@ -200,6 +200,9 @@ async function buildMapView3D(
   // anything (see "in the page" below); from there on it is one piece.
   const { breathe, inSteps } = pacer(opts.stopped);
   const field: HeightField = await inSteps(heightSteps(map));
+  // (Beside the page, while the page goes on with the rest.)
+  const atlas = field.form!.fine && startFineAtlas(field.form!.fine, inSteps);
+  if (atlas) undo.push(atlas.stop);
   await inSteps(fineShoreSteps(map, field.form!));
 
   // ---- renderer, scene, lights ----
@@ -306,11 +309,7 @@ async function buildMapView3D(
   // ---- terrain ----
   const overlays = makeOverlays(map);
   await breathe();
-  const landTex = makeLandTextures(
-    field.form!,
-    map.mountains,
-    field.form!.fine && (await inSteps(fineAtlasSteps(field.form!.fine))),
-  );
+  const landTex = makeLandTextures(field.form!, map.mountains, atlas && (await atlas.ready()));
   await breathe();
   const relief = await inSteps(reliefSteps(field));
   const cover = coverTextures(await inSteps(coverSteps(map, field)));

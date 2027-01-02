@@ -33,7 +33,7 @@ export interface LandTextures {
 /** Slopes of the mountain tile up to this many (per unit of detail height) fit in a byte. */
 const SLOPE_MAX = 4;
 
-/** `fine`: from `fineAtlasSteps`; without it the shader finds no ridges anywhere. */
+/** `fine`: from `startFineAtlas`; without it the shader finds no ridges anywhere. */
 export function makeLandTextures(
   l: Landform,
   raw: Uint8Array | undefined,

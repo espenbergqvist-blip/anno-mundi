@@ -8,9 +8,9 @@
  * else the difference is nought, and it fades to nought towards those places, so no edge shows.
  * The heights are used twice: for the shape of the ground (`fineAt`) and, as slopes and hollows, for
  * its light (`fineAtlasSteps`, `FINE_GLSL`). Display only: the tiles still decide every rule.
+ *
+ * Without three.js, so that the light can be worked out beside the page (fineAtlasWorker.ts).
  */
-import * as THREE from 'three';
-
 /** Samples per tile edge. */
 export const FINE_PER = 8;
 /** Tiles along the edge of a block, and samples. */
@@ -397,13 +397,23 @@ const WIDE = FINE_SIDE + 2 * PAD;
 /** A slope of any steepness in a byte, closest together where the ground is gentle. */
 const slopeByte = (s: number): number => Math.round(128 + (s / (1 + Math.abs(s))) * 127);
 
+/** The two levels of the picture that `fineAtlasSteps` makes. */
+export interface FineAtlas {
+  width: number;
+  height: number;
+  full: Uint8Array<ArrayBuffer>;
+  half: Uint8Array<ArrayBuffer>;
+}
+
 /**
- * One texture for the ground's light: every block side by side, with a second, half-size level.
+ * One picture for the ground's light: every block side by side, with a second, half-size level.
  * R, G: slope of the ridges and valleys east–west and north–south; B: how open the point lies
  * (255 open, lower in valleys); A: height above (over 128) or below the smooth relief, ±1 unit.
  * The first rows say where each block of the map lies. In steps.
  */
-export function* fineAtlasSteps(f: FineRelief): Generator<void, THREE.DataTexture> {
+export function* fineAtlasSteps(
+  f: Pick<FineRelief, 'cols' | 'rows' | 'index' | 'data'>,
+): Generator<void, FineAtlas> {
   const n = f.data.length / CELLS;
   const nx = f.cols / FINE_BLOCK;
   const ny = f.rows / FINE_BLOCK;
@@ -502,16 +512,7 @@ export function* fineAtlasSteps(f: FineRelief): Generator<void, THREE.DataTextur
     }
     if (z % 512 === 511) yield;
   }
-  const t = new THREE.DataTexture(out, W, H, THREE.RGBAFormat);
-  t.mipmaps = [
-    { data: out, width: W, height: H },
-    { data: half, width: w, height: h },
-  ];
-  t.generateMipmaps = false;
-  t.magFilter = THREE.LinearFilter;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.needsUpdate = true;
-  return t;
+  return { width: W, height: H, full: out, half };
 }
 
 /**
