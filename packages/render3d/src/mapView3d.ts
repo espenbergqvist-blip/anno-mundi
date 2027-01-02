@@ -1184,7 +1184,8 @@ async function buildMapView3D(
         Math.max(0, camPos.y - 1.5),
         Math.max(0, Math.abs(camPos.z - centerZ) - CHUNK / 2),
       );
-      const wantClose = !soft && c.rugged && nearest < CLOSE_LOD;
+      // (Low does without the finest mountains, as it did before them: they are its heaviest part.)
+      const wantClose = !soft && !isLow() && c.rugged && nearest < CLOSE_LOD;
       const lacking = wantClose && !c.close ? 'close' : wantNear && !c.near ? 'near' : null;
       // (The finer mesh waits for the near one, or the land would stand without ridges meanwhile.)
       const make = lacking === 'close' && !c.near ? 'near' : lacking;
@@ -2623,7 +2624,11 @@ async function buildMapView3D(
       refreshLandTextures(landTex, field.form!);
       for (const c of chunks) {
         c.planting = null;
-        for (const k of ['rivers', 'near', 'trees', 'under'] as const) {
+        // (A mesh half built, and the finest one of the mountains, know only the old valleys.)
+        c.shaping = null;
+        dropMesh(c, 'near');
+        dropMesh(c, 'close');
+        for (const k of ['rivers', 'trees', 'under'] as const) {
           const o = c[k];
           if (!o) continue;
           chunkRoot.remove(o);
@@ -2633,6 +2638,7 @@ async function buildMapView3D(
         }
       }
       nearCache.length = 0;
+      closeCache.length = 0;
       wildlife.forgetTowns();
       wildlife.setTowns(markers);
       roads.relay();
