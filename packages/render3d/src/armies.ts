@@ -174,7 +174,7 @@ export function armyModel(a: ArmyMarker): THREE.Group {
   const g = new THREE.Group();
   const group = a.group ?? 'latin_west';
   // Where the standard stands: in the ranks, or at the stern of the first ship.
-  let pole: readonly [number, number, number] = [-0.12, 0, -0.06];
+  let pole: readonly [number, number, number];
   if (a.fleet) {
     const kind = shipKindFor(group, a.culture);
     const n = Math.min(3, Math.max(1, Math.ceil(a.units / 3)));
@@ -188,6 +188,14 @@ export function armyModel(a: ArmyMarker): THREE.Group {
           i === 0 ? 0 : i === 1 ? 0.21 : -0.21,
         ),
       );
+    // (On the first ship, a little before the stern of its hull, whatever its length.)
+    const hull = new THREE.Box3();
+    for (const geo of ship(kind, [0, 0, 0], 0.04, 0)) {
+      geo.computeBoundingBox();
+      hull.union(geo.boundingBox!);
+      geo.dispose();
+    }
+    pole = [hull.min.x + 0.05, 0, 0];
     const mesh = new THREE.Mesh(mergeFigures(parts), STANDING);
     mesh.castShadow = true;
     g.add(mesh);
