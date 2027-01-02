@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import type { MapInput } from '@anno/render';
 import { buildHeights } from './heights.ts';
@@ -172,15 +172,15 @@ describe('open land', () => {
   });
   it('has dry river beds: thin, and never everywhere', () => {
     let beds = 0;
+    let wrong = 0; // (Counted and checked once: 120,000 separate checks took five seconds.)
     for (let i = 0; i < 200; i++)
       for (let j = 0; j < 200; j++) {
         const [x, z] = [700 + i * 0.13, 190 + j * 0.13];
         const d = drainAt(x, z);
-        expect(d).toBeGreaterThanOrEqual(0);
-        expect(d).toBeLessThanOrEqual(1);
-        expect(roundNoise(x, z)).toBeGreaterThanOrEqual(0);
+        if (!(d >= 0 && d <= 1 && roundNoise(x, z) >= 0)) wrong++;
         if (d > 0.3) beds++;
       }
+    expect(wrong).toBe(0);
     expect(beds / 40000).toBeGreaterThan(0.003);
     expect(beds / 40000).toBeLessThan(0.12);
   });
@@ -296,6 +296,12 @@ describe('the woods on the map', () => {
       return Array.from({ length: a.count }, (_, i) => [a.getX(i), a.getZ(i)] as const);
     });
 
+  // (Planted once for all the tests that only look at it: it is most of their time.)
+  let wood: (readonly [number, number])[];
+  beforeAll(() => {
+    wood = places(trees());
+  });
+
   it('makes one map for the ground and the trees', () => {
     expect(cover.cover.length).toBe(f.w * f.h * 4);
     expect(cover.clime.length).toBe(COLS * ROWS * SHEETS * 4);
@@ -330,17 +336,19 @@ describe('the woods on the map', () => {
   });
 
   it('puts trees exactly where the ground shows wood', () => {
-    const at = places(trees());
+    const at = wood;
     expect(at.length).toBeGreaterThan(3000);
-    for (const [x, z] of at) {
-      expect(woodShare(x, z, coverAt(cover, x, z, 0), coverAt(cover, x, z, 1))).toBeGreaterThan(0);
-      expect(Math.hypot(x - 36.5, z - 16.5)).toBeGreaterThan(0.7);
-    }
+    const wrong = at.filter(
+      ([x, z]) =>
+        !(woodShare(x, z, coverAt(cover, x, z, 0), coverAt(cover, x, z, 1)) > 0) ||
+        !(Math.hypot(x - 36.5, z - 16.5) > 0.7),
+    );
+    expect(wrong).toEqual([]);
   });
 
   it('sets no trees in rows', () => {
     // Within a closed wood each tree keeps to its own cell, but no line holds more than its share.
-    const inWood = places(trees()).filter(([x, z]) => x > 27 && x < 31 && z > 2 && z < 10);
+    const inWood = wood.filter(([x, z]) => x > 27 && x < 31 && z > 2 && z < 10);
     for (const axis of [0, 1]) {
       const bins = new Array<number>(20).fill(0);
       for (const p of inWood) bins[Math.floor((p[axis]! % 1) * 20)]!++;
@@ -349,8 +357,8 @@ describe('the woods on the map', () => {
   });
 
   it('plants the same wood every time, and fewer trees on Low', () => {
-    expect(places(trees())).toEqual(places(trees()));
-    const [full, low] = [places(trees()).length, places(trees(true)).length];
+    expect(places(trees())).toEqual(wood);
+    const [full, low] = [wood.length, places(trees(true)).length];
     expect(low).toBeLessThan(full * 0.5);
     expect(low).toBeGreaterThan(full * 0.3);
   });
@@ -360,10 +368,11 @@ describe('the woods on the map', () => {
     for (const o of g.children) {
       for (const m of all(o as THREE.Group)) {
         const look = m.geometry.getAttribute('aLook');
-        for (let i = 1; i < look.count; i++)
-          expect(look.getW(i)).toBeGreaterThanOrEqual(look.getW(i - 1));
+        let wrong = 0;
+        for (let i = 1; i < look.count; i++) if (!(look.getW(i) >= look.getW(i - 1))) wrong++;
         for (let i = 0; i < look.count; i++)
-          expect(VARIANT_NAMES[Math.round(look.getZ(i) * 255)]).toBeDefined();
+          if (VARIANT_NAMES[Math.round(look.getZ(i) * 255)] === undefined) wrong++;
+        expect(wrong).toBe(0);
       }
       let last = Infinity;
       for (let d = TREES_FULL; d <= TREES_GONE; d += 2) {
