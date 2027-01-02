@@ -2,8 +2,8 @@
  * Marching armies and sailing fleets (Phase 14b, display only). When an army or fleet has moved,
  * the map is given the route it walked (`trail`, tiles from where it stood to where it stands);
  * instead of jumping, it walks the route over one to four seconds, turned the way it goes. On the
- * march it raises dust in dry land, leaves a dark trail in snow, and is ferried across rivers on
- * a small boat. Nothing here touches the game: the army already stands at the end of its route.
+ * march it raises dust in dry land, leaves a dark trail in snow, and wades through rivers in spray; an
+ * agent is rowed over. Nothing here touches the game: the army already stands at the end of its route.
  */
 import * as THREE from 'three';
 import type { MapInput } from '@anno/render';
@@ -78,6 +78,9 @@ interface March {
   nextPuff: number;
   /** When it was last placed (for turning). */
   last: number;
+  /** Centimetres of a soldier's own size gone so far, and the way gone when it was last told. */
+  cm: number;
+  was: number;
   /** One person on the road (an agent): no dust, and a small boat over rivers. */
   lone: boolean;
   /** Phase 17a (M3): called when the march ends (a merged army is then taken off the map). */
@@ -126,8 +129,7 @@ function hull(long: number, wide: number, z: number): THREE.BufferGeometry[] {
     );
   return out;
 }
-/** A host crosses in several boats side by side, a traveller in one. */
-const BOATS = mergeParts([-0.1, 0, 0.1].flatMap((z) => hull(0.36, 0.085, z)));
+/** A traveller is rowed over a river. (A host wades through it, in spray: a boat for all was a raft.) */
 const BOAT = mergeParts(hull(0.14, 0.05, 0));
 const BOAT_MAT = new THREE.MeshStandardMaterial({
   vertexColors: true,
@@ -203,6 +205,10 @@ void main() {
     // Trodden snow: a grey-blue mark (linear colour).
     a = soft * (1.0 - vLife) * 0.6;
     col = vec3(0.16, 0.17, 0.2);
+  } else if (vKind > 0.2) {
+    // Spray where a host wades through a river.
+    a = soft * (1.0 - vLife) * (1.0 - vLife) * 0.75;
+    col = vec3(0.72, 0.8, 0.84);
   } else {
     // Dust: a warm brown haze (linear colour).
     a = soft * smoothstep(0.0, 0.05, vLife) * (1.0 - vLife) * 0.6;
@@ -220,7 +226,7 @@ void main() {
   get left(): boolean {
     return this.time.value <= this.until;
   }
-  add(x: number, y: number, z: number, kind: 1 | 2, now: number, size: number): void {
+  add(x: number, y: number, z: number, kind: 1 | 2 | 3, now: number, size: number): void {
     const i = this.next;
     this.next = (this.next + 1) % Puffs.N;
     this.made++;
@@ -228,7 +234,7 @@ void main() {
     this.pos[i * 3 + 1] = y + (kind === 2 ? 0.004 : 0.02);
     this.pos[i * 3 + 2] = z;
     this.born[i] = now;
-    this.kind[i] = kind === 2 ? 1 : 0;
+    this.kind[i] = kind === 2 ? 1 : kind === 3 ? 0.4 : 0;
     this.size[i] = size;
     this.until = Math.max(this.until, now + (kind === 2 ? MARK_SEC : DUST_SEC));
     const g = this.points.geometry;
@@ -333,6 +339,8 @@ export class Marches {
       boat: null,
       nextPuff: 0,
       last: now,
+      cm: 0,
+      was: 0,
       lone,
       ...(onDone ? { onDone } : {}),
     });
@@ -454,10 +462,13 @@ export class Marches {
     const cm = 1 / (m.obj.scale.x * CM);
     const steady = (m.length / m.sec / (1 - Math.min(0.3, Math.max(0.15, EASE_SEC / m.sec)))) * cm;
     const heading = m.obj.rotation.y;
+    // (Added up, for how large a host is drawn changes on the way.)
+    m.cm += (d - m.was) * cm;
+    m.was = d;
     const going: Going = {
       motion: gaitFor(steady, false),
       mountMotion: gaitFor(steady, true),
-      cm: d * cm,
+      cm: m.cm,
       near: Math.max(0.01, Math.min(1, speed * 1.5)),
       bend: Math.min(1, speed * 1.5) * (1 - Math.min(1, Math.abs(off))),
       way: (ahead) => {
@@ -466,11 +477,11 @@ export class Marches {
       },
     };
     m.obj.userData['going'] = going;
-    // Ferried over a river: a boat under the army while it crosses.
+    // Over a river: a boat under a traveller, spray about the feet of a host.
     const crossing =
       a.tile >= 0 && b.tile >= 0 && t > 0.3 && t < 0.7 && crossesRiver(this.map, a.tile, b.tile);
-    if (crossing && !m.boat) {
-      m.boat = new THREE.Mesh(m.lone ? BOAT : BOATS, BOAT_MAT);
+    if (crossing && m.lone && !m.boat) {
+      m.boat = new THREE.Mesh(BOAT, BOAT_MAT);
       m.boat.position.y = 0.005;
       m.obj.add(m.boat);
     } else if (!crossing && m.boat) {
@@ -478,10 +489,10 @@ export class Marches {
       m.boat = null;
     }
     // Dust and snow: puffs behind the ranks, about twenty a second.
-    if (now >= m.nextPuff && !crossing && !m.lone) {
+    if (now >= m.nextPuff && !m.lone) {
       m.nextPuff = now + 0.05;
       const tile = t < 0.5 ? a.tile : b.tile;
-      const g = tile >= 0 ? this.ground(tile) : 0;
+      const g = crossing ? 3 : tile >= 0 ? this.ground(tile) : 0;
       if (g) {
         const sc = m.obj.scale.x;
         const r = m.obj.rotation.y;
@@ -491,7 +502,7 @@ export class Marches {
           // Among the rear ranks and across their width (hash-like jitter from the time).
           const j1 = ((now * 97.13 + k * 0.37) % 1) - 0.5;
           const j2 = ((now * 53.71 + k * 0.61) % 1) - 0.5;
-          const back = (0.02 + (j2 + 0.5) * 0.16) * sc;
+          const back = (crossing ? j2 * 0.26 : 0.02 + (j2 + 0.5) * 0.16) * sc;
           const side = j1 * 0.24 * sc;
           const px = x - fx * back - fz * side;
           const pz = z - fz * back + fx * side;

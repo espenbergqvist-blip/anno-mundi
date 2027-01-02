@@ -234,6 +234,7 @@ function step(
   g: Gait,
   t: number,
   ball: readonly [number, number],
+  LIFT: number,
 ): { x: number; y: number; pitch: number } {
   const p = ((t % 1) + 1) % 1;
   const far = g.reach * g.down;
@@ -242,7 +243,6 @@ function step(
   /** The ankle over the ball, with the heel lifted by `a`. */
   const over = (a: number) =>
     [f - f * Math.cos(a) + h * Math.sin(a), f * Math.sin(a) + h * Math.cos(a) - h] as const;
-  const LIFT = 0.95;
   if (p <= g.down) {
     const u = p / g.down;
     const a = LIFT * smooth(0.45, 1, u);
@@ -253,16 +253,22 @@ function step(
   const go = smooth(0, 1, s);
   const [x, y] = over(LIFT);
   // The heel goes on up behind, the toes come up before it lands.
-  const a = LIFT + 0.35 * Math.sin(Math.PI * Math.min(1, s * 2.2)) * (s < 0.4545 ? 1 : 0);
+  const a = LIFT + 0.37 * LIFT * Math.sin(Math.PI * Math.min(1, s * 2.2)) * (s < 0.4545 ? 1 : 0);
   return {
     x: lerp(front - far + x, front, go),
     y: y * (1 - go) + Math.sin(Math.PI * s) * g.lift,
-    pitch: lerp(a, -0.22, smooth(0.1, 0.75, s)) * (1 - smooth(0.9, 1, s)),
+    pitch: lerp(a, -0.23 * LIFT, smooth(0.1, 0.75, s)) * (1 - smooth(0.9, 1, s)),
   };
 }
-/** The ball of a man's foot, and of a hoof or pad, from the joint above it. */
+/** The ball of a man's foot from the joint above it; of a hoof or pad, and how far it rolls over it. */
 const BALL = [13, 8.5] as const;
-const HOOF = [5, 15] as const;
+const ROLL = 0.95;
+const PADS = {
+  horse: [[5, 15], 0.95],
+  camel: [[6, 16], 0.7],
+  elephant: [[13, 20], 0.3],
+  engine: [[5, 15], 0.95],
+} as const;
 
 // ---- how a man holds himself ----
 
@@ -288,6 +294,9 @@ export const STANCES = [
   'watch',
   'wait',
   'listen',
+  // On the ground by a fire, and working with an axe or a hammer.
+  'sit',
+  'toil',
   'bearer',
   'rideLance',
   'rideSword',
@@ -409,6 +418,26 @@ function hands(s: Stance, m: Moment): [HandPose, HandPose] {
         { at: n(20, 120 + b, -9), up: n(0.15, 0.1, -1), edge: n(1, 0, 0) },
         { at: n(23, 115 + b, 8), up: n(0.15, 0.1, 1), edge: n(1, 0, 0) },
       ];
+    case 'sit':
+      return [
+        { at: n(33 + ges(2, 0.3) * 3, 62 + b, 15), up: n(0.9, 0.3, -0.4), edge: n(0, -1, 0) },
+        { at: n(30, 58 + b, -16), up: n(0.9, 0, 0.4), edge: n(0, -1, 0) },
+      ].map((h) => ({ ...h, at: n(h.at[0], h.at[1] - 18, h.at[2]) })) as unknown as [
+        HandPose,
+        HandPose,
+      ];
+    case 'toil': {
+      // Lifts it slowly and lets it fall, six times; then rests a while.
+      const on = 1 - smooth(0.68, 0.74, m.t) * (1 - smooth(0.94, 1, m.t));
+      const u = (m.t * 9) % 1;
+      const up = (u < 0.65 ? smooth(0, 0.65, u) : 1 - smooth(0.65, 0.85, u)) * on;
+      const a = lerp(0.35, 2.1, up);
+      const [px, py] = [Math.cos(a), Math.sin(a)];
+      return [
+        { at: n(22 + px * 12, 92 + up * 38 + b, 8), up: n(px, py, 0.05), edge: n(py, -px, 0) },
+        { at: n(20 + px * -4, 86 + up * 34 + b, -5), up: n(px, py, 0.05), edge: n(py, -px, 0) },
+      ];
+    }
     case 'listen':
       return [
         { at: n(19, 101 + b, 4), up: n(0.5, 0.2, -0.8), edge: n(0, -1, 0) },
@@ -537,6 +566,17 @@ function manAt(s: Stance, motion: string, t: number): ManPose {
     const m: Moment = { breath, sway, look, swing: 0, effort: 0, way, t };
     // Talkers lean towards each other and nod.
     const talk = s === 'offer' || s === 'treat' || s === 'listen' ? 1 : 0;
+    if (s === 'sit')
+      return {
+        hips: [0, 15, 0],
+        turn: { lean: -0.25 },
+        chest: { lean: 0.5 + breath * 0.01, yaw: look * 0.2 },
+        head: { yaw: look, lean: 0.05 },
+        hands: hands(s, m),
+        feet: [foot(50, 14, -0.2), foot(42, -15, 0.3)],
+        cloak: -0.2,
+        knees: 0.35,
+      };
     const nod = talk
       ? 0.06 * Math.sin(TAU * 4 * t) * smooth(0.55, 0.65, t) * (1 - smooth(0.85, 0.95, t))
       : 0;
@@ -548,7 +588,12 @@ function manAt(s: Stance, motion: string, t: number): ManPose {
       hips: ride ? [0, 96, 0] : [0.5, up, z],
       turn: { roll: ride ? 0 : -lean * 0.018, yaw: way === 1 ? -0.12 : way === 2 ? 0.14 : 0 },
       chest: {
-        lean: 0.02 + breath * 0.008 + (ride ? 0.03 : 0) + talk * (0.07 + 0.03 * sway),
+        lean:
+          0.02 +
+          breath * 0.008 +
+          (ride ? 0.03 : 0) +
+          (s === 'toil' ? 0.28 : 0) +
+          talk * (0.07 + 0.03 * sway),
         yaw: look * (s === 'watch' ? 0.5 : 0.18) + (way === 2 ? -0.12 : 0),
         roll: ride ? 0 : lean * 0.02,
       },
@@ -583,8 +628,8 @@ function manAt(s: Stance, motion: string, t: number): ManPose {
     };
   }
   const m: Moment = { breath: 0, sway: 0, look: 0, swing, effort, way: -1, t };
-  const r = step(g, t, BALL);
-  const l = step(g, t + 0.5, BALL);
+  const r = step(g, t, BALL, ROLL);
+  const l = step(g, t + 0.5, BALL, ROLL);
   const lift = bounce * (1.6 + 4 * effort);
   const up = 90 - effort * 2.5 + lift;
   const held = hands(s, m).map((h) => ({
@@ -792,7 +837,8 @@ function beastAt(name: BeastName, motion: string, t: number): THREE.Matrix4[] {
     let y = 0;
     let turn = 0;
     if (!standing) {
-      const s = step(g, t - a.order[motion as GaitName][k]!, HOOF);
+      const [ball, roll] = PADS[name];
+      const s = step(g, t - a.order[motion as GaitName][k]!, ball, roll);
       [x, y, turn] = [s.x, s.y, s.pitch];
     } else if (way === 0 && k === 1) {
       // Paws the ground once in a while.

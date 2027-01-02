@@ -17,7 +17,13 @@ import {
   swayMaterial,
   type RGB,
 } from './geometry.ts';
-import { limb, trebuchet } from './soldiers.ts';
+import { limb } from './soldiers.ts';
+import { colouring, personModel, type Cast } from './bodies.ts';
+import type { Model, Soldier } from './crowd.ts';
+import { dressOf, periodOf } from './dress.ts';
+import { inHand } from './gear.ts';
+import { paint } from './sculpt.ts';
+import type { Stance } from './skeleton.ts';
 import { groundAt, heightAt, type HeightField } from './heights.ts';
 import { buildSmoke, type SmokeSource } from './smoke.ts';
 
@@ -37,6 +43,12 @@ const FIRE: RGB = [255, 150, 60];
 const ASH: RGB = [60, 54, 50];
 /** Camp pieces are drawn larger than life, like the towns (which are 2.2 times larger). */
 const K = 2.6;
+
+const shade = (c: RGB, k: number): RGB => [
+  Math.min(255, c[0] * k),
+  Math.min(255, c[1] * k),
+  Math.min(255, c[2] * k),
+];
 
 /** A small deterministic number in [0, 1) from a seed and an index. */
 function unit(seed: number, i: number): number {
@@ -211,6 +223,31 @@ function tower(s: number, pennant: RGB): THREE.BufferGeometry[] {
   return out;
 }
 
+/** A counterweight engine at rest, its long arm drawn down behind (bodies.ts has the one that marches). */
+function trebuchet(s: number): THREE.BufferGeometry[] {
+  const out: THREE.BufferGeometry[] = [];
+  const bar = (a: V3, b: V3, r: number, c: RGB = WOOD) =>
+    out.push(
+      limb([a[0] * s, a[1] * s, a[2] * s], [b[0] * s, b[1] * s, b[2] * s], r * s, r * s, c, 6),
+    );
+  for (const z of [-0.029, 0.029]) {
+    bar([-0.057, 0.005, z], [0.064, 0.005, z], 0.0045);
+    bar([-0.041, 0.006, z], [0, 0.108, z * 0.72], 0.0037);
+    bar([0.046, 0.006, z], [0, 0.108, z * 0.72], 0.0037);
+    bar([-0.022, 0.054, z * 0.86], [0.024, 0.054, z * 0.86], 0.0026);
+  }
+  for (const x of [-0.05, 0.005, 0.057]) bar([x, 0.005, -0.035], [x, 0.005, 0.035], 0.004);
+  bar([0, 0.108, -0.027], [0, 0.108, 0.027], 0.0032, DARK_WOOD);
+  out.push(
+    limb([0.038 * s, 0.136 * s, 0], [-0.102 * s, 0.036 * s, 0], 0.0055 * s, 0.0029 * s, PLANK, 7),
+  );
+  out.push(part(box(0.032 * s, 0.033 * s, 0.034 * s), DARK_WOOD, [0.038 * s, 0.079 * s, 0]));
+  bar([0.038, 0.136, 0], [0.038, 0.111, 0], 0.002, IRON);
+  bar([-0.102, 0.036, 0], [-0.053, 0.012, 0], 0.001, WICKER);
+  return out;
+}
+type V3 = [number, number, number];
+
 /** A wicker screen that shelters archers. */
 function mantlet(s: number): THREE.BufferGeometry[] {
   return [
@@ -260,6 +297,8 @@ export function siegeCamp(
   seed: number,
   works = 60,
 ): THREE.Group {
+  const fires: Spot[] = [];
+  const sites: Spot[] = [];
   const banner = new THREE.Color(color);
   const pennant: RGB = [banner.r * 255, banner.g * 255, banner.b * 255];
   const parts: THREE.BufferGeometry[] = [];
@@ -279,16 +318,53 @@ export function siegeCamp(
     const w = (big ? 0.05 : 0.034) * K;
     const canvas = CANVAS[i % CANVAS.length]!;
     if (big) {
-      // A round pavilion with a pennant.
-      parts.push(part(cyl(w * 0.6, w * 0.6, w * 0.45, 8), canvas, [px, y, pz]));
-      parts.push(part(cone(w * 0.68, w * 0.5, 8), canvas, [px, y + w * 0.45, pz]));
-      parts.push(part(cyl(0.0015 * K, 0.0015 * K, w * 0.6, 4), DARK_WOOD, [px, y + w * 0.9, pz]));
+      // A round pavilion, a band in the lord's colour at its eaves, and his pennant.
+      const top = y + w * 1.02;
+      parts.push(part(cyl(w * 0.58, w * 0.62, w * 0.45, 12), canvas, [px, y, pz]));
+      parts.push(part(cone(w * 0.7, w * 0.62, 12), shade(canvas, 1.06), [px, y + w * 0.42, pz]));
+      parts.push(part(cyl(w * 0.66, w * 0.7, w * 0.07, 12), pennant, [px, y + w * 0.38, pz]));
       parts.push(
-        cloth(box(0.0015 * K, 0.008 * K, 0.02 * K), pennant, [px, y + w * 1.38, pz + 0.01 * K]),
+        part(
+          box(w * 0.1, w * 0.36, w * 0.2),
+          DARK_WOOD,
+          [px - Math.cos(a) * w * 0.57, y, pz - Math.sin(a) * w * 0.57],
+          -a,
+        ),
+      );
+      parts.push(
+        part(cyl(0.0009 * K, 0.0012 * K, w * 0.42, 5), DARK_WOOD, [px, top - w * 0.04, pz]),
+      );
+      parts.push(
+        cloth(box(0.0008 * K, 0.007 * K, 0.019 * K), pennant, [
+          px,
+          top + w * 0.24,
+          pz + 0.0095 * K,
+        ]),
       );
     } else {
-      // A ridge tent, turned along the ring.
-      parts.push(part(cone(w * 0.62, w * 0.62, 4), canvas, [px, y, pz], -a + Math.PI / 4));
+      // A ridge tent of two sheets on a pole, its dark mouth towards the town; no two stand alike.
+      const long = w * (1.15 + unit(seed, i + 150) * 0.35);
+      const way = -a + (unit(seed, i + 160) - 0.5) * 0.7;
+      parts.push(part(gable(long, w * 0.98, w * 0.66), canvas, [px, y, pz], way));
+      const [fx, fz] = [Math.cos(way), -Math.sin(way)];
+      parts.push(
+        part(
+          gable(long * 0.02, w * 0.5, w * 0.5),
+          DARK_WOOD,
+          [px - fx * long * 0.5, y, pz - fz * long * 0.5],
+          way,
+        ),
+      );
+      parts.push(
+        limb(
+          [px - fx * long * 0.56, y + w * 0.655, pz - fz * long * 0.56],
+          [px + fx * long * 0.56, y + w * 0.655, pz + fz * long * 0.56],
+          0.0011 * K,
+          0.0011 * K,
+          DARK_WOOD,
+          4,
+        ),
+      );
     }
   }
   // Campfires between the tents, with smoke.
@@ -299,6 +375,7 @@ export function siegeCamp(
     const pz = z + Math.sin(a) * d;
     if (!land(px, pz)) continue;
     const y = groundAt(field, px, pz);
+    fires.push([px - x, pz - z, a]);
     parts.push(part(cyl(0.012 * K, 0.014 * K, 0.002 * K, 7), ASH, [px, y, pz]));
     parts.push(part(cone(0.006 * K, 0.012 * K, 5), FIRE, [px, y + 0.002 * K, pz]));
     // (Smoke puffs start 0.1 above their source and spread over a town-sized area: kept small.)
@@ -312,6 +389,7 @@ export function siegeCamp(
     const px = x + Math.cos(a) * d;
     const pz = z + Math.sin(a) * d;
     if (!land(px, pz)) return;
+    sites.push([px - x, pz - z, a]);
     const s = K * 0.62;
     const made =
       w === 'timber'
@@ -324,7 +402,7 @@ export function siegeCamp(
               ? ram(s)
               : w === 'tower'
                 ? tower(s * 0.72, pennant)
-                : trebuchet(0, 0, s * 1.15);
+                : trebuchet(s * 1.15);
     parts.push(...facing(made, [px, groundAt(field, px, pz), pz], a + Math.PI));
   });
   // Sharpened stakes between the camp and the open country.
@@ -358,7 +436,88 @@ export function siegeCamp(
     mesh.receiveShadow = true;
     g.add(mesh);
   }
-  const fires = buildSmoke(smoke);
-  if (fires) g.add(fires);
+  const plumes = buildSmoke(smoke);
+  if (plumes) g.add(plumes);
+  g.userData['spots'] = { fires, sites } satisfies CampSpots;
   return g;
+}
+
+// ---- the people of the camp (January 2027) ----
+
+/** A place in the camp, from the middle of the town, and the way out from it (radians). */
+type Spot = readonly [x: number, z: number, out: number];
+export interface CampSpots {
+  fires: readonly Spot[];
+  sites: readonly Spot[];
+}
+/** How large they are beside an army's men close by (`unitScale` in armyField.ts is 2 there). */
+export const CREW_SCALE = 1.7;
+/** Camera distance beyond which they are not drawn. */
+export const CREW_DIST = 30;
+
+const axe = (m: Parameters<NonNullable<Parameters<typeof personModel>[4]>>[0]): void =>
+  inHand(m, 'right', () => {
+    m.bar([0, -18, 0], [0, 44, 0], 1.5, 1.4, paint(WOOD, 'wood'), 5);
+    m.block([-3, 36, -1.4], [13, 46, 1.4], paint(IRON, 'iron'));
+  });
+/**
+ * The besiegers' people about the camp: some sit or stand round the fires, some work at the engines.
+ * They wear what the levies of `group` wear. To be drawn by the crowd in an object at the town's
+ * middle, of the size `CREW_SCALE`.
+ */
+export function campCrew(
+  spots: CampSpots,
+  group: string,
+  culture: string | undefined,
+  year: number,
+  color: string,
+  seed: number,
+): Soldier[] {
+  const c = new THREE.Color(color).convertLinearToSRGB();
+  const realm: RGB = [c.r * 255, c.g * 255, c.b * 255];
+  const dress = dressOf(group, culture);
+  const period = periodOf(dress, year);
+  const cast: Cast = { kind: 'infantry', group, culture, period, look: 'levy', weapon: 'tool' };
+  const model = (stance: Stance): Model =>
+    personModel(
+      ['camp', group, dress === dressOf(group) ? '' : culture, period, stance].join('|'),
+      group,
+      () => ({ ...dress.periods[period]!.levy }),
+      stance,
+      stance === 'toil' ? axe : undefined,
+    );
+  const out: Soldier[] = [];
+  const add = (x: number, z: number, turn: number, stance: Stance): void => {
+    const i = out.length;
+    const r = (k: number) => unit(seed + i * 131, 700 + k);
+    out.push({
+      model: model(stance),
+      x: x / CREW_SCALE,
+      z: z / CREW_SCALE,
+      turn: turn + (r(0) - 0.5) * 0.3,
+      tall: 0.95 + r(1) * 0.1,
+      broad: 0.94 + r(2) * 0.13,
+      realm,
+      ...colouring(cast, r(3), r(4), r(5)),
+      lots: [(i * 0.382 + r(6) * 0.2) % 1, (i * 0.618) % 1, r(7), r(8)],
+      beat: r(9),
+      pace: 0.85 + r(10) * 0.3,
+      way: 0,
+    });
+  };
+  // Round each fire two or three, turned to it: most sit.
+  spots.fires.forEach(([x, z, a], f) => {
+    for (let k = 0; k < 2 + (f % 2); k++) {
+      const b = a + 1.9 + k * 1.75 + unit(seed, 600 + f) * 0.5;
+      const d = 0.082;
+      add(x + Math.cos(b) * d, z + Math.sin(b) * d, Math.PI - b, k === 1 ? 'listen' : 'sit');
+    }
+  });
+  // At every second of the works somebody is busy, on the side away from the walls.
+  spots.sites.forEach(([x, z, a], s) => {
+    if (s % 2) return;
+    const d = 0.13;
+    add(x + Math.cos(a + 0.4) * d, z + Math.sin(a + 0.4) * d, Math.PI - a, 'toil');
+  });
+  return out;
 }

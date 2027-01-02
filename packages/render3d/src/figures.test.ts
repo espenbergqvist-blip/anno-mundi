@@ -125,7 +125,8 @@ describe('dress and gear', () => {
               expect(bad, where).toBe(0);
               const n = g.getIndex()!.count / 3;
               expect(n, where).toBeLessThan(last);
-              expect(n, where).toBeLessThan(most[detail]);
+              // (A war elephant carries up to four people.)
+              expect(n, where).toBeLessThan(most[detail] * (kind === 'elephant' ? 1.4 : 1));
               last = n;
               const box = new THREE.Box3().setFromBufferAttribute(p as THREE.BufferAttribute);
               expect(box.min.y, where).toBeGreaterThan(-25 * CM);

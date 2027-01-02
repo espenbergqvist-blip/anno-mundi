@@ -161,7 +161,10 @@ export class Sculpt {
   private bone: Bone = 0;
   private readonly tmp = new THREE.Vector3();
 
-  constructor(readonly detail: Detail) {}
+  constructor(private level: Detail) {}
+  get detail(): Detail {
+    return this.level;
+  }
 
   /** Near the camera: faces, straps and seams are worth their triangles. */
   get fine(): boolean {
@@ -226,7 +229,11 @@ export class Sculpt {
   frozen(pose: readonly THREE.Matrix4[], at: P3, bone: Bone, make: () => void): void {
     const before = this.held;
     this.held = { pose, at: [at[0], at[1] - 96, at[2]], bone };
+    // (He is one of many on the same beast: a little plainer than one who walks.)
+    const level = this.level;
+    if (level < 2) this.level = (level + 1) as Detail;
     make();
+    this.level = level;
     this.held = before;
   }
   private held: { pose: readonly THREE.Matrix4[]; at: P3; bone: Bone } | null = null;

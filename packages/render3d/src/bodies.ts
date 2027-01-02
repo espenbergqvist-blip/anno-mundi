@@ -433,6 +433,14 @@ const HIND: LegShape = {
   ],
 };
 
+/** The middle of the neck from the shoulders to the poll: place, depth, width, how much is the neck's own. */
+const NECK = [
+  [32, 128, 27, 16, 0],
+  [46, 143, 22.5, 13.5, 0.5],
+  [60, 160, 17, 10.4, 1],
+  [71, 176, 13, 8.4, 1],
+  [80, 188, 10.4, 7.4, 0.4],
+] as const;
 /** `clad`: in cloth to the ears, which hides the mane. */
 function horse(m: Sculpt, d: MountDress, clad: boolean): void {
   const c = coat();
@@ -512,20 +520,23 @@ function horse(m: Sculpt, d: MountDress, clad: boolean): void {
   const h = mane();
   if (!clad)
     m.sheet(n, 2, (i, j) => {
-      const t = i / n;
-      // Along the crest of the neck (its rings are above), falling to the right.
-      const [x, y] = [32 + 46 * t, 129 + 57 * t];
-      const [deep, wide] = [27 - 16.5 * t ** 0.85, (16 - 8.2 * t) * k];
-      const a = [-0.16, 0.42, m.fine && i % 2 ? 1.5 : 1.2][j]!;
-      const out = [2.4, 2.6, 2.2][j]!;
-      const d = Math.cos(a) * (deep + out);
+      // Along the crest of the neck, from its rings, falling to the right.
+      // (Lower down the crest lies within the withers.)
+      const s = 0.72 + (i / n) * 3.24;
+      const q = Math.min(3, Math.floor(s));
+      const [p0, p1] = [NECK[q]!, NECK[q + 1]!];
+      const f = s - q;
+      const mix = (k: 0 | 1 | 2 | 3 | 4) => p0[k] + (p1[k] - p0[k]) * f;
+      const a = [-0.22, 0.42, 0.72 + 0.4 * Math.min(1, (i / n) * 2.2)][j]!;
+      const d = Math.cos(a) * (mix(2) + 2.4);
+      const neck = mix(4);
       return {
-        p: [x - d * 0.77, y + d * 0.63, Math.sin(a) * (wide + out)],
-        u: t * 50,
+        p: [mix(0) - d * 0.75, mix(1) + d * 0.66, Math.sin(a) * (mix(3) * k + 2.4)],
+        u: i * 8,
         v: j * 8,
         paint: h,
-        bone: t > 0.85 ? M.head : t < 0.2 ? M.body : M.neck,
-        wave: j * 0.12,
+        bone: q < 2 ? [M.neck, M.body, neck] : [M.neck, M.head, neck],
+        ao: j === 2 ? 0.8 : 1,
       };
     });
   m.on(M.tail, () =>
@@ -918,7 +929,14 @@ export function castModel(c: Cast): Model {
             feet: [{ at: [10, 36, 30] }, { at: [10, 36, -30] }],
             knees: 0.5,
           });
-          const driver: Wearer = { ...who, riding: true, outfit: { ...outfit, over: [] } };
+          // (One headgear will do: who is frozen in the shape is the same man on every beast.)
+          const still = (i: number): Outfit => ({
+            ...outfit,
+            over: [],
+            heads: [outfit.heads[i % outfit.heads.length]!],
+            beards: [(outfit.beards ?? ['none'])[i % (outfit.beards?.length ?? 1)]!],
+          });
+          const driver: Wearer = { ...who, riding: true, outfit: still(1) };
           m.frozen(sits, [84, 262, 0], M.neck, () => man(m, driver, null));
           // In a large frame more fighters stand beside the one who lives (`crowd.ts` moves him).
           if (worn.includes('howdah') && m.middling) {
@@ -931,9 +949,12 @@ export function castModel(c: Cast): Model {
               ],
               feet: [{ at: [2, 8.5, 9] }, { at: [-2, 8.5, -9] }],
             });
-            const mate: Wearer = { ...who, outfit: { ...outfit, over: [] } };
-            m.frozen(poseMan(fights(1)), [-46, 292, 13], M.body, () => man(m, mate, 'javelin'));
-            m.frozen(poseMan(fights(-1)), [4, 292, -14], M.body, () => man(m, mate, null));
+            m.frozen(poseMan(fights(1)), [-46, 292, 13], M.body, () =>
+              man(m, { ...who, outfit: still(0) }, 'javelin'),
+            );
+            m.frozen(poseMan(fights(-1)), [4, 292, -14], M.body, () =>
+              man(m, { ...who, outfit: still(2) }, null),
+            );
           }
         }
         for (const h of outfit.harness ?? mount?.harness ?? []) call(m, 'harness', h, who);
