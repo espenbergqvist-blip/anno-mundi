@@ -18,9 +18,23 @@ it('the shape of the land is loaded once, and asked for again when that has fail
   // The line is there again, and the player asks for the map once more.
   down = false;
   const shape = await loadLandShape();
-  const { relief, coast, shore, mountains, fine } = shape;
-  expect([relief, coast, shore, mountains, fine].map((b) => b.length)).toEqual([3, 3, 3, 3, 3]);
-  expect(asked).toHaveLength(10);
+  const { relief, coast, shore, mountains, fine, roads } = shape;
+  expect([relief, coast, shore, mountains, fine, roads].map((b) => b?.length)).toEqual([
+    3, 3, 3, 3, 3, 3,
+  ]);
+  expect(asked).toHaveLength(12);
   expect(await loadLandShape()).toBe(shape);
-  expect(asked).toHaveLength(10);
+  expect(asked).toHaveLength(12);
+});
+
+it('the map opens without the ways of the roads: they are found in the page then', async () => {
+  vi.resetModules();
+  vi.stubGlobal('fetch', async (url: string) => {
+    if (url.includes('roads')) throw new TypeError('Failed to fetch');
+    return new Response(new Uint8Array([1, 2, 3]));
+  });
+  const fresh = await import('./mapData.ts');
+  const shape = await fresh.loadLandShape();
+  expect(shape.fine).toHaveLength(3);
+  expect(shape.roads).toBeUndefined();
 });

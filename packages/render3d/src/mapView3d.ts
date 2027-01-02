@@ -69,7 +69,8 @@ import { RoadNetwork, roadLift, roadShow, roadWidth } from './roads.ts';
 import { signRole, signShare, TownSigns, type SignRole } from './townSigns.ts';
 import { Traffic } from './merchants.ts';
 import { Wildlife } from './wildlife.ts';
-import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds.ts';
+import { askShaders, laterShaders } from './warmup.ts';
+import { calmOver, cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds.ts';
 import { siegeRing } from './townModel.ts';
 import { townCovering, townRadius } from './townSize.ts';
 import { Towns, type Town } from './towns.ts';
@@ -217,7 +218,9 @@ async function buildMapView3D(
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   setTone(renderer);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // (Not the soft kind: three.js no longer has it and takes this one from its first picture on, so
+  // every shader with shadows that had been prepared for the soft one was made a second time in play.)
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   const canvas = renderer.domElement;
   canvas.style.display = 'block';
   canvas.setAttribute('aria-label', 'World map');
@@ -438,6 +441,15 @@ async function buildMapView3D(
   let markers: Marker[] = [];
   const markerObjs = new Map<string, Town>();
   let armies: ArmyMarker[] = [];
+  /** The clouds thin out over whoever stands on the map now (clouds.ts). */
+  let calmFor = '';
+  const calmClouds = () => {
+    const at = [...markers, ...armies].map((m) => ({ col: m.col, row: m.row }));
+    const key = at.map((m) => m.row * map.cols + m.col).join();
+    if (key === calmFor) return;
+    calmFor = key;
+    calmOver(at, map.cols, map.rows);
+  };
   const armyObjs = new Map<string, { obj: THREE.Object3D; x: number; z: number; y: number }>();
   /** The map has been told of armies before (a map just opened shows them all in place). */
   let armiesTold = false;
@@ -773,7 +785,13 @@ async function buildMapView3D(
     sc.near = 1;
     sc.far = 220;
     sc.updateProjectionMatrix();
-    sun.castShadow = cam.dist < 60;
+    // (Shadows fade out with the distance. They used to be switched off at 60, and every shader of the
+    // map was made anew for it: a fifth of a second, in the middle of a zoom.)
+    sun.castShadow = true;
+    sun.shadow.intensity = 1 - THREE.MathUtils.smoothstep(cam.dist, 48, 60);
+    // (Out there every place lies outside the shadows' picture, so that none is looked up in it. It
+    // gets its real place back with the next shadows drawn.)
+    if (cam.dist >= 60) sun.shadow.matrix.makeScale(0, 0, 0).setPosition(9, 9, 9);
     (scene.fog as THREE.Fog).near = cam.dist * 2.2;
     (scene.fog as THREE.Fog).far = cam.dist * 6 + 200;
     water.uniforms.uHazeNear.value = cam.dist * 2.2;
@@ -791,7 +809,7 @@ async function buildMapView3D(
     borderLift.value = 0.015 + cam.dist * 0.004;
     riverMin.value = cam.dist * 0.0011;
     names.look(ppt());
-    roadWidth.value = Math.min(0.2, Math.max(0.026, cam.dist * 0.0014));
+    roadWidth.value = Math.min(0.2, Math.max(0.026, cam.dist * 0.0017));
     roadLift.value = 0.01 + cam.dist * 0.003;
     sky.position.copy(camera.position);
     sky.scale.setScalar(camera.far * 0.9);
@@ -800,7 +818,8 @@ async function buildMapView3D(
     clouds.position.z = cam.tz;
     // Clouds from the middle zoom outward; thin enough far out to read the map through them.
     // Far out the map becomes the parchment atlas; the clouds clear away for it.
-    paperMix.value = smoothstep(215, 320, cam.dist);
+    // (Over a long stretch, so that it is never the whole picture that changes at once.)
+    paperMix.value = smoothstep(165, 335, cam.dist);
     roadShow.value = 1 - smoothstep(90, 180, cam.dist);
     cloudShow.value = politicalOn
       ? 0
@@ -1448,7 +1467,7 @@ async function buildMapView3D(
       smokeMeshes[0]!.position.x = near;
       smokeMeshes[1]!.position.x = near + (cam.tx - near > cols / 2 ? cols : -cols);
     }
-    roads.place(cam.tx);
+    roads.place(cam.tx, cam.tz);
     names.place(cam.tx);
     if (borderMeshes.length === 2) {
       // The copy nearest the camera, and the next one on the side the camera looks toward.
@@ -1993,7 +2012,8 @@ async function buildMapView3D(
       !sun.shadow.map
     ) {
       lastShadows = now;
-      sun.shadow.needsUpdate = true;
+      // (Beyond that nothing of them is seen, see `updateCamera`.)
+      sun.shadow.needsUpdate = cam.dist < 60 || !sun.shadow.map;
     }
     if (dirty) {
       // Cleared first: the steps below may ask for another pass (work spread over frames).
@@ -2255,6 +2275,7 @@ async function buildMapView3D(
       rebuildSmoke(list);
       wildlife.setTowns(list);
       markers = [...list];
+      calmClouds();
       waysStale = true;
       const keep = new Set(list.map((m) => m.id));
       for (const [id, o] of markerObjs)
@@ -2375,6 +2396,7 @@ async function buildMapView3D(
     setArmies(list) {
       pendingHover ??= resting;
       armies = [...list];
+      calmClouds();
       const now = performance.now() / 1000;
       const keep = new Set(list.map((a) => a.id));
       for (const [id, o] of armyObjs) {
@@ -3001,8 +3023,13 @@ async function buildMapView3D(
   // (The level is known from the start, so that the first shaders are the right ones.)
   applyGraphics();
   setTimeout(beginDrawing, SHADERS_LIMIT_MS);
+  // (With those of what comes later: asked for in the middle of the game they held it up, warmup.ts.)
+  const first = [chunks[0]!.far, water.mesh, sky, laterShaders(), ...(isLow() ? [] : [cloudGroup])];
   void post
-    .prepare([chunks[0]!.far, water.mesh, sky, ...(isLow() ? [] : [cloudGroup])])
+    .prepare(first)
+    .then(() => {
+      if (!gone.signal.aborted) askShaders(renderer, first);
+    })
     .catch((e: unknown) => console.warn('shaders not prepared', e))
     .then(beginDrawing);
   return view;

@@ -12,6 +12,7 @@ import type { HeightField } from './heights.ts';
 import { SEA_GRIDS, SHORE_BLOCK, SHORE_REACH, type ShoreData } from './shoreData.ts';
 import { seasonW } from './seasons.ts';
 import { SHORE_GLSL, type LandTextures } from './shore.ts';
+import { ATLAS_SEA_GLSL, POLAR_GLSL } from './atlas.ts';
 import { CLOUD_GLSL, CLOUD_HEIGHT, cloudShade, cloudTime, paperMix } from './clouds.ts';
 
 /** Depth of the sea floor, carried on under the land so it meets the drawn shore without a step. */
@@ -26,18 +27,32 @@ export function makeDepthTexture(f: HeightField): THREE.DataTexture {
   return t;
 }
 
-/** Where the sea freezes in winter: west, east, south and north (general knowledge). */
-const ICE: readonly [number, number, number, number][] = [
+/**
+ * Where the sea freezes in winter: west, east, south and north (general knowledge), how much at most,
+ * and over how many degrees of longitude it thins out (to the south half as many). Where it ends in the
+ * open sea that is a long way, or the ice would be cut off along a straight line. East may be past 180.
+ */
+const ICE: readonly [number, number, number, number, number?, number?][] = [
   [16, 31, 60, 66.5], // Gulfs of Bothnia and Finland
   [30, 45, 62.5, 69], // White Sea
-  [48, 180, 66.5, 74],
-  [-180, -155, 62, 74],
-  [-130, -58, 60, 74], // the Arctic bays of America
+  [38, 300, 64, 80, 1, 20], // the Arctic Ocean
+  [163, 207, 57, 72, 1, 10], // Bering Sea
+  [-136, -50, 60, 76, 1, 12], // the Arctic bays of America
   [-96, -76, 50.5, 66], // Hudson Bay
-  [135, 165, 54, 63], // Sea of Okhotsk
+  [132, 166, 51.5, 65, 1, 9], // Sea of Okhotsk
   [44, 54, 45.3, 48], // the north of the Caspian
   [27, 42, 58, 63], // Ladoga, Onega and the lakes round them
+  [103, 112, 51, 57], // Lake Baikal
+  [71, 82, 44, 48.5], // Balkhash and its neighbours
+  [56, 63.5, 42.5, 47.5], // what is left of the Aral
+  [64, 104, 48, 60], // the lakes of Siberia, Altai and Mongolia
+  [-124, -92, 48, 62], // those of Canada's plains and shield
+  [-93, -75, 45.6, 51, 0.8], // the north of the Great Lakes
 ];
+
+/** How far inside a stretch of longitudes a place lies, also over the date line. */
+const east = (lon: number, a: number, b: number): number =>
+  Math.max(Math.min(lon - a, b - lon), Math.min(lon + 360 - a, b - lon - 360));
 
 /**
  * The colours of the seas, one sample for 2 × 2 tiles: three pictures one above the other (at the
@@ -57,11 +72,17 @@ export function seaTexture(s: ShoreData | undefined): THREE.DataTexture {
       const lon = ((x + 0.5) / w) * 360 - 180;
       const lat = 72 - ((y + 0.5) * SHORE_BLOCK) / 4;
       let ice = 0;
-      for (const [a, b, c, e] of s ? ICE : [])
+      for (const [a, b, c, e, most = 1, far = 1.5] of s ? ICE : []) {
+        const low = Math.max(1.5, far / 2);
         ice = Math.max(
           ice,
-          Math.min(1, Math.max(0, Math.min(lon - a, b - lon, lat - c, e - lat) / 1.5)),
+          most *
+            Math.min(
+              1,
+              Math.max(0, Math.min(east(lon, a, b) / far, (lat - c) / low, (e - lat) / 1.5)),
+            ),
         );
+      }
       d[(y * w + x) * 4 + 3] = Math.round(ice * 255);
     }
   const t = new THREE.DataTexture(d, w, h * 3, THREE.RGBAFormat);
@@ -191,6 +212,8 @@ float vnoise(vec2 p) { return texture(uNoise, (p + 0.5) / 256.0).r; }
 ${SHORE_GLSL}
 ${unchartedGlsl(true)}
 ${CLOUD_GLSL}
+${POLAR_GLSL}
+${ATLAS_SEA_GLSL}
 /** The sea's own colour here: 0 at the shore, 1 over the shelf, 2 in the deep (linear light). */
 vec4 seaColour(vec2 tc, float which) {
   vec2 n = vec2(uCols, uRows) / SHORE_BLOCK_;
@@ -212,6 +235,23 @@ vec3 swell(vec2 p, float size, vec2 gx, vec2 gy) {
   vec3 b = textureGrad(uWaves, B * p + vec2(-t * 1.2, 40.0) / 256.0, B * gx, B * gy).rgb - 0.5;
   return a * 0.62 + b * 0.38;
 }
+/**
+ * Close in, waves have edges: a choppy water of short ridges across the wind that run into one
+ * another, in two sizes that pass through each other. \`size\`: from one to the next (tiles);
+ * \`run\`: along the wind. About -0.4 to 0.6.
+ */
+float ridge(vec2 q) {
+  // (Asked for at full fineness: where the zoom changes step the size jumps, see swell.)
+  float n = 1.0 - abs(textureLod(uNoise, (q + 0.5) / 256.0, 0.0).r * 2.0 - 1.0);
+  return n * n;
+}
+float chop(vec2 p, float size, vec2 run) {
+  vec2 q = vec2(dot(p, run), dot(p, vec2(-run.y, run.x)) * 0.55) / size;
+  float t = uTime * 0.05 / sqrt(size);
+  q += vec2(textureLod(uNoise, (q * 0.43 + 7.5) / 256.0, 0.0).r, textureLod(uNoise, (q * 0.43 + 77.5) / 256.0, 0.0).r) * 2.4;
+  return ridge(q - vec2(t, 0.0)) * 0.55 + ridge(q * vec2(2.3, 2.0) + vec2(-t * 1.7, 31.0)) * 0.3
+    + ridge(q * vec2(4.9, 4.1) + vec2(-t * 2.3, 63.0)) * 0.15 - 0.38;
+}
 void main() {
   vec2 tc = vec2(mod(vW.x, uCols), clamp(vW.z, 0.0, uRows));
   vec2 uv = tc / vec2(uCols, uRows);
@@ -219,10 +259,11 @@ void main() {
   float waveFine = 1.0 - smoothstep(0.03, 0.12, px);
   // Beyond the map's edges: open polar sea.
   float beyond = max(-vW.z, vW.z - uRows);
-  bool off = beyond > 0.0;
+  // (From a little inside on: the ground's own edge leaves a slit there.)
+  bool off = beyond > 0.0 || vW.z < 0.6;
   float shore = off ? -1.0 : coastRiver(vec2(vW.x, clamp(vW.z, 0.0, uRows)), px).x;
   float aa = clamp(fwidth(shore), 0.002, 0.6);
-  float sea = 1.0 - smoothstep(-aa * 0.6, aa * 0.6, shore);
+  float sea = off ? 1.0 : 1.0 - smoothstep(-aa * 0.6, aa * 0.6, shore);
   if (sea <= 0.0) discard;
   // Tiles from the shore (known to SHORE_REACH_).
   float reach = max(0.0, -shore);
@@ -237,7 +278,7 @@ void main() {
   float d = texture(uDepth, uv).r;
   if (off) d = mix(d, 0.5, smoothstep(0.0, 14.0, beyond));
   float steep = clamp(max(kRock.x * 0.85, kSilt.y), 0.0, 1.0);
-  float shelfW = mix(0.10 + 0.34 * kRock.y + 0.3 * kMud.x, 0.05, steep) * (0.45 + 1.1 * n1);
+  float shelfW = mix(0.10 + 0.34 * kRock.y + 0.3 * kMud.x, 0.05, steep) * (0.12 + 1.8 * smoothstep(0.2, 0.85, vnoise(vW.xz * 0.72 + 21.0) * 0.6 + n1 * 0.4));
   d = max(d, 0.11 * steep * smoothstep(0.0, 0.12, out_));
   float onShelf = smoothstep(0.0, shelfW, out_) * mix(smoothstep(0.012, 0.06, d), 1.0, 0.5 * nearLand);
   float inDeep = smoothstep(0.085, 0.34, d + (n1 - 0.5) * 0.03) * smoothstep(0.05, 0.6, out_);
@@ -248,27 +289,28 @@ void main() {
   col = mix(col, seaColour(tc, 1.0).rgb, onShelf);
   col = mix(col, seaColour(tc, 2.0).rgb, inDeep);
   // Mud coasts: olive water without an edge.
-  col = mix(col, vec3(0.20, 0.19, 0.095), kMud.x * (1.0 - smoothstep(0.0, 0.5, out_ + (n1 - 0.5) * 0.4)) * 0.75);
+  col = mix(col, vec3(0.155, 0.20, 0.145), kMud.x * (1.0 - smoothstep(0.0, 0.42, out_ + (n1 - 0.5) * 0.5)) * 0.5);
   // Reefs: a bright lagoon, a broken line of coral, then the drop into the deep.
   float reefFoam = 0.0;
   float coral = smoothstep(0.3, 0.7, kOpen.y) * (1.0 - kMud.x) * nearLand * smoothstep(0.36, 0.56, vnoise(vW.xz * 0.21 + 90.0));
   if (coral > 0.01) {
     float line = 0.03 + 0.46 * smoothstep(0.22, 0.78, vnoise(vW.xz * 0.9 + 70.0)) + 0.1 * (n2 - 0.5);
     float gap = smoothstep(0.45, 0.6, vnoise(vW.xz * 1.6 + 31.0));
-    float lagoon = (1.0 - smoothstep(line - 0.01, line + 0.05, out_)) * mix(0.15, 1.0, gap);
+    float lagoon = (1.0 - smoothstep(line * 0.55 - 0.02, line + 0.12, out_ + (n2 - 0.5) * 0.09)) * mix(0.1, 1.0, gap);
     vec3 pool = mix(vec3(0.16, 0.50, 0.44), vec3(0.055, 0.30, 0.34), smoothstep(0.25, 0.75, n2));
-    col = mix(col, pool, lagoon * coral * 0.9);
-    float flat_ = (1.0 - smoothstep(0.012, 0.055, abs(out_ - line))) * gap;
-    col = mix(col, vec3(0.22, 0.33, 0.22), flat_ * coral * smoothstep(0.3, 0.6, n2) * 0.6);
-    reefFoam = (1.0 - smoothstep(0.0, 0.014 + px * 0.7, abs(out_ - line - 0.02))) * gap * coral * smoothstep(0.42, 0.62, vnoise(vW.xz * 7.0)) * (0.15 + 0.5 * open_);
+    col = mix(col, pool, lagoon * coral * 0.68);
+    float flat_ = (1.0 - smoothstep(0.0, 0.07, abs(out_ - line))) * gap;
+    col = mix(col, vec3(0.22, 0.33, 0.22), flat_ * coral * smoothstep(0.4, 0.7, n2) * 0.4);
+    reefFoam = (1.0 - smoothstep(0.0, 0.014 + px * 0.7, abs(out_ - line - 0.02))) * gap * coral * smoothstep(0.42, 0.62, vnoise(vW.xz * 7.0)) * smoothstep(0.45, 0.65, n1) * (0.1 + 0.4 * open_) * (1.0 - smoothstep(0.012, 0.03, px));
   }
   // Silt before the mouths of great rivers: torn, drawn out, never a round stain.
   if (kSilt.x > 0.02) {
     vec2 bent = vW.xz + vec2(vnoise(vW.xz * 0.55), vnoise(vW.xz * 0.55 + 9.0)) * 2.2;
     float silt = coastKind(bent - 1.1, KIND_SILT_ICE).x;
     float torn = vnoise(bent * vec2(0.9, 1.6)) * 0.6 + vnoise(bent * vec2(2.3, 4.0)) * 0.4;
-    silt = smoothstep(0.14, 0.72, silt + (torn - 0.5) * 0.42);
-    col = mix(col, mix(vec3(0.13, 0.17, 0.10), vec3(0.27, 0.215, 0.10), silt), silt * 0.8);
+    // (Right at the mouth only, and never so much that the sea could be taken for land.)
+    silt = smoothstep(0.5, 1.05, silt + (torn - 0.5) * 0.5);
+    col = mix(col, vec3(0.215, 0.235, 0.155), silt * 0.55);
   }
   // Currents and great patches of wind, so that the open sea is never one flat colour.
   float slow = vnoise(vW.xz * 0.047 + uTime * 0.004) * 0.6 + vnoise(vW.xz * 0.15 - uTime * 0.006) * 0.4;
@@ -284,12 +326,19 @@ void main() {
   vec2 gx = dFdx(vW.xz), gy = dFdy(vW.xz);
   vec3 wave = swell(vW.xz, size, gx, gy) * 0.75 * (1.0 - f) + swell(vW.xz, size * 2.0, gx, gy) * (1.0 - 0.25 * f)
     + swell(vW.xz, size * 4.0, gx, gy) * f;
+  float sharp = 1.0 - smoothstep(0.018, 0.05, px);
+  float crisp = 0.0;
+  if (sharp > 0.0) {
+    vec2 run = vec2(0.90, -0.436);
+    crisp = (chop(vW.xz, size * 1.6, run) * (1.0 - f) + chop(vW.xz, size * 3.2, run)
+      + chop(vW.xz, size * 6.4, run) * f) * sharp;
+  }
   float gusts = vnoise(vec2(vW.x * 0.82 + vW.z * 0.57, (vW.z * 0.82 - vW.x * 0.57) * 2.2) * 0.33 - uTime * 0.02);
   float rough = mix(0.25, 1.0, smoothstep(0.05, 0.6, open_)) * mix(0.45, 1.25, smoothstep(0.25, 0.75, gusts));
   rough *= mix(1.0, 0.3, smoothstep(0.035, 0.12, px)) * smoothstep(0.0, 0.1, out_ + 0.04);
   vec2 toSun = normalize(uSun.xz);
   float lit = -dot(wave.xy, toSun);
-  col *= max(0.5, 1.0 + (lit * 1.25 + wave.z * 0.42) * rough);
+  col *= max(0.5, 1.0 + (lit * 1.25 + wave.z * 0.42) * rough * (1.0 - 0.45 * sharp) + crisp * 0.5 * rough);
   vec3 n = normalize(vec3(-wave.x * 0.5 * rough, 1.0, -wave.y * 0.5 * rough));
   vec3 v = normalize(uCam - vW);
   // Sky reflection (Schlick's fresnel): more at grazing angles, the sky's colour toward the horizon.
@@ -308,7 +357,7 @@ void main() {
   // under cliffs, none on mud or in closed bays. It comes and goes along the shore.
   float surfy = smoothstep(0.1, 0.5, open_) * (1.0 - kMud.x) * (1.0 - 0.45 * kSilt.y);
   float along = vnoise(vW.xz * 1.9 + 40.0) * 0.55 + vnoise(vW.xz * 5.3 + 8.0) * 0.45;
-  float here = smoothstep(0.62 - 0.3 * open_, 0.80 - 0.3 * open_, along);
+  float here = smoothstep(0.56 - 0.3 * open_, 0.78 - 0.3 * open_, along);
   if (surfy > 0.01) {
     float lace = vnoise(vW.xz * 23.0 + uTime * 0.25) * 0.6 + vnoise(vW.xz * 51.0 - uTime * 0.2) * 0.4;
     float wide = mix(0.2, 0.05, steep) * (0.6 + 0.8 * n1);
@@ -325,21 +374,21 @@ void main() {
   col = mix(col, vec3(0.66, 0.72, 0.73), clamp(foam, 0.0, 1.0) * 0.85);
   // Winter ice in the closed northern seas: fast along the shore, broken floes further out.
   float frost = shallow.a * uSeasonW.w * step(vW.z, uEquatorRow);
+  float iced = 0.0;
   if (frost > 0.02) {
-    float floes = vnoise(vW.xz * 1.1 + 5.0) * 0.5 + vnoise(vW.xz * 3.4) * 0.3 + vnoise(vW.xz * 9.0) * 0.2;
-    float leads = smoothstep(0.02, 0.07, abs(vnoise(vW.xz * 2.3 + 60.0) - 0.5) + (1.0 - frost) * 0.02);
-    float ice = smoothstep(0.50, 0.58, floes + 0.24 * frost * nearLand - 0.06) * mix(0.35, 1.0, leads);
-    col = mix(col, vec3(0.58, 0.66, 0.70) * (0.85 + 0.3 * n2), ice * frost * 0.85);
+    // One calm sheet, thin and broken only at its rim; cracks and floes show from close by.
+    float fineIce = 1.0 - smoothstep(0.03, 0.09, px);
+    float rim = vnoise(vW.xz * 0.31 + 5.0) * 0.45 + vnoise(vW.xz * 0.09 + 31.0) * 0.3 + mix(vnoise(vW.xz * 0.8 + 9.0), n1, fineIce) * 0.25;
+    float sheet = frost * 1.3 - 0.27 * (1.0 - nearLand) + (rim - 0.5) * 0.9;
+    iced = smoothstep(0.46, 0.74, sheet);
+    float crack = smoothstep(0.0, 0.03, abs(vnoise(vW.xz * 2.3 + 60.0) - 0.5)) * 0.5 + 0.5 * smoothstep(0.0, 0.05, abs(vnoise(vW.xz * 5.9 + 20.0) - 0.47));
+    float floes = smoothstep(0.35, 0.55, vnoise(vW.xz * 3.4) * 0.6 + vnoise(vW.xz * 9.0) * 0.4 + iced - 0.5);
+    iced *= mix(1.0, floes * mix(0.72, 1.0, crack), fineIce);
+    col = mix(col, vec3(0.50, 0.585, 0.64) * (0.93 + 0.12 * n1 + 0.08 * n2 * fineIce), iced * 0.9);
   }
-  // The parchment atlas: a muted sea with engraved ripple lines following the coast.
+  // The atlas, far out (atlas.ts).
   if (uPaper > 0.0) {
-    float grain = vnoise(vW.xz * 1.7) * 0.6 + vnoise(vW.xz * 7.0) * 0.4;
-    vec3 sea = mix(vec3(0.46, 0.56, 0.56), vec3(0.33, 0.45, 0.50), smoothstep(0.05, 0.6, d)) * (0.93 + 0.1 * grain);
-    float ripple = smoothstep(0.75, 0.97, sin(reach * 30.0) * 0.5 + 0.5) * (1.0 - smoothstep(0.5, 0.95, reach));
-    sea = mix(sea, vec3(0.30, 0.34, 0.33), ripple * 0.45);
-    float coastInk = 1.0 - smoothstep(0.0, 0.25, reach);
-    sea = mix(sea, vec3(0.25, 0.18, 0.11), coastInk * 0.85);
-    col = mix(col, sea, uPaper);
+    col = mix(col, atlasSea(col, vW.xz, d, reach, iced), uPaper);
   }
   if (uCloudShade * (1.0 - uPaper) > 0.0) {
     vec2 cp = vW.xz + uSun.xz / max(0.2, uSun.y) * ${CLOUD_HEIGHT.toFixed(2)};
@@ -359,6 +408,9 @@ void main() {
   col = mix(col, uHaze, smoothstep(uHazeNear, uHazeFar, dist) * (1.0 - uPaper));
   gl_FragColor = vec4(col, alpha);
   #include <colorspace_fragment>
+  // The top of the map lies in mist.
+  float mist = polarMist(vW.xz);
+  if (mist > 0.0) gl_FragColor = mix(gl_FragColor, vec4(polarTone(vW.xz), sea), mist);
   // Never-known sea: the same old chart as the land (terrain.ts), opaque where it covers.
   if (uFogOn > 0.0) {
     float coverW;

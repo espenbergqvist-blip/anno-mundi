@@ -273,6 +273,49 @@ for (let r = 1; r < MAP_ROWS; r++)
       mouths.add(at(c, r));
   }
 
+/**
+ * Lakes that the tiles break where the real one does not: open water along the edge between two land
+ * tiles (columns and rows of tile corners, as a river runs; every tile keeps its middle dry).
+ */
+const STRAITS: readonly (readonly [lon: number, lat: number])[][] = [
+  // Lake Baikal, off the mouth of the Selenga.
+  [
+    [106.6, 52.55],
+    [106.5, 52.5],
+    [106.25, 52.5],
+    [106.15, 52.42],
+  ],
+];
+const narrows = STRAITS.map((way) =>
+  way.map(([lon, lat]) => [(lon + 180) * 4, (TOP_LAT - lat) * 4] as const),
+);
+/** Two lake tiles that meet only at this corner: one lake all the same. */
+const lakeCorner = (c: number, r: number): boolean => {
+  const l = (i: number, j: number) => layers.terrain[at(c + i, r + j)] === lakeId;
+  return (l(-1, -1) && l(0, 0)) || (l(0, -1) && l(-1, 0));
+};
+const byLake = (c: number, r: number): boolean =>
+  [0, -1].some((j) => [0, -1].some((i) => layers.terrain[at(c + i, r + j)] === lakeId));
+/** How much of the land round a point is water by the tiles, 0–1, without a trace of their edges. */
+function wetShare(x: number, y: number): number {
+  const fx = x - 0.5;
+  const fy = y - 0.5;
+  const x0 = Math.floor(fx);
+  const y0 = Math.floor(fy);
+  const w = (t: number) => [
+    ((1 - t) * (1 - t) * (1 - t)) / 6,
+    (4 - 6 * t * t + 3 * t * t * t) / 6,
+    (1 + 3 * t + 3 * t * t - 3 * t * t * t) / 6,
+    (t * t * t) / 6,
+  ];
+  const wx = w(fx - x0);
+  const wy = w(fy - y0);
+  let v = 0;
+  for (let j = 0; j < 4; j++)
+    for (let i = 0; i < 4; i++) if (wet(x0 - 1 + i, y0 - 1 + j)) v += wx[i]! * wy[j]!;
+  return v;
+}
+
 /** A place whose side is fixed: the field is raised or lowered round it, out to `rim`. */
 interface Hold {
   x: number;
@@ -322,8 +365,25 @@ function holdsIn(c0: number, r0: number, c1: number, r1: number): Hold[] {
         const y = r + 0.5 + dr / 2;
         if (!fjord) out.push({ x, y, side, core: 0.13, rim: 0.48, want: 0.25 });
       }
+      if (lakeCorner(c, r)) out.push({ x: c, y: r, side: -1, core: 0.17, rim: 0.48, want: 0.3 });
       if (mouths.has(at(c, r)))
-        out.push({ x: c, y: r, side: -1, core: 0.05, rim: 0.34, want: 0.3 });
+        out.push(
+          // (A river ends in its lake, not beside it.)
+          byLake(c, r)
+            ? { x: c, y: r, side: -1, core: 0.14, rim: 0.5, want: 0.3 }
+            : { x: c, y: r, side: -1, core: 0.05, rim: 0.34, want: 0.3 },
+        );
+    }
+  for (const way of narrows)
+    for (let k = 1; k < way.length; k++) {
+      const [a, b] = [way[k - 1]!, way[k]!];
+      const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.12);
+      for (let i = 0; i <= n; i++) {
+        const x = a[0] + ((b[0] - a[0]) * i) / n;
+        const y = a[1] + ((b[1] - a[1]) * i) / n;
+        if (x > c0 - 1 && x < c1 + 2 && y > r0 - 1 && y < r1 + 2)
+          out.push({ x, y, side: -1, core: 0.19, rim: 0.42, want: 0.35 });
+      }
     }
   // (The middles last: nothing may speak against them.)
   return [...out, ...middles];
@@ -393,9 +453,12 @@ for (let by = 0; by < BY; by++) {
         const c = Math.floor(x);
         const r = Math.floor(y);
         let v = realAt(x, y);
-        // Real land out in the open sea, or a lake the map does not know, stays undrawn.
-        if (inner(c, r) && (wet(c, r) || !iceCut(c, r)))
-          v = wet(c, r) ? -Math.max(0.4, Math.abs(v)) : Math.max(0.4, Math.abs(v));
+        // Real land out in the open sea, or a lake the map does not know, stays undrawn. (By the
+        // share of water round about, which changes softly: by the tile itself, the real shore was
+        // cut off along straight edges where it ran on into the next tile but one.)
+        const share = wetShare(x, y);
+        v -= 1.5 * ease(0.8, 0.985, share);
+        if (!iceCut(c, r)) v += 1.5 * (1 - ease(0.015, 0.2, share));
         field[j * N + i] = v;
       }
     for (const h of holdsIn(c0 - 2, r0 - 2, c0 + SHORE_BLOCK + 1, r0 + SHORE_BLOCK + 1)) {

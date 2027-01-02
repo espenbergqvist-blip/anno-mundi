@@ -1,7 +1,8 @@
 /**
  * The colour of each river's water (section 7 of docs/LANDSCAPE_ART_GUIDE.md): clear in the
- * mountains, grey-green in the plains, brown where it carries silt, nearly black below rainforest.
- * Display only; the places are general knowledge.
+ * mountains, deeper blue in the plains, warmed where it carries silt, dark below rainforest. Water
+ * has to read as water before anything else: a brown river is taken for a road, so silt never
+ * counts for more than a quarter. Display only; the places are general knowledge.
  */
 import type { MapInput } from '@anno/render';
 
@@ -14,25 +15,28 @@ function seen(hex: string): Rgb {
   });
   return [v[0]!, v[1]!, v[2]!];
 }
-const CLEAR = seen('#5F8588');
-const UPLAND = seen('#48696B');
-const PLAIN = seen('#56695A');
-const DESERT = seen('#3F6A68');
+const CLEAR = seen('#5C93A6');
+const UPLAND = seen('#3F7893');
+const PLAIN = seen('#3A7188');
+const DESERT = seen('#35748C');
 const SILT = seen('#9A8558');
 const YELLOW = seen('#B08D52');
-const BLACK = seen('#2B2A22');
-const GREY = seen('#8C9A90');
+const BLACK = seen('#1F3540');
+const GREY = seen('#86A3A8');
+
+/** The most that silt may count for. */
+const SILTY = 0.25;
 
 /** Rivers known for their water: west, east, south, north, colour, how strongly, for widths from. */
 const KNOWN: readonly [number, number, number, number, Rgb, number, number][] = [
-  [100, 121, 32.5, 42, YELLOW, 0.95, 0.03], // Huang He
-  [76, 94, 21, 31, SILT, 0.7, 0.045], // Ganges, Brahmaputra
-  [66, 74, 23, 33, SILT, 0.55, 0.045], // Indus
-  [99, 108, 8, 21, SILT, 0.75, 0.04], // Mekong
-  [93, 98, 14, 27, SILT, 0.6, 0.04], // Irrawaddy
-  [104, 122.5, 27.5, 33, SILT, 0.5, 0.05], // Yangtze
-  [-76, -49, -7, 0.5, SILT, 0.8, 0.075], // Amazon, main stream
-  [-97, -88, 28.5, 44, SILT, 0.55, 0.06], // Mississippi, Missouri
+  [100, 121, 32.5, 42, YELLOW, SILTY, 0.03], // Huang He
+  [76, 94, 21, 31, SILT, 0.22, 0.045], // Ganges, Brahmaputra
+  [66, 74, 23, 33, SILT, 0.18, 0.045], // Indus
+  [99, 108, 8, 21, SILT, 0.2, 0.04], // Mekong
+  [93, 98, 14, 27, SILT, 0.2, 0.04], // Irrawaddy
+  [104, 122.5, 27.5, 33, SILT, 0.16, 0.05], // Yangtze
+  [-76, -49, -7, 0.5, SILT, SILTY, 0.075], // Amazon, main stream
+  [-97, -88, 28.5, 44, SILT, 0.2, 0.06], // Mississippi, Missouri
   [-70, -59.5, -3, 3, BLACK, 0.9, 0.02], // Rio Negro
   [57, 71, 35.5, 45, GREY, 0.6, 0.03], // Amu Darya, Syr Darya
   [74, 89, 36, 42.5, GREY, 0.7, 0.02], // Tarim

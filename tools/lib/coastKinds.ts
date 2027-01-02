@@ -57,22 +57,22 @@ const REEFS: [lon: number, lat: number, reach: number][] = [
 type Three = [shallow: string, shelf: string, deep: string];
 /** Colours of the seas in the sun, seen straight down (section 6 of the guide). */
 const SEA = {
-  north: ['#4A6B66', '#2C4B54', '#1B3443'],
-  northSea: ['#77806A', '#4B655F', '#2E4C55'],
-  baltic: ['#56685A', '#374F4B', '#253C40'],
-  mid: ['#56898A', '#2B5B6C', '#1A3C54'],
-  med: ['#4E9A9B', '#23697F', '#153F5F'],
+  north: ['#4C7478', '#2B5363', '#1A3A50'],
+  northSea: ['#678A88', '#3B6672', '#26506A'],
+  baltic: ['#4F7476', '#305866', '#1F4357'],
+  mid: ['#568C90', '#2A6073', '#193F5A'],
+  med: ['#4F969A', '#25677D', '#16405F'],
   black: ['#4B8284', '#225668', '#15364E'],
   tropic: ['#6A9C86', '#35737C', '#174A66'],
   reef: ['#6FC0B4', '#2F8C9C', '#124A6E'],
-  silt: ['#A08F62', '#76805F', '#3C6063'],
-  cold: ['#5F7F72', '#35605F', '#1F4450'],
+  silt: ['#839A8E', '#4E7A7E', '#2F6074'],
+  cold: ['#5A8380', '#33636A', '#1E475A'],
   south: ['#47666B', '#2A4956', '#172F40'],
-  lakeNorth: ['#40585A', '#2B434A', '#24393F'],
+  lakeNorth: ['#4D7682', '#30596D', '#234A61'],
   lakeHigh: ['#7FB7B5', '#3F8EAA', '#2F7FA3'],
-  lakeSalt: ['#8DB5AC', '#6FA6A0', '#4F8C90'],
-  lakeTropic: ['#4C7F7C', '#38737A', '#2F6B72'],
-  lakeShallow: ['#9A9F80', '#8A9A78', '#6C8C7C'],
+  lakeSalt: ['#6BA3A8', '#42859A', '#2F728A'],
+  lakeTropic: ['#4F8688', '#327482', '#27647A'],
+  lakeShallow: ['#5E959F', '#3E7C90', '#2C6880'],
   lakeMid: ['#4F8A92', '#327080', '#1F4F66'],
 } satisfies Record<string, Three>;
 type Sea = keyof typeof SEA;
