@@ -203,11 +203,11 @@ const LATIN: Dress = {
 type Periods = Dress['periods'];
 const shirt = (p: Paint, hem: number, more: Partial<Garment> = {}): Garment =>
   tunic(p, { hem, ...more });
-const LICHEN = dyed(98, 104, 80);
-const MADDER = dyed(122, 70, 54);
+const LICHEN = dyed(120, 128, 98);
+const MADDER = dyed(146, 84, 64);
 const WOOL_N = dyed(130, 116, 90);
 const PALE_QUILT = dyed(184, 168, 134, 'quilt');
-const DARK_HOSE = { paint: dyed(78, 68, 56), cut: 'close' } as const;
+const DARK_HOSE = { paint: dyed(100, 86, 70), cut: 'close' } as const;
 const bearded = ['full', 'short', 'full', 'moustache'] as const;
 /** 1000 to 1249: big round shields, long axes, cloaks; a third bareheaded. */
 const NORTH_EARLY: Period = {
@@ -387,10 +387,10 @@ const NORTH: Dress = {
 // ---- the Slavs and the lands of the Carpathians ----
 
 const COAT_S = dyed(146, 126, 98);
-const COAT_RED = dyed(118, 64, 50);
+const COAT_RED = dyed(146, 82, 62);
 const SHEEP = paint([178, 160, 128], 'hair', 'cloth');
-const LAMELLAR = paint([124, 120, 114], 'lamellar');
-const BOOT_LEGS = { paint: dyed(84, 76, 66), cut: 'loose' } as const;
+const LAMELLAR = paint([150, 146, 138], 'lamellar');
+const BOOT_LEGS = { paint: dyed(106, 94, 80), cut: 'loose' } as const;
 const FUR_TRIM = paint([92, 66, 44], 'hair');
 const belted = (p: Paint, hem = 46, more: Partial<Garment> = {}): Garment =>
   tunic(p, { hem, flare: 1.15, border: FUR_TRIM, ...more });
@@ -682,7 +682,7 @@ const romans = (late: boolean): Period => {
 };
 const CAUCASUS = ((): Period => {
   const r = romans(true);
-  const dark = dyed(86, 62, 58);
+  const dark = dyed(116, 80, 72);
   return {
     levy: {
       ...r.levy,
@@ -965,10 +965,10 @@ const ARABS: Dress = {
 
 // ---- Persia and the Turks settled there ----
 
-const LAPIS = dyed(58, 82, 126);
+const LAPIS = dyed(78, 106, 150);
 const PLUM = dyed(96, 66, 84);
 const persianBeards = ['short', 'moustache', 'full', 'moustache'] as const;
-const TROUSERS = { paint: dyed(64, 58, 58), cut: 'loose' } as const;
+const TROUSERS = { paint: dyed(92, 82, 76), cut: 'loose' } as const;
 const persians = (late: boolean): Period => ({
   levy: {
     layers: [rideCoat(dyed(140, 116, 86), 44)],
@@ -992,7 +992,7 @@ const persians = (late: boolean): Period => ({
   line: {
     layers: [
       rideCoat(realm(), 42, { border: GILT }),
-      { ...padded, paint: dyed(74, 92, 128, 'quilt'), hem: 66, sleeve: 'half', belt: realm() },
+      { ...padded, paint: dyed(98, 120, 158, 'quilt'), hem: 66, sleeve: 'half', belt: realm() },
     ],
     legs: TROUSERS,
     feet: 'boots',
@@ -1074,11 +1074,11 @@ const PERSIANS: Dress = {
 
 // ---- the steppe ----
 
-const DEEL = dyed(150, 120, 84);
-const DEEL_BLUE = dyed(84, 96, 112);
-const DEEL_RUST = dyed(142, 70, 50);
-const HIDE_PLATES = paint([120, 82, 58], 'lamellar');
-const DARK_PLATES = paint([98, 92, 88], 'lamellar');
+const DEEL = dyed(172, 140, 100);
+const DEEL_BLUE = dyed(104, 120, 138);
+const DEEL_RUST = dyed(166, 88, 62);
+const HIDE_PLATES = paint([178, 134, 94], 'lamellar');
+const DARK_PLATES = paint([136, 130, 124], 'lamellar');
 const thin = ['none', 'moustache', 'none', 'short'] as const;
 const riders = (turkic: boolean): Period => {
   const hats = turkic ? ['wFeltPoint', 'wFurRim'] : ['wBrimFur', 'furCap'];
@@ -1104,7 +1104,7 @@ const riders = (turkic: boolean): Period => {
     },
     line: {
       layers: [
-        rideCoat(turkic ? DEEL_RUST : DEEL_BLUE, 40, { border: realm() }),
+        rideCoat(turkic ? DEEL_RUST : DEEL, 40, { border: realm() }),
         { ...plated(HIDE_PLATES, 78), belt: realm() },
       ],
       legs: TROUSERS,
@@ -1117,7 +1117,7 @@ const riders = (turkic: boolean): Period => {
     },
     heavy: {
       layers: [
-        rideCoat(DEEL_BLUE, 36, { border: realm() }),
+        rideCoat(DEEL_RUST, 36, { border: realm() }),
         { ...plated(DARK_PLATES, 54), belt: realm() },
       ],
       legs: TROUSERS,

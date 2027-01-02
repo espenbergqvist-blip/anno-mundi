@@ -1224,13 +1224,17 @@ function shoulders(m: Sculpt, c: Paint): void {
 
 // ---- harness ----
 
+/** How stout the horse is under its harness (a pony of the steppe is a sixth wider than others). */
+const girth = (who: Wearer | null): number => Math.max(0.98, who?.mount?.stout ?? 1);
 /** A cloth over back and flanks with a border of its own, its hinder corners rounded off. */
 function horseCloth(
   m: Sculpt,
+  who: Wearer,
   c: Paint,
   edge: Paint,
   o: { from: number; to: number; low: number; round?: number },
 ): void {
+  const k = girth(who);
   const across = m.fine
     ? [-1, -0.93, -0.929, -0.7, -0.45, -0.2, 0, 0.2, 0.45, 0.7, 0.929, 0.93, 1]
     : m.middling
@@ -1248,8 +1252,8 @@ function horseCloth(
       return {
         p: [
           x,
-          151.5 - (1 - Math.cos(a)) * 24 - drop * (122 - o.low),
-          Math.sign(s) * (Math.sin(a) * 28 + drop * 3),
+          151.5 + (k - 1) * 15 - (1 - Math.cos(a)) * 24 - drop * (122 - o.low),
+          Math.sign(s) * (Math.sin(a) * 28.5 + drop * 3) * k,
         ],
         u: x,
         v: s * 60,
@@ -1262,17 +1266,19 @@ function horseCloth(
 }
 
 /** Armour over the whole horse in parts: quarters, breast, neck, and a plate before the head. */
-function bard(m: Sculpt, c: Paint, edge: Paint, hem: number, face: Paint): void {
+function bard(m: Sculpt, who: Wearer, c: Paint, edge: Paint, hem: number, face: Paint): void {
+  const k = girth(who) * 1.03;
+  const lift = (k - 1) * 15;
   const bell = (x: number, far: number, top: number) =>
     m.loft(
       [
-        { at: [x, top, 0], r: [far * 0.72, 4] },
-        { at: [x, top - 2.5, 0], r: [far * 0.86, 13] },
-        { at: [x, top - 10, 0], r: [far * 0.95, 23] },
-        { at: [x, top - 26, 0], r: [far, 30] },
-        { at: [x, hem + 6, 0], r: [far * 1.03, 33.5] },
-        { at: [x, hem + 5.9, 0], r: [far * 1.03, 33.7], paint: edge },
-        { at: [x, hem, 0], r: [far * 1.04, 34.2], paint: edge, ao: 0.9 },
+        { at: [x, lift + top, 0], r: [far * 0.72, 4 * k] },
+        { at: [x, lift + top - 2.5, 0], r: [far * 0.86, 13 * k] },
+        { at: [x, lift + top - 10, 0], r: [far * 0.95, 23 * k] },
+        { at: [x, lift + top - 26, 0], r: [far, 30 * k] },
+        { at: [x, hem + 6, 0], r: [far * 1.03, 33.5 * k] },
+        { at: [x, hem + 5.9, 0], r: [far * 1.03, 33.7 * k], paint: edge },
+        { at: [x, hem, 0], r: [far * 1.04, 34.2 * k], paint: edge, ao: 0.9 },
       ],
       16,
       c,
@@ -1284,10 +1290,10 @@ function bard(m: Sculpt, c: Paint, edge: Paint, hem: number, face: Paint): void 
   });
   m.loft(
     [
-      { at: [30, 128, 0], r: [31.5, 21.5], bone: M.body },
-      { at: [46, 144, 0], r: [27, 18], bone: [M.neck, M.body, 0.5] },
-      { at: [61, 162, 0], r: [21, 14], bone: M.neck },
-      { at: [77, 183, 0], r: [15.5, 11], bone: [M.neck, M.head, 0.6] },
+      { at: [30, 128, 0], r: [31.5 * k, 21.5 * k], bone: M.body },
+      { at: [46, 144, 0], r: [27 * k, 18 * k], bone: [M.neck, M.body, 0.5] },
+      { at: [61, 162, 0], r: [21 * k, 14 * k], bone: M.neck },
+      { at: [77, 183, 0], r: [15.5 * k, 11 * k], bone: [M.neck, M.head, 0.6] },
     ],
     10,
     c,
@@ -1306,21 +1312,30 @@ function bard(m: Sculpt, c: Paint, edge: Paint, hem: number, face: Paint): void 
   );
 }
 const harness: Record<string, Make> = {
-  wBardRoman: (m) => bard(m, paint([122, 114, 100], 'lamellar'), realm(), 84, IRON),
-  wBardSteppe: (m) =>
-    bard(m, paint([104, 72, 52], 'lamellar'), realm('leather'), 76, darker(IRON, 0.85)),
-  wBardMail: (m) => bard(m, paint([132, 132, 130], 'scale'), realm(), 74, POLISH),
+  wBardRoman: (m, who) => bard(m, who, paint([122, 114, 100], 'lamellar'), realm(), 84, IRON),
+  wBardSteppe: (m, who) =>
+    bard(m, who, paint([104, 72, 52], 'lamellar'), realm('leather'), 76, darker(IRON, 0.85)),
+  wBardMail: (m, who) => bard(m, who, paint([132, 132, 130], 'scale'), realm(), 74, POLISH),
   /** A cloth with a round hinder end and a gilt edge. */
-  wRoundCloth: (m) =>
-    horseCloth(m, realm(), paint([204, 170, 92]), { from: -50, to: 20, low: 86, round: 22 }),
+  wRoundCloth: (m, who) =>
+    horseCloth(m, who, realm(), paint([204, 170, 92]), { from: -50, to: 20, low: 86, round: 22 }),
   /** A square cloth with a dark or pale border. */
-  wCloth: (m) => horseCloth(m, realm(), contrast(), { from: -42, to: 20, low: 90 }),
+  wCloth: (m, who) => horseCloth(m, who, realm(), contrast(), { from: -42, to: 20, low: 90 }),
   /** A short felt under the saddle, as on the steppe. */
-  wFelt: (m) =>
-    horseCloth(m, realm('quilt'), paint([188, 168, 130]), { from: -40, to: 17, low: 98, round: 8 }),
+  wFelt: (m, who) =>
+    horseCloth(m, who, realm('quilt'), paint([188, 168, 130]), {
+      from: -40,
+      to: 17,
+      low: 98,
+      round: 8,
+    }),
   /** A plain cloth of sheepskin under the saddle, edged with the owner's colour. */
-  wFleeceCloth: (m) =>
-    horseCloth(m, paint([150, 128, 96], 'hair', 'cloth'), realm(), { from: -38, to: 18, low: 102 }),
+  wFleeceCloth: (m, who) =>
+    horseCloth(m, who, paint([150, 128, 96], 'hair', 'cloth'), realm(), {
+      from: -38,
+      to: 18,
+      low: 102,
+    }),
   /** Tassels on the strap before the breast and under the throat. */
   wTassels: (m) => {
     COMMON.harness['breastStrap']!(m, WHO);
