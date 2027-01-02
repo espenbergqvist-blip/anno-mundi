@@ -509,7 +509,15 @@ const num = (v: number) => (Number.isInteger(v) ? v.toFixed(1) : String(v));
 export const COVER_GLSL = /* glsl */ `
 uniform sampler2D uCover;
 uniform highp sampler2DArray uClime;
-float bits(ivec2 c, int k) { return texelFetch(uNoise, (c + ivec2(37, 91) * k) & 255, 0).r; }
+// A chance number (0-1) for a place in a grid, worked out in whole numbers: alike on every graphics
+// chip, and far quicker than asking a picture for each.
+uint mixed(ivec2 c, int k) {
+  uint h = uint(c.x) * 0x9E3779B1u ^ uint(c.y) * 0x85EBCA77u ^ uint(k) * 0xC2B2AE3Du;
+  h = (h ^ (h >> 15)) * 0x2C1B3C6Du;
+  return (h ^ (h >> 12)) * 0x297A2D39u;
+}
+float bits(ivec2 c, int k) { return float(mixed(c, k) >> 16) / 65535.0; }
+vec2 bits2(ivec2 c) { uint h = mixed(c, 1); return vec2(h >> 16, h & 0xFFFFu) / 65535.0; }
 // (Turned out of the grid and eased between its samples, or hills and rock would look like brickwork.)
 float roundNoise(vec2 p) {
   p = mat2(0.79, -0.61, 0.61, 0.79) * p;
@@ -518,8 +526,9 @@ float roundNoise(vec2 p) {
 }
 // Dry river beds in the desert, grassy gullies on the steppe (drainAt).
 float drainAt(vec2 p, float px) {
-  vec2 w = p + 1.5 * vec2(vnoise(p * 0.55 + 11.0), vnoise(p * 0.55 + 83.0)) + 0.4 * vec2(vnoise(p * 2.1 + 5.0), vnoise(p * 2.1 + 47.0));
   float goes = smoothstep(0.38, 0.6, vnoise(p * 0.21 + 151.0));
+  if (goes <= 0.0 || px > 0.12) return 0.0;
+  vec2 w = p + 1.5 * vec2(vnoise(p * 0.55 + 11.0), vnoise(p * 0.55 + 83.0)) + 0.4 * vec2(vnoise(p * 2.1 + 5.0), vnoise(p * 2.1 + 47.0));
   float trunk = abs(roundNoise(w * 0.33 + 23.0) - 0.5);
   float branch = abs(roundNoise(w * 0.9 + 71.0) - 0.5);
   return max(1.0 - smoothstep(0.006, 0.02 * goes + 0.006 + px * 0.12, trunk), 0.8 * (1.0 - smoothstep(0.008, 0.022 * goes + 0.008 + px * 0.3, branch + 0.25 * trunk))) * smoothstep(0.0, 0.3, goes) * (1.0 - smoothstep(0.05, 0.12, px));
@@ -547,6 +556,13 @@ vec3 openLand(vec3 c, vec2 p, float g, float px) {
   grass = mix(grass, vec3(1.18, 1.06, 0.98), (1.0 - smoothstep(0.27, 0.37, b)) * 0.6);
   vec3 stones = mix(vec3(0.8, 0.77, 0.76), vec3(1.0), smoothstep(0.36, 0.5, a));
   stones = mix(stones, vec3(1.13, 1.12, 1.12), smoothstep(0.6, 0.68, b));
+  // (From afar the small patches would be camouflage: wide soft ones take over.)
+  float far = smoothstep(0.034, 0.072, px);
+  if (far > 0.0) {
+    float wide = roundNoise(p * 0.075 + 17.0) * 0.6 + vnoise(p * 0.19 + 61.0) * 0.4;
+    stones = mix(stones, mix(vec3(0.88, 0.86, 0.85), vec3(1.07, 1.06, 1.05), smoothstep(0.3, 0.7, wide)), far);
+    grass = mix(grass, vec3(1.0), far * 0.5);
+  }
   return c * mix(vec3(1.0), grass, grassy) * mix(vec3(1.0), stones, stony);
 }
 vec3 climeAt(int first, vec2 uv, float lat) {
@@ -559,7 +575,7 @@ vec3 climeAt(int first, vec2 uv, float lat) {
 float woodShare(vec2 p, float wood, float dry, float copses) {
   float n = ${SHAPE.map(([f, o, k]) => `vnoise(p * ${num(f)} + ${num(o)}) * ${num(k)}`).join(' + ')};
   n = clamp((n - 0.5) * 2.0 + 0.5, 0.0, 1.0);
-  float copse = (0.022 + 0.6 * smoothstep(0.75, 0.84, vnoise(p * 2.7 + 133.0))) * copses;
+  float copse = wood > 0.02 && wood < 0.9 ? (0.022 + 0.6 * smoothstep(0.75, 0.84, vnoise(p * 2.7 + 133.0))) * copses : 0.0;
   float block = max(smoothstep(-0.11, 0.11, wood * 1.24 - 0.12 - n), copse * smoothstep(0.02, 0.1, wood));
   float apart = min(1.0, wood * (0.35 + 1.3 * n));
   return mix(block, apart, smoothstep(0.15, 0.32, dry));

@@ -360,7 +360,7 @@ void furlong(vec2 p, out ivec2 id, out vec2 mid, out float lane) {
   id = b;
   for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
     ivec2 c = b + ivec2(i, j);
-    vec2 m = vec2(c) + 0.12 + 0.76 * vec2(bits(c, 1), bits(c, 2));
+    vec2 m = vec2(c) + 0.12 + 0.76 * bits2(c);
     float d = dot(p - m, p - m);
     if (d < d1) { d2 = d1; other = mid; d1 = d; mid = m; id = c; }
     else if (d < d2) { d2 = d; other = m; }
@@ -593,7 +593,9 @@ if (uFogOn > 0.0) {
       }
       float plain = desert * (1.0 - erg) * (1.0 - smoothstep(0.35, 0.8, steep)) * (1.0 - smoothstep(0.35, 0.6, townHere));
       // (Only here and there: at least half of a desert lies plain.)
-      plain *= smoothstep(0.47, 0.6, roundNoise(xz * 0.14 + 9.0) + 0.25 * smoothstep(300.0, 900.0, cov.a * METRES) * vnoise(xz * 0.3)) * (1.0 - 0.75 * smoothstep(0.014, 0.045, px));
+      plain *= smoothstep(0.47, 0.6, roundNoise(xz * 0.14 + 9.0) + 0.25 * smoothstep(300.0, 900.0, cov.a * METRES) * vnoise(xz * 0.3)) * (1.0 - 0.75 * smoothstep(0.014, 0.045, px)) * (1.0 - smoothstep(0.035, 0.07, px));
+      // (In the cold deserts they would be scribbles in the snow.)
+      plain *= 1.0 - smoothstep(41.0, 46.0, abs(uEquatorRow - xz.y) * 0.25);
       if (plain > 0.01) {
         // (Its height is read beside it too: the edges face the light or turn from it.)
         float e = max(0.02, px);
@@ -608,9 +610,9 @@ if (uFogOn > 0.0) {
       }
       drain *= 1.0 - erg;
     }
-    if (grassy > 0.01) {
+    if (grassy > 0.01 && px < 0.06) {
       float e = 0.12;
-      #define SWELL(q) (roundNoise((q) * 0.8 + 77.0) + 0.3 * roundNoise((q) * 2.1 + 12.0))
+      #define SWELL(q) (roundNoise((q) * 0.8 + 77.0) + (px < 0.02 ? 0.3 * (1.0 - smoothstep(0.01, 0.02, px)) * roundNoise((q) * 2.1 + 12.0) : 0.0))
       float h0 = SWELL(xz);
       rs += (vec2(SWELL(xz + vec2(e, 0.0)), SWELL(xz + vec2(0.0, e))) - h0) / e * 0.17 * grassy * (1.0 - smoothstep(0.02, 0.06, px));
     }
@@ -717,7 +719,8 @@ if (uFogOn > 0.0) {
   float farm = 0.0;
   float ridged = 0.0;
   float arable = (1.0 - smoothstep(0.35, 0.75, steep)) * (1.0 - smoothstep(-900.0, -100.0, high - treeEnd)) * smoothstep(0.12, 0.3, S) * gLand * (1.0 - woods) * (1.0 - smoothstep(0.86, 0.95, rv));
-  if (arable > 0.02 && px < 0.2) {
+  // (Speed: most of the world has no field near by.)
+  if (arable > 0.02 && px < 0.2 && (town_ > 0.0 || watered > 0.0 || textureLod(uClime, vec3(cuv0, 7.0), 0.0).a > 0.02)) {
     ivec2 group;
     vec2 mid_;
     float lane;
@@ -738,7 +741,7 @@ if (uFogOn > 0.0) {
       // The lie of the fields: along the slope, or with their ends to the river; else the group's own.
       vec2 rg_ = texture(uRelief, at_).rg * 255.0 - 128.0;
       float r0 = riverNear(mid_);
-      vec2 toRiver = vec2(riverNear(mid_ + vec2(0.2, 0.0)), riverNear(mid_ + vec2(0.0, 0.2))) - r0;
+      vec2 toRiver = r0 > 0.004 ? vec2(riverNear(mid_ + vec2(0.2, 0.0)), riverNear(mid_ + vec2(0.0, 0.2))) - r0 : vec2(0.0);
       float turn = (bits(group, 10) - 0.5) * (kind == 2 ? 1.1 : 2.4) + (bits(group, 11) < 0.5 ? 0.0 : 1.5708);
       vec2 dir = vec2(cos(turn), sin(turn)) * 0.3;
       vec2 down = rg_ / 31.75;
@@ -749,13 +752,17 @@ if (uFogOn > 0.0) {
       vec2 q = vec2(dot(xz - mid_, dir), dot(xz - mid_, vec2(-dir.y, dir.x)));
       vec2 at, size;
       float seed;
-      if (kind == 1) parcel(q, group, 0.62, 2, 1.5, at, size, seed);
+      at = vec2(0.5);
+      size = vec2(0.3);
+      seed = 0.5;
+      float grain_ = kind == 1 ? 0.15 : kind == 3 ? 0.08 : 0.12;
+      float seen = 1.0 - smoothstep(0.28, 0.75, px / grain_);
+      if (seen <= 0.0) {}
+      else if (kind == 1) parcel(q, group, 0.62, 2, 1.5, at, size, seed);
       else if (kind == 3) parcel(q, group, 0.36, 4, 1.3, at, size, seed);
       else if (kind == 4) parcel(q, group, 0.5, 5, 2.2, at, size, seed);
       else parcel(q, group, 0.55, 4, 1.7, at, size, seed);
       float pick = fract(seed * 7.13), worth = fract(seed * 23.7 + 0.11);
-      float grain_ = kind == 1 ? 0.15 : kind == 3 ? 0.08 : 0.12;
-      float seen = 1.0 - smoothstep(0.28, 0.75, px / grain_);
       // (From afar the fields melt into the tone of their group.)
       farm = arable * mix(clamp(share, 0.0, 1.0), smoothstep(-0.05, 0.05, share - worth), seen);
       if (farm > 0.01) {
@@ -889,6 +896,8 @@ if (uFogOn > 0.0) {
     // light edges and deep cracks.
     float wall = smoothstep(0.72, 1.05, steep + ragged * 0.4);
     rock *= mix(1.16 * (0.82 + 0.36 * n), (0.86 + 0.62 * crag) * (0.74 + 0.5 * strata), wall);
+    // (In the desert it wears the sand's own dust and a brown skin: no soot-black walls.)
+    rock = mix(rock, open0 * vec3(0.66, 0.56, 0.48) * (0.6 + 0.65 * crag + 0.3 * strata), 0.7 * desert);
     diffuseColor.rgb = mix(diffuseColor.rgb, rock, bare);
   }
   gCragD *= 0.2 + 0.8 * bare; // (turf lies smooth over the stone)
@@ -932,7 +941,7 @@ if (uFogOn > 0.0) {
   // sand, stony ground and snow. Each adds its surface's detail (its brightness against its own
   // average, and some of its hue) to the map's colour; two samplings at different sizes and
   // angles hide the repeat. Gone where it would be smaller than a pixel.
-  if (uGroundOn > 0.0 && mid > 0.01 && gLand > 0.01) {
+  if (uGroundOn > 0.0 && px < 0.04 && gLand > 0.01) {
     gW[0] = green * (1.0 - woods) * (1.0 - gW[3]);
     gW[1] = dry * (1.0 - gW[5] - gW[6] * 0.5) + (1.0 - green - dry) * 0.35 * (1.0 - woods);
     gW[2] = woods;
@@ -941,7 +950,7 @@ if (uFogOn > 0.0) {
     float wsum = 0.0;
     vec3 detail = vec3(0.0);
     vec2 nsum = vec2(0.0);
-    vec2 p1 = vWPos.xz * 1.1;
+    vec2 p1 = vWPos.xz * 1.1, p1x = dFdx(p1), p1y = dFdy(p1);
     vec2 p2 = mat2(0.8, -0.6, 0.6, 0.8) * vWPos.xz * 0.31 + 0.37;
     vec2 pSide = (abs(vWNormal.x) > abs(vWNormal.z) ? vWPos.zy : vWPos.xy) * vec2(1.1, 1.0);
     float sideways = smoothstep(0.8, 0.62, vWNormal.y);
@@ -952,7 +961,9 @@ if (uFogOn > 0.0) {
       if (w < 0.25) continue;
       vec3 a = texture(uGroundA, vec3(p2, float(k))).rgb;
 #else
-      vec3 a = mix(texture(uGroundA, vec3(p1, float(k))).rgb, texture(uGroundA, vec3(p2, float(k))).rgb, 0.45 + 0.55 * smoothstep(0.005, 0.014, px));
+      // (Further off the larger of the two alone.)
+      vec3 a = texture(uGroundA, vec3(p2, float(k))).rgb;
+      if (px < 0.014) a = mix(textureGrad(uGroundA, vec3(p1, float(k)), p1x, p1y).rgb, a, 0.45 + 0.55 * smoothstep(0.005, 0.014, px));
       // (Seen from above, a photograph would be drawn out into streaks down a steep slope: there it is
       // laid on from the side.)
       if (sideways > 0.01) {
@@ -969,8 +980,8 @@ if (uFogOn > 0.0) {
 #ifdef LITE
       vec2 nm = vec2(0.0);
 #else
-      vec2 nm = (texture(uGroundN, vec3(p1, float(k))).xy * 2.0 - 1.0) * 0.6
-              + (texture(uGroundN, vec3(p2, float(k))).xy * 2.0 - 1.0) * 0.4;
+      vec2 nm = (texture(uGroundN, vec3(p2, float(k))).xy * 2.0 - 1.0) * 0.4;
+      if (px < 0.02) nm += (textureGrad(uGroundN, vec3(p1, float(k)), p1x, p1y).xy * 2.0 - 1.0) * 0.6 * (1.0 - smoothstep(0.012, 0.02, px));
       if (sideways > 0.01) nm *= 1.0 - sideways;
 #endif
       detail += d * w;
