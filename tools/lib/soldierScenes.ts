@@ -521,14 +521,22 @@ const LOOKS: readonly (readonly [Look['rank'], Look['wear']])[] = [
  * whose order sets their clocks: asked for by `--set ranks`. `ranks_3_latin_west_1350` and so on.
  */
 export const RANKS: readonly Shot[] = PEOPLES.flatMap(([group, id]) =>
-  [1000, ...(DRESSES[group]?.starts ?? [])].map((year): Shot => {
+  // (Of a people within the group that dresses otherwise, the last of its periods.)
+  [
+    ...[1000, ...(DRESSES[group]?.starts ?? [])].map((year) => ({ year, culture: '' })),
+    ...Object.entries(DRESSES[group]?.swaps ?? {}).map(([culture, d]) => ({
+      year: (d.starts ?? DRESSES[group]!.starts).at(-1) ?? 1000,
+      culture,
+    })),
+  ].map(({ year, culture }): Shot => {
     const band = (kind: Kind, l: number, weapon: Look['weapon'], x: number, z: number): Army => ({
       ...bandOf(id, kind, x, z, 3),
       year,
+      culture,
       looks: Array.from({ length: 3 }, () => ({ rank: LOOKS[l]![0], wear: LOOKS[l]![1], weapon })),
     });
     return {
-      name: `ranks_3_${group}_${year}`,
+      name: `ranks_3_${culture || group}_${year}`,
       set: 'ranks',
       at: GROUND,
       dist: 3,
