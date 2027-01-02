@@ -613,7 +613,10 @@ uniform float uSway;`;
     u.uToEye.value.set(e[8]!, 0, e[10]!).normalize();
     // Seen from above an upright pole is short, and its flag would lie on the men beside it: it leans
     // away from the player just so far that it is as high in the picture as from the side.
-    u.uMast.value.set(0, 1, 0).addScaledVector(u.uUp.value, Math.max(0, 0.9 - e[5]!));
+    // (Less from very far, where no people are left to cover: there it marks the place itself.)
+    const f = Math.min(1, Math.max(0, (eye.dist - 84) / 76));
+    const high = 0.9 - 0.5 * f * f * (3 - 2 * f);
+    u.uMast.value.set(0, 1, 0).addScaledVector(u.uUp.value, Math.max(0, high - e[5]!));
     // The higher the eye, the more the cloth leans back to face it: gently, from 9 to 50.
     const t = Math.min(1, Math.max(0, (eye.dist - 9) / 41));
     u.uTilt.value = 0.25 + 0.7 * t * t * (3 - 2 * t);
