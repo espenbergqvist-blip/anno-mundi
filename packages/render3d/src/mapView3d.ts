@@ -54,7 +54,14 @@ import { loadGroundTextures } from './groundTextures.ts';
 import { linkTownSeasons, setTownSurfaces } from './townSurfaces.ts';
 import { Marches, type Ground, type MarchPoint } from './marching.ts';
 import { fxTime, weatherTime } from './seasons.ts';
-import { siegeCamp, siegeStage } from './siegeCamp.ts';
+import {
+  campCrew,
+  CREW_DIST,
+  CREW_SCALE,
+  siegeCamp,
+  siegeStage,
+  type CampSpots,
+} from './siegeCamp.ts';
 import { Precipitation, setSquallScale } from './weatherFx.ts';
 import { townMood } from './townMood.ts';
 import { makePost } from './post.ts';
@@ -81,7 +88,9 @@ import { Wayfarers, type Way } from './wayfarers.ts';
 import { setClearings, treeEye } from './treeImpostors.ts';
 import { agentLook, COMPANY_DIST, dressAgent } from './agentFigures.ts';
 import { lazyArmy } from './armies.ts';
-import { Crowd, type Soldier } from './crowd.ts';
+import { ArmyField, standardScale, unitScale } from './armyField.ts';
+import type { Soldier } from './crowd.ts';
+import { ChosenRing } from './underfoot.ts';
 import { agentPlace, besideTown, clearOfWalls, takeSlots, wayOut } from './standing.ts';
 import { forestFor, forestSteps, thinOut } from './forests.ts';
 import { coverSteps, coverTextures, treesShown, TREES_GONE } from './landCover.ts';
@@ -422,8 +431,9 @@ async function buildMapView3D(
   const fxRoot = new THREE.Group();
   scene.add(settlementRoot, armyRoot, agentRoot, fxRoot);
   // January 2027: the soldiers of all armies in sight are drawn together.
-  const crowd = new Crowd();
-  armyRoot.add(crowd.group);
+  // (With their standards, and the shade at their feet.)
+  const armyField = new ArmyField();
+  armyRoot.add(armyField.group);
   // (Never moved themselves: otherwise all they hold would be placed again in every picture.)
   for (const o of [scene, chunkRoot, settlementRoot, armyRoot, agentRoot, fxRoot])
     o.matrixAutoUpdate = false;
@@ -459,19 +469,8 @@ async function buildMapView3D(
   let selected: string | null = null;
   let selectedArmy: string | null = null;
   let selectedAgent: string | null = null;
-  const selRing = new THREE.Mesh(
-    new THREE.RingGeometry(0.75, 0.95, 40),
-    new THREE.MeshBasicMaterial({
-      color: 0xffe9a8,
-      transparent: true,
-      opacity: 0.95,
-      depthTest: false,
-    }),
-  );
-  selRing.rotation.x = -Math.PI / 2;
-  selRing.renderOrder = 5;
-  selRing.visible = false;
-  fxRoot.add(selRing);
+  const selRing = new ChosenRing();
+  fxRoot.add(selRing.group);
   let pathObj: THREE.Object3D | null = null;
   /** Phase 17a (M5): land bridges that still stand. */
   let causewayObj: THREE.Object3D | null = null;
@@ -618,6 +617,8 @@ async function buildMapView3D(
   }
   let politicalOn = false;
   let borderKey = '';
+  /** The armies last told of (a siege camp's people dress like its army). */
+  let told: readonly ArmyMarker[] = [];
   const alertObjs = new Map<
     string,
     { obj: THREE.Object3D; kind: 'siege' | 'flash'; start: number; color?: string }
@@ -1382,7 +1383,6 @@ async function buildMapView3D(
       }
     }
     // Armies, fleets and agents grow when zoomed out so they stay readable.
-    const unitScale = Math.min(10, Math.max(2, cam.dist / 7.5));
     // Phase 18e: armies build themselves as they come into view: one in each picture, and more only
     // while there is time (a dozen at once held a picture up for over 50 ms).
     let builds = 0;
@@ -1406,18 +1406,9 @@ async function buildMapView3D(
           build(isLow());
         } else dirty = true;
       }
-      o.obj.scale.setScalar(unitScale);
-      // Phase 14b: the flag faces the camera (its faces look along its local x).
-      const flag = o.obj.userData['flag'] as THREE.Object3D | undefined;
-      if (flag)
-        flag.rotation.y =
-          Math.atan2(
-            -(camera.position.z - o.obj.position.z),
-            camera.position.x - o.obj.position.x,
-          ) - o.obj.rotation.y;
     }
-    // The soldiers of those in reach, each on the ground under his own feet.
-    crowd.begin({
+    // The soldiers, standards and shade of all in reach (January 2027: armyField.ts).
+    armyField.place(armyRoot.visible ? armyObjs.values() : [], {
       dist: cam.dist,
       tx: cam.tx,
       tz: cam.tz,
@@ -1425,28 +1416,28 @@ async function buildMapView3D(
       plain: opts.light === true,
       ground: (x, z) => groundAt(field, x, z),
       spare: settling.covered ? COVERED_MS : 3,
+      camera,
+      chosen: selectedArmy ? armyObjs.get(selectedArmy)?.obj : undefined,
     });
-    if (armyRoot.visible)
-      for (const [, o] of armyObjs) {
-        const men = o.obj.userData['men'] as readonly Soldier[] | undefined;
-        if (!men || !o.obj.visible) continue;
-        if (Math.hypot(o.obj.position.x - cam.tx, o.z - cam.tz) < cam.dist * 2.2 + 8)
-          crowd.army(o.obj, men);
-      }
     // (Soldiers, January 2027: agents and those about them are drawn with the crowd.)
     for (const [, o] of agentObjs) {
       o.obj.position.x = wrapX(o.x);
-      o.obj.scale.setScalar(unitScale);
+      o.obj.scale.setScalar(unitScale(cam.dist));
       (o.obj.userData['near'] as (on: boolean) => void)(cam.dist < COMPANY_DIST);
       if (
         agentRoot.visible &&
         o.obj.visible &&
         Math.hypot(o.obj.position.x - cam.tx, o.z - cam.tz) < cam.dist * 2.2 + 8
       )
-        crowd.army(o.obj, o.obj.userData['men'] as readonly Soldier[]);
+        armyField.crowd.army(
+          o.obj,
+          (o.obj.userData['men'] as readonly Soldier[] | undefined) ?? [],
+        );
     }
-    built += crowd.end();
-    if (crowd.more) dirty = true;
+    if (cam.dist < CREW_DIST)
+      for (const [, o] of alertObjs) if (o.obj.userData['camp']) placeCrew(o.obj);
+    built += armyField.finish();
+    if (armyField.more) dirty = true;
     for (const [, a] of alertObjs) a.obj.position.x = wrapX(a.obj.userData['x'] as number);
     // (A town's festival or riot never shows before the town itself.)
     for (const [id, a] of moodObjs) {
@@ -1495,12 +1486,62 @@ async function buildMapView3D(
           ? markerObjs.get(selected)
           : undefined;
     // (None round troops still aboard.)
-    selRing.visible = !!selObj && (!selectedArmy || selObj.obj.visible);
-    if (selObj) {
-      selRing.position.set(wrapX(selObj.x), selObj.y + 0.06, selObj.z);
-      const sc = selectedArmy || selectedAgent ? 0.6 : 1.1 * ringScale();
-      selRing.scale.set(sc, sc, sc);
+    if (!selObj || (selectedArmy && !selObj.obj.visible)) selRing.hide();
+    else {
+      // (January 2027: as wide as the army it goes round, and never thinner than can be seen.)
+      const wide = Math.max(0.045, cam.dist * 0.0042);
+      const radius = selectedArmy
+        ? Math.max(ArmyField.reach(selObj.obj), 0.15 * standardScale(cam.dist)) + wide
+        : selectedAgent
+          ? 0.085 * unitScale(cam.dist) + wide * 2
+          : 0.95 * ringScale();
+      const flat = selObj.y + 0.02;
+      selRing.show(
+        wrapX(selObj.x),
+        selObj.z,
+        radius,
+        wide,
+        selectedArmy || selectedAgent ? (x, z) => Math.max(0, groundAt(field, x, z)) : () => flat,
+      );
     }
+  }
+
+  /** The people of a siege camp, drawn with the soldiers. They dress like the nearest army of its realm. */
+  interface Camp {
+    spots: CampSpots;
+    color: string;
+    seed: number;
+    crew?: THREE.Object3D;
+  }
+  function placeCrew(ring: THREE.Object3D): void {
+    const x = ring.userData['x'] as number;
+    const z = ring.position.z;
+    if (Math.hypot(wrapX(x) - cam.tx, z - cam.tz) > cam.dist * 1.6 + 3) return;
+    const camp = ring.userData['camp'] as Camp;
+    if (!camp.crew) {
+      let best: ArmyMarker | null = null;
+      let near = 4;
+      for (const a of told) {
+        // (An army at the walls that flies other colours counts as further away.)
+        const d = Math.hypot(a.col + 0.5 - x, a.row + 0.5 - z);
+        const far = d + (a.color === camp.color ? 0 : 2);
+        if (!a.fleet && !a.ghost && far < near) [best, near] = [a, far];
+      }
+      // (The camp may be told of before its army.)
+      if (!best) return;
+      camp.crew = new THREE.Object3D();
+      camp.crew.scale.setScalar(CREW_SCALE);
+      camp.crew.userData['men'] = campCrew(
+        camp.spots,
+        best.group ?? 'latin_west',
+        best.culture,
+        best.year ?? 1000,
+        camp.color,
+        camp.seed,
+      );
+    }
+    camp.crew.position.set(wrapX(x), 0, z);
+    armyField.crowd.army(camp.crew, camp.crew.userData['men'] as readonly Soldier[]);
   }
 
   /** No tree hides an agent at work near the camera: a clearing opens where one stands. */
@@ -1512,8 +1553,13 @@ async function buildMapView3D(
       return;
     }
     const spots: { x: number; z: number; r: number; d: number }[] = [];
-    for (const [, o] of agentObjs) {
+    // (January 2027: and no tree stands in an army's ranks. Its clearing closes as the camera goes up.)
+    const fade = Math.min(1, (COMPANY_DIST - cam.dist) / (COMPANY_DIST * 0.3));
+    for (const [id, o] of [...agentObjs, ...armyObjs]) {
       const u = o.obj.userData;
+      const army = u['men'] !== undefined && armyObjs.get(id) === o;
+      if (!army && !agentObjs.has(id)) continue; // (a fleet)
+      if (army && (u['ghost'] || !o.obj.visible)) continue;
       const d = Math.hypot(wrapX(o.x) - cam.tx, o.z - cam.tz);
       if (d > cam.dist) {
         u['clear'] = 1;
@@ -1522,14 +1568,14 @@ async function buildMapView3D(
       // Opening and closing over about half a second. (Speed pass 5: by the clock, for a map at rest
       // is drawn less often; 0.12 of the way in a sixtieth of a second, as before.)
       const was = (u['clear'] as number | undefined) ?? 0;
-      const goal = u['walking'] === true ? 0 : 1;
+      const goal = u['walking'] === true || (army && u['going']) ? 0 : 1;
       const left = (goal - was) * 0.88 ** (since * 60);
       const open = Math.abs(left) < 0.004 ? goal : goal - left;
       u['clear'] = open;
       const s = o.obj.scale.x;
       // (A little nearer to the viewer than the agent: that is where a tree would hide them.)
-      if (open > 0.03)
-        spots.push({ x: wrapX(o.x) + 0.03 * s, z: o.z + 0.05 * s, r: 0.15 * s * open, d });
+      const r = (army ? ArmyField.reach(o.obj) * fade : 0.15 * s) * open;
+      if (open > 0.03) spots.push({ x: wrapX(o.x) + 0.03 * s, z: o.z + 0.05 * s, r, d });
     }
     spots.sort((a, b) => a.d - b.d);
     setClearings(spots);
@@ -2343,6 +2389,12 @@ async function buildMapView3D(
             m.siegeWorks,
           );
           ring.userData['works'] = stage;
+          // (Soldiers, January 2027: who is in the camp, `placeCrew`.)
+          ring.userData['camp'] = {
+            spots: camp.userData['spots'] as CampSpots,
+            color: m.siegeColor ?? '#7a2a22',
+            seed,
+          } satisfies Camp;
           camp.position.set(-o.x, -(o.y + 0.08), -o.z);
           ring.add(camp);
           fxRoot.add(ring);
@@ -2403,6 +2455,7 @@ async function buildMapView3D(
       dirty = true;
     },
     setArmies(list) {
+      told = list;
       pendingHover ??= resting;
       armies = [...list];
       const now = performance.now() / 1000;
@@ -3035,7 +3088,13 @@ async function buildMapView3D(
   setTimeout(beginDrawing, SHADERS_LIMIT_MS);
   void post
     // (and the soldiers')
-    .prepare([chunks[0]!.far, water.mesh, sky, crowd.sample(), ...(isLow() ? [] : [cloudGroup])])
+    .prepare([
+      chunks[0]!.far,
+      water.mesh,
+      sky,
+      ...armyField.samples(),
+      ...(isLow() ? [] : [cloudGroup]),
+    ])
     .catch((e: unknown) => console.warn('shaders not prepared', e))
     .then(beginDrawing);
   return view;

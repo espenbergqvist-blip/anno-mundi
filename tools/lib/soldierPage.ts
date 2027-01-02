@@ -499,6 +499,8 @@ function install(): void {
     signs(on) {
       for (const root of world().scene.children)
         for (const o of root.children) {
+          // (Since January 2027 the signs of all armies are together in `ArmyField`'s group.)
+          for (const k of o.children) if (k.userData['sign'] === true) k.visible = on;
           const flag = o.userData['flag'] as THREE.Object3D | undefined;
           if (!flag) continue;
           flag.visible = on;
@@ -510,7 +512,10 @@ function install(): void {
     turn(degrees) {
       for (const root of world().scene.children)
         for (const o of root.children)
-          if (Math.abs(o.scale.x - 1) > 0.5 && (o.userData['flag'] || o.userData['build']))
+          if (
+            Math.abs(o.scale.x - 1) > 0.5 &&
+            (o.userData['flag'] || o.userData['standard'] || o.userData['build'])
+          )
             o.rotation.y = (degrees * Math.PI) / 180;
     },
     feet,

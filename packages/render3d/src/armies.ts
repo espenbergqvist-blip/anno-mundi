@@ -4,20 +4,21 @@
  * fleets are ships of their culture (ships.ts); agents have their own file (agentFigures.ts). Everything is built from the marker the game gives, and nothing here changes the game.
  */
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { ArmyMarker } from '@anno/render';
-import { cloth, cone, cyl, part, swayMaterial, type RGB } from './geometry.ts';
+import type { RGB } from './geometry.ts';
 import { ship, shipKindFor } from './ships.ts';
 import { squall } from './weatherFx.ts';
 import { castModel, colouring, DEFAULT_WEAPON, type Cast, type Troop } from './bodies.ts';
 import type { Soldier } from './crowd.ts';
 import { dressOf, lookName, periodOf } from './dress.ts';
+import { formation, MANNERS, orderOf } from './formations.ts';
 import { figureMaterial, mergeFigures } from './soldiers.ts';
+import type { Standard } from './standards.ts';
 
+export { figuresFor, ranks } from './formations.ts';
 export { SHIP, SHIP_KINDS, shipGeometry, shipKindFor, type Ship } from './ships.ts';
 
 const STANDING = figureMaterial(false);
-const DARK: RGB = [60, 44, 30];
 
 export const rgbOf = (css: string): RGB => {
   const c = new THREE.Color(css);
@@ -25,79 +26,6 @@ export const rgbOf = (css: string): RGB => {
   c.convertLinearToSRGB();
   return [c.r * 255, c.g * 255, c.b * 255];
 };
-
-/** Order in the formation: foot in front, archers behind them, riders, then the great beasts and engines. */
-const ORDER: Troop[] = [
-  'spear',
-  'infantry',
-  'archer',
-  'horseArcher',
-  'cavalry',
-  'camel',
-  'elephant',
-  'siege',
-];
-const isBig = (k: Troop) => k === 'elephant' || k === 'siege';
-const isMounted = (k: Troop) => k === 'cavalry' || k === 'horseArcher' || k === 'camel';
-
-/** Most figures in one army. */
-const MOST = 14;
-/** How many figures stand for `units` units: a small band looks small, a great host fills its square. */
-export const figuresFor = (units: number): number =>
-  Math.min(MOST, Math.max(3, Math.round(2 + units * 0.75)));
-
-/**
- * Which figures stand in the army and where: in the proportions of its troops, in ranks behind the
- * front (+x), foot first, archers behind, riders and beasts after them, siege engines last.
- */
-export function ranks(
-  a: Pick<ArmyMarker, 'kinds' | 'units'>,
-): { kind: Troop; x: number; z: number; unit: number }[] {
-  /** Places in the army's list, foot first. */
-  const kinds = (a.kinds ?? []).map((kind, unit) => ({ kind, unit }));
-  kinds.sort((x, y) => ORDER.indexOf(x.kind) - ORDER.indexOf(y.kind) || x.unit - y.unit);
-  if (!kinds.length) kinds.push({ kind: 'spear', unit: 0 });
-  const n = figuresFor(a.units);
-  const picks: { kind: Troop; unit: number }[] = [];
-  let beasts = 0;
-  for (let i = 0; i < n; i++) {
-    const k = kinds[Math.floor((i * kinds.length) / n)]!;
-    // At most two of the large figures, so the formation stays readable.
-    if (isBig(k.kind) && ++beasts > 2) continue;
-    picks.push(k);
-  }
-  const rows: (typeof picks)[] = [];
-  const kindOfRow = (k: Troop) => (isBig(k) ? 2 : isMounted(k) ? 1 : 0);
-  const most = [5, 4, 2];
-  for (const k of picks) {
-    const row = rows[rows.length - 1];
-    const c = kindOfRow(k.kind);
-    if (row && kindOfRow(row[0]!.kind) === c && row.length < most[c]!) row.push(k);
-    else rows.push([k]);
-  }
-  const depth = [0.068, 0.12, 0.2];
-  const wide = [0.054, 0.068, 0.14];
-  const out: { kind: Troop; x: number; z: number; unit: number }[] = [];
-  let x = 0;
-  rows.forEach((row, r) => {
-    const c = kindOfRow(row[0]!.kind);
-    if (r) x -= (depth[c]! + depth[kindOfRow(rows[r - 1]![0]!.kind)]!) / 2;
-    row.forEach(({ kind, unit }, i) => {
-      // Every other rank stands in the gaps of the one before; nobody stands quite in line.
-      const shift = r % 2 && row.length > 1 ? wide[c]! * 0.25 : 0;
-      out.push({
-        kind,
-        unit,
-        x: x + (((i * 7 + r * 5) % 5) - 2) * 0.0022,
-        z: (i - (row.length - 1) / 2) * wide[c]! + shift,
-      });
-    });
-  });
-  // Centred on the army's place, front to back.
-  const mid = x / 2;
-  for (const f of out) f.x -= mid;
-  return out;
-}
 
 /** A number from 0 to 1 that is the same every time for the same army, man and matter. */
 function lot(seed: number, i: number, k: number): number {
@@ -117,12 +45,16 @@ const seedOf = (id: string): number => {
 export function soldiers(a: ArmyMarker): {
   men: Soldier[];
   pole: readonly [number, number, number];
+  /** Half the army's depth and half its width. */
+  half: readonly [x: number, z: number];
 } {
   const group = a.group ?? 'latin_west';
   const realm = rgbOf(a.color);
   const period = periodOf(dressOf(group, a.culture), a.year ?? 1000);
   const seed = seedOf(a.id ?? '');
-  const at = ranks(a);
+  const drawn = formation(a);
+  const at = drawn.men;
+  const { aside } = MANNERS[orderOf(group)];
   const man = (
     cast: Omit<Cast, 'group' | 'culture' | 'period'>,
     x: number,
@@ -135,7 +67,7 @@ export function soldiers(a: ArmyMarker): {
       model: castModel(c),
       x,
       z,
-      turn: (r(1) - 0.5) * 0.24,
+      turn: (r(1) - 0.5) * 2 * aside * (c.kind === 'elephant' || c.kind === 'siege' ? 0.3 : 1),
       tall: 0.955 + r(2) * 0.09,
       broad: 0.94 + r(3) * 0.13,
       realm,
@@ -171,9 +103,7 @@ export function soldiers(a: ArmyMarker): {
             40 + i * 2 + k,
           ),
         );
-  const front = Math.max(...at.map((f) => f.x));
-  const side = Math.min(...at.map((f) => f.z));
-  const pole = [front - 0.02, 0, side - 0.056] as const;
+  const pole = [drawn.pole[0], 0, drawn.pole[1]] as const;
   // The standard bearer, both hands on the pole.
   men.push({
     ...man(
@@ -187,7 +117,7 @@ export function soldiers(a: ArmyMarker): {
     broad: 1,
     way: 0,
   });
-  return { men, pole };
+  return { men, pole, half: drawn.half };
 }
 
 /**
@@ -196,12 +126,13 @@ export function soldiers(a: ArmyMarker): {
  */
 export function lazyArmy(a: ArmyMarker): THREE.Group {
   const g = new THREE.Group();
+  // (Half towards the viewer until it goes somewhere: ranks are not seen edge-on.)
+  if (!a.fleet) g.rotation.y = -0.62 - lot(seedOf(a.id), 1, 9) * 0.5;
   g.userData['build'] = () => {
     delete g.userData['build'];
     const m = armyModel(a);
-    g.add(...m.children);
-    g.userData['flag'] = m.userData['flag'];
-    g.userData['men'] = m.userData['men'];
+    for (const o of [...m.children]) g.add(o);
+    for (const k of ['standard', 'men', 'half']) g.userData[k] = m.userData[k];
   };
   return g;
 }
@@ -227,186 +158,59 @@ const PENNANT: Readonly<Record<string, RGB>> = {
 };
 
 /**
- * Phase 18e: the long pennant an army flies under its realm's flag while its realm takes part in
- * a holy war: white with a red cross for the Christian churches, one plain colour for other faiths.
+ * Phase 18e: the long pennant an army flies over its realm's flag while its realm takes part in a holy
+ * war: white with a red cross for the Christian churches, one plain colour for other faiths.
  */
-export function pennant(faith: string, y: number): THREE.BufferGeometry[] {
+export const pennant = (faith: string): { color: RGB; cross: boolean } => {
   const cross = CROSS_FAITHS.has(faith);
-  const field: RGB = cross ? [236, 230, 214] : (PENNANT[faith] ?? [226, 206, 150]);
-  // A long cloth, narrowing to its tip.
-  const g = new THREE.BoxGeometry(0.0026, 0.034, 0.17, 1, 1, 10);
-  const p = g.getAttribute('position');
-  for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) * (1 - 0.8 * ((p.getZ(i) + 0.085) / 0.17)));
-  const out = [cloth(g, field, [0, y, 0.085])];
-  if (cross)
-    for (const [h, w] of [
-      [0.022, 0.005],
-      [0.005, 0.02],
-    ] as const) {
-      // Its own small ripple is that of the cloth beneath it.
-      const bar = cloth(
-        new THREE.BoxGeometry(0.0044, h, w),
-        [168, 40, 36],
-        [0, y + (h < w ? 0.0025 : 0), 0.026],
-      );
-      const wave = bar.getAttribute('wave');
-      const at = bar.getAttribute('position');
-      for (let i = 0; i < wave.count; i++) wave.setX(i, at.getZ(i) / 0.17);
-      out.push(bar);
-    }
-  return out;
-}
+  return { color: cross ? [236, 230, 214] : (PENNANT[faith] ?? [226, 206, 150]), cross };
+};
 
+/**
+ * What stands on the map for an army: a fleet's ships, or nothing but its place, whose men the crowd
+ * draws (`userData.men`), and its standard, which is drawn with all others (`userData.standard`).
+ */
 export function armyModel(a: ArmyMarker): THREE.Group {
-  const banner = rgbOf(a.color);
-  const parts: THREE.BufferGeometry[] = [];
+  const g = new THREE.Group();
   const group = a.group ?? 'latin_west';
-  // Where the standard stands: beside the front rank, or at the stern of the first ship.
+  // Where the standard stands: in the ranks, or at the stern of the first ship.
   let pole: readonly [number, number, number] = [-0.12, 0, -0.06];
-  let men: Soldier[] | undefined;
   if (a.fleet) {
     const kind = shipKindFor(group, a.culture);
     const n = Math.min(3, Math.max(1, Math.ceil(a.units / 3)));
+    const parts: THREE.BufferGeometry[] = [];
     for (let i = 0; i < n; i++)
       parts.push(
         ...ship(
           kind,
-          banner,
+          rgbOf(a.color),
           i === 0 ? 0.04 : -0.1 - (i - 1) * 0.02,
           i === 0 ? 0 : i === 1 ? 0.21 : -0.21,
         ),
       );
+    const mesh = new THREE.Mesh(mergeFigures(parts), STANDING);
+    mesh.castShadow = true;
+    g.add(mesh);
+    g.userData['half'] = [0.2, n > 1 ? 0.27 : 0.1];
   } else {
     const all = soldiers(a);
-    men = all.men;
     pole = all.pole;
+    g.userData['men'] = all.men;
+    g.userData['half'] = all.half;
   }
-  // The realm's standard (with a crown when a member of the ruling family leads). The flag itself
-  // is its own piece (below) that turns to face the camera, so its emblem can be seen.
-  const poleH = a.fleet ? 0.34 : 0.27;
-  parts.push(part(cyl(0.0015, 0.0019, poleH, 6), DARK, pole));
-  if (a.royal)
-    parts.push(
-      part(
-        new THREE.TorusGeometry(0.014, 0.0045, 6, 12),
-        [224, 184, 66],
-        [pole[0], poleH + 0.012, pole[2]],
-        0,
-        [1, 1, 1],
-        Math.PI / 2,
-      ),
-    );
-  else parts.push(part(cone(0.0075, 0.02, 5), [210, 176, 84], [pole[0], poleH, pole[2]]));
-  const geometry = mergeFigures(parts);
-  const flagGeometry = mergeFigures([
-    cloth(new THREE.BoxGeometry(0.003, 0.07, 0.11, 1, 1, 8), banner, [0, poleH - 0.04, 0.055]),
-    ...(a.holy ? pennant(a.holy, poleH - 0.112) : []),
-  ]);
-  if (a.spent)
-    for (const geo of [geometry, flagGeometry]) {
-      // An army with no movement left is drawn darker.
-      const c = geo.getAttribute('color');
-      for (let i = 0; i < c.count; i++)
-        c.setXYZ(i, c.getX(i) * 0.5, c.getY(i) * 0.5, c.getZ(i) * 0.5);
-    }
-  const mesh = new THREE.Mesh(geometry, STANDING);
-  mesh.castShadow = true;
-  const g = new THREE.Group();
-  g.add(mesh);
-  // Phase 14b: the flag at the top of the pole, with the realm's emblem on both faces. The map
-  // turns it (`userData.flag`) so it faces the camera and flies out to the side.
-  const flag = new THREE.Group();
-  flag.position.set(...pole);
-  const cloth3d = new THREE.Mesh(flagGeometry, STANDING);
-  cloth3d.castShadow = true;
-  flag.add(cloth3d);
-  if (a.emblem) flag.add(emblemOnBanner(a.emblem, poleH));
-  g.add(flag);
-  g.userData['flag'] = flag;
-  // The soldiers themselves are drawn by the crowd, all armies together (crowd.ts).
-  g.userData['men'] = men;
-  // A number plate showing the units (ships), facing the camera.
-  const plate = numberSprite(a.units, a.color);
-  plate.position.set(pole[0], poleH + 0.075, pole[2]);
-  g.add(plate);
+  const standard: Standard = {
+    at: pole,
+    height: a.fleet ? 0.36 : 0.315,
+    realm: rgbOf(a.color),
+    emblem: a.emblem,
+    units: a.units,
+    lot: lot(seedOf(a.id ?? ''), 3, 5),
+    royal: a.royal === true,
+    spent: a.spent,
+    holy: a.holy ? pennant(a.holy) : undefined,
+  };
+  g.userData['standard'] = standard;
   // Phase 18e: the weather that struck them this turn.
   if (a.struck) g.add(squall(a.struck));
   return g;
-}
-
-/** Emblem materials by image URL (drawn once at 128 px from the emblem's SVG). */
-const emblemMats = new Map<string, THREE.MeshStandardMaterial>();
-function emblemMaterial(url: string): THREE.MeshStandardMaterial {
-  let m = emblemMats.get(url);
-  if (m) return m;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 128;
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  m = swayMaterial({ map: tex, transparent: true, alphaTest: 0.35, roughness: 0.8 });
-  const img = new Image();
-  img.onload = () => {
-    canvas.getContext('2d')!.drawImage(img, 0, 0, 128, 128);
-    tex.needsUpdate = true;
-  };
-  img.src = url;
-  emblemMats.set(url, m);
-  return m;
-}
-
-/**
- * The emblem as two small squares on the flag's faces (the flag is a thin cloth across z, from
- * the pole at z 0 to 0.11, facing ±x), with the cloth's ripple weights so both move together.
- */
-function emblemOnBanner(url: string, poleH: number): THREE.Mesh {
-  const SIZE = 0.058;
-  const faces: THREE.BufferGeometry[] = [];
-  for (const side of [1, -1]) {
-    const g = new THREE.PlaneGeometry(SIZE, SIZE, 6, 1);
-    g.rotateY((side * Math.PI) / 2);
-    // (The flag's box stands on its base: its middle is 0.035 above poleH − 0.075.)
-    g.translate(side * 0.0022, poleH - 0.04, 0.055);
-    const pos = g.getAttribute('position');
-    const wave = new Float32Array(pos.count);
-    for (let i = 0; i < pos.count; i++) wave[i] = Math.max(0, pos.getZ(i)) / 0.11;
-    g.setAttribute('wave', new THREE.BufferAttribute(wave, 1));
-    faces.push(g);
-  }
-  const geometry = mergeGeometries(faces)!;
-  const mesh = new THREE.Mesh(geometry, emblemMaterial(url));
-  mesh.renderOrder = 1;
-  return mesh;
-}
-
-const spriteCache = new Map<string, THREE.SpriteMaterial>();
-function numberSprite(n: number, color: string): THREE.Sprite {
-  const key = `${n}|${color}`;
-  let mat = spriteCache.get(key);
-  if (!mat) {
-    const c = document.createElement('canvas');
-    c.width = 64;
-    c.height = 40;
-    const ctx = c.getContext('2d')!;
-    ctx.fillStyle = color;
-    ctx.strokeStyle = '#1b1b1b';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.roundRect(4, 4, 56, 32, 8);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 22px Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.strokeText(String(n), 32, 21);
-    ctx.fillText(String(n), 32, 21);
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    mat = new THREE.SpriteMaterial({ map: tex, depthTest: false });
-    spriteCache.set(key, mat);
-  }
-  const s = new THREE.Sprite(mat);
-  s.scale.set(0.12, 0.075, 1);
-  s.renderOrder = 7;
-  return s;
 }
