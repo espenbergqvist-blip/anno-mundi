@@ -681,12 +681,20 @@ vec3 climeAt(int first, vec2 uv, float lat) {
   for (int k = 0; k < 4; k++) if (w[k] > 0.004) c += w[k] * textureLod(uClime, vec3(uv, float(first + k)), 0.0).rgb;
   return c;
 }
-// (copses: how much of them the ground shows; from afar they would be dark scraps.)
-float woodShare(vec2 p, float wood, float dry, float copses) {
-  float n = ${SHAPE.map(([f, o, k]) => `vnoise(p * ${num(f)} + ${num(o)}) * ${num(k)}`).join(' + ')};
+// (copses: how much of them the ground shows; from afar they would be dark scraps. soft: 0 near, 1
+// from afar, where no single trees are drawn: no small holes any more, and the edge is a wide one.)
+float woodShare(vec2 p, float wood, float dry, float copses, float soft) {
+  float n = ${SHAPE.slice(0, 2)
+    .map(([f, o, k]) => `vnoise(p * ${num(f)} + ${num(o)}) * ${num(k)}`)
+    .join(' + ')};
+  n += soft < 1.0 ? mix(${SHAPE.slice(2)
+    .map(([f, o, k]) => `vnoise(p * ${num(f)} + ${num(o)}) * ${num(k)}`)
+    .join(
+      ' + ',
+    )}, ${num(SHAPE[2][2] + SHAPE[3][2])} * 0.5, soft) : ${num(SHAPE[2][2] + SHAPE[3][2])} * 0.5;
   n = clamp((n - 0.5) * 2.0 + 0.5, 0.0, 1.0);
-  float copse = wood > 0.02 && wood < 0.9 ? (0.022 + 0.6 * smoothstep(0.75, 0.84, vnoise(p * 2.7 + 133.0))) * copses : 0.0;
-  float block = max(smoothstep(-0.11, 0.11, wood * 1.24 - 0.12 - n), copse * smoothstep(0.02, 0.1, wood));
+  float copse = copses > 0.0 && wood > 0.02 && wood < 0.9 ? (0.022 + 0.6 * smoothstep(0.75, 0.84, vnoise(p * 2.7 + 133.0))) * copses : 0.0;
+  float block = max(smoothstep(-0.11 - 0.2 * soft, 0.11 + 0.2 * soft, wood * 1.24 - 0.12 - n), copse * smoothstep(0.02, 0.1, wood));
   float apart = min(1.0, wood * (0.35 + 1.3 * n));
   return mix(block, apart, smoothstep(0.15, 0.32, dry));
 }

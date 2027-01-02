@@ -326,6 +326,9 @@ ${ATLAS_LAND_GLSL}
 uniform float uCloudTime, uCloudShade, uPaper;
 uniform vec3 uSunDir;
 ${CLOUD_GLSL}
+#if !defined(PLAIN) && !defined(LITE)
+#define SNOW_BELT
+#endif
 ${SEASON_GLSL}
 #define METRES ${METRES_MAX.toFixed(1)}
 ${COVER_GLSL}
@@ -370,6 +373,26 @@ void furlong(vec2 p, out ivec2 id, out vec2 mid, out float lane) {
   }
   lane = (d2 - d1) / (2.0 * max(0.05, distance(mid, other))) * FURLONG;
   mid *= FURLONG;
+}
+// The woods from above, at every distance: crowns (or, further off, clumps of them) a few picture points
+// wide, each size giving way to the next. x: how high the crowns stand here (0-1), y: how far this
+// side of them is turned to the sun (about -1 to 1).
+vec2 crownsAt(vec2 p, float eyePx) {
+  p = mat2(0.8, -0.6, 0.6, 0.8) * p;
+  float size = max(0.0, log2(eyePx * 3.3 * 10.0));
+  float big = exp2(floor(size)), part = smoothstep(0.25, 0.75, fract(size));
+  // (The sun stands in the west, turned as the place is.)
+  const vec2 EAST = vec2(0.8, 0.6) * 0.34;
+  vec2 q = p * 10.0 / big + floor(size) * 17.0;
+  float a = vnoise(q - EAST), b = vnoise(q + EAST);
+  vec2 c = vec2(a + b, b - a);
+  if (part > 0.0) {
+    q = p * 5.0 / big + floor(size) * 17.0 + 17.0;
+    a = vnoise(q - EAST);
+    b = vnoise(q + EAST);
+    c = mix(c, vec2(a + b, b - a), part) * (1.0 + 0.8 * part * (1.0 - part)) - vec2(0.8 * part * (1.0 - part), 0.0);
+  }
+  return vec2(smoothstep(0.1, 0.9, c.x * 0.5), c.y);
 }
 float riverNear(vec2 p) { return textureLod(uCoast, p * ${COAST_PER.toFixed(1)} / vec2(textureSize(uCoast, 0)), 0.0).g; }
 // The single field: a piece of the group cut in two again and again, as heirs do, so no two are alike.
@@ -432,18 +455,26 @@ vec3 duneField(vec2 p, float px) {
 vec2 rockSide(vec2 at, float px) {
   float bend = roundNoise(at * 1.7 + 5.0);
   // (Ridged: sharp edges with hollows between; longer than wide, down the slope.)
-  vec2 q = at * vec2(7.4, 5.2) + vec2(bend * 3.0, bend * 1.6);
+  vec2 q = at * vec2(5.6, 3.9) + vec2(bend * 1.7, bend * 1.1);
   float c1 = 1.0 - abs(roundNoise(q) * 2.0 - 1.0);
-  float c2 = 1.0 - abs(roundNoise(q * 2.3 + c1 * 0.7) * 2.0 - 1.0);
-  float crag = c1 * c1 * 0.5 + mix(0.5, c2, 1.0 - smoothstep(0.02, 0.045, px)) * (0.25 + 0.35 * c1) - 0.42;
+  // (The smaller blocks are as broad as high: drawn out like the great ribs they looked like wood.)
+  vec2 q2 = vec2(q.x, q.y * 1.35) * 2.6 + c1 * 0.5;
+  float c2 = 1.0 - abs(roundNoise(q2) * 2.0 - 1.0);
+  float crag = c1 * c1 * 0.56 + mix(0.5, c2, 1.0 - smoothstep(0.02, 0.045, px)) * (0.25 + 0.35 * c1) - 0.42;
 #ifndef LITE
-  crag += (1.0 - abs(roundNoise(q * 5.3 + 3.0) * 2.0 - 1.0) - 0.55) * 0.3 * (1.0 - smoothstep(0.007, 0.02, px));
+  crag += (1.0 - abs(roundNoise(q2 * 2.3 + 3.0) * 2.0 - 1.0) - 0.55) * 0.3 * (1.0 - smoothstep(0.007, 0.02, px));
 #endif
   // Beds of stone, tilted and bent, a hard one standing out over a soft one.
   float beds = mix(0.5, roundNoise(vec2(at.y * 24.0 + at.x * 5.0 + bend * 11.0, bend * 3.0)), 1.0 - smoothstep(0.01, 0.03, px));
   return vec2(crag, beds);
 }
-// How the rock's height changes to the next point across and down the picture.
+// The same, and how its height changes to the next point across and down the picture. (Asked for at the
+// points beside it: the chip's own differences go by pairs of points, which drew stairs on the rock.)
+vec2 rockFace(vec2 at, vec2 dx, vec2 dy, float px, vec2 deep, float part, inout vec2 bump) {
+  vec2 r = rockSide(at, px);
+  bump += part * vec2(dot(rockSide(at + dx, px) - r, deep), dot(rockSide(at + dy, px) - r, deep));
+  return r * part;
+}
 vec2 gCragD;
 float slope0() { return 1.0 - clamp(vWNormal.y, 0.0, 1.0); }
 // The region a point is painted as: the tiles round it vote by nearness, so realms and provinces
@@ -659,15 +690,16 @@ if (uFogOn > 0.0) {
     vec3 q = vec3(vWPos.x, vWPos.y + 0.3 * (vWPos.x + vWPos.z), vWPos.z);
     // (How much of the rock one picture point covers: seen along a wall, far more than of the map.)
     float ps = length(fwidth(vWPos));
-    vec2 r0 = rockSide(q.zy, ps), r1 = rockSide(q.xy + 37.0, ps), r2 = rockSide(vWPos.xz + 11.0, px);
-    vec2 rock_ = mix(mix(r0, r1, turn), r2, lying);
+    vec3 qx = dFdx(q), qy = dFdy(q);
+    vec2 deep = vec2(0.075, 0.022 * face * (1.0 - lying));
+    vec2 rock_ = vec2(0.0);
+    // (Each side by itself, and only those that show.)
+    if (lying < 0.99 && turn < 0.99) rock_ += rockFace(q.zy, qx.zy, qy.zy, ps, deep, (1.0 - turn) * (1.0 - lying), gCragD);
+    if (lying < 0.99 && turn > 0.01) rock_ += rockFace(q.xy + 37.0, qx.xy, qy.xy, ps, deep, turn * (1.0 - lying), gCragD);
+    if (lying > 0.01) rock_ += rockFace(vWPos.xz + 11.0, qx.xz, qy.xz, px, deep, lying, gCragD);
+    gCragD *= walls;
     crag = rock_.x;
     strata = mix(0.5, rock_.y, face * (1.0 - lying));
-    // (Each side's own steps, mixed afterwards: how the sides are mixed comes from a picture with few
-    // levels, and its steps would be drawn as lines round the hill.)
-    vec2 deep = vec2(0.075, 0.022 * face * (1.0 - lying));
-    vec2 d0 = vec2(dot(dFdx(r0), deep), dot(dFdy(r0), deep)), d1 = vec2(dot(dFdx(r1), deep), dot(dFdy(r1), deep)), d2 = vec2(dot(dFdx(r2), deep), dot(dFdy(r2), deep));
-    gCragD = walls * mix(mix(d0, d1, turn), d2, lying);
     crag *= walls;
   }
 #endif
@@ -733,7 +765,29 @@ if (uFogOn > 0.0) {
   float wooded = cov.r;
   float afar = smoothstep(0.028, 0.06, px) * (1.0 - smoothstep(0.45, 0.9, town_) * (1.0 - smoothstep(0.06, 0.12, px)));
   if (town_ > 0.0 && afar > 0.0) wooded = max(wooded, textureLod(uClime, vec3(cuv0, 6.0), 0.0).a * 0.94 * afar);
-  float woods = foothold(high - treeEnd, steep) * woodShare(xz, wooded, cov.g, 1.0 - 0.8 * smoothstep(0.012, 0.03, px)) * smoothstep(0.1, 0.25, S) * (1.0 - smoothstep(-0.07, 0.01, rv - 0.9 - 0.07 * smoothstep(0.8, 0.95, cov.r)) * (1.0 - smoothstep(0.03, 0.065, px)));
+  vec2 crown = vec2(0.5, 0.0);
+  float stillWood = wooded;
+#ifdef PLAIN
+  float distant = 0.0;
+#else
+  // (From where the last single trees go.)
+  float distant = smoothstep(30.0, 62.0, length(vViewPosition));
+  if (distant > 0.0) {
+    // Towards steppe and savanna the wood thins out over several tiles.
+    vec4 wide = textureLod(uCover, vec2(vWPos.x / uCols, uv.y), 3.4);
+    stillWood = mix(wooded, mix(wooded, wide.r, 0.85), distant * smoothstep(0.02, 0.1, wide.g));
+  }
+#endif
+  float woods = foothold(high - treeEnd, steep) * woodShare(xz, stillWood, cov.g, 1.0 - max(distant, 0.8 * smoothstep(0.012, 0.03, px)), distant) * smoothstep(0.1 - 0.12 * distant, 0.25 - 0.15 * distant, S) * (1.0 - smoothstep(-0.07, 0.01, rv - 0.9 - 0.07 * smoothstep(0.8, 0.95, cov.r)) * (1.0 - smoothstep(0.03, 0.065, px)));
+#ifndef PLAIN
+  float eyePx = vViewPosition.z * abs(dFdy(vViewPosition.y / vViewPosition.z));
+  if (woods > 0.002) {
+    crown = crownsAt(xz, eyePx);
+    // (Its edge is made of trees: here one more, there one less.)
+    float edge_ = smoothstep(-0.26, 0.26, smoothstep(0.15, 0.85, crown.x) + woods * 1.56 - 1.28);
+    woods = mix(woods, mix(edge_, woods, 0.25), distant);
+  }
+#endif
   // The worked land: fields round every town, thinner and thinner away from it, and here and there a
   // hamlet's own on good soil. Their kind and their colours are those of the country and the season.
   float fromWall = ${TOWN_REACH.toFixed(1)} - town_ * ${(TOWN_REACH / AT_WALL).toFixed(3)};
@@ -881,18 +935,20 @@ if (uFogOn > 0.0) {
 #else
     // (Turned against the map's own lines, or the small waves would show as stripes from afar.)
     vec2 turned = mat2(0.8, -0.6, 0.6, 0.8) * xz;
-    // (Each size of crown fades before it gets smaller than two pixels: no stripes from afar.)
-    float crowns = mix(0.5, vnoise(xz * 7.0), 1.0 - smoothstep(0.03, 0.08, px)) * 0.5 + mix(0.5, vnoise(turned * 15.1 + 7.0), 1.0 - smoothstep(0.015, 0.04, px)) * 0.5;
-    canopy = smoothstep(0.25, 0.75, crowns);
+    canopy = crown.x;
+    // Taller and lower stands, lighter and darker, in three sizes.
     float stand_ = mix(0.5, vnoise(turned * 1.7 + 31.0), 1.0 - smoothstep(0.05, 0.14, px)) * 0.5 + vnoise(turned * 0.45 + 3.0) * 0.5;
-    leaf *= mix(vec3(1.0), mix(vec3(0.8, 1.04, 0.95), vec3(1.2, 0.94, 0.9), smoothstep(0.3, 0.7, stand_)), seasonHere(latN).z * 0.8);
-    leaf *= (0.69 + 0.38 * canopy) * (0.86 + 0.28 * stand_) * mix(vec3(1.0), shift, 0.5);
-    // (From afar, where single crowns are too small to see: taller and lower stands, lighter and darker.)
-    float far_ = smoothstep(0.018, 0.05, px);
-    if (far_ > 0.0) {
-      float stands = vnoise(turned * 0.95 + 17.0) * 0.45 + mix(0.5, vnoise(turned * 2.6 + 9.0), 1.0 - smoothstep(0.08, 0.25, px)) * 0.35 + mix(0.5, vnoise(turned * 6.1 + 43.0), 1.0 - smoothstep(0.035, 0.1, px)) * 0.2;
-      leaf *= mix(vec3(1.0), (0.45 + 1.1 * stands) * mix(vec3(0.92, 1.0, 1.06), vec3(1.1, 1.02, 0.86), stands), far_);
+    float broad = vnoise(turned * 0.15 + 57.0) * 0.5 + stand_ * 0.5;
+    // (In autumn green, gold and rust stand side by side; firs stay green.)
+    float turns = seasonHere(latN).z * (1.0 - smoothstep(0.85, 1.15, leaf.g / max(leaf.r, 0.01)));
+    if (turns > 0.0) {
+      float hue = vnoise(turned * min(6.0, 0.16 / eyePx) + 77.0) * 0.55 + stand_ * 0.45;
+      leaf *= mix(vec3(1.0), hue < 0.5 ? mix(vec3(0.46, 0.92, 0.9), vec3(0.98, 1.1, 0.9), smoothstep(0.34, 0.54, hue)) : mix(vec3(0.98, 1.1, 0.9), vec3(1.08, 0.78, 0.85), smoothstep(0.54, 0.7, hue)), turns);
     }
+    float far_ = smoothstep(0.012, 0.035, px);
+    leaf *= mix(0.69 + 0.38 * canopy, (0.62 + 0.72 * canopy) * (1.0 + 0.9 * crown.y) * 1.14, far_);
+    leaf *= (0.8 + 0.4 * stand_) * mix(vec3(1.0), shift, 0.5);
+    leaf *= mix(vec3(1.0), mix(vec3(0.74, 0.86, 1.0), vec3(1.3, 1.18, 0.96), smoothstep(0.25, 0.75, broad)) * mix(1.0, 0.88, turns), far_);
 #endif
     diffuseColor.rgb = mix(diffuseColor.rgb, leaf, woods);
     canopy *= woods * mid;
@@ -950,36 +1006,49 @@ if (uFogOn > 0.0) {
   diffuseColor.rgb = mix(diffuseColor.rgb, SNOW, peak);
   // Seasonal snow (the simulation's climate rule, by hemisphere; seasons.ts), blending in and out.
   float snowAmt = S > 0.0 ? seasonalSnow(tc, vWPos.xz, clamp(fr.w * 6.0 + rs.y * sign(latN) * 0.25 + woods * 0.5, -1.0, 1.0)) : 0.0;
+#ifdef SNOW_BELT
+  // Beside the snow the land is brown and dull: the grass is dead there.
+  if (gBelt > 0.0 && S > 0.0) {
+    float dead = smoothstep(0.0, 0.45, gBelt) * (1.0 - woods) * (1.0 - 0.6 * desert) * (1.0 - watered);
+    float grey_ = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+    diffuseColor.rgb = mix(diffuseColor.rgb, grey_ * vec3(1.34, 0.98, 0.58), dead * 0.62);
+  }
+#endif
   if (snowAmt > 0.0) {
+    // (Deep snow lies smooth over the furrows.)
+    gTerrainH -= ridged * farm * 0.0022 * smoothstep(0.3, 0.8, snowAmt);
+    for (int k = 0; k < 7; k++) gW[k] *= 1.0 - 0.92 * snowAmt;
     gW[7] = max(gW[7], snowAmt * 1.5);
     // Snow lies thinner under woods (the dark canopy shows through) and on steep rock.
     // (Where the trees are drawn it lies white between them; from afar the crowns hide it.)
-    // The winter wood from afar: a dark, cool carpet of crowns, dusted here more, there less.
+    // The winter wood from afar: dark firs and grey-brown bare crowns with the snow white between them.
     float dusted = 0.0;
     if (woods > 0.01) {
-      vec2 tw = mat2(0.8, -0.6, 0.6, 0.8) * xz;
-#ifdef PLAIN
-      float big = vnoise(tw * 0.8 + 11.0), small = big;
-#else
-      float big = vnoise(tw * 0.8 + 11.0) * 0.5 + mix(0.5, vnoise(tw * 2.1 + 3.0), 1.0 - smoothstep(0.1, 0.3, px)) * 0.5;
-      float small = mix(0.5, vnoise(tw * 5.3 + 29.0), 1.0 - smoothstep(0.05, 0.13, px)) * 0.6 + mix(0.5, vnoise(tw * 12.0 + 51.0), 1.0 - smoothstep(0.02, 0.06, px)) * 0.4;
-#endif
       // (Close in the snow lies white between the trees; further off fewer trees are drawn, and the
       // ground itself is the wood.)
       float near_ = shown * (1.0 - smoothstep(0.007, 0.022, px));
-      float dark = woods * (1.0 - 0.75 * near_);
-      // (Stands of firs, dark green, among the bare woods, grey-brown.)
-      float firs = smoothstep(0.35, 0.65, vnoise(tw * 0.42 + 71.0) * 0.55 + big * 0.45);
-      vec3 wood_ = mix(diffuseColor.rgb, mix(vec3(0.078, 0.080, 0.084), vec3(0.030, 0.066, 0.066), firs), 0.88) * (0.55 + 0.35 * big + 0.55 * small);
-      diffuseColor.rgb = mix(diffuseColor.rgb, wood_, dark * snowAmt);
-      // (Snow lies on the crowns too; more of it on the bare woods than on the firs, and most where the
-      // stand is thin, so that a clearing has no cut edge.)
-      float laden = 0.13 + 0.3 * smoothstep(0.3, 0.72, big * 0.45 + small * 0.55) + 0.05 * (1.0 - firs) + 0.1 * smoothstep(0.06, 0.14, px);
-      dusted = mix(1.0 - laden, 0.3, near_) * woods * mix(1.0, smoothstep(0.1, 1.0, woods), 1.0 - near_);
+      vec2 tw = mat2(0.8, -0.6, 0.6, 0.8) * xz;
+      // What stands here, by the winter colour of the country's woods: green or bare, or stands of both.
+      vec3 kind_ = textureLod(uClime, vec3(cuv0, 7.0), 0.0).rgb;
+      float stand_ = vnoise(tw * 0.8 + 11.0) * 0.5 + vnoise(tw * 0.3 + 71.0) * 0.5;
+      float firs = smoothstep(0.80, 1.06, kind_.g / max(kind_.r, 0.01) + (stand_ - 0.5) * 1.1);
+#ifdef PLAIN
+      float tall = vnoise(tw * 2.1 + 3.0), sunny = 0.0;
+#else
+      float tall = crown.x, sunny = crown.y;
+#endif
+      vec3 wood_ = mix(vec3(0.112, 0.080, 0.056), vec3(0.022, 0.056, 0.054), firs) * (0.55 + 0.7 * tall) * (1.0 + 1.1 * sunny) * (0.75 + 0.5 * stand_);
+      diffuseColor.rgb = mix(diffuseColor.rgb, wood_, woods * (1.0 - 0.45 * near_) * snowAmt);
+      // (White shows in the gaps and, a little, on the sunny tops.)
+      // (From afar they run together: a light powder on a dark wood, more here, less there.)
+      float together = smoothstep(0.018, 0.045, px);
+      float gaps = 1.0 - smoothstep(0.16 - 0.2 * together, 0.36 + 0.2 * together, tall - 0.06 * (1.0 - firs));
+      float laden = mix(0.05, 0.01 + 0.08 * smoothstep(0.35, 0.75, 1.0 - stand_), together) + mix(0.6, 0.24, together) * gaps + mix(0.2, 0.1, together) * smoothstep(0.1, 0.4, sunny) * tall;
+      dusted = mix(1.0 - laden, 0.52, near_) * woods;
     }
     float cover = 0.96 * mix(1.0, mix(0.22, 1.0, hold), smoothstep(0.1, 0.35, amp)) * (1.0 - dusted);
     // Ploughed ridges show through as thin lines, and round a town it is trodden to slush.
-    cover *= 1.0 - farm * (0.08 + 0.07 * ridged) - trod * 0.5;
+    cover *= 1.0 - farm * (0.08 + 0.07 * ridged) * (1.0 - 0.75 * smoothstep(0.6, 1.0, snowAmt)) - trod * 0.5;
     diffuseColor.rgb = mix(diffuseColor.rgb, SNOW, cover * snowAmt);
     gCragD *= 1.0 - 0.7 * cover * snowAmt;
     gBounce = mix(gBounce, vec3(1.0 + 2.2 * scarp), snowAmt);
