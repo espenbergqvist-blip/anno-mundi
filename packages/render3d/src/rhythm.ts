@@ -47,6 +47,11 @@ export class Rhythm {
   still = false;
   /** The app has changed something since the last picture. */
   called = true;
+  /**
+   * Until then the drawing process is left to others, unless there is something new to show or a
+   * hand is on the map (see `Turns`).
+   */
+  notBefore = -Infinity;
   private touched = false;
   private touchedAt = -Infinity;
   private wokenAt = -Infinity;
@@ -92,6 +97,7 @@ export class Rhythm {
       else if (this.covered === 'veil') rest = moving ? REST_MS : VEIL_MS;
       else if (now - this.wokenAt >= AWAKE_MS) rest = REST_MS;
     }
+    if (!told && now - this.touchedAt >= AWAKE_MS && now < this.notBefore) return false;
     this.resting = rest > 0;
     const gap = Math.max(this.cap, rest, rest > 0 ? this.idle : 0);
     if (gap > 0) {
@@ -109,6 +115,53 @@ export class Rhythm {
     this.still = !told && !moving;
     this.called = this.touched = this.rested = false;
     return true;
+  }
+}
+
+/** A picture that is not told of as finished after so long is waited for no longer (ms). */
+const TURN_LIMIT_MS = 5000;
+
+/**
+ * Without a graphics chip the browser draws on the processor, for all its pages in one queue. An open
+ * map that only moves by itself kept that queue full, and a second map (an online game on the same
+ * computer, GitHub's tests) waited up to a second for each of a hundred answers while it opened
+ * (2 January 2027: a page stood still for 79 seconds). Now the next picture waits until the last one
+ * is finished, and then as long again as that one took.
+ */
+export class Turns {
+  private mark: WebGLSync | null = null;
+  private since = 0;
+
+  constructor(
+    private readonly gl: Pick<
+      WebGL2RenderingContext,
+      | 'fenceSync'
+      | 'getSyncParameter'
+      | 'deleteSync'
+      | 'flush'
+      | 'SYNC_GPU_COMMANDS_COMPLETE'
+      | 'SYNC_STATUS'
+      | 'UNSIGNALED'
+    >,
+  ) {}
+
+  /** A picture has just been ordered. */
+  ordered(now: number): void {
+    if (this.mark) this.gl.deleteSync(this.mark);
+    this.mark = this.gl.fenceSync(this.gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    this.gl.flush();
+    this.since = now;
+  }
+
+  /** Until when the next one is to wait, as far as is known now; null: nothing new is known. */
+  next(now: number): number | null {
+    if (!this.mark) return null;
+    const took = now - this.since;
+    const open = this.gl.getSyncParameter(this.mark, this.gl.SYNC_STATUS) === this.gl.UNSIGNALED;
+    if (open && took < TURN_LIMIT_MS) return Infinity;
+    this.gl.deleteSync(this.mark);
+    this.mark = null;
+    return now + Math.min(took, TURN_LIMIT_MS);
   }
 }
 

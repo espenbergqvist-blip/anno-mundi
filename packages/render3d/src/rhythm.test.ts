@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Rhythm, wakeOnCalls, workTime } from './rhythm.ts';
+import { Rhythm, Turns, wakeOnCalls, workTime } from './rhythm.ts';
 import { between, chip, simulate } from './testing/screen.ts';
 
 /** Refreshes of a screen from `from` to `to`; the times at which a picture was drawn. */
@@ -248,5 +248,60 @@ describe('work that is spread over pictures', () => {
     expect(workTime(1000 / 60, 0.15)).toBe(3);
     expect(workTime(1000 / 120, 0.25)).toBe(3);
     expect(workTime(60_000, 0.3)).toBe(250);
+  });
+});
+
+describe('an open map without a graphics chip leaves room for other pages', () => {
+  const gl = {
+    SYNC_GPU_COMMANDS_COMPLETE: 0x9117 as const,
+    SYNC_STATUS: 0x9114 as const,
+    UNSIGNALED: 0x9118 as const,
+    done: false,
+    marks: 0,
+    fenceSync(): WebGLSync {
+      this.marks++;
+      return {} as WebGLSync;
+    },
+    getSyncParameter(): number {
+      return this.done ? 0x9119 : this.UNSIGNALED;
+    },
+    deleteSync(): void {
+      this.marks--;
+    },
+    flush: () => {},
+  };
+
+  it('waits until its picture is finished, and as long again', () => {
+    gl.done = false;
+    const t = new Turns(gl);
+    expect(t.next(0)).toBe(null);
+    t.ordered(100);
+    expect(t.next(400)).toBe(Infinity);
+    gl.done = true;
+    expect(t.next(700)).toBe(1300);
+    expect(t.next(800)).toBe(null);
+    expect(gl.marks).toBe(0);
+  });
+
+  it('does not wait for ever for an answer that never comes', () => {
+    gl.done = false;
+    const t = new Turns(gl);
+    t.ordered(0);
+    expect(t.next(4999)).toBe(Infinity);
+    expect(t.next(5000)).toBe(10_000);
+    expect(gl.marks).toBe(0);
+  });
+
+  it('never keeps back what is new, nor a hand on the map', () => {
+    const r = new Rhythm(0);
+    watch(r, 0, 2000);
+    r.notBefore = Infinity;
+    expect(watch(r, 2000, 3000)).toEqual([]);
+    expect(watch(r, 2000, 3000, 60, { moving: () => true })).toEqual([]);
+    expect(watch(r, 3000, 4000, 60, { working: () => true }).length).toBe(60);
+    r.call();
+    expect(watch(r, 4000, 5000).length).toBe(1);
+    r.touch();
+    expect(watch(r, 5000, 5900).length).toBeGreaterThan(50);
   });
 });
