@@ -591,6 +591,7 @@ if (uFogOn > 0.0) {
   float townHere = max(0.0, 1.0 - cov.b * 2.0);
   float erg = 0.0, table = 0.0, scarp = 0.0, drain = 0.0;
   vec3 dune = vec3(0.0);
+#ifndef PLAIN
   if (desert + grassy > 0.01 && near0 > 0.01) {
     drain = drainAt(xz, px) * (1.0 - smoothstep(0.4, 0.9, steep)) * (1.0 - smoothstep(0.3, 0.7, townHere));
     if (desert > 0.01) {
@@ -626,6 +627,7 @@ if (uFogOn > 0.0) {
       rs += (vec2(SWELL(xz + vec2(e, 0.0)), SWELL(xz + vec2(0.0, e))) - h0) / e * 0.17 * grassy * (1.0 - smoothstep(0.02, 0.06, px));
     }
   }
+#endif
   gReliefN = normalize(vec3(-rs.x, 1.0, -rs.y));
   gSlope = clamp(length(rs) / 2.6 / 1.6, 0.0, 1.0);
   gAO = rel.b * (1.0 - 0.45 * smoothstep(0.35, 1.0, md.w) * smoothstep(0.05, 0.5, amp)) * (1.0 + 0.22 * smoothstep(0.1, 0.5, md.z) * min(amp, 1.0)) * mix(1.0, fr.z, open_) * (1.0 + 0.22 * min(rib, 0.0));
@@ -647,6 +649,9 @@ if (uFogOn > 0.0) {
   float stonyD = desert * (1.0 - erg);
   face = max(face, stonyD * smoothstep(0.3, 0.6, steep));
   float walls = max(face * max(smoothstep(0.12, 0.4, amp), stonyD), 0.8 * mtn * smoothstep(0.0, 0.5, climb)) * (1.0 - smoothstep(0.05, 0.11, px));
+#ifdef PLAIN
+  walls = 0.0;
+#endif
   if (walls > 0.01) {
     float turn = smoothstep(0.4, 0.6, abs(fall.y) / max(abs(fall.x) + abs(fall.y), 0.001));
     // (On gentler slopes from above: from the side it would be drawn out into stripes there.)
@@ -678,7 +683,11 @@ if (uFogOn > 0.0) {
   float latN = (uEquatorRow - tc.y) / 4.0;
   // The ground's colour in this climate and season. (Read a little to one side, so that climates
   // meet along wandering lines.)
+#ifdef PLAIN
+  vec2 way = (vec2(vnoise(xz * 0.13 + 41.0), vnoise(xz * 0.13 + 7.0)) - 0.5) * 3.0;
+#else
   vec2 way = (vec2(vnoise(xz * 0.55 + 3.0), vnoise(xz * 0.55 + 57.0)) + 0.5 * vec2(vnoise(xz * 1.7 + 19.0), vnoise(xz * 1.7 + 83.0)) - 0.75) * 1.3 + (vec2(vnoise(xz * 0.13 + 41.0), vnoise(xz * 0.13 + 7.0)) - 0.5) * 3.0;
+#endif
   vec2 cuv = (vec2(vWPos.x, tc.y) + way) / vec2(uCols, uRows);
   vec3 open0 = climeAt(0, cuv, latN);
   // Along the rivers of dry lands the ground is watered: a green strip (Nile, Tigris, Indus).
@@ -729,6 +738,7 @@ if (uFogOn > 0.0) {
   float ridged = 0.0;
   float arable = (1.0 - smoothstep(0.35, 0.75, steep)) * (1.0 - smoothstep(-900.0, -100.0, high - treeEnd)) * smoothstep(0.12, 0.3, S) * gLand * (1.0 - woods) * (1.0 - smoothstep(0.86, 0.95, rv));
   // (Speed: most of the world has no field near by.)
+#ifndef PLAIN
   if (arable > 0.02 && px < 0.2 && (town_ > 0.0 || watered > 0.0 || textureLod(uClime, vec3(cuv0, 7.0), 0.0).a > 0.02)) {
     ivec2 group;
     vec2 mid_;
@@ -826,6 +836,7 @@ if (uFogOn > 0.0) {
       }
     }
   }
+#endif
   gW[3] = farm * 0.8;
   // Trodden earth: at the foot of the walls and between the houses, with a ragged edge.
   float trod = 0.0;
@@ -886,10 +897,16 @@ if (uFogOn > 0.0) {
   diffuseColor.rgb *= mix(vec3(1.0), vec3(0.80, 0.92, 0.80), smoothstep(0.35, 0.85, rv + (n - 0.5) * 0.5) * (1.0 - smoothstep(0.1, 0.4, amp)) * gLand);
   float alt = smoothstep(0.6, 1.5, vWPos.y);
   // Relief for the light: bumps, crags and dune ridges.
+#ifdef PLAIN
+  float bumps = 0.0;
+#else
   float bumps = mid > 0.01 ? fbm(xz * 6.0) * (0.6 + 0.8 * slope0()) * 0.014 : 0.0;
+#endif
   if (fine > 0.01) bumps += (vnoise(vWPos.xz * 22.0) * 0.6 + vnoise(vWPos.xz * 45.0) * 0.4) * 0.004 * fine;
   gTerrainH = bumps * mid
+#ifndef PLAIN
     + mtn * mid * (1.0 - walls) * (vnoise(vWPos.xz * 13.0) * 0.6 + vnoise(vWPos.xz * 29.0) * 0.4) * 0.022
+#endif
     + tuft * 0.0025 * fine
     + ridged * farm * 0.0022
     + canopy * 0.035;
@@ -953,6 +970,7 @@ if (uFogOn > 0.0) {
   // sand, stony ground and snow. Each adds its surface's detail (its brightness against its own
   // average, and some of its hue) to the map's colour; two samplings at different sizes and
   // angles hide the repeat. Gone where it would be smaller than a pixel.
+#ifndef PLAIN
   if (uGroundOn > 0.0 && px < 0.04 && gLand > 0.01) {
     gW[0] = green * (1.0 - woods) * (1.0 - gW[3]);
     gW[1] = dry * (1.0 - gW[5] - gW[6] * 0.5) + (1.0 - green - dry) * 0.35 * (1.0 - woods);
@@ -1007,6 +1025,7 @@ if (uFogOn > 0.0) {
       gDetailN = nsum / wsum * strength;
     }
   }
+#endif
   // Towns lie in a pool of lighter ground where the land is dark (on meadows it would be a pale dot), so that the eye finds them from
   // afar: trodden, mown and open, and it fades out before its edge could be seen.
   if (townHere > 0.0 && uPaper < 1.0) {

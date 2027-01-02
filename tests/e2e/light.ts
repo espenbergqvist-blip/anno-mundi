@@ -49,8 +49,24 @@ export async function mapShows(page: Page, timeout = 120_000): Promise<void> {
         requestAnimationFrame(count);
       };
       requestAnimationFrame(count);
+      // (What held the page up, and how many pictures of its own the map has drawn: whether it is
+      // slow or waits for something.)
+      const held: [number, number][] = [];
+      new PerformanceObserver((list) => {
+        for (const t of list.getEntries())
+          held.push([Math.round(t.startTime), Math.round(t.duration)]);
+      }).observe({ type: 'longtask', buffered: true });
+      const drawn = () =>
+        (
+          window as unknown as { __anno?: { view: { getStats(): { frames: number } } } }
+        ).__anno?.view.getStats().frames;
+      const before = drawn();
       await new Promise((go) => setTimeout(go, 2000));
       return {
+        drawn: [before, drawn()],
+        now: Math.round(performance.now()),
+        longest: held.sort((a, b) => b[1] - a[1]).slice(0, 8),
+        map: document.querySelector<HTMLElement>('.mapHost')?.dataset['map'],
         pictures,
         built: '__anno' in window,
         canvases: document.querySelectorAll('.mapHost canvas').length,
