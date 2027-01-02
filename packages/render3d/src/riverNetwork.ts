@@ -73,7 +73,22 @@ export function buildRivers(map: MapInput): River[] {
 }
 
 /**
- * Two great rivers whose stretches on the tiles stop a little short of the sea. Without the gap
+ * Where three great rivers run side by side through the gorges of Yunnan, the tiles let two of them
+ * share a few edges. Followed as one net, the Mekong ran uphill into the Salween and their water came
+ * out in a bundle. These edges are not followed (pairs of corners), and the missing ones are in
+ * LAST_MILES. Display only: on the tiles nothing changes.
+ */
+const NOT_JOINED: readonly (readonly [number, number, number, number])[] = [
+  [99, 27.5, 99, 27.25],
+  [99, 27.25, 99.25, 27.25],
+  [99.25, 26.75, 99, 26.75],
+  [99, 26.5, 99.25, 26.5],
+  [98.25, 28.5, 98.25, 28.25],
+  [98, 28.5, 98.25, 28.5],
+];
+
+/**
+ * Great rivers whose stretches on the tiles stop a little short of the sea. Without the gap
  * closed all their water ran off another way, over the links between river basins: the Amazon into
  * the Orinoco, the Congo through Cameroon, and their own last stretch was drawn as a brook.
  */
@@ -90,6 +105,35 @@ const LAST_MILES: readonly (readonly [lon: number, lat: number])[][] = [
     [12.75, -6],
     [12.5, -6],
     [12.25, -6],
+  ],
+  // The upper Yangtze to its gorges, and the Mekong past the Salween (see NOT_JOINED).
+  [
+    [99.25, 28.25],
+    [99.5, 28.25],
+    [99.5, 28],
+  ],
+  [
+    [99, 27.5],
+    [99.25, 27.25],
+  ],
+  [
+    [99.25, 26.75],
+    [99.25, 26.5],
+  ],
+  // The Sacramento into its bay.
+  [
+    [-121.5, 38],
+    [-121.75, 38],
+    [-122, 38],
+    [-122.25, 38],
+    [-122.5, 38],
+    [-122.75, 38],
+  ],
+  // The Salween's own last miles.
+  [
+    [97.75, 16.75],
+    [97.5, 16.75],
+    [97.25, 16.75],
   ],
 ];
 
@@ -118,15 +162,27 @@ export function* riverSteps(map: MapInput): Generator<void, River[]> {
     }
   if (!links.size) return [];
   // (Only to draw: the game's own tiles and crossings stay as they are.)
-  if (cols === 1440)
+  if (cols === 1440) {
+    const corner = (lon: number, lat: number) =>
+      key(Math.round((lon + 180) * 4), Math.round((72 - lat) * 4));
+    for (const [a, b, c, d] of NOT_JOINED) {
+      const [p, q] = [corner(a, b), corner(c, d)];
+      for (const [x, y] of [
+        [p, q],
+        [q, p],
+      ] as const) {
+        const left = (links.get(x) ?? []).filter((n) => n !== y);
+        if (left.length) links.set(x, left);
+        else links.delete(x);
+      }
+    }
     for (const way of LAST_MILES) {
-      const ks = way.map(([lon, lat]) =>
-        key(Math.round((lon + 180) * 4), Math.round((72 - lat) * 4)),
-      );
+      const ks = way.map(([lon, lat]) => corner(lon, lat));
       if (!links.has(ks[0]!)) continue;
       for (let i = 1; i < ks.length; i++)
         if (!links.get(ks[i - 1]!)!.includes(ks[i]!)) link(ks[i - 1]!, ks[i]!);
     }
+  }
   yield;
   const wet = map.terrainKeys.map((k) => WATER.has(k));
   const isWet = (k: number): boolean => {
@@ -354,6 +410,7 @@ export function* riverSteps(map: MapInput): Generator<void, River[]> {
       let total = 0;
       for (let i = 1; i <= tail; i++)
         total += Math.hypot(raw[i]![0] - raw[i - 1]![0], raw[i]![1] - raw[i - 1]![1]);
+      const lost = l.mouth && !isWet(l.ks[n - 1]!);
       const inLake = l.mouth && byLake(l.ks[n - 1]!);
       for (let i = 0; i <= tail; i++) {
         const [x, z] = raw[i]!;
@@ -377,9 +434,12 @@ export function* riverSteps(map: MapInput): Generator<void, River[]> {
         const on_ = -0.45 * size * Math.sin(turn * 2);
         pts.push(clearTowns(x - tz * off + tx * on_, z + tx * off + tz * on_, cols, near));
         // The last stretch to the sea opens out into an estuary.
-        const sea = l.mouth
-          ? 1 + (inLake ? 0.4 : 1.5) * Math.min(1, w / 0.05) * (1 - between(0, 0.8, total - run))
-          : 1;
+        // (One that reaches no water dwindles away in the sand, as the Tarim and the Helmand do.)
+        const sea = lost
+          ? 0.12 + 0.88 * between(0.2, 4, total - run)
+          : l.mouth
+            ? 1 + (inLake ? 0.4 : 1.5) * Math.min(1, w / 0.05) * (1 - between(0, 0.8, total - run))
+            : 1;
         half.push(w * sea);
       }
       l.ks.forEach((k, i) => {
@@ -497,7 +557,20 @@ export function stampRivers(rivers: readonly River[], l: Landform): void {
       // green band with a thread of water in it.)
       const bed = r.half[i]! + 0.045 + 0.055 * Math.min(1, r.half[i]! / 0.05) + 0.09 * high;
       const reach = 0.42 + 0.13 * high + r.half[i]! * 5.5;
-      const n = Math.ceil(reach * COAST_PER);
+      // The green land beside it is now broad and now narrow, on either bank in its own way (in dry
+      // country that is the whole belt of fields), and it ends soon: a long tail was a dark rim there.
+      const [ax_, az_] = r.pts[Math.max(0, i - 2)]!;
+      const [bx_, bz_] = r.pts[Math.min(end, i + 2)]!;
+      const own = r.pts[0]![0] * 0.7 + r.pts[0]![1];
+      const wide = [-1, 1].map((side) => {
+        const a = r.along[i]!;
+        const v =
+          0.45 +
+          0.95 * slow(a * 0.41 + own + side * 2.3) +
+          0.35 * (slow(a * 1.9 + own * 3 + side * 5.1) - 0.5);
+        return 1 + (v - 1) * (1 - high) * Math.min(1, r.half[i]! / 0.03);
+      });
+      const n = Math.ceil(reach * Math.max(1, ...wide) * COAST_PER);
       // (Where a stream begins in flat country its green banks begin with it, little by little.)
       const fresh = Math.min(1, 0.35 + 0.65 * Math.min(1, i / 20) + high);
       const cx = Math.floor(x * COAST_PER);
@@ -513,13 +586,110 @@ export function stampRivers(rivers: readonly River[], l: Landform): void {
           const now = l.river[k]!;
           // (Speed pass 4: the points of a river lie close together, so most of the ground round
           // each is already as near as it gets. The exact distance is only for the rest.)
-          const about = 1 - (Math.sqrt(ex * ex + ez * ez) - bed) / reach;
+          const beside = (bx_ - ax_) * ez - (bz_ - az_) * ex > 0 ? wide[1]! : wide[0]!;
+          const d = Math.sqrt(ex * ex + ez * ez);
+          const off = (d - bed) / reach;
+          // (Close to the water as ever: there the valley and its trees are measured by it.)
+          const t = off < 0.14 ? off : 0.14 + (off - 0.14) / beside;
+          const about = high < 1 && t > 0.66 ? 1 - t - (t - 0.66) * 1.4 * (1 - high) : 1 - t;
           if (255 * Math.min(1, about) < now + 0.4) continue;
-          const d = Math.hypot(ex, ez);
-          const v = Math.round(255 * fresh * Math.min(1, 1 - (d - bed) / reach));
+          const v = Math.round(255 * fresh * Math.min(1, about));
           if (v > now) l.river[k] = v;
         }
       }
     }
+  }
+}
+
+/**
+ * Country that great rivers water on both sides, between their arms as well: the fan of the Nile and
+ * its like in dry lands (corners: longitude, latitude; model knowledge, estimated). Display only.
+ */
+const FANS: readonly (readonly (readonly [lon: number, lat: number])[])[] = [
+  // The Nile's delta, from Cairo to the sea; the Faiyum.
+  [
+    [31.15, 29.95],
+    [30.55, 30.45],
+    [30.1, 30.95],
+    [30.1, 31.4],
+    [30.9, 31.7],
+    [31.9, 31.6],
+    [32.35, 31.2],
+    [32.05, 30.75],
+    [31.55, 30.3],
+  ],
+  [
+    [30.45, 29.5],
+    [30.75, 29.55],
+    [30.95, 29.35],
+    [30.7, 29.15],
+    [30.4, 29.25],
+  ],
+  // The Niger's inner delta.
+  [
+    [-4.3, 14.0],
+    [-5.0, 14.3],
+    [-5.1, 14.9],
+    [-4.4, 15.6],
+    [-3.7, 16.3],
+    [-3.5, 16.0],
+    [-3.9, 15.2],
+    [-3.9, 14.5],
+  ],
+  // The marshes of the lower Tigris and Euphrates.
+  [
+    [45.9, 31.4],
+    [46.5, 31.9],
+    [47.5, 31.6],
+    [48.3, 30.6],
+    [47.9, 30.2],
+    [47.1, 30.8],
+    [46.3, 31.0],
+  ],
+  // The Indus below Hyderabad.
+  [
+    [68.3, 25.3],
+    [67.9, 24.9],
+    [67.3, 24.5],
+    [67.5, 23.9],
+    [68.4, 23.9],
+    [68.7, 24.6],
+  ],
+];
+
+/** Presses those green lands into the river grid, after the rivers (see `stampRivers`). */
+export function stampFans(l: Landform): void {
+  if (l.cols !== 1440) return;
+  const W = l.cols * COAST_PER;
+  for (const fan of FANS) {
+    const p = fan.map(([lon, lat]) => [(lon + 180) * 4, (72 - lat) * 4] as const);
+    const [xs, zs] = [p.map((q) => q[0]), p.map((q) => q[1])];
+    for (
+      let j = Math.floor(Math.min(...zs) * COAST_PER) - 4;
+      j < Math.max(...zs) * COAST_PER + 4;
+      j++
+    )
+      for (
+        let i = Math.floor(Math.min(...xs) * COAST_PER) - 4;
+        i < Math.max(...xs) * COAST_PER + 4;
+        i++
+      ) {
+        const [x, z] = [(i + 0.5) / COAST_PER, (j + 0.5) / COAST_PER];
+        let inside = false;
+        let d = Infinity;
+        for (let k = 0; k < p.length; k++) {
+          const [ax, az] = p[k]!;
+          const [bx, bz] = p[(k + 1) % p.length]!;
+          if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside;
+          const [ex, ez] = [bx - ax, bz - az];
+          const t = Math.min(1, Math.max(0, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez)));
+          d = Math.min(d, Math.hypot(x - ax - ex * t, z - az - ez * t));
+        }
+        // (Its border runs in and out, and melts over half a tile.)
+        const ragged = 0.35 * Math.sin(x * 2.3 + z * 0.9) * Math.sin(z * 1.9 - x * 0.7);
+        const v = Math.round(255 * 0.56 * between(-0.3, 0.45, (inside ? d : -d) + ragged));
+        const at = j * W + i;
+        if (v > l.river[at]!) l.river[at] = v;
+      }
   }
 }

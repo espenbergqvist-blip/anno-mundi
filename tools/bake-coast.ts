@@ -353,7 +353,7 @@ function holdsIn(c0: number, r0: number, c1: number, r1: number): Hold[] {
         y: r + 0.5,
         side,
         core: fjord ? 0.19 : 0.21,
-        rim: fjord ? 0.42 : 0.78,
+        rim: fjord ? 0.42 : w ? 0.72 : 0.5,
         want: 0.32,
       });
       for (const [dc, dr] of [
@@ -363,9 +363,36 @@ function holdsIn(c0: number, r0: number, c1: number, r1: number): Hold[] {
         if (wet(c + dc, r + dr) !== w) continue;
         const x = c + 0.5 + dc / 2;
         const y = r + 0.5 + dr / 2;
-        if (!fjord) out.push({ x, y, side, core: 0.13, rim: 0.48, want: 0.25 });
+        // (Two tiles of land that the real coast parts are joined by a neck only: the Cyclades are
+        // islands strung together, not one square of land.)
+        if (!fjord)
+          out.push({
+            x,
+            y,
+            side,
+            core: w ? 0.13 : 0.09,
+            rim: w ? 0.48 : 0.3,
+            want: w ? 0.25 : 0.2,
+          });
       }
       if (lakeCorner(c, r)) out.push({ x: c, y: r, side: -1, core: 0.17, rim: 0.48, want: 0.3 });
+      // (And from there it is open water as far as the nearest tile of sea.)
+      if (mouths.has(at(c, r)) && !byLake(c, r)) {
+        const [dc, dr] = [
+          [0, 0],
+          [-1, 0],
+          [0, -1],
+          [-1, -1],
+        ].find(([i, j]) => wet(c + i!, r + j!))!;
+        out.push({
+          x: c + (dc! + 0.5) * 0.5,
+          y: r + (dr! + 0.5) * 0.5,
+          side: -1,
+          core: 0.1,
+          rim: 0.36,
+          want: 0.3,
+        });
+      }
       if (mouths.has(at(c, r)))
         out.push(
           // (A river ends in its lake, not beside it.)
@@ -401,9 +428,39 @@ for (let r = 0; r < MAP_ROWS; r++)
       );
   }
 
-const MARGIN = Math.ceil(SHORE_REACH * SHORE_PER) + 2;
+// (Wide enough for the distance to the line, and for the rounding before it.)
+const MARGIN = Math.max(Math.ceil(SHORE_REACH * SHORE_PER) + 2, 20);
+/** The made-up shore is rounded over so many samples each way. */
+const ROUND = 5;
 const N = SHORE_SIDE + MARGIN * 2;
 const field = new Float32Array(N * N);
+const bentX = new Float64Array(N * N);
+const bentY = new Float64Array(N * N);
+const rimLand = new Float64Array(N * N);
+const rimWater = new Float64Array(N * N);
+/** The field softened over ROUND samples each way, high ground and deep water counting no more than low. */
+function blurred(f: Float32Array): Float32Array {
+  const bell = Array.from({ length: 2 * ROUND + 1 }, (_, i) =>
+    Math.exp(-(((i - ROUND) / ROUND) ** 2) * 2),
+  );
+  const sum = bell.reduce((a, b) => a + b, 0);
+  let from = f.map((v) => Math.max(-0.5, Math.min(0.5, v)));
+  for (const step of [1, N]) {
+    const to = new Float32Array(N * N);
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N; i++) {
+        const at = step === 1 ? i : j;
+        let v = 0;
+        for (let k = -ROUND; k <= ROUND; k++)
+          v +=
+            bell[k + ROUND]! *
+            from[j * N + i + (Math.min(N - 1, Math.max(0, at + k)) - at) * step]!;
+        to[j * N + i] = v / sum;
+      }
+    from = to;
+  }
+  return from;
+}
 /** The field of every block by itself, and which of its samples the open water reaches. */
 const fields = new Map<number, Float32Array>();
 const WX = MAP_COLS * SHORE_PER;
@@ -461,35 +518,57 @@ for (let by = 0; by < BY; by++) {
         if (!iceCut(c, r)) v += 1.5 * (1 - ease(0.015, 0.2, share));
         field[j * N + i] = v;
       }
-    for (const h of holdsIn(c0 - 2, r0 - 2, c0 + SHORE_BLOCK + 1, r0 + SHORE_BLOCK + 1)) {
+    const all = holdsIn(c0 - 3, r0 - 3, c0 + SHORE_BLOCK + 2, r0 + SHORE_BLOCK + 2);
+    const made = new Float32Array(N * N);
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N; i++) {
+        const x = px(i);
+        const y = py(j);
+        const at = j * N + i;
+        // (Bent ground, so that a made-up shore never shows the squares of the tiles.)
+        bentX[at] = x + 0.2 * noise(x + 11, y, 1.5) + 0.08 * noise(x, y + 23, 4);
+        bentY[at] = y + 0.2 * noise(x, y + 37, 1.5) + 0.08 * noise(x + 41, y, 4);
+        // Ragged, never a disc: the rim wanders in and out.
+        const fine = 1 + 0.18 * noise(x, y + 70, 5);
+        rimLand[at] = fine + 0.3 * noise(x + 50, y, 2);
+        rimWater[at] = fine + 0.3 * noise(x - 50, y, 2);
+      }
+    const hold = (h: Hold): void => {
       const reach = h.rim * 1.3;
       const i0 = Math.max(0, Math.floor((h.x - reach - X0) * SHORE_PER));
       const i1 = Math.min(N - 1, Math.ceil((h.x + reach - X0) * SHORE_PER));
       const j0 = Math.max(0, Math.floor((h.y - reach - Y0) * SHORE_PER));
       const j1 = Math.min(N - 1, Math.ceil((h.y + reach - Y0) * SHORE_PER));
-      if (i0 > i1 || j0 > j1) continue;
+      if (i0 > i1 || j0 > j1) return;
       // How far the real coast speaks against it there (worst point of its core).
       let need = 0;
       for (let j = j0; j <= j1; j++)
         for (let i = i0; i <= i1; i++)
           if (Math.hypot(px(i) - h.x, py(j) - h.y) <= h.core + 0.04)
             need = Math.max(need, h.want - h.side * field[j * N + i]!);
-      if (need <= 0) continue;
+      if (need <= 0) return;
       for (let j = j0; j <= j1; j++)
         for (let i = i0; i <= i1; i++) {
           const x = px(i);
           const y = py(j);
-          // (Bent ground, so that a made-up shore never shows the squares of the tiles.)
-          const bx = x + 0.2 * noise(x + 11, y, 1.5) + 0.08 * noise(x, y + 23, 4);
-          const by = y + 0.2 * noise(x, y + 37, 1.5) + 0.08 * noise(x + 41, y, 4);
-          const d = Math.min(Math.hypot(x - h.x, y - h.y) + 0.06, Math.hypot(bx - h.x, by - h.y));
-          // Ragged, never a disc: the rim wanders in and out.
-          const rim = h.rim * (1 + 0.3 * noise(x + h.side * 50, y, 2) + 0.18 * noise(x, y + 70, 5));
+          const at = j * N + i;
+          const d = Math.min(
+            Math.hypot(x - h.x, y - h.y) + 0.06,
+            Math.hypot(bentX[at]! - h.x, bentY[at]! - h.y),
+          );
+          const rim = h.rim * (h.side > 0 ? rimLand : rimWater)[at]!;
           const w = 1 - ease(h.core, Math.max(h.core + 0.15, rim), d);
           field[j * N + i]! += h.side * need * w;
           forced[j * N + i] = Math.max(forced[j * N + i]!, need * w * (1 - w) * 4);
+          made[j * N + i] = Math.max(made[j * N + i]!, Math.min(1, need * 2) * Math.min(1, w * 4));
         }
-    }
+    };
+    all.forEach(hold);
+    // Where the map's tiles have made the shore it is rounded: islands and bays of a few tiles used to
+    // be swollen squares. Then whatever must stay dry or wet is held once more, closer round itself.
+    const soft = blurred(field);
+    for (let k = 0; k < field.length; k++) field[k]! += (soft[k]! - field[k]!) * made[k]!;
+    for (const h of all) hold({ ...h, rim: Math.min(h.rim, 0.46), want: h.want * 0.8 });
     // Small coves and points where the line is the map's own or the shore is low.
     for (let j = 0; j < N; j++)
       for (let i = 0; i < N; i++) {

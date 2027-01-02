@@ -96,6 +96,8 @@ void main() {
   float bend = clamp(vFlow.w, -1.0, 1.0);
   float inner = clamp(bend * side_, -1.0, 1.0); // 1: inside of a bend, where the gravel gathers
   float edge = 1.0 + (shape - 0.5) * 0.55 * smoothstep(0.0, 0.02, 0.05 - px) - 0.16 * max(inner, 0.0) + 0.06 * max(-inner, 0.0);
+  // (A great river never keeps one width for long: narrows, and broad reaches.)
+  edge *= mix(1.0, mix(0.66, 1.04, smoothstep(0.3, 0.7, grain(vec2(vFlow.y * 1.7, 47.0)))), smoothstep(0.02, 0.05, vHalf.x));
   float e = abs(vFlow.x) / edge;
   float winter = mix(uSeasonW.y, uSeasonW.w, step(vW.z, uEquatorRow)) * smoothstep(46.0, 57.0, abs(uEquatorRow - vW.z) * 360.0 / uTiles.x);
 #ifdef BANKS
@@ -122,8 +124,13 @@ void main() {
   float deep = 1.0 - smoothstep(0.25, 1.0, e + 0.35 * inner * e);
   // (Less blue than its name: the light and the sky's shine add that themselves.)
   vec3 col = vHue * vec3(0.92, 0.94, 0.92) * mix(1.2, 0.78, deep);
+  // (River water, not a swimming pool's: a good part of its colour is grey. In the cold months it is
+  // darker and colder still.)
+  float cold = mix(uSeasonW.y, uSeasonW.w, step(vW.z, uEquatorRow)) * smoothstep(30.0, 42.0, abs(uEquatorRow - vW.z) * 360.0 / uTiles.x);
+  col = mix(col, vec3(0.90, 1.0, 1.05) * dot(col, vec3(0.3, 0.55, 0.15)), 0.34 + 0.14 * cold);
   // (From afar only a thread of it is left, which has to stand out from woods and meadows.)
-  col = mix(col * 0.6 + vec3(0.0, 0.036, 0.135), col, smoothstep(0.1, 1.0, close));
+  col = mix(col * 0.62 + vec3(0.0, 0.032, 0.105), col, smoothstep(0.1, 1.0, close));
+  col *= mix(vec3(1.0), vec3(0.50, 0.58, 0.66), cold);
   col = mix(col, vec3(0.36, 0.33, 0.23), (1.0 - smoothstep(0.02, 0.35, 1.0 - e)) * max(inner, 0.0) * 0.5 * close);
   col *= 1.0 + 0.5 * (s.x + s.y) * close;
   float fres = 0.02 + 0.98 * pow(1.0 - max(dot(v, n), 0.0), 5.0);
@@ -135,12 +142,12 @@ void main() {
   // A sheen down the middle, as the sky lies on moving water, and the banks' dark rim: together
   // they tell a river from a road on any ground, and in snow.
   float far_ = 1.0 - close;
-  col += vec3(0.055, 0.085, 0.10) * (1.0 - smoothstep(0.05, 0.55, abs(vFlow.x + 0.18) / edge)) * far_ * (1.0 - uPaper) * (1.0 - 0.6 * winter);
+  col += vec3(0.055, 0.085, 0.10) * (1.0 - smoothstep(0.05, 0.55, abs(vFlow.x + 0.18) / edge)) * far_ * (1.0 - uPaper) * (1.0 - 0.7 * max(winter, cold));
   float w_ = fwidth(e);
   float soft = clamp(w_ * 1.2, 0.06, 0.5);
   float a = 1.0 - smoothstep(1.0 - soft, 1.0, e);
   float rimW = max(${RIM.toFixed(2)} * 0.8, w_ * 1.1);
-  float rim = (1.0 - smoothstep(0.25, 1.0, (e - 1.0 + soft * 0.5) / rimW)) * 0.62 * far_ * (1.0 - uPaper);
+  float rim = (1.0 - smoothstep(0.25, 1.0, (e - 1.0 + soft * 0.5) / rimW)) * 0.36 * far_ * (1.0 - uPaper);
   vec3 bankTone = vec3(0.045, 0.062, 0.050);
   col = mix(bankTone, col, a);
   a = max(a, rim);

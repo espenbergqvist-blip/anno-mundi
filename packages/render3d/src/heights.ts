@@ -12,6 +12,7 @@ import {
   buildRivers,
   RIVERS_AT_ONCE,
   riverSteps,
+  stampFans,
   stampRivers,
   type River,
 } from './riverNetwork.ts';
@@ -263,6 +264,7 @@ export function* heightSteps(map: MapInput): Generator<void, HeightField> {
     stampRivers(rivers.slice(i, i + RIVERS_AT_ONCE), form);
     yield;
   }
+  stampFans(form);
   return { w, h, per, form, carved, rivers };
 }
 
@@ -281,6 +283,7 @@ export function setRivers(map: MapInput, f: HeightField): boolean {
   f.rivers = buildRivers(map);
   l.river.fill(0);
   stampRivers(f.rivers, l);
+  stampFans(l);
   return true;
 }
 
