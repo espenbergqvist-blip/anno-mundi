@@ -651,6 +651,9 @@ vec3 tinted(vec3 c, vec4 owner, float cover, float on, float paper) {
 vec3 openLand(vec3 c, vec2 p, float g, float px) {
   float grassy = smoothstep(0.1, 0.24, g) * (1.0 - smoothstep(0.55, 0.8, g));
   float stony = smoothstep(0.6, 0.85, g);
+#ifdef PLAIN
+  return c;
+#endif
   if (grassy + stony < 0.01) return c;
   float small = 1.0 - smoothstep(0.03, 0.11, px);
   float a = roundNoise(p * 0.43 + 7.0) * 0.62 + mix(0.5, roundNoise(p * 1.37 + 31.0), 1.0 - smoothstep(0.1, 0.3, px)) * 0.26 + mix(0.5, vnoise(p * 5.3 + 3.0), small) * 0.12;

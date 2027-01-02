@@ -326,15 +326,21 @@ void main() {
   float step_ = log2(max(px * 6.5, 0.02) / 0.02);
   float size = 0.02 * exp2(floor(step_)), f = fract(step_);
   vec2 gx = dFdx(vW.xz), gy = dFdy(vW.xz);
+#ifdef PLAIN
+  vec3 wave = swell(vW.xz, size * 2.0, gx, gy);
+#else
   vec3 wave = swell(vW.xz, size, gx, gy) * 0.75 * (1.0 - f) + swell(vW.xz, size * 2.0, gx, gy) * (1.0 - 0.25 * f)
     + swell(vW.xz, size * 4.0, gx, gy) * f;
+#endif
   float sharp = 1.0 - smoothstep(0.018, 0.05, px);
   float crisp = 0.0;
+#ifndef PLAIN
   if (sharp > 0.0) {
     vec2 run = vec2(0.90, -0.436);
     crisp = (chop(vW.xz, size * 1.6, run) * (1.0 - f) + chop(vW.xz, size * 3.2, run)
       + chop(vW.xz, size * 6.4, run) * f) * sharp;
   }
+#endif
   float gusts = vnoise(vec2(vW.x * 0.82 + vW.z * 0.57, (vW.z * 0.82 - vW.x * 0.57) * 2.2) * 0.33 - uTime * 0.02);
   float rough = mix(0.25, 1.0, smoothstep(0.05, 0.6, open_)) * mix(0.45, 1.25, smoothstep(0.25, 0.75, gusts));
   rough *= mix(1.0, 0.3, smoothstep(0.035, 0.12, px)) * smoothstep(0.0, 0.1, out_ + 0.04);

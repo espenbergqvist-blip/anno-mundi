@@ -591,6 +591,7 @@ if (uFogOn > 0.0) {
   float townHere = max(0.0, 1.0 - cov.b * 2.0);
   float erg = 0.0, table = 0.0, scarp = 0.0, drain = 0.0;
   vec3 dune = vec3(0.0);
+#ifndef PLAIN
   if (desert + grassy > 0.01 && near0 > 0.01) {
     drain = drainAt(xz, px) * (1.0 - smoothstep(0.4, 0.9, steep)) * (1.0 - smoothstep(0.3, 0.7, townHere));
     if (desert > 0.01) {
@@ -626,6 +627,7 @@ if (uFogOn > 0.0) {
       rs += (vec2(SWELL(xz + vec2(e, 0.0)), SWELL(xz + vec2(0.0, e))) - h0) / e * 0.17 * grassy * (1.0 - smoothstep(0.02, 0.06, px));
     }
   }
+#endif
   gReliefN = normalize(vec3(-rs.x, 1.0, -rs.y));
   gSlope = clamp(length(rs) / 2.6 / 1.6, 0.0, 1.0);
   gAO = rel.b * (1.0 - 0.45 * smoothstep(0.35, 1.0, md.w) * smoothstep(0.05, 0.5, amp)) * (1.0 + 0.22 * smoothstep(0.1, 0.5, md.z) * min(amp, 1.0)) * mix(1.0, fr.z, open_) * (1.0 + 0.22 * min(rib, 0.0));
@@ -647,6 +649,9 @@ if (uFogOn > 0.0) {
   float stonyD = desert * (1.0 - erg);
   face = max(face, stonyD * smoothstep(0.3, 0.6, steep));
   float walls = max(face * max(smoothstep(0.12, 0.4, amp), stonyD), 0.8 * mtn * smoothstep(0.0, 0.5, climb)) * (1.0 - smoothstep(0.05, 0.11, px));
+#ifdef PLAIN
+  walls = 0.0;
+#endif
   if (walls > 0.01) {
     float turn = smoothstep(0.4, 0.6, abs(fall.y) / max(abs(fall.x) + abs(fall.y), 0.001));
     // (On gentler slopes from above: from the side it would be drawn out into stripes there.)
@@ -729,6 +734,7 @@ if (uFogOn > 0.0) {
   float ridged = 0.0;
   float arable = (1.0 - smoothstep(0.35, 0.75, steep)) * (1.0 - smoothstep(-900.0, -100.0, high - treeEnd)) * smoothstep(0.12, 0.3, S) * gLand * (1.0 - woods) * (1.0 - smoothstep(0.86, 0.95, rv));
   // (Speed: most of the world has no field near by.)
+#ifndef PLAIN
   if (arable > 0.02 && px < 0.2 && (town_ > 0.0 || watered > 0.0 || textureLod(uClime, vec3(cuv0, 7.0), 0.0).a > 0.02)) {
     ivec2 group;
     vec2 mid_;
@@ -826,6 +832,7 @@ if (uFogOn > 0.0) {
       }
     }
   }
+#endif
   gW[3] = farm * 0.8;
   // Trodden earth: at the foot of the walls and between the houses, with a ragged edge.
   float trod = 0.0;

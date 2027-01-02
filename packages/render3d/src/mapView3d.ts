@@ -214,6 +214,12 @@ async function buildMapView3D(
     renderer.forceContextLoss();
   });
   const coarse = opts.light ? 0.25 : 1; // (light: browser tests only)
+  /**
+   * No graphics chip, or a test that asks for little work: every picture takes long here. The ground
+   * and the sea go without their finest drawing (`PLAIN` in the shaders) and the mountains without
+   * their finest mesh, nothing is made ready that may not be needed, and each picture builds more.
+   */
+  const soft = opts.light === true || softwareDrawn(renderer.getContext());
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1) * coarse);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   setTone(renderer);
@@ -315,6 +321,7 @@ async function buildMapView3D(
   const relief = await inSteps(reliefSteps(field));
   const cover = coverTextures(await inSteps(coverSteps(map, field)));
   const terrain = makeTerrainMaterial(map, overlays, relief, landTex, cover);
+  if (soft) terrain.material.defines = { ...terrain.material.defines, PLAIN: 1 };
   const closeDepth = groundDepth();
   linkTreeFog(terrain.uniforms.uFog, terrain.uniforms.uFogOn, map.cols, map.rows, overlays.known);
   linkRivers({
@@ -399,6 +406,7 @@ async function buildMapView3D(
     landTex,
     field.form!.shore,
   );
+  if (soft) (water.mesh.material as THREE.ShaderMaterial).defines = { PLAIN: 1 };
   water.uniforms.uSun.value.copy(sunDir);
   terrain.uniforms.uSunDir.value.copy(sunDir);
   const clouds = makeClouds(terrain.uniforms.uNoise.value, sunDir);
@@ -1140,13 +1148,15 @@ async function buildMapView3D(
   const BUILD_MS = 6;
   /** Speed pass 5: behind a loading picture nobody sees the map stand still. */
   const COVERED_MS = 40;
+  /** Without a graphics chip a share of the picture's own time (see `workTime`). */
+  let buildMs = BUILD_MS;
   let buildBegan = 0;
   let built = 0;
   const timeToBuild = (): boolean =>
-    built === 0 || performance.now() - buildBegan < (settling.covered ? COVERED_MS : BUILD_MS);
+    built === 0 || performance.now() - buildBegan < (settling.covered ? COVERED_MS : buildMs);
   function manageChunks(): void {
     const camPos = camera.position;
-    const most = settling.covered ? 40 : BUILDS_PER_FRAME;
+    const most = settling.covered || soft ? 40 : BUILDS_PER_FRAME;
     let budget = most;
     buildBegan = performance.now();
     built = 0;
@@ -1166,7 +1176,7 @@ async function buildMapView3D(
         Math.max(0, camPos.y - 1.5),
         Math.max(0, Math.abs(camPos.z - centerZ) - CHUNK / 2),
       );
-      const wantClose = c.rugged && nearest < CLOSE_LOD;
+      const wantClose = !soft && c.rugged && nearest < CLOSE_LOD;
       const lacking = wantClose && !c.close ? 'close' : wantNear && !c.near ? 'near' : null;
       // (The finer mesh waits for the near one, or the land would stand without ridges meanwhile.)
       const make = lacking === 'close' && !c.near ? 'near' : lacking;
@@ -1832,6 +1842,7 @@ async function buildMapView3D(
     // What a picture takes without such work of its own, or each would make the next one longer.
     const pictureMs = Math.max(0, passed - workedMs);
     workedMs = 0;
+    if (soft) buildMs = workTime(pictureMs, 0.25);
     /** Does work that is spread over pictures, for its share of the time. */
     const spread = <T>(
       work: (until: number) => T,
@@ -3024,7 +3035,14 @@ async function buildMapView3D(
   applyGraphics();
   setTimeout(beginDrawing, SHADERS_LIMIT_MS);
   // (With those of what comes later: asked for in the middle of the game they held it up, warmup.ts.)
-  const first = [chunks[0]!.far, water.mesh, sky, laterShaders(), ...(isLow() ? [] : [cloudGroup])];
+  // Without a graphics chip the map would only come later for it: it has to show first.
+  const first = [
+    chunks[0]!.far,
+    water.mesh,
+    sky,
+    ...(soft ? [] : [laterShaders()]),
+    ...(isLow() ? [] : [cloudGroup]),
+  ];
   void post
     .prepare(first)
     .then(() => {
