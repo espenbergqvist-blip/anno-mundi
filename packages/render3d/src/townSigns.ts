@@ -75,21 +75,34 @@ export function signShare(role: SignRole, dist: number): number {
   return share < TOO_SMALL ? 0 : share;
 }
 
+/** A flat star: triangles round its middle, as the other shapes have them (see `RIM_LIGHT`). */
 function starGeometry(points: number, inner: number): THREE.BufferGeometry {
-  const shape = new THREE.Shape();
-  for (let i = 0; i < points * 2; i++) {
-    const a = (i / (points * 2)) * Math.PI * 2 - Math.PI / 2;
+  const n = points * 2;
+  const corner = (i: number): [number, number, number] => {
+    const a = ((i % n) / n) * Math.PI * 2 - Math.PI / 2;
     const r = i % 2 === 0 ? 1 : inner;
-    const x = Math.cos(a) * r;
-    const y = Math.sin(a) * r;
-    if (i === 0) shape.moveTo(x, y);
-    else shape.lineTo(x, y);
+    return [Math.cos(a) * r, 0.06, Math.sin(a) * r];
+  };
+  const at: number[] = [];
+  const out: number[] = [];
+  for (let i = 0; i < n; i++) {
+    at.push(0, 0.06, 0, ...corner(i + 1), ...corner(i));
+    out.push(0, 1, 1);
   }
-  shape.closePath();
-  const g = new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: false });
-  // Lie flat: extruded along +z, turned so it rises along +y.
-  g.rotateX(-Math.PI / 2);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
+  g.setAttribute('outward', new THREE.Float32BufferAttribute(out, 1));
+  g.computeVertexNormals();
   return g;
+}
+
+/** How far out each corner lies: 0 in the middle, 1 on the outline. */
+function withOut(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const p = g.getAttribute('position');
+  const out = Float32Array.from({ length: p.count }, (_, i) =>
+    Math.min(1, Math.round(Math.hypot(p.getX(i), p.getZ(i)))),
+  );
+  return g.setAttribute('outward', new THREE.BufferAttribute(out, 1));
 }
 
 function shapeGeometry(kind: SignKind): THREE.BufferGeometry {
@@ -116,18 +129,29 @@ function shapeGeometry(kind: SignKind): THREE.BufferGeometry {
   }
 }
 
-const RIM = 1.32;
+const RIM = 1.42;
+/** From here on outwards (1 is the outline) the rim is light: it parts the sign from dark woods. */
+const RIM_LIGHT = 0.88;
 
 /** A plain colour, drawn as if a little nearer: far out no hill or shore cuts a piece off a sign. */
-function signMaterial(color: number): THREE.MeshBasicMaterial {
-  const m = new THREE.MeshBasicMaterial({ color });
+function signMaterial(color: number, rim = false): THREE.MeshBasicMaterial {
+  // (In the realm's own colour: the landscape's light and its curve made it dull.)
+  const m = new THREE.MeshBasicMaterial({ color, toneMapped: false });
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace(
       '#include <project_vertex>',
       `#include <project_vertex>
-gl_Position = projectionMatrix * vec4(mvPosition.xyz * 0.992, 1.0);`,
+gl_Position = projectionMatrix * vec4(mvPosition.xyz * 0.992, 1.0);${rim ? '\nvOut = outward;' : ''}`,
+    );
+    if (!rim) return;
+    s.vertexShader = `attribute float outward;\nvarying float vOut;\n${s.vertexShader}`;
+    s.fragmentShader = `varying float vOut;\n${s.fragmentShader}`.replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.74, 0.67, 0.50), step(${RIM_LIGHT.toFixed(2)}, vOut));`,
     );
   };
+  m.customProgramCacheKey = () => `town-sign${rim ? ' rim' : ''}`;
   return m;
 }
 
@@ -137,7 +161,7 @@ export class TownSigns {
   private readonly rim = new Map<SignKind, THREE.InstancedMesh>();
   private list: { kind: SignKind; role: SignRole; size: number; index: number }[] = [];
   private readonly m = new THREE.Matrix4();
-  private readonly rimMat = signMaterial(0x1c140c);
+  private readonly rimMat = signMaterial(0x1c140c, true);
   private readonly fillMat = signMaterial(0xffffff);
   private key = '';
   /** Each sign's last x, y, z and scale (see `place`); emptied when the signs are made again. */
@@ -176,7 +200,8 @@ export class TownSigns {
     for (const kind of KINDS) {
       const n = counts.get(kind) ?? 0;
       if (!n) continue;
-      const geo = shapeGeometry(kind);
+      const shape = shapeGeometry(kind);
+      const geo = shape.getAttribute('outward') ? shape : withOut(shape);
       const rim = new THREE.InstancedMesh(geo, this.rimMat, n);
       const fill = new THREE.InstancedMesh(geo, this.fillMat, n);
       for (const im of [rim, fill]) {
@@ -191,7 +216,7 @@ export class TownSigns {
       const c = new THREE.Color(m.color);
       // Capitals get a golden fill with the realm's colour in the rim's place would be harder to
       // read; keep the realm's colour, a touch brighter, so the owner stays clear.
-      if (e.kind === 'capital') c.lerp(new THREE.Color(0xffffff), 0.12);
+      if (e.kind === 'capital') c.lerp(new THREE.Color(0xffffff), 0.05);
       this.fill.get(e.kind)!.setColorAt(e.index, c);
     });
     for (const im of this.fill.values()) if (im.instanceColor) im.instanceColor.needsUpdate = true;

@@ -221,6 +221,15 @@ vSurf = surf;
   vSnowed = seasonalSnow(vec2(mod(tw.x, uCols), tw.z), tw.xz);
   // Fog of war, as on the land: fields fade with it, buildings a little less.
   float vis = texture(uFog, vec2(mod(tw.x, uCols), tw.z) / vec2(uCols, uRows)).r;
+  // From further up roofs are brighter and redder, lanes and yards paler, than any road: a town has to
+  // be found at a glance. (By the corner, not by the picture point: it costs next to nothing.)
+  if (surf > -0.5) {
+    float away = smoothstep(14.0, 44.0, distance(cameraPosition, tw));
+    float grey = dot(vColor.rgb, vec3(0.3, 0.59, 0.11));
+    bool roof_ = surf > ${(S.tiles - 0.5).toFixed(1)} && surf < ${(S.tiles + 0.5).toFixed(1)};
+    vec3 up_ = roof_ ? vec3(1.75, 1.28, 1.08) : grey > 0.14 ? vec3(1.4, 1.34, 1.2) : vec3(2.5, 2.25, 2.05);
+    vColor.rgb = mix(vColor.rgb, (roof_ ? mix(vec3(grey), vColor.rgb, 1.25) : vColor.rgb) * up_, away);
+  }
   vVeil = uFogOn > 0.0 ? (1.0 - smoothstep(0.45, 0.95, vis)) * (surf < -0.5 ? 1.0 : 0.6) : 0.0;
   if (surf < -0.5 && surf > -1.5) {
     float lat = (uEquatorRow - tw.z) / 4.0;

@@ -12,6 +12,7 @@ import type { HeightField } from './heights.ts';
 import { LANDMARKS, landmarksOf, landmarkStage, landmarkYears } from './landmarks.ts';
 import { PILGRIM_TOWNS } from './pilgrimTowns.ts';
 import { HOUSE_CAP, TownPlan, type Family, type PlanInput } from './townPlan.ts';
+import { townGrowth } from './towns.ts';
 import { trackOf, Wayfarers } from './wayfarers.ts';
 
 const W = 80;
@@ -282,5 +283,21 @@ describe('the houses of a town (owner report, 28 December 2026)', () => {
       row: 10,
     });
     expect(townCovering([{ ...big, col: 0 }], 999.8, 10.5, 1000)).toEqual({ col: 0, row: 10 });
+  });
+});
+
+describe('the size of a town on the screen', () => {
+  it('lets small towns grow as the camera draws away, and leaves great ones as they are', () => {
+    for (const tier of [1, 2, 3, 4, 5, 6]) {
+      expect(townGrowth(tier, 8)).toBe(1);
+      for (let d = 20; d < 72; d++)
+        expect(townGrowth(tier, d + 1) - townGrowth(tier, d)).toBeGreaterThanOrEqual(0);
+    }
+    expect(townGrowth(1, 65)).toBe(1.5);
+    expect(townGrowth(6, 65)).toBe(1);
+  });
+  it('never pops: no more than a few hundredths from one step of the wheel to the next', () => {
+    for (let d = 20; d < 72; d++)
+      expect(townGrowth(1, d + 1) - townGrowth(1, d)).toBeLessThan(0.03);
   });
 });

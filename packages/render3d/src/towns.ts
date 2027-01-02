@@ -9,6 +9,7 @@
  * built, so that zooming out fills the view sooner; the other stands in for it until it is there.
  */
 import * as THREE from 'three';
+import type { Marker } from '@anno/render';
 import { TownMaker, type TownMakerNeeds } from './townMaker.ts';
 import { townDetail, townObject } from './townModel.ts';
 import type { TownShape } from './settlements.ts';
@@ -72,6 +73,19 @@ export interface TownView {
   timeToBuild(): boolean;
   /** A loading picture hides the map: nobody sees it stand still while much is put on it at once. */
   hidden: boolean;
+}
+
+/**
+ * Small towns grow a little as the camera draws away, or they would be lost among the fields: by this
+ * share, by their size (1 to 6), from the first camera distance to the second.
+ */
+const GROWS = [0.5, 0.4, 0.24, 0.12, 0.05, 0];
+const GROWN: readonly [number, number] = [22, 62];
+/** How large a town of this size is drawn at a camera distance (in steps too small to be seen). */
+export function townGrowth(tier: number, dist: number): number {
+  const t = Math.min(1, Math.max(0, (dist - GROWN[0]) / (GROWN[1] - GROWN[0])));
+  const most = GROWS[Math.min(6, Math.max(1, tier)) - 1]!;
+  return 1 + Math.round(most * t * t * (3 - 2 * t) * 100) / 100;
 }
 
 /**
@@ -168,7 +182,16 @@ export class Towns {
         if (d < reach)
           wishes.push({ key: look * 2 + Number(far), town: t, look, far, old: t.obj.visible, d });
       }
-      if (t.obj.visible) this.show(t, v.fine);
+      if (t.obj.visible) {
+        this.show(t, v.fine);
+        const marker = t.obj.userData['marker'] as Marker | undefined;
+        const size = townGrowth(marker?.look?.tier ?? 2, v.dist);
+        for (const m of [t.whole, t.plain])
+          if (m && m.object.scale.x !== size) {
+            m.object.scale.setScalar(size);
+            m.object.updateMatrix();
+          }
+      }
     }
     wishes.sort((a, b) => Number(a.old) - Number(b.old) || a.d - b.d);
     this.maker.want(wishes);
