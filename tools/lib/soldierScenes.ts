@@ -382,7 +382,8 @@ const ONE: readonly (readonly [string, readonly [number, number], string, string
   ['grass', GROUND, 'normandy', 'latin'],
   ['forest', tileAt(25.5, 46.5), 'normandy', 'latin'],
   ['sand', tileAt(7.5, 26.2), 'fatimids', 'arab'],
-  ['snow', tileAt(38.2, 56.6), 'rus', 'rus', 'cold'],
+  // (Open snow; the places in Russia are snowy forest.)
+  ['snow', GROUND, 'rus', 'rus', 'cold'],
 ];
 const STATES: Shot[] = [
   ...ONE.flatMap(([name, at, id, kinds, winter]) =>
@@ -526,7 +527,6 @@ export interface Move {
 const G = GROUND.map(Math.floor) as [number, number];
 const ALPS = tileAt(8.0, 46.4).map(Math.floor) as [number, number];
 const DUNES = tileAt(7.5, 26.2).map(Math.floor) as [number, number];
-const RUSSIA = tileAt(38.2, 56.6).map(Math.floor) as [number, number];
 /** Squares from `from`, step by step (columns, rows). */
 const along = (from: [number, number], ...steps: [number, number][]): [number, number][] => {
   let [c, r] = from;
@@ -624,8 +624,8 @@ export const MOVES: readonly Move[] = [
   {
     name: 'snow_rus',
     wide: true,
-    from: RUSSIA,
-    route: along(RUSSIA, ...east(8)),
+    from: G,
+    route: along(G, ...east(8)),
     army: { ...army('rus', 0, 0, SOME['rus']!) },
     dist: 6,
     begin: 0.1,
