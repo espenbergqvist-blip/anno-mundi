@@ -1784,6 +1784,9 @@ async function buildMapView3D(
   function applyGraphics(): void {
     const low = isLow();
     soft = isSoft(graphics);
+    // (At once, not with the camera's next move: the shaders would be made a second time then.)
+    sun.castShadow = !soft;
+    if (!soft) buildMs = BUILD_MS;
     setLite(low);
     if (!soft && !photosAsked) showPhotos(loadGroundTextures());
     // Towns are plainer on Low: those already built are made again (Phase 18c).

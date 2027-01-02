@@ -15,6 +15,9 @@ export function fineTexture(a: FineAtlas): THREE.DataTexture {
   return t;
 }
 
+/** A worker that the browser has ended without a word is not waited for longer than this (ms). */
+const WORKER_LIMIT_MS = 30_000;
+
 /**
  * Starts the work and gives back how to fetch it. If the browser cannot do it beside the page, it is
  * done on the page, in steps (`inSteps`), when it is fetched. `stop` ends it if it is not wanted.
@@ -41,7 +44,8 @@ export function startFineAtlas(
   };
   return {
     ready: async () => {
-      const a = (await beside) ?? (await inSteps(fineAtlasSteps(f)));
+      const late = new Promise<null>((go) => setTimeout(() => go(null), WORKER_LIMIT_MS));
+      const a = (await Promise.race([beside, late])) ?? (await inSteps(fineAtlasSteps(f)));
       stop();
       return fineTexture(a);
     },
