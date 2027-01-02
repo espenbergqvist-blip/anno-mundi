@@ -459,33 +459,9 @@ Next in line: *Byzantine and Slavic* (shield strictly oval and uniform before 11
 
 Agents use the same bodies without armour. An agent never wears a helmet or a shield.
 
-## 6. For `docs/HISTORY_NOTES.md`: uncertain choices
+## 6. Uncertain choices
 
-Copy this section at the join, under "Soldiers on the map (January 2027)".
-
-- **Method.** Dress on the map is a simplification: one coat per culture group, rank and period. Most pages opened were encyclopedia articles; the Met and British Museum pages could not be read. Nothing here is marked `documented` in the data.
-- **[U] Change in one year.** Armies change dress together at 1150, 1200, 1250, 1300, 1350, 1370 and 1400. Alternative: mix old and new for 30 years.
-- **[U] Latin kite shields from the year 1000.** They spread during the 11th century. Alternative: round shields until about 1050.
-- **[U] Sallet from 1430, steel horse heads from 1350.** Alternatives: 1440; 1400.
-- **[U] Norse and Gaelic change at 1250.** Chosen because galloglass are first recorded in 1259. Alternative: 1200 for Scandinavia.
-- **[U] Saffron shirts of Gaelic light troops** before 1500: known mainly from later pictures and writers. Alternative: undyed linen.
-- **[U] Slavic split at 1300, lamellar in Rus.** Alternative: 1240, with the Mongol conquest.
-- **[U] Byzantine armoured horses** after 1100: no picture of the Komnenian age shows them. Kept only for the kataphraktoi. Late Byzantine dress is not separated.
-- **[U] Mamluk red caps from 1250.** They were yellow until about 1290, then red. The game's `aa_mamluk_cavalry` should follow those years. Nothing was found about hair, coats or armour in detail. Alternative source to read: L. A. Mayer, *Mamluk Costume* (1952), not opened.
-- **[U] Almohads in the veil.** The Almoravids wore it as a badge; the Almohads mocked it according to a search summary. All `berber` realms wear it here. Alternative: veil only for the Almoravids (`almoravids`), turban for the others. **Recommended** if the realm's id is at hand.
-- **[U] Persianate single look from 1000 to 1399,** although Mongol dress came in after 1260. Alternative: a step at 1260.
-- **[U] Khitan shaven crowns, Turkic plaits, steppe shields.**
-- **[U] Quilted horses in the Sahel before 1500.** The picture evidence is of the 19th century. Alternative: mail and leather only. The data's own unit `sh_quilted_horsemen` already assumes them.
-- **[U] Mali hunters' brown cloth, Yoruba guard dress.**
-- **[U] Nubian and Ethiopian soldiers.** Court murals show rulers and saints, not the ranks. The long narrow shield is from a 14th-century Arabic report quoted in an encyclopedia.
-- **[U] Shields and armour of southern Africa before 1500.** Nothing opened describes them. Alternative: no shields inland.
-- **[U] South Asian dress** in every rank: no source read describes it. Textile body armour is an assumption.
-- **[U] Song helmets and the length of the armour coat;** change of China, Korea and Japan in the same year, 1370.
-- **[U] Khmer armour.** A witness of 1296 saw none; temple reliefs show helmets. Regular soldiers go without, guards have it.
-- **[U] Mesoamerica before 1400** is drawn from Aztec-age sources. Feathered suits start at 1400. This goes a little beyond the portrait decision to leave animal helmets out; the owner may prefer feather crests only.
-- **[U] Tiwanaku and Sicán soldiers.** Inca sources are 500 years younger. No Inca chequer.
-- **[U] Tonga, Cahokia, Chaco and the Caribbean.** Reports are from 1500 to 1900. Chaco should have its own dress.
-- **Realm colour is invention.** Few armies of the age wore one colour. It stands on shields and cloth so that the player can read the map.
+Moved to `docs/HISTORY_NOTES.md`, "Soldiers on the map (January 2027)".
 
 ## 7. Pages opened
 

@@ -1058,27 +1058,36 @@ export function saddlecloth(
 ): void {
   const n = m.fine ? 8 : 4;
   const k = o.k ?? 1;
-  m.on(M.body, () =>
-    m.sheet(n, 3, (i, j) => {
-      const s = (i / n) * 2 - 1;
-      const t = Math.abs(s);
-      const x = o.from + ((o.to - o.from) * j) / 3;
-      const a = Math.min(1, t * 1.7) * (Math.PI / 2);
-      const drop = Math.max(0, t - 0.55) / 0.45;
-      const edge = t > 0.99 || j === 0 || j === 3;
-      return {
-        p: [
-          x,
-          150.5 + (o.lift ?? 0) - (1 - Math.cos(a)) * 24 - drop * (122 - o.low),
-          Math.sign(s) * (Math.sin(a) * 27.5 + drop * 2.5) * k,
-        ],
-        u: x,
-        v: s * 60,
-        paint: edge && o.border ? o.border : color,
-        ao: 1 - drop * 0.12,
-      };
-    }),
-  );
+  const point = (s: number, along: number, off: number) => {
+    const t = Math.abs(s);
+    const x = o.from + (o.to - o.from) * along;
+    const a = Math.min(1, t * 1.7) * (Math.PI / 2);
+    const drop = Math.max(0, t - 0.55) / 0.45;
+    return {
+      p: [
+        x,
+        150.5 + (o.lift ?? 0) + off - (1 - Math.cos(a)) * 24 - drop * (122 - o.low),
+        Math.sign(s) * (Math.sin(a) * (27.5 + off) + drop * 2.5) * k,
+      ] as P3,
+      u: x,
+      v: s * 60,
+      ao: 1 - drop * 0.12,
+    };
+  };
+  const part = (s0: number, s1: number, a0: number, a1: number, ns: number, na: number, c: Paint) =>
+    m.sheet(ns, na, (i, j) => ({
+      ...point(s0 + ((s1 - s0) * i) / ns, a0 + ((a1 - a0) * j) / na, 0),
+      paint: c,
+    }));
+  m.on(M.body, () => {
+    if (!o.border || !m.middling) return part(-1, 1, 0, 1, n, m.middling ? 3 : 2, color);
+    // The field, and a band all round it.
+    const [e, f] = [4.5 / (o.to - o.from), 0.075];
+    part(-1 + f, 1 - f, e, 1 - e, n, 2, color);
+    for (const s of [-1, 1]) part(s * (1 - f), s, 0, 1, 1, 2, o.border);
+    part(-1 + f, 1 - f, 0, e, n, 1, o.border);
+    part(-1 + f, 1 - f, 1 - e, 1, n, 1, o.border);
+  });
 }
 const SADDLE = paint([86, 56, 36], 'leather');
 const harness: Record<string, Make> = {
@@ -1101,21 +1110,21 @@ const harness: Record<string, Make> = {
   bridle: (m) => {
     if (!m.middling) return;
     m.on(M.head, () => {
-      m.placed([104, 172, 0], [0, 0, -0.95], () =>
+      m.placed([102.5, 167, 0], [0, 0, -0.82], () =>
         m.loft(
           [
-            { at: [0, -1.2, 0], r: [8.2, 6.6] },
-            { at: [0, 1.2, 0], r: [8.4, 6.8] },
+            { at: [0, -1.2, 0], r: [9.9, 7.1] },
+            { at: [0, 1.2, 0], r: [9.9, 7.1] },
           ],
           8,
           LEATHER,
         ),
       );
-      m.placed([90, 184, 0], [0, 0, -0.95], () =>
+      m.placed([90, 179.5, 0], [0, 0, -0.82], () =>
         m.loft(
           [
-            { at: [0, -1.2, 0], r: [11.6, 7.8] },
-            { at: [0, 1.2, 0], r: [11.8, 8] },
+            { at: [0, -1.2, 0], r: [13.4, 8.5] },
+            { at: [0, 1.2, 0], r: [13.4, 8.5] },
           ],
           8,
           LEATHER,
