@@ -92,6 +92,7 @@ import { agentLook, COMPANY_DIST, dressAgent } from './agentFigures.ts';
 import { lazyArmy } from './armies.ts';
 import { ArmyField, standardScale, unitScale } from './armyField.ts';
 import type { Soldier } from './crowd.ts';
+import type { Sign } from './standards.ts';
 import { ChosenRing } from './underfoot.ts';
 import { agentPlace, besideTown, clearOfWalls, takeSlots, wayOut } from './standing.ts';
 import { forestFor, forestSteps, thinOut } from './forests.ts';
@@ -1023,6 +1024,15 @@ async function buildMapView3D(
     scan('agent', agentObjs, 0.9, 0.06);
     scan('settlement', markerObjs, 1, 0.1);
     const hit = best as { kind: 'army' | 'agent' | 'settlement'; id: string; d: number } | null;
+    // A flag or a number chooses its army, also where it hides others; but a town behind it keeps
+    // its middle. (Only to choose: an order to march goes to what lies behind the flag.)
+    const flag = button === 0 ? armyField.flagAt(px, py, project) : null;
+    if (flag && (hit?.kind !== 'settlement' || (flag.plate && hit.d > radius / 2)))
+      for (const [id, o] of armyObjs) {
+        if (o.obj !== flag.o) continue;
+        const a = armies.find((x) => x.id === id);
+        if (a) return { kind: 'army', id, col: a.col, row: a.row, button };
+      }
     if (hit) {
       const src =
         hit.kind === 'army'
@@ -1032,14 +1042,6 @@ async function buildMapView3D(
             : markers.find((x) => x.id === hit.id);
       if (src) return { kind: hit.kind, id: hit.id, col: src.col, row: src.row, button };
     }
-    // (Only to choose an army: an order to march goes to the land that a flag hides.)
-    const flag = button === 0 ? armyField.flagAt(px, py, project) : null;
-    if (flag)
-      for (const [id, o] of armyObjs) {
-        if (o.obj !== flag || flag.userData['ghost']) continue;
-        const a = armies.find((x) => x.id === id);
-        if (a) return { kind: 'army', id, col: a.col, row: a.row, button };
-      }
     const p = ground();
     if (!p) return null;
     const tile = tileOfPoint(p);
@@ -2298,6 +2300,7 @@ async function buildMapView3D(
     debugPath(): number;
     debugTrade(): number;
     debugNames(): readonly PlacedName[];
+    debugSigns(): ({ id: string } & Sign)[];
     debugArmies(): { id: string; x: number; z: number }[];
     debugAgents(): { id: string; x: number; z: number; walking: boolean }[];
     debugMarches(): number;
@@ -2406,6 +2409,14 @@ async function buildMapView3D(
         walking: o.obj.userData['walking'] === true,
       }));
     },
+    /** Tests: where in the picture the flags and plates of armies and fleets are. */
+    debugSigns() {
+      return armyField
+        .signs(project)
+        .flatMap(({ o, sign }) =>
+          [...armyObjs].filter(([, x]) => x.obj === o).map(([id]) => ({ id, ...sign })),
+        );
+    },
     /** Tests and pictures: the names now written on the map. */
     debugNames() {
       return names.group.visible ? names.placed : [];
@@ -2429,7 +2440,13 @@ async function buildMapView3D(
       const sieged = debugSiege
         ? given.map((m) =>
             m.id === debugSiege
-              ? { ...m, besieged: true, siegeColor: '#8c2d22', siegeWorks: debugWorks }
+              ? {
+                  ...m,
+                  besieged: true,
+                  siegeColor: '#8c2d22',
+                  siegeWorks: debugWorks,
+                  ...(m.look ? { siegeGroup: m.look.group } : {}),
+                }
               : m,
           )
         : given;
@@ -2496,6 +2513,7 @@ async function buildMapView3D(
             m.siegeColor ?? '#7a2a22',
             seed,
             m.siegeWorks,
+            m.siegeGroup,
           );
           ring.userData['works'] = stage;
           // (Soldiers, January 2027: who is in the camp, `placeCrew`.)
@@ -3191,6 +3209,7 @@ async function buildMapView3D(
       'debugPath',
       'debugTrade',
       'debugNames',
+      'debugSigns',
       'debugLit',
       'debugArmies',
       'debugAgents',

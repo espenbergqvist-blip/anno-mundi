@@ -9,7 +9,7 @@
  */
 import * as THREE from 'three';
 import { Crowd, type Picture, type Soldier } from './crowd.ts';
-import { Standards, type Standard } from './standards.ts';
+import { signAt, Standards, type Sign, type Standard } from './standards.ts';
 import { ContactShade, spot, SPOT } from './underfoot.ts';
 
 const smooth = (a: number, b: number, x: number) => {
@@ -47,6 +47,7 @@ interface Near {
   size: number;
   sign: number;
 }
+type Project = (x: number, y: number, z: number) => { x: number; y: number; on: boolean };
 interface Spots {
   key: string;
   men: readonly Soldier[];
@@ -60,7 +61,9 @@ export class ArmyField {
   private readonly shade = new ContactShade();
   private readonly near = new THREE.Vector3();
   /** Whose standards are in the picture, and how large. */
-  private readonly drawn: { o: THREE.Object3D; size: number }[] = [];
+  private readonly drawn: { o: THREE.Object3D; size: number; chosen: boolean }[] = [];
+  /** From the map to the eye, as last drawn. */
+  private readonly view = new THREE.Matrix4();
   private stamp = '';
   private readonly frustum = new THREE.Frustum();
   private readonly seenBy = new THREE.Matrix4();
@@ -137,6 +140,7 @@ export class ArmyField {
     let stamp = '';
     // Only those in the picture are drawn: with the length of their shadows and the height of their flags.
     const { camera } = p;
+    this.view.copy(camera.matrixWorldInverse);
     this.frustum.setFromProjectionMatrix(
       this.seenBy.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     );
@@ -156,7 +160,7 @@ export class ArmyField {
           stamp += `${o.id}:${spots.key};`;
         }
       }
-      this.drawn.push({ o, size: sign * s.sign });
+      this.drawn.push({ o, size: sign * s.sign, chosen: o === p.chosen });
       this.standards.add(o, o.userData['standard'] as Standard, sign * s.sign, o === p.chosen);
     }
     this.standards.end();
@@ -164,27 +168,37 @@ export class ArmyField {
     this.stamp = stamp;
   }
 
+  /** The flags and plates of the last picture, in its points. */
+  signs(project: Project): { o: THREE.Object3D; sign: Sign }[] {
+    const out: { o: THREE.Object3D; sign: Sign }[] = [];
+    for (const { o, size, chosen } of this.drawn) {
+      // (A merged army walking to the one it joined cannot be chosen.)
+      if (o.userData['ghost']) continue;
+      const hangs = this.standards.hangs(o, o.userData['standard'] as Standard, size, chosen);
+      const corners = [...hangs.flag, ...hangs.plate].map((p) => project(p.x, p.y, p.z));
+      if (!corners.some((p) => p.on)) continue;
+      const box = (i: number): Sign['flag'] => {
+        const [p, q] = [corners[i]!, corners[i + 1]!];
+        return [Math.min(p.x, q.x), Math.min(p.y, q.y), Math.max(p.x, q.x), Math.max(p.y, q.y)];
+      };
+      const far = -hangs.flag[0].clone().applyMatrix4(this.view).z;
+      out.push({ o, sign: { flag: box(0), plate: box(2), depth: far - size * 0.47 } });
+    }
+    return out;
+  }
   /**
    * The army or fleet whose flag or plate is at a place in the picture: from far away they are all
-   * that is seen of it, so a player clicks on them. Of several the one drawn in front.
+   * that is seen of it, so a player clicks on them. Of several the one drawn in front; `plate` tells
+   * that the place is on its number.
    */
-  flagAt(
-    x: number,
-    y: number,
-    project: (x: number, y: number, z: number) => { x: number; y: number; on: boolean },
-  ): THREE.Object3D | null {
-    let front: { o: THREE.Object3D; z: number } | null = null;
-    for (const { o, size } of this.drawn) {
-      const standard = o.userData['standard'] as Standard | undefined;
-      if (!standard) continue;
-      const [a, b] = this.standards.hangs(o, standard, size);
-      const [p, q] = [project(a.x, a.y, a.z), project(b.x, b.y, b.z)];
-      if (!p.on && !q.on) continue;
-      if (x < Math.min(p.x, q.x) || x > Math.max(p.x, q.x)) continue;
-      if (y < Math.min(p.y, q.y) || y > Math.max(p.y, q.y)) continue;
-      if (!front || o.position.z > front.z) front = { o, z: o.position.z };
-    }
-    return front?.o ?? null;
+  flagAt(x: number, y: number, project: Project): { o: THREE.Object3D; plate: boolean } | null {
+    const all = this.signs(project);
+    const { index, plate } = signAt(
+      all.map((s) => s.sign),
+      x,
+      y,
+    );
+    return index < 0 ? null : { o: all[index]!.o, plate };
   }
 
   /** When everybody has come, also those who belong to no army: how many shapes were made. */

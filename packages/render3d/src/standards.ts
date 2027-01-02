@@ -32,6 +32,38 @@ const FLAG = [0.158, 0.104] as const;
 const PENNANT = [0.215, 0.036] as const;
 const PLATE = [0.094, 0.062] as const;
 
+/** How far plates are drawn before flags from a distance of 20 on, in an army's own measures. */
+const OVER = 1;
+
+/** A flag and its plate in the picture: corners in points, and how far off they are drawn. */
+export interface Sign {
+  flag: readonly [x0: number, y0: number, x1: number, y1: number];
+  plate: readonly [x0: number, y0: number, x1: number, y1: number];
+  /** Of two that overlap the one with the smaller number is seen. */
+  depth: number;
+}
+/**
+ * Which of these signs is seen at a place in the picture (-1: none), and whether it is its plate.
+ * Plates are drawn before all flags; among plates and among flags the nearest is in front.
+ */
+export function signAt(
+  signs: readonly Sign[],
+  x: number,
+  y: number,
+): { index: number; plate: boolean } {
+  let index = -1;
+  let plate = false;
+  signs.forEach((s, i) => {
+    const on = ([x0, y0, x1, y1]: Sign['flag']) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+    const number = on(s.plate);
+    if (!number && (plate || !on(s.flag))) return;
+    if (index >= 0 && number === plate && s.depth >= signs[index]!.depth) return;
+    index = i;
+    plate = number;
+  });
+  return { index, plate };
+}
+
 // ---- emblems: one picture with a place for each ----
 
 const CELL = 128;
@@ -356,6 +388,7 @@ vec3 clothColour() {
 const PLATE_VERTEX = `
 ${COMMON}
 uniform float uPlate;
+uniform float uOver;
 uniform vec3 uNear;
 varying vec2 vP;
 varying vec3 vState;
@@ -375,7 +408,8 @@ void main() {
     - up * (down + ${(PLATE[1] / 2).toFixed(4)} * big) + up * p.y * big);
   vec4 mvPosition = viewMatrix * vec4(at + uNear, 1.0);
   gl_Position = projectionMatrix * mvPosition;
-  ${FORWARD('iFoot.w * 0.52')}
+  // (From further up in front of the flags of its neighbours too: no number is ever behind cloth.)
+  ${FORWARD('iFoot.w * (0.52 + uOver)')}
 }`;
 const PLATE_FRAGMENT = `
 uniform sampler2D uSigns;
@@ -451,6 +485,7 @@ export class Standards {
     uMast: { value: new THREE.Vector3(0, 1, 0) },
     uTilt: { value: 0 },
     uPlate: { value: 1 },
+    uOver: { value: 0 },
     uShadow: { value: 1 },
   };
   private readonly emblems = new Emblems();
@@ -624,6 +659,8 @@ uniform float uSway;`;
     u.uTilt.value = 0.25 + 0.7 * t * t * (3 - 2 * t);
     const p = Math.min(1, Math.max(0, (eye.dist - 2.5) / 7));
     u.uPlate.value = 0.66 + 0.5 * p * p * (3 - 2 * p);
+    const o = Math.min(1, Math.max(0, (eye.dist - 9) / 11));
+    u.uOver.value = OVER * o * o * (3 - 2 * o);
     u.uShadow.value = 1 - Math.min(1, Math.max(0, (eye.dist - 8) / 10));
     if (!near.equals(u.uNear.value)) u.uNear.value.copy(near);
     this.group.position.copy(near);
@@ -672,8 +709,16 @@ uniform float uSway;`;
     }
   }
 
-  /** Where the cloth and plate of an army's standard hang: the pole's top, and the far lower corner. */
-  hangs(o: THREE.Object3D, s: Standard, size: number): readonly [THREE.Vector3, THREE.Vector3] {
+  /**
+   * Where the cloth and the plate of an army's standard hang: the upper left and lower right corner
+   * of each, and how much nearer to the eye than they are they count (as in the shaders).
+   */
+  hangs(
+    o: THREE.Object3D,
+    s: Standard,
+    size: number,
+    chosen = false,
+  ): { flag: [THREE.Vector3, THREE.Vector3]; plate: [THREE.Vector3, THREE.Vector3] } {
     const u = this.uniforms;
     const k = o.scale.x;
     const [c, z] = [Math.cos(o.rotation.y), Math.sin(o.rotation.y)];
@@ -683,14 +728,24 @@ uniform float uSway;`;
       o.position.z + (c * s.at[2] - z * s.at[0]) * k,
     ).addScaledVector(u.uMast.value, s.height * size);
     const down = new THREE.Vector3(0, 1, 0).lerp(u.uUp.value, u.uTilt.value).normalize();
-    const low = (s.holy ? PENNANT[1] + 0.01 : 0.004) + FLAG[1] + 0.011 + PLATE[1] * u.uPlate.value;
-    return [
-      top,
+    const at = (right: number, low: number) =>
       top
         .clone()
-        .addScaledVector(u.uRight.value, FLAG[0] * size)
-        .addScaledVector(down, -low * size),
-    ];
+        .addScaledVector(u.uRight.value, right * size)
+        .addScaledVector(down, -low * size);
+    const flag = s.holy ? PENNANT[1] + 0.01 : 0.004;
+    const big = u.uPlate.value * (chosen ? 1.14 : 1);
+    const crown = s.royal ? 0.03 * big : 0;
+    const plate = flag + crown + FLAG[1] + 0.011;
+    return {
+      // (It droops a little at its far end.)
+      flag: [at(0, s.holy ? 0 : flag), at(FLAG[0], flag + FLAG[1] * 1.13)],
+      plate: [
+        at(0.006, plate - crown),
+        // (With the hourglass at its side.)
+        at(0.006 + (PLATE[0] + (s.spent ? 0.04 : 0)) * big, plate + PLATE[1] * big),
+      ],
+    };
   }
 
   end(): void {
