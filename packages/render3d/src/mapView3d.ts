@@ -1201,7 +1201,9 @@ async function buildMapView3D(
             field,
             c.cx,
             c.cy,
-            make === 'close' ? CLOSE : isLow() && !c.rugged ? 1 : NEAR_STEP,
+            // (Without a graphics chip every corner is worked out by the processor: the mountains
+            // are as coarse there as they were before the real ones came.)
+            make === 'close' ? CLOSE : soft || (isLow() && !c.rugged) ? 1 : NEAR_STEP,
           ),
         };
         let step = c.shaping.steps.next();
@@ -1783,7 +1785,17 @@ async function buildMapView3D(
   let townsLow: boolean | null = null;
   function applyGraphics(): void {
     const low = isLow();
+    const wasSoft = soft;
     soft = isSoft(graphics);
+    // (The mountains were built coarsely: they are made again as finely as this level has them.)
+    if (wasSoft && !soft)
+      for (const c of chunks) {
+        if (!c.rugged) continue;
+        if (c.shaping && !c.shaping.close) c.shaping = null;
+        if (!c.near) continue;
+        dropMesh(c, 'near');
+        nearCache.splice(nearCache.indexOf(c), 1);
+      }
     // (At once, not with the camera's next move: the shaders would be made a second time then.)
     sun.castShadow = !soft;
     if (!soft) buildMs = BUILD_MS;

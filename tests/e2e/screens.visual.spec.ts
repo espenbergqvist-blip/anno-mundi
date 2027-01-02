@@ -209,8 +209,9 @@ test('the game windows, one by one', async ({ page }) => {
 const TIERS = ['low', 'medium', 'high'] as const;
 for (const tier of TIERS) {
   test(`map views, 3D, graphics ${tier}`, async ({ page }) => {
-    // Up to 10 minutes: on GitHub's machine, which draws in software, one tier takes 4–5.
-    test.setTimeout(600_000);
+    // Up to 15 minutes: on GitHub's machine, which draws in software, one tier takes 4–5, and the
+    // full mountains of Medium and High longer.
+    test.setTimeout(900_000);
     await page.addInitScript((g) => {
       localStorage.setItem(
         'anno-mundi.settings',
@@ -244,7 +245,11 @@ async function mapView(page: Page, name: string, town: string): Promise<void> {
   const withMap = await page.screenshot({
     path: `test-results/map-views/${name}.png`,
     style: css(COMMON_STYLE),
+    timeout: 300_000,
   });
-  const without = await page.screenshot({ style: css(COMMON_STYLE) + css(PANEL_STYLE) });
+  const without = await page.screenshot({
+    style: css(COMMON_STYLE) + css(PANEL_STYLE),
+    timeout: 300_000,
+  });
   expect(withMap.length, `${name}: the map draws`).toBeGreaterThan(2 * without.length);
 }

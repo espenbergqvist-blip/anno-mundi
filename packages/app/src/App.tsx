@@ -901,8 +901,12 @@ const TITLE_STOPS = [
 const TITLE_LOOPS = ['amb_wind', 'amb_ocean', 'amb_gulls', 'amb_desert_wind'] as const;
 /** A loading picture shows for at least this long, or it would only flicker (ms; speed pass 5). */
 const LOADING_LEAST_MS = 400;
-/** … and is not kept longer than this for a map that does not come (a slow computer's first one). */
-const LOADING_MOST_MS = 20_000;
+/**
+ * … and is not kept longer than this for a map that does not come (a slow computer's first one).
+ * A computer without a graphics chip can need more than 20 s: without the picture the game's bars
+ * would stand round a black hole for the rest of them.
+ */
+const LOADING_MOST_MS = 45_000;
 /** A new map waits this long for the first game before it is shown without one. */
 const FIRST_GAME_MS = 1500;
 /**
