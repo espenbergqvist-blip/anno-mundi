@@ -611,6 +611,7 @@ const MEDIT: readonly [RGB, RGB] = [
 ];
 const ROMAN_RED = dyed(128, 54, 48);
 const KLIVANION = paint([146, 138, 122], 'lamellar');
+const SCALES = paint([150, 128, 96], 'scale');
 const KAVADION = dyed(190, 172, 132, 'quilt');
 const romanBeards = ['short', 'full', 'stubble', 'short'] as const;
 const romans = (late: boolean): Period => {
@@ -638,7 +639,12 @@ const romans = (late: boolean): Period => {
       rider,
     },
     line: {
-      layers: [shirt(ROMAN_RED, 48), { ...padded, paint: KAVADION, hem, belt: realm() }],
+      // (A short corselet of scales over the padded coat; those in full armour wear mail beneath.)
+      layers: [
+        shirt(ROMAN_RED, 48),
+        { ...padded, paint: KAVADION, hem },
+        { ...plated(SCALES, 96), belt: realm() },
+      ],
       legs: { paint: dyed(78, 72, 74), cut: 'close' },
       feet: 'boots',
       heads: late ? ['wRomanHelm', 'wBrimHelm'] : ['wRomanHelm'],
@@ -965,7 +971,9 @@ const ARABS: Dress = {
 
 // ---- Persia and the Turks settled there ----
 
-const LAPIS = dyed(78, 106, 150);
+/** No two men of a unit bought their coats together: madder, undyed wool, walnut and dull indigo. */
+const MIXED = paint([164, 96, 76], 'cloth', 'dyes');
+const INDIGO = dyed(74, 84, 104);
 const PLUM = dyed(96, 66, 84);
 const persianBeards = ['short', 'moustache', 'full', 'moustache'] as const;
 const TROUSERS = { paint: dyed(92, 82, 76), cut: 'loose' } as const;
@@ -980,7 +988,7 @@ const persians = (late: boolean): Period => ({
     shield: 'wDomeHide',
   },
   light: {
-    layers: [rideCoat(LAPIS, 42)],
+    layers: [rideCoat(MIXED, 42)],
     legs: TROUSERS,
     feet: 'boots',
     heads: ['wKulahRealm', 'wFurRim', 'wKulah'],
@@ -992,7 +1000,13 @@ const persians = (late: boolean): Period => ({
   line: {
     layers: [
       rideCoat(realm(), 42, { border: GILT }),
-      { ...padded, paint: dyed(98, 120, 158, 'quilt'), hem: 66, sleeve: 'half', belt: realm() },
+      {
+        ...padded,
+        paint: paint([168, 104, 82], 'quilt', 'dyes'),
+        hem: 66,
+        sleeve: 'half',
+        belt: realm(),
+      },
     ],
     legs: TROUSERS,
     feet: 'boots',
@@ -1003,7 +1017,7 @@ const persians = (late: boolean): Period => ({
   },
   heavy: {
     layers: [
-      rideCoat(LAPIS, 42, { border: GILT }),
+      rideCoat(INDIGO, 42, { border: GILT }),
       late ? { ...hauberk(56), sleeve: 'long' } : plated(LAMELLAR, 58),
       ...(late ? [plated(paint([160, 160, 158], 'scale'), 80)] : []),
     ],

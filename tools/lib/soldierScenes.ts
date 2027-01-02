@@ -5,7 +5,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { AgentMarker, ArmyMarker } from '@anno/render';
+import { unitLook, type AgentMarker, type ArmyMarker } from '@anno/render';
 import {
   EMBLEM_GROUP_REGION,
   emblemSpec,
@@ -189,7 +189,7 @@ const SOME: Readonly<Record<string, Kind[]>> = {
 export type Winter = 'snow' | 'cold';
 export interface Shot {
   name: string;
-  set: 'ranks' | 'parade' | 'places' | 'crowds' | 'states' | 'agents';
+  set: 'ranks' | 'rosters' | 'parade' | 'places' | 'crowds' | 'states' | 'agents';
   /** Middle of the picture (tile column and row) and distance of the camera. */
   at: [number, number];
   dist: number;
@@ -309,12 +309,23 @@ const SIEGE: Army[] = [
 ];
 
 const LATE = json('tools/lib/soldierLate.json') as LateGame;
-const TAGS = new Map(
-  (all('data/units') as unknown as { id: string; tags: string[] }[]).map((u) => [u.id, u.tags]),
-);
+interface UnitData {
+  id: string;
+  tags: string[];
+  armour: number;
+  culture: string;
+}
+const UNITS = new Map((all('data/units') as unknown as UnitData[]).map((u) => [u.id, u]));
+const groupOf = (culture: string) => GROUP_OF.get(culture) ?? culture;
+/** As the app's worker tells the map: whom an army's men are like, and how each unit looks. */
+const dressed = (owner: string, units: readonly string[]): Partial<ArmyMarker> => {
+  const culture = REALMS.get(owner)?.culture ?? UNITS.get(units[0]!)?.culture ?? '';
+  const group = groupOf(culture);
+  return { culture, group, looks: units.map((u) => unitLook(UNITS.get(u)!, group)) };
+};
 /** As `figureKind` in the app's worker. */
 function kindOf(unit: string): Kind {
-  const tags = TAGS.get(unit) ?? [];
+  const tags = UNITS.get(unit)?.tags ?? [];
   const has = (x: string) => tags.includes(x);
   if (has('elephant')) return 'elephant';
   if (has('siege')) return 'siege';
@@ -323,6 +334,8 @@ function kindOf(unit: string): Kind {
   if (has('missile')) return 'archer';
   return has('spear') ? 'spear' : 'infantry';
 }
+/** (Its four hundredth turn, at two turns a year.) */
+const LATE_YEAR = 1200;
 /** Every army of a late game, all over the world. */
 export const lateArmies = (): Army[] =>
   LATE.armies.map(([col, row, owner, royal, units], i) =>
@@ -331,7 +344,15 @@ export const lateArmies = (): Army[] =>
       col,
       row,
       units.map((u) => kindOf(LATE.units[u]!)),
-      { royal: royal === 1, spent: i % 5 === 4 },
+      {
+        royal: royal === 1,
+        spent: i % 5 === 4,
+        year: LATE_YEAR,
+        ...dressed(
+          owner,
+          units.map((u) => LATE.units[u]!),
+        ),
+      },
     ),
   );
 /** Where most armies of the late game stand close together (within ten tiles). */
@@ -553,6 +574,83 @@ export const RANKS: readonly Shot[] = PEOPLES.flatMap(([group, id]) =>
     };
   }),
 );
+
+/**
+ * What the game itself can show of a people (the parade shows every kind of troop, whether a people
+ * has it or not): each land unit its realm can raise, three men of each, in rows of six. Asked for by
+ * `--set rosters`: `roster_4_andes`, and a town besieged by its own people: `roster_siege_mesoamerica`.
+ */
+export const ROSTERS: readonly Shot[] = [
+  ...PEOPLES.flatMap(([group, id]) =>
+    [
+      id,
+      ...[...REALMS.values()]
+        .filter((r) => groupOf(r.culture) === group)
+        .filter((r, i, l) => l.findIndex((o) => o.culture === r.culture) === i)
+        .filter(
+          (r) =>
+            r.culture !== REALMS.get(id)!.culture &&
+            (DRESSES[group]?.swaps?.[r.culture] ||
+              DRESSES[group]?.swaps?.[REALMS.get(id)!.culture]),
+        )
+        .map((r) => r.id),
+    ].map((realmId): Shot => {
+      const own = REALMS.get(realmId)!.culture;
+      const units = [...UNITS.values()]
+        .filter((u) => !u.tags.includes('naval') && (u.culture === group || u.culture === own))
+        .map((u) => u.id)
+        .sort();
+      const rows = Math.ceil(units.length / 6);
+      return {
+        name: `roster_4_${group}${realmId === id ? '' : `_${own}`}`,
+        set: 'rosters',
+        at: GROUND,
+        dist: 4,
+        bare: true,
+        armies: units.map((u, i) => ({
+          ...bandOf(
+            realmId,
+            kindOf(u),
+            ((i % 6) - 2.6) * 0.62,
+            (Math.floor(i / 6) - (rows - 1) / 2) * 0.72,
+            2,
+          ),
+          ...dressed(realmId, [u, u]),
+          year: 1000,
+        })),
+      };
+    }),
+  ),
+  ...(
+    [
+      ['mesoamerica', 'tollan'],
+      ['andes', 'chanchan'],
+    ] as const
+  ).flatMap(([group, town]): Shot[] => {
+    const t = (all('data/settlements') as unknown as TownData[]).find((x) => x.id === town);
+    if (!t) return [];
+    const at = tileAt(t.lon, t.lat).map(Math.floor) as [number, number];
+    return [
+      {
+        name: `roster_siege_${group}`,
+        set: 'rosters',
+        at: [at[0] + 0.5, at[1] + 0.5],
+        dist: 5,
+        armies: [
+          {
+            ...army(PEOPLES.find(([g]) => g === group)![1], at[0] - 1, at[1] + 1, [
+              'spear',
+              'infantry',
+              'infantry',
+              'archer',
+            ]),
+          },
+        ],
+        siege: town,
+      },
+    ];
+  }),
+];
 
 // ---- movement ----
 

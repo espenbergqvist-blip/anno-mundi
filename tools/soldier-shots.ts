@@ -1,6 +1,6 @@
 /**
  * npx tsx tools/soldier-shots.ts --dist <build> --out <folder> [--do pictures,moves,feet,counts]
- *   [--set ranks,parade,places,crowds,states,agents] [--only name,name…] [--port n]
+ *   [--set ranks,rosters,parade,places,crowds,states,agents] [--only name,name…] [--port n]
  * Pictures, movement sheets and counts by which the soldiers on the map are judged
  * (`docs/SOLDIERS_PROMPT.md`, step 1). Works on any finished build, old or new, and always shows the
  * same armies at the same second (`lib/soldierScenes.ts`, `lib/soldierPage.ts`).
@@ -33,6 +33,7 @@ import {
   COUNTS,
   MOVES,
   RANKS,
+  ROSTERS,
   SHOTS,
   townMarkers,
   WALK_FROM,
@@ -164,7 +165,11 @@ async function pictures(page: Page, list: readonly Shot[]): Promise<void> {
     await settle(
       page,
       s.name,
-      s.set === 'ranks' ? 100 + RANKS.indexOf(s) * 20 : secondOf(SHOTS.indexOf(s)),
+      s.set === 'ranks'
+        ? 100 + RANKS.indexOf(s) * 20
+        : s.set === 'rosters'
+          ? 200 + ROSTERS.indexOf(s) * 20
+          : secondOf(SHOTS.indexOf(s)),
       true,
     );
     await page.screenshot({
@@ -426,9 +431,11 @@ async function counts(page: Page): Promise<void> {
 
 // ---- all of it ----
 
-const shots = [...(SETS?.includes('ranks') || ONLY ? RANKS : []), ...SHOTS].filter(
-  (s) => (!SETS || SETS.includes(s.set)) && wanted(s.name),
-);
+const shots = [
+  ...(SETS?.includes('ranks') || ONLY ? RANKS : []),
+  ...(SETS?.includes('rosters') || ONLY ? ROSTERS : []),
+  ...SHOTS,
+].filter((s) => (!SETS || SETS.includes(s.set)) && wanted(s.name));
 const moves = MOVES.filter((m) => wanted(m.name));
 if (given('list')) {
   console.log(shots.map((s) => s.name).join('\n'));

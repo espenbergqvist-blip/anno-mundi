@@ -1411,14 +1411,66 @@ const weapons: Record<string, Make> = {
       DARK_WOOD,
     ),
   ),
+  /** The Andes': a long shaft with a point of bronze. */
+  bronzeSpear: right((m) => {
+    shaft(m, -112, 118, 1.7, DARK_WOOD);
+    spearhead(m, 118, 20, 3, BRONZE);
+  }),
+  bronzePike: right((m) => {
+    shaft(m, -100, 300, 1.9, DARK_WOOD);
+    spearhead(m, 300, 22, 2.8, BRONZE);
+  }),
+  /** A blade of bronze across a long haft, held like the mace. */
+  bronzeAxe: right((m) => {
+    shaft(m, -24, 62, 1.7, DARK_WOOD);
+    m.leaf(
+      [
+        [-7, 57, 0],
+        [-7, 50, 0],
+        [5, 50, 0],
+        [15, 43, 0],
+        [18, 53, 0],
+        [15, 64, 0],
+        [5, 57, 0],
+      ],
+      BRONZE,
+    );
+    if (m.middling) m.bar([0, 47, 0], [0, 60, 0], 2.7, 2.7, LINEN, 6);
+  }),
+  /** Throwing spears without metal: hard wood, its point burnt and scraped. */
+  woodJavelin: (m) => {
+    inHand(m, 'right', () => {
+      shaft(m, -62, 62, 1.3, DARK_WOOD);
+      spearhead(m, 62, 16, 1.7, darker(DARK_WOOD, 0.7));
+    });
+    if (m.middling)
+      m.on(B.chest, () => {
+        for (const s of [0, 4])
+          m.bar([-14, 84, -14 + s], [-15, 186, 12 + s], 1.1, 1.1, DARK_WOOD, 4);
+      });
+  },
+  /** What villagers bring: a stick for planting, its broad end hardened in the fire. */
+  diggingStick: right((m) => {
+    shaft(m, -104, 62, 1.9, WOOD);
+    m.loft(
+      [
+        { at: [0, 58, 0], r: [2, 2] },
+        { at: [0, 74, 0], r: [4.6, 1.4] },
+        { at: [0, 90, 0], r: [2.4, 0.5] },
+      ],
+      6,
+      DARK_WOOD,
+      { caps: [0, 0.5] },
+    );
+  }),
   starMace: right((m) => {
     shaft(m, -18, 62, 1.6, DARK_WOOD);
-    m.blob([0, 58, 0], [4.2, 3, 4.2], BRONZE, 7, 4);
+    m.blob([0, 58, 0], [5, 3.6, 5], BRONZE, 7, 4);
     if (m.middling)
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
         const at = (r: number): P3 => [Math.cos(a) * r, 58, Math.sin(a) * r];
-        m.bar(at(3), at(8.6), 2, 0.5, BRONZE, 4);
+        m.bar(at(3), at(10.4), 2.5, 0.6, BRONZE, 4);
       }
   }),
   /** Oceania's: as long as a leg and a half, broad and lozenge-shaped at the end. */

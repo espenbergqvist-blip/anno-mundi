@@ -68,6 +68,8 @@ export interface Marker {
   besieged?: boolean;
   /** Phase 14b: the besieger's colour (the siege camp's pennants on the 3D map). */
   siegeColor?: string;
+  /** January 2027: the besieger's group of cultures (not every people built engines). */
+  siegeGroup?: string;
   /** Phase 18e: siege works ready, in per cent of what storming the walls takes (3D map). */
   siegeWorks?: number;
   /** Phase 17b-2 (N10): a content town (bunting, warm lights, cheerful sounds) or a rioting one

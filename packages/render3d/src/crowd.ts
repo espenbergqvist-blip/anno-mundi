@@ -178,6 +178,15 @@ const COLOURS = `
   vec3 shade = own * 1.275;
   if (slot > 6.5) {
     // Cloth of his own: no two pieces were dyed and worn alike.
+    if (slot > 7.5) {
+      // (Of several dyes: the paint's, undyed wool, walnut, dull indigo. Too like the owner's: undyed.)
+      float d = fract(iLots.x * 3.3 + iLots.z);
+      vec3 wool = vec3(0.72, 0.66, 0.54);
+      if (d > 0.8) c = vec3(0.40, 0.45, 0.53);
+      else if (d > 0.58) c = vec3(0.56, 0.45, 0.33);
+      else if (d > 0.32) c = wool;
+      if (distance(c, realm) < 0.28) c = mix(c, wool, 0.7);
+    }
     float a = fract(iLots.x * 7.13 + iLots.y * 3.7);
     float b = fract(iLots.z * 5.31 + iLots.x * 2.9);
     c *= 0.84 + 0.3 * a;

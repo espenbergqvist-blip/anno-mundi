@@ -1314,3 +1314,6 @@ What each people wears is in `docs/SOLDIERS_ART_GUIDE.md` (section 3), with the 
 - **[U] Japan changes at 1460,** when broad lacquered hats spread among foot soldiers. The helmet's gilt horns are of sheet metal and worn by guards only.
 - **[U] The neck cloths, yokes and shoulder cloths in the owner's colour** in Mesoamerica, the Sahel and on the Swahili coast carry the colour where the player sees it. No source is claimed for them.
 - **[U] Spotted hide capes** in southern Africa: one guard in four, as a sign of rank. Alternative: none.
+- **[U] Arms without iron** in Mesoamerica, the Andes, the Americas and Oceania: wooden, stone, obsidian-edged and bronze arms, and sieges with mantlets and ladders only. This is general knowledge, no source was opened for it. Alternative for the Andes: no bronze on common spears.
+- **[U] Byzantine line foot** wear a short scale corselet over the padded coat; heavy foot and horse wear lamellar. General knowledge. Alternative: padded coat only for the line.
+- **[U] Natural dyes in Persian-speaking armies** (madder, undyed wool, walnut, dull indigo, by lot) are an assumption. So is the dress of armies without a realm, which follows the culture of their first unit.

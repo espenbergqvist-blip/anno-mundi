@@ -17,6 +17,7 @@ import {
   type LookName,
 } from './dress.ts';
 import { CM, DETAILS, type Detail } from './sculpt.ts';
+import { NO_ENGINES, PLAIN_WORKS_AT, WORKS_AT } from './siegeCamp.ts';
 import {
   B,
   BEASTS,
@@ -136,6 +137,46 @@ describe('dress and gear', () => {
             }
           }
   }, 120_000);
+
+  it('peoples without iron, horses or engines are never shown with any (January 2027)', () => {
+    const groups = [...NO_ENGINES].sort();
+    expect(groups).toEqual(['americas_oceania', 'andes', 'mesoamerica']);
+    const culture = new Map(
+      (json('data/cultures/regional.json') as { id: string; group: string }[]).map((c) => [
+        c.id,
+        c.group,
+      ]),
+    );
+    const metal = new Set(
+      Object.keys(HELD).filter(
+        (w) => !['sling', 'bolas', 'spearThrower', 'club', 'edgedClub', 'bow'].includes(w),
+      ),
+    );
+    // (Nobody can raise these units, so the map is never told of them.)
+    for (const w of ['firePot', 'crossbow', 'handgun', 'fireLance']) metal.delete(w);
+    for (const [name, d, group] of ALL)
+      if (groups.includes(group))
+        for (const w of metal) {
+          // Each has a piece of its own by another name than the common one of iron.
+          const own = d.weapons?.[w as keyof typeof HELD];
+          expect(own, `${name}: ${w}`).toBeDefined();
+          expect([...metal], `${name}: ${w}`).not.toContain(own);
+        }
+    for (const u of UNITS as (Unit & { culture: string })[]) {
+      const group = culture.get(u.culture) ?? u.culture;
+      if (!groups.includes(group)) continue;
+      for (const t of ['cavalry', 'camel', 'elephant', 'siege'])
+        expect(u.tags, u.id).not.toContain(t);
+      const weapon = unitLook(u, group).weapon;
+      expect(['crossbow', 'handgun', 'fireLance', 'firePot', 'sword', 'lance'], u.id).not.toContain(
+        weapon,
+      );
+    }
+    // Their siege camps have ladders and screens, and grow with the works as others do.
+    expect(PLAIN_WORKS_AT.length).toBe(WORKS_AT.length);
+    for (const list of PLAIN_WORKS_AT)
+      for (const w of list) expect(['timber', 'ladders', 'mantlet']).toContain(w);
+  });
 
   it('an army has the troops it was given, in their looks, and a bearer at its standard', () => {
     const a = {

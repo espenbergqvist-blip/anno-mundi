@@ -41,7 +41,7 @@ export type Surface = keyof typeof SURFACES;
 
 /**
  * Where a colour comes from. `own`: the paint's. `cloth`: the paint's, a little different on every
- * man. `realm`: the owner's colour; `contrast`: dark or pale, whichever stands out from it. `skin`,
+ * man; `dyes`: of one of four natural dyes, which the men of a unit share out. `realm`: the owner's colour; `contrast`: dark or pale, whichever stands out from it. `skin`,
  * `hair`, `coat` (of the horse) and `mane` are the man's or beast's own; the paint only shades them.
  */
 export const SLOTS = {
@@ -53,6 +53,7 @@ export const SLOTS = {
   coat: 5,
   mane: 6,
   cloth: 7,
+  dyes: 8,
 } as const;
 export type Slot = keyof typeof SLOTS;
 

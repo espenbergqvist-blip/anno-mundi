@@ -1431,7 +1431,10 @@ function armyMarkers() {
     if (!w.spoils) for (const f of w.joiners) if (!holy.has(f)) holy.set(f, w.religion);
   return [...sortedIds(s.armies).filter((id) => seen.has(id)), ...ghostIds].map((id) => {
     const a = armyOf(id);
-    const group = groupOf(world, world.factions[a.owner]?.culture ?? '');
+    // (Men without a realm, such as rebels, dress like the people their troops come from.)
+    const culture =
+      world.factions[a.owner]?.culture ?? unitById.get(a.units[0]?.unit ?? '')?.culture ?? '';
+    const group = groupOf(world, culture);
     return {
       ...(s.armies[id] ? {} : { ghost: true }),
       id,
@@ -1443,7 +1446,7 @@ function armyMarkers() {
       ...(holy.has(a.owner) ? { holy: holy.get(a.owner)! } : {}),
       royal: !!a.general && !!s.characters[a.general]?.family,
       // 3D map (Phase 10): soldiers dress by the owner's culture; riders when mostly mounted.
-      culture: world.factions[a.owner]?.culture ?? '',
+      culture,
       group,
       mountedPct: a.units.length
         ? Math.round(

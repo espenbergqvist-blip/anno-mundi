@@ -291,6 +291,12 @@ function mantlet(s: number): THREE.BufferGeometry[] {
 /** What stands ready at each stage of the siege works (0–4). Exported for tests. */
 export const siegeStage = (worksPct: number): 0 | 1 | 2 | 3 | 4 =>
   worksPct >= 100 ? 4 : worksPct >= 67 ? 3 : worksPct >= 34 ? 2 : worksPct > 0 ? 1 : 0;
+/** Peoples who had neither wheels nor iron, nor engines that throw. */
+export const NO_ENGINES: ReadonlySet<string> = new Set([
+  'mesoamerica',
+  'andes',
+  'americas_oceania',
+]);
 type Work = 'timber' | 'ladders' | 'mantlet' | 'trebuchet' | 'ram' | 'tower';
 export const WORKS_AT: readonly (readonly Work[])[] = [
   ['timber', 'timber'],
@@ -300,10 +306,20 @@ export const WORKS_AT: readonly (readonly Work[])[] = [
   ['ladders', 'trebuchet', 'tower', 'mantlet', 'ram', 'trebuchet', 'tower', 'ladders'],
 ];
 
+/** Theirs at the same stages: more ladders and screens, all of wood and cane. */
+export const PLAIN_WORKS_AT: readonly (readonly Work[])[] = [
+  ['timber', 'timber'],
+  ['timber', 'ladders', 'mantlet', 'mantlet'],
+  ['ladders', 'mantlet', 'ladders', 'mantlet', 'timber'],
+  ['ladders', 'mantlet', 'ladders', 'mantlet', 'mantlet', 'ladders'],
+  ['ladders', 'mantlet', 'ladders', 'mantlet', 'ladders', 'mantlet', 'ladders', 'ladders'],
+];
+
 /**
  * The camp around a town at world `x`, `z` with radius `radius` (world units). `color` is the
  * besiegers' colour; `seed` varies the layout; `works` is how much of the siege works the walls
- * call for stands ready, in per cent: the camp shows it. Positions are absolute (y from the ground).
+ * call for stands ready, in per cent: the camp shows it; `group` is the besiegers' group of cultures.
+ * Positions are absolute (y from the ground).
  */
 export function siegeCamp(
   field: HeightField,
@@ -313,7 +329,9 @@ export function siegeCamp(
   color: string,
   seed: number,
   works = 60,
+  group = 'latin_west',
 ): THREE.Group {
+  const engines = !NO_ENGINES.has(group);
   const fires: Spot[] = [];
   const sites: Spot[] = [];
   const banner = new THREE.Color(color);
@@ -331,7 +349,7 @@ export function siegeCamp(
     const pz = z + Math.sin(a) * d;
     if (!land(px, pz)) continue;
     const y = groundAt(field, px, pz);
-    const big = unit(seed, i + 100) < 0.25;
+    const big = engines && unit(seed, i + 100) < 0.25;
     const w = (big ? 0.05 : 0.034) * K;
     const canvas = CANVAS[i % CANVAS.length]!;
     if (big) {
@@ -399,7 +417,7 @@ export function siegeCamp(
     smoke.push({ x: px, y: y - 0.08, z: pz, count: 1, seed: seed + i });
   }
   // The works built so far, facing the walls (Phase 18e).
-  const ready = WORKS_AT[siegeStage(works)]!;
+  const ready = (engines ? WORKS_AT : PLAIN_WORKS_AT)[siegeStage(works)]!;
   ready.forEach((w, i) => {
     const a = (i / ready.length) * Math.PI * 2 + unit(seed, i + 300) * 0.5;
     const d = radius * 1.12 + (w === 'timber' ? 0.1 : 0.03);
@@ -478,6 +496,12 @@ const axe = (m: Parameters<NonNullable<Parameters<typeof personModel>[4]>>[0]): 
     m.bar([0, -18, 0], [0, 44, 0], 1.5, 1.4, paint(WOOD, 'wood'), 5);
     m.block([-3, 36, -1.4], [13, 46, 1.4], paint(IRON, 'iron'));
   });
+/** The same work with a blade of ground stone. */
+const stoneAxe: typeof axe = (m) =>
+  inHand(m, 'right', () => {
+    m.bar([0, -18, 0], [0, 44, 0], 1.5, 1.8, paint(WOOD, 'wood'), 5);
+    m.blob([5, 39, 0], [7, 3.4, 2.2], paint([104, 110, 104], 'plain'), 6, 4);
+  });
 /**
  * The besiegers' people about the camp: some sit or stand round the fires, some work at the engines.
  * They wear what the levies of `group` wear. To be drawn by the crowd in an object at the town's
@@ -502,7 +526,7 @@ export function campCrew(
       group,
       () => ({ ...dress.periods[period]!.levy }),
       stance,
-      stance === 'toil' ? axe : undefined,
+      stance === 'toil' ? (NO_ENGINES.has(group) ? stoneAxe : axe) : undefined,
     );
   const out: Soldier[] = [];
   const add = (x: number, z: number, turn: number, stance: Stance): void => {

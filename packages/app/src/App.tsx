@@ -808,6 +808,11 @@ const vignettes: VignetteView[] = (
     provenance: { status: string; note: string };
   }[]
 ).map((v) => ({ ...v, image: { ...v.image, src: `./art/vignettes/${v.image.file}` } }));
+/** Of what group of cultures a town's besiegers are (on the 3D map not every people has engines). */
+const besiegerGroup = (by: string | undefined): { siegeGroup?: string } => {
+  const culture = factionById.get(by ?? '')?.culture;
+  return culture ? { siegeGroup: cultureById.get(culture)?.group ?? culture } : {};
+};
 // Phase 12a: realm emblems are drawn from each realm's culture, faith, colour and region.
 setEmblemSource((id) => {
   const f = factionById.get(id);
@@ -1734,6 +1739,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
                 ? {
                     siegeColor: factionColor(game.besiegers[id]),
                     siegeWorks: game.siegeWorks[id] ?? 0,
+                    ...besiegerGroup(game.besiegers[id]),
                   }
                 : {}),
               ...(game.moods[id] ? { mood: game.moods[id] } : {}),

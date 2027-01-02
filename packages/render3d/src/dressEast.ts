@@ -998,6 +998,26 @@ const MAYA: Period = {
     shield: 'featherRound',
   },
 };
+/**
+ * Arms of peoples without iron. Every name that could mean a steel blade, an iron hoe or a lance is
+ * given one of their own here, so that none is ever drawn, whatever the map is told.
+ */
+const MEXICAN_ARMS: NonNullable<Dress['weapons']> = {
+  spear: 'stoneSpear',
+  broadSpear: 'stoneSpear',
+  lance: 'stoneSpear',
+  pike: 'stoneSpear',
+  staff: 'stoneSpear',
+  javelin: 'woodJavelin',
+  sword: 'edgedClub',
+  axe: 'edgedClub',
+  greatAxe: 'edgedClub',
+  mace: 'hardClub',
+  club: 'hardClub',
+  flail: 'hardClub',
+  bow: 'flatBow',
+  tool: 'diggingStick',
+};
 const MEXICO: Dress = {
   skin: [
     [190, 136, 98],
@@ -1007,10 +1027,8 @@ const MEXICO: Dress = {
   starts: [1400],
   periods: [TOLLAN, MEXICA],
   mounts: MOUNTS,
-  weapons: { spear: 'stoneSpear', bow: 'flatBow' },
-  swaps: {
-    maya: { starts: [], periods: [MAYA], weapons: { spear: 'stoneSpear', bow: 'flatBow' } },
-  },
+  weapons: MEXICAN_ARMS,
+  swaps: { maya: { starts: [], periods: [MAYA] } },
 };
 
 // ---- the Andes ----
@@ -1071,7 +1089,22 @@ const ANDES: Dress = {
   starts: [],
   periods: [HIGHLANDS],
   mounts: MOUNTS,
-  weapons: { mace: 'starMace' },
+  weapons: {
+    spear: 'bronzeSpear',
+    broadSpear: 'bronzeSpear',
+    lance: 'bronzeSpear',
+    pike: 'bronzePike',
+    staff: 'bronzePike',
+    javelin: 'woodJavelin',
+    sword: 'starMace',
+    mace: 'starMace',
+    club: 'starMace',
+    flail: 'starMace',
+    axe: 'bronzeAxe',
+    greatAxe: 'bronzeAxe',
+    bow: 'flatBow',
+    tool: 'diggingStick',
+  },
 };
 
 // ---- north America, Oceania, the Caribbean ----
@@ -1182,6 +1215,24 @@ const ISLANDS: Period = {
     over: ['cottonBands', 'wovenBelt', 'toothCollar'],
   },
 };
+/** Wood, stone and bone for all three worlds: a club, a spear, a bow (see `MEXICAN_ARMS`). */
+const woodenArms = (club: string, spear: string, bow: string): NonNullable<Dress['weapons']> => ({
+  spear,
+  broadSpear: spear,
+  lance: spear,
+  pike: spear,
+  staff: spear,
+  javelin: 'woodJavelin',
+  sword: club,
+  axe: club,
+  greatAxe: club,
+  mace: club,
+  club,
+  edgedClub: club,
+  flail: club,
+  bow,
+  tool: 'diggingStick',
+});
 const THREE_WORLDS: Dress = {
   skin: [
     [196, 142, 104],
@@ -1191,7 +1242,7 @@ const THREE_WORLDS: Dress = {
   starts: [],
   periods: [RIVER],
   mounts: MOUNTS,
-  weapons: { club: 'ballClub', bow: 'flatBow', spear: 'stoneSpear' },
+  weapons: woodenArms('ballClub', 'stoneSpear', 'flatBow'),
   swaps: {
     polynesian: {
       skin: [
@@ -1199,7 +1250,7 @@ const THREE_WORLDS: Dress = {
         [122, 82, 56],
       ],
       periods: [SEA],
-      weapons: { club: 'longClub', spear: 'barbedSpear', pike: 'barbedSpear' },
+      weapons: woodenArms('longClub', 'barbedSpear', 'flatBow'),
     },
     caribbean_amazonian: {
       skin: [
@@ -1207,7 +1258,7 @@ const THREE_WORLDS: Dress = {
         [130, 86, 58],
       ],
       periods: [ISLANDS],
-      weapons: { club: 'flatClub', bow: 'palmBow', spear: 'barbedSpear' },
+      weapons: woodenArms('flatClub', 'barbedSpear', 'palmBow'),
     },
   },
 };
