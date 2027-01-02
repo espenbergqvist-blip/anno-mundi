@@ -12,6 +12,7 @@ import {
   emblemSvg,
 } from '../../packages/ui/src/emblems/emblem.ts';
 import { ROOT } from './loadData.ts';
+import { DRESSES } from '../../packages/render3d/src/dress.ts';
 import { pptAt, tileAt } from './mapPage.ts';
 
 export type Kind = NonNullable<ArmyMarker['kinds']>[number];
@@ -188,7 +189,7 @@ const SOME: Readonly<Record<string, Kind[]>> = {
 export type Winter = 'snow' | 'cold';
 export interface Shot {
   name: string;
-  set: 'parade' | 'places' | 'crowds' | 'states' | 'agents';
+  set: 'ranks' | 'parade' | 'places' | 'crowds' | 'states' | 'agents';
   /** Middle of the picture (tile column and row) and distance of the camera. */
   at: [number, number];
   dist: number;
@@ -503,6 +504,47 @@ const AGENTS: Shot[] = (
 }));
 
 export const SHOTS: readonly Shot[] = [...PARADE, ...PLACES, ...CROWDS, ...STATES, ...AGENTS];
+
+// ---- ranks and years ----
+
+type Look = NonNullable<ArmyMarker['looks']>[number];
+const LOOKS: readonly (readonly [Look['rank'], Look['wear']])[] = [
+  ['levy', 'none'],
+  ['regular', 'none'],
+  ['regular', 'half'],
+  ['regular', 'full'],
+  ['elite', 'full'],
+];
+/**
+ * One people in the years in which its dress changes, close: on foot from the villager to the guard
+ * (spear, sword, sword, spear, sword), archers of two ranks, and riders of four. Not among `SHOTS`,
+ * whose order sets their clocks: asked for by `--set ranks`. `ranks_3_latin_west_1350` and so on.
+ */
+export const RANKS: readonly Shot[] = PEOPLES.flatMap(([group, id]) =>
+  [1000, ...(DRESSES[group]?.starts ?? [])].map((year): Shot => {
+    const band = (kind: Kind, l: number, weapon: Look['weapon'], x: number, z: number): Army => ({
+      ...bandOf(id, kind, x, z, 3),
+      year,
+      looks: Array.from({ length: 3 }, () => ({ rank: LOOKS[l]![0], wear: LOOKS[l]![1], weapon })),
+    });
+    return {
+      name: `ranks_3_${group}_${year}`,
+      set: 'ranks',
+      at: GROUND,
+      dist: 3,
+      bare: true,
+      armies: [
+        ...([0, 1, 2, 3, 4] as const).map((l) =>
+          band(l % 2 ? 'infantry' : 'spear', l, l % 2 ? 'sword' : 'spear', (l - 3) * 0.5, -0.25),
+        ),
+        band('archer', 0, 'bow', 1, -0.25),
+        band('archer', 2, 'crossbow', 1.5, -0.25),
+        ...([1, 2, 3, 4] as const).map((l) => band('cavalry', l, 'lance', (l - 2.9) * 0.62, 0.55)),
+        band('horseArcher', 1, 'bow', 1.3, 0.55),
+      ],
+    };
+  }),
+);
 
 // ---- movement ----
 

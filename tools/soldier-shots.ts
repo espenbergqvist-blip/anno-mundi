@@ -1,6 +1,6 @@
 /**
  * npx tsx tools/soldier-shots.ts --dist <build> --out <folder> [--do pictures,moves,feet,counts]
- *   [--set parade,places,crowds,states,agents] [--only name,name…] [--port n]
+ *   [--set ranks,parade,places,crowds,states,agents] [--only name,name…] [--port n]
  * Pictures, movement sheets and counts by which the soldiers on the map are judged
  * (`docs/SOLDIERS_PROMPT.md`, step 1). Works on any finished build, old or new, and always shows the
  * same armies at the same second (`lib/soldierScenes.ts`, `lib/soldierPage.ts`).
@@ -13,6 +13,8 @@
  *
  * --graphics high|medium|low   --colour-blind   --calm (less motion asked for)   --names (names and
  * borders drawn)   --no-signs (no flags, plates and emblems: for the naming test)   --prefix text
+ * --turn degrees (armies face this way instead of east: -90 is towards the camera)   --large (save all
+ * the points of a sharp screen: twice as wide)
  * --list (only names the scenes)   --prove (feet: the figures are nailed down, so none may slide)
  *
  * What the tool expects of the figures, now and later: an army's own group stands at its place in the
@@ -30,6 +32,7 @@ import { hookInto, hooks, type Counts, type Track } from './lib/soldierPage.ts';
 import {
   COUNTS,
   MOVES,
+  RANKS,
   SHOTS,
   townMarkers,
   WALK_FROM,
@@ -156,10 +159,17 @@ async function pictures(page: Page, list: readonly Shot[]): Promise<void> {
   for (const s of list) {
     await look(page, s.at[0], s.at[1], s.dist);
     await stage(page, { ...s, armies: ids(s.armies), still: true });
-    await settle(page, s.name, secondOf(SHOTS.indexOf(s)), true);
+    await whole(page);
+    if (arg('turn')) await hooks(page).turn(Number(arg('turn')));
+    await settle(
+      page,
+      s.name,
+      s.set === 'ranks' ? 100 + RANKS.indexOf(s) * 20 : secondOf(SHOTS.indexOf(s)),
+      true,
+    );
     await page.screenshot({
       path: join(OUT, `${PREFIX}${s.name}.jpg`),
-      scale: 'css',
+      scale: given('large') ? 'device' : 'css',
       type: 'jpeg',
       quality: 90,
     });
@@ -416,7 +426,9 @@ async function counts(page: Page): Promise<void> {
 
 // ---- all of it ----
 
-const shots = SHOTS.filter((s) => (!SETS || SETS.includes(s.set)) && wanted(s.name));
+const shots = [...(SETS?.includes('ranks') || ONLY ? RANKS : []), ...SHOTS].filter(
+  (s) => (!SETS || SETS.includes(s.set)) && wanted(s.name),
+);
 const moves = MOVES.filter((m) => wanted(m.name));
 if (given('list')) {
   console.log(shots.map((s) => s.name).join('\n'));

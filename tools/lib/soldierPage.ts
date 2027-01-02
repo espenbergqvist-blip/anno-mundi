@@ -48,6 +48,8 @@ export interface Hooks {
   counts(): Promise<Counts>;
   /** Hides flags, plates and emblems (for the naming test). */
   signs(on: boolean): void;
+  /** Turns every army to face this way (degrees to the left of east), to be seen from the front. */
+  turn(degrees: number): void;
   /**
    * The patches on the ground in `steps` stills of `stepMs`, followed. `nailed`: the figures are
    * kept where they are while the measuring goes on with the march, to prove that it finds nothing.
@@ -76,6 +78,7 @@ export const hooks = (page: Page) => ({
   counts: () => page.evaluate(() => (window as unknown as HookWindow).__sol.counts()),
   signs: (on: boolean) =>
     page.evaluate((o) => (window as unknown as HookWindow).__sol.signs(o), on),
+  turn: (d: number) => page.evaluate((a) => (window as unknown as HookWindow).__sol.turn(a), d),
   feet: (id: string, steps: number, stepMs: number, scale: number, nailed: boolean) =>
     page.evaluate(
       ([i, n, t, s, k]) => (window as unknown as HookWindow).__sol.feet(i, n, t, s, k),
@@ -503,6 +506,12 @@ function install(): void {
             if ((k as THREE.Sprite).isSprite || k.userData['sign'] === true) k.visible = on;
           });
         }
+    },
+    turn(degrees) {
+      for (const root of world().scene.children)
+        for (const o of root.children)
+          if (Math.abs(o.scale.x - 1) > 0.5 && (o.userData['flag'] || o.userData['build']))
+            o.rotation.y = (degrees * Math.PI) / 180;
     },
     feet,
   };
