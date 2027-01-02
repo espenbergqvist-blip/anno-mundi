@@ -35,6 +35,7 @@ import {
   snowLine,
   tillOf,
   srgb,
+  toLinear,
   treeLine,
   WOOD,
   woodOf,
@@ -79,8 +80,101 @@ const palette = <K extends string>(p: Record<K, readonly string[]>) =>
     (Object.keys(p) as K[]).map((k) => [k, Float32Array.from(p[k].flatMap((hex) => linear(hex)))]),
   );
 
-/** Worked out in steps, between which the page can paint and answer clicks. */
+/**
+ * The cover as the page loads it (cover.bin.gz, `npm run bake-cover`): working it out took a slow
+ * computer six seconds of its start. The numbers of one kind stand together, which packs best.
+ */
+const MAGIC = [0x43, 0x56, 0x31]; // "CV1"
+export function packCover(c: LandCover): Uint8Array<ArrayBuffer> {
+  const out = new Uint8Array(MAGIC.length + c.clime.length + c.cover.length);
+  out.set(MAGIC);
+  let at = MAGIC.length;
+  for (const list of [c.clime, c.cover])
+    for (let k = 0; k < 4; k++) for (let i = k; i < list.length; i += 4) out[at++] = list[i]!;
+  return out;
+}
+/** Null for a file that does not fit this map. */
+function* unpackCover(
+  bytes: Uint8Array,
+  climes: number,
+  covers: number,
+): Generator<void, Pick<LandCover, 'cover' | 'clime'> | null> {
+  if (bytes.length !== MAGIC.length + climes + covers || MAGIC.some((m, i) => bytes[i] !== m))
+    return null;
+  let at = MAGIC.length;
+  const lists: Uint8Array<ArrayBuffer>[] = [];
+  for (const n of [climes, covers]) {
+    const list = new Uint8Array(n);
+    for (let k = 0; k < 4; k++) {
+      for (let i = k; i < n; i += 4) list[i] = bytes[at++]!;
+      yield;
+    }
+    lists.push(list);
+  }
+  return { clime: lists[0]!, cover: lists[1]! };
+}
+
+/** What stands on the land takes the colour of the open ground in summer (groundColour.ts). */
+function* ownColours(clime: Uint8Array, map: MapInput, f: HeightField): Generator<void, void> {
+  const { cols, rows } = map;
+  const { per, w, h } = f;
+  const own = new Float32Array(w * h * 3);
+  const summer = clime.subarray(cols * rows * 4, cols * rows * 8);
+  const light = Float32Array.from({ length: 256 }, (_, i) => toLinear(i));
+  // (Where each sample lies between its two columns of tiles: the same in every row.)
+  const left = new Uint16Array(w);
+  const right = new Uint16Array(w);
+  const share = new Float32Array(w);
+  for (let sx = 0; sx < w; sx++) {
+    const fx = (sx + 0.5) / per - 0.5;
+    const c = Math.floor(fx);
+    left[sx] = ((c + cols) % cols) * 4;
+    right[sx] = ((c + 1) % cols) * 4;
+    share[sx] = fx - c;
+  }
+  const line = (sy: number) => {
+    const fy = Math.min(rows - 1, Math.max(0, (sy + 0.5) / per - 0.5));
+    const v = fy % 1;
+    const r0 = Math.floor(fy) * cols * 4;
+    const r1 = Math.min(rows - 1, Math.floor(fy) + 1) * cols * 4;
+    for (let sx = 0; sx < w; sx++) {
+      const p = r0 + left[sx]!;
+      const q = r0 + right[sx]!;
+      const r = r1 + left[sx]!;
+      const s = r1 + right[sx]!;
+      // (Out at sea there is none. No land is without green.)
+      if (!(summer[p + 1]! | summer[q + 1]! | summer[r + 1]! | summer[s + 1]!)) continue;
+      const u = share[sx]!;
+      const o = (sy * w + sx) * 3;
+      for (let k = 0; k < 3; k++)
+        own[o + k] =
+          (light[summer[p + k]!]! * (1 - u) + light[summer[q + k]!]! * u) * (1 - v) +
+          (light[summer[r + k]!]! * (1 - u) + light[summer[s + k]!]! * u) * v;
+    }
+  };
+  for (let sy = 0; sy < h; sy++) {
+    line(sy);
+    if (sy % 128 === 127) yield;
+  }
+  colorCache.set(f, own);
+}
+
+/** From the file, or else worked out: in steps, between which the page can paint and answer clicks. */
 export function* coverSteps(map: MapInput, f: HeightField): Generator<void, LandCover> {
+  const { cols, rows } = map;
+  const { per, w, h } = f;
+  const ready = map.cover && (yield* unpackCover(map.cover, cols * rows * 4 * SHEETS, w * h * 4));
+  const { cover, clime } = ready || (yield* workOut(map, f));
+  yield* ownColours(clime, map, f);
+  const out: LandCover = { w, h, per, cols, rows, cover, clime };
+  cache.set(f, out);
+  return out;
+}
+
+function* workOut(
+  map: MapInput,
+  f: HeightField,
+): Generator<void, Pick<LandCover, 'cover' | 'clime'>> {
   const { cols, rows } = map;
   const { per, w, h } = f;
   const n = cols * rows;
@@ -273,14 +367,17 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
   }
   yield;
   const cover = new Uint8Array(w * h * 4);
-  const own = new Float32Array(w * h * 3);
   const [river, coast] = [f.form?.river, f.form?.coast];
   const fine = COAST_PER / per;
   const W = cols * COAST_PER;
+  // (Everywhere out at sea all of this is nought: two thirds of the world are passed over.)
+  const empty = Uint8Array.from(woodS, (v, i) => (v || dryS[i] || sandS[i] ? 0 : 1));
   const row = (sy: number) => {
     const fy = Math.min(rows - 1, Math.max(0, (sy + 0.5) / per - 0.5));
-    const [r0, v] = [Math.floor(fy), fy % 1];
+    const r0 = Math.floor(fy);
+    const v = fy % 1;
     const r1 = Math.min(rows - 1, r0 + 1);
+    const cones = lifts.filter((k) => Math.abs((sy + 0.5) / per - k.z) < 1.5 * k.r);
     const north = (map.equatorRow - (sy + 0.5) / per) / 4;
     const poleward =
       Math.sign(north) * smooth(15, 30, Math.abs(north)) * (1 - smooth(48, 58, Math.abs(north)));
@@ -288,12 +385,24 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
       const fx = (sx + 0.5) / per - 0.5;
       const c0 = Math.floor(fx);
       const u = fx - c0;
-      const [a, b] = [(c0 + cols) % cols, (c0 + 1) % cols];
+      const a = (c0 + cols) % cols;
+      const b = (c0 + 1) % cols;
+      const i = sy * w + sx;
+      const m = metresAt(land[i]!);
+      if (
+        empty[r0 * cols + a] &&
+        empty[r0 * cols + b] &&
+        empty[r1 * cols + a] &&
+        empty[r1 * cols + b] &&
+        !cones.length
+      ) {
+        cover[i * 4 + 2] = 128 - 127 * towns[i]!;
+        cover[i * 4 + 3] = 255 * Math.min(1, m / METRES_MAX);
+        continue;
+      }
       const at = (g: Float32Array) =>
         (g[r0 * cols + a]! * (1 - u) + g[r0 * cols + b]! * u) * (1 - v) +
         (g[r1 * cols + a]! * (1 - u) + g[r1 * cols + b]! * u) * v;
-      const i = sy * w + sx;
-      const m = metresAt(land[i]!);
       const d = at(dryS);
       let k = at(woodS);
       if (k > 0.005 || d > 0.3) {
@@ -326,23 +435,18 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
       // (No sand sea beside a town: there the wells are.)
       cover[i * 4 + 2] = 128 + 127 * (at(sandS) * (1 - towns[i]!) - towns[i]!);
       let up = m;
-      for (const k of lifts) {
+      for (const k of cones) {
         const d = Math.hypot((sx + 0.5) / per - k.x, (sy + 0.5) / per - k.z) / k.r;
         if (d < 1.5) up = Math.max(up, m + k.by * (1 - smooth(0.9, 1.5, d)));
       }
       cover[i * 4 + 3] = 255 * Math.min(1, up / METRES_MAX);
-      // (What stands on the land takes the colour of the open ground in summer.)
-      for (let j = 0; j < 3; j++) own[i * 3 + j] = at(colour[3 + j]!);
     }
   };
   for (let sy = 0; sy < h; sy++) {
     row(sy);
     if (sy % 32 === 31) yield;
   }
-  colorCache.set(f, own);
-  const out: LandCover = { w, h, per, cols, rows, cover, clime };
-  cache.set(f, out);
-  return out;
+  return { cover, clime };
 }
 
 export interface CoverTextures {

@@ -67,12 +67,13 @@ export function seaTexture(s: ShoreData | undefined): THREE.DataTexture {
   for (let i = 0; i < w * h; i++)
     for (let k = 0; k < SEA_GRIDS; k++)
       d[(Math.floor(k / 3) * w * h + i) * 4 + (k % 3)] = s ? s.seas[k * w * h + i]! : plain[k]!;
-  for (let y = 0; y < h; y++)
+  for (let y = 0; y < h; y++) {
+    const lat = 72 - ((y + 0.5) * SHORE_BLOCK) / 4;
+    const here = s ? ICE.filter(([, , c, e]) => lat > c && lat < e) : [];
     for (let x = 0; x < w; x++) {
       const lon = ((x + 0.5) / w) * 360 - 180;
-      const lat = 72 - ((y + 0.5) * SHORE_BLOCK) / 4;
       let ice = 0;
-      for (const [a, b, c, e, most = 1, far = 1.5] of s ? ICE : []) {
+      for (const [a, b, c, e, most = 1, far = 1.5] of here) {
         const low = Math.max(1.5, far / 2);
         ice = Math.max(
           ice,
@@ -85,6 +86,7 @@ export function seaTexture(s: ShoreData | undefined): THREE.DataTexture {
       }
       d[(y * w + x) * 4 + 3] = Math.round(ice * 255);
     }
+  }
   const t = new THREE.DataTexture(d, w, h * 3, THREE.RGBAFormat);
   t.magFilter = t.minFilter = THREE.LinearFilter;
   t.wrapS = THREE.RepeatWrapping;

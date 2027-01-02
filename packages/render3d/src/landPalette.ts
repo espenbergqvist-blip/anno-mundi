@@ -352,16 +352,18 @@ const RANGES: [number, number, number, number, RockKey, number][] = [
   [95, 126, -11, 6, 'BAS', 0.75],
   [103, 113, 34.5, 39.5, 'LOS', 0.7],
 ];
+const ROCK_LINEAR = new Map(Object.entries(ROCK).map(([key, hex]) => [key, linear(hex)]));
 /** The colour of the bare rock at a place (linear). */
 export function rockAt(p: Place): [number, number, number] {
-  const mix = linear(ROCK.GRA);
+  const mix: [number, number, number] = [...ROCK_LINEAR.get('GRA')!];
   const towards = (key: RockKey, k: number) => {
-    const c = linear(ROCK[key]);
+    const c = ROCK_LINEAR.get(key)!;
     for (let j = 0; j < 3; j++) mix[j]! += (c[j]! - mix[j]!) * k;
   };
   if (p.code.startsWith('B')) towards('DRY', p.code.startsWith('BW') ? 0.85 : 0.5);
   for (const [w, e, s, n, key, k] of RANGES)
-    towards(key, k * inside(p.lon, w, e, 1) * inside(p.lat, s, n, 1));
+    if (p.lon > w - 1 && p.lon < e + 1 && p.lat > s - 1 && p.lat < n + 1)
+      towards(key, k * inside(p.lon, w, e, 1) * inside(p.lat, s, n, 1));
   return mix;
 }
 
@@ -505,11 +507,12 @@ export function tillOf(p: Place, farm = farmOf(p)): number {
 /** sRGB (hex) to linear light. */
 export function linear(hex: string): [number, number, number] {
   const n = parseInt(hex, 16);
-  const one = (v: number) => {
-    const c = v / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  return [one(n >> 16), one((n >> 8) & 255), one(n & 255)];
+  return [toLinear(n >> 16), toLinear((n >> 8) & 255), toLinear(n & 255)];
+}
+/** A byte of sRGB to linear light. */
+export function toLinear(byte: number): number {
+  const c = byte / 255;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 }
 /** Linear light to a byte of sRGB. */
 export const srgb = (v: number): number =>

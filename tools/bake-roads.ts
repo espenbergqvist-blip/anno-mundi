@@ -8,54 +8,13 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { gunzipSync, gzipSync } from 'fflate';
-import { FLAG, MAP_COLS, MAP_ROWS, NO_SNOW, TOP_LAT } from '@anno/sim';
-import type { MapInput } from '@anno/render';
+import { gzipSync } from 'fflate';
+import { MAP_COLS } from '@anno/sim';
 import { buildHeights } from '../packages/render3d/src/heights.ts';
 import { packRoads, RoadFile, thinned, type Way } from '../packages/render3d/src/roadFile.ts';
 import { RoadNetwork, THOROUGH } from '../packages/render3d/src/roads.ts';
-import { loadBakedMap } from './lib/bakedMap.ts';
-import { DATA, loadData, ROOT } from './lib/loadData.ts';
-
-const ASSETS = join(ROOT, 'packages/render3d/assets/terrain');
-const unpacked = (dir: string, name: string) => gunzipSync(readFileSync(join(dir, name)));
-
-/** The map as the page hands it to the 3D view (packages/app/src/mapData.ts and App.tsx). */
-function mapInput(): { map: MapInput; towns: Map<string, { col: number; row: number }> } {
-  const { layers, meta } = loadBakedMap();
-  const known = new Map(loadData().settlements.map((s) => [s.id, s]));
-  const towns = new Map(
-    Object.entries(meta.settlements).map(([id, t]) => [id, { col: t.col, row: t.row }] as const),
-  );
-  return {
-    towns,
-    map: {
-      cols: MAP_COLS,
-      rows: MAP_ROWS,
-      terrain: layers.terrain,
-      flags: layers.flags,
-      distLand: layers.distLand,
-      terrainKeys: meta.terrain,
-      openOceanTens: 50,
-      flagBits: { riverEast: FLAG.riverEast, riverSouth: FLAG.riverSouth, coastal: FLAG.coastal },
-      snowTier: new Uint8Array(MAP_COLS * MAP_ROWS),
-      noSnow: NO_SNOW,
-      equatorRow: TOP_LAT * 4,
-      region: layers.region,
-      relief: unpacked(join(DATA, 'map'), 'relief.bin.gz'),
-      reliefPerTile: 2,
-      coast: unpacked(ASSETS, 'coast.bin.gz'),
-      shore: unpacked(ASSETS, 'shore.bin.gz'),
-      mountains: unpacked(ASSETS, 'mountains.bin.gz'),
-      fine: unpacked(ASSETS, 'fine.bin.gz'),
-      sites: [...towns].map(([id, t]) => ({
-        ...t,
-        great: known.get(id)?.greatCity ?? false,
-        tier: known.get(id)?.tier ?? 2,
-      })),
-    },
-  };
-}
+import { DATA } from './lib/loadData.ts';
+import { ASSETS, mapInput } from './lib/pageMap.ts';
 
 type Found = {
   from: { col: number; row: number };

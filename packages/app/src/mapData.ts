@@ -7,6 +7,7 @@ import coastUrl from '../../render3d/assets/terrain/coast.bin.gz?url';
 import shoreUrl from '../../render3d/assets/terrain/shore.bin.gz?url';
 import mountainsUrl from '../../render3d/assets/terrain/mountains.bin.gz?url';
 import roadsUrl from '../../render3d/assets/terrain/roads.bin.gz?url';
+import coverUrl from '../../render3d/assets/terrain/cover.bin.gz?url';
 import fineUrl from '../../render3d/assets/terrain/fine.bin.gz?url';
 import { balanceNumber, mapMeta } from './staticData.ts';
 
@@ -66,6 +67,8 @@ export interface LandShape {
   fine: Uint8Array;
   /** The ways of the roads (roadFile.ts); without them they are found in the page, which takes longer. */
   roads?: Uint8Array;
+  /** What covers the land (landCover.ts); the same. */
+  cover?: Uint8Array;
 }
 let shapePromise: Promise<LandShape> | null = null;
 
@@ -85,13 +88,15 @@ export function loadLandShape(): Promise<LandShape> {
       loadBytes(shoreUrl, 'shoreline data'),
       loadBytes(fineUrl, 'finer relief data'),
       loadBytes(roadsUrl, 'roads').catch(() => undefined),
-    ]).then(([relief, coast, mountains, shore, fine, roads]) => ({
+      loadBytes(coverUrl, 'land cover').catch(() => undefined),
+    ]).then(([relief, coast, mountains, shore, fine, roads, cover]) => ({
       relief,
       coast,
       mountains,
       shore,
       fine,
       ...(roads ? { roads } : {}),
+      ...(cover ? { cover } : {}),
     }));
     // What failed is asked for again when the map is tried the next time.
     shapePromise.catch(() => (shapePromise = null));

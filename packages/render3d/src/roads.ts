@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import type { MapInput, RoadView } from '@anno/render';
 import { wholeWorldBall } from './geometry.ts';
 import { groundAt, type HeightField } from './heights.ts';
-import { landHeight, riverAt, shoreAt } from './landform.ts';
+import { drawnHeight, landHeight, riverAt, shoreAt } from './landform.ts';
 import { fineThere } from './fineRelief.ts';
 import { vnoise } from './landCover.ts';
 import { SEASON_GLSL } from './seasons.ts';
@@ -231,6 +231,12 @@ varying vec3 vColor;
 varying float vEdge;
 varying vec2 vRoadW;
 void main() {
+  // A road the realm has never heard of (HIDDEN) is taken out of the picture: without a width, but
+  // with its edges at their own heights, it used to show as a thin black crack in the ground.
+  if (side.z <= 0.0) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
   // side.xy: the direction across the road; side.z: this level's width factor.
   // (A third wider than the road itself: its dark edges.)
   float half_ = uWidth * side.z * 1.35;
@@ -880,6 +886,7 @@ void main() {
     return m.next >= m.list.length;
   }
 
+  private readonly slope: [number, number] = [0, 0];
   /** The three corners of a road at one of its points: where they stand and which way is aside. */
   private lay(m: RoadMesh, pts: readonly [number, number][], i: number, at: number): void {
     const [x, z] = pts[i]!;
@@ -890,19 +897,21 @@ void main() {
     const len = Math.hypot(dx, dz) || 1;
     dx /= len;
     dz /= len;
-    const y = Math.max(0.004, groundAt(this.f, x, z));
+    // (How the ground rises there as well: looking up each edge by itself took three times as long.)
+    const slant = this.f.form?.fine ? this.slope : undefined;
+    const y = Math.max(
+      0.004,
+      slant ? drawnHeight(this.f.form!, x, z, slant) : groundAt(this.f, x, z),
+    );
     // (Where a fjord or a cove cuts across, the road ends at the water: there a boat takes over.)
     const dry = !this.f.form || shoreAt(this.f.form, x, z) > -0.04 ? 1 : 0;
-    // (On a slope each edge lies on its own ground.)
-    const slant = this.f.form?.fine && fineThere(this.f.form.fine, x, z);
     for (const s of [1, 0, -1]) {
       const o = at++ * 3;
       m.P[o] = x;
-      // (Half on its own ground and half cut level into the slope: the road keeps its width.)
-      m.P[o + 1] =
-        slant && s
-          ? (y + Math.max(0.004, groundAt(this.f, x + dz * s * 0.035, z - dx * s * 0.035))) / 2
-          : y;
+      // (Each edge half on its own ground and half cut level into the slope: the road keeps its width.)
+      m.P[o + 1] = slant
+        ? Math.max(0.004, y + (slant[0] * dz - slant[1] * dx) * s * 0.035 * 0.5)
+        : y;
       m.P[o + 2] = z;
       m.S[o] = dz * s * dry;
       m.S[o + 1] = -dx * s * dry;
