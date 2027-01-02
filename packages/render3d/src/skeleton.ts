@@ -771,7 +771,7 @@ function beastAt(name: BeastName, motion: string, t: number): THREE.Matrix4[] {
   const g: Gait = {
     reach: g0.reach * a.size,
     down: g0.down,
-    lift: g0.lift * (name === 'elephant' ? 0.8 : a.size),
+    lift: g0.lift * a.size,
   };
   const effort = standing ? 0 : { walk: 0, jog: 0.35, run: 0.8, bound: 1 }[motion as GaitName];
   const fast = name === 'elephant' ? 0.3 : 1;

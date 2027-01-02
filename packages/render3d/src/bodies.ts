@@ -522,16 +522,16 @@ function horse(m: Sculpt, d: MountDress, clad: boolean): void {
     m.sheet(n, 2, (i, j) => {
       // Along the crest of the neck, from its rings, falling to the right.
       // (Lower down the crest lies within the withers.)
-      const s = 0.72 + (i / n) * 3.24;
+      const s = 1.3 + (i / n) * 2.66;
       const q = Math.min(3, Math.floor(s));
       const [p0, p1] = [NECK[q]!, NECK[q + 1]!];
       const f = s - q;
       const mix = (k: 0 | 1 | 2 | 3 | 4) => p0[k] + (p1[k] - p0[k]) * f;
-      const a = [-0.22, 0.42, 0.72 + 0.4 * Math.min(1, (i / n) * 2.2)][j]!;
-      const d = Math.cos(a) * (mix(2) + 2.4);
+      const a = [-0.2, 0.42, 1.1][j]! * smooth(-0.12, 0.45, i / n);
+      const d = Math.cos(a) * (mix(2) + 3.2);
       const neck = mix(4);
       return {
-        p: [mix(0) - d * 0.75, mix(1) + d * 0.66, Math.sin(a) * (mix(3) * k + 2.4)],
+        p: [mix(0) - d * 0.75, mix(1) + d * 0.66, Math.sin(a) * (mix(3) * k + 3.2)],
         u: i * 8,
         v: j * 8,
         paint: h,

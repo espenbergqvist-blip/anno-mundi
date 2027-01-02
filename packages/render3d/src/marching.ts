@@ -207,7 +207,7 @@ void main() {
     col = vec3(0.16, 0.17, 0.2);
   } else if (vKind > 0.2) {
     // Spray where a host wades through a river.
-    a = soft * (1.0 - vLife) * (1.0 - vLife) * 0.75;
+    a = soft * (1.0 - vLife) * (1.0 - vLife) * 0.3;
     col = vec3(0.72, 0.8, 0.84);
   } else {
     // Dust: a warm brown haze (linear colour).

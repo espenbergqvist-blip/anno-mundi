@@ -190,7 +190,7 @@ describe('movement', () => {
       }
   });
   it('beasts do the same, each by its own order of legs', () => {
-    for (const name of ['horse', 'camel'] as const)
+    for (const name of ['horse', 'camel', 'elephant'] as const)
       for (const g of gaits) {
         const b = BEASTS[name];
         const from = b.order[g][0];
@@ -200,7 +200,7 @@ describe('movement', () => {
           const [p, q] = [i, i + 1].map((k) =>
             sole(
               bonesAt(name, g, from + k / 32)[M.legs[0]! + 2 - MOUNT]!,
-              [b.fore[2][0] + 5, 0, b.fore[2][2]],
+              [b.fore[2][0] + { horse: 5, camel: 6, elephant: 13 }[name], 0, b.fore[2][2]],
               1,
             ),
           );

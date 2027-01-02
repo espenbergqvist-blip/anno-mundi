@@ -538,8 +538,8 @@ export class Crowd {
         let gz = 0;
         if (this.detail < 2) {
           const e = (f.model.seat[2] ? 90 : 35) * CM * k;
-          gx = Math.max(-0.8, Math.min(0.8, (p.ground(x + e, z) - p.ground(x - e, z)) / (2 * e)));
-          gz = Math.max(-0.8, Math.min(0.8, (p.ground(x, z + e) - p.ground(x, z - e)) / (2 * e)));
+          gx = Math.max(-0.45, Math.min(0.45, (p.ground(x + e, z) - p.ground(x - e, z)) / (2 * e)));
+          gz = Math.max(-0.45, Math.min(0.45, (p.ground(x, z + e) - p.ground(x, z - e)) / (2 * e)));
         }
         const [ca, sa] = [Math.cos(a) * k, Math.sin(a) * k];
         const [b, t] = [f.broad, f.tall];
