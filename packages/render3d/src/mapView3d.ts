@@ -796,8 +796,9 @@ async function buildMapView3D(
     sc.updateProjectionMatrix();
     // (Shadows fade out with the distance. They used to be switched off at 60, and every shader of the
     // map was made anew for it: a fifth of a second, in the middle of a zoom.)
-    // (Without a graphics chip the shaders with shadows wait until there are any to be seen.)
-    sun.castShadow = !soft || cam.dist < 60;
+    // (Without a graphics chip there are none: making the big shaders again for them, in the middle
+    // of the game, can hold such a computer up for a minute and more.)
+    sun.castShadow = !soft;
     sun.shadow.intensity = 1 - THREE.MathUtils.smoothstep(cam.dist, 48, 60);
     // (Out there every place lies outside the shadows' picture, so that none is looked up in it. It
     // gets its real place back with the next shadows drawn.)

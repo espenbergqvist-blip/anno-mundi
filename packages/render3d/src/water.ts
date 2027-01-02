@@ -295,6 +295,7 @@ void main() {
   // Reefs: a bright lagoon, a broken line of coral, then the drop into the deep.
   float reefFoam = 0.0;
   float coral = smoothstep(0.3, 0.7, kOpen.y) * (1.0 - kMud.x) * nearLand * smoothstep(0.36, 0.56, vnoise(vW.xz * 0.21 + 90.0));
+#ifndef PLAIN
   if (coral > 0.01) {
     float line = 0.03 + 0.46 * smoothstep(0.22, 0.78, vnoise(vW.xz * 0.9 + 70.0)) + 0.1 * (n2 - 0.5);
     float gap = smoothstep(0.45, 0.6, vnoise(vW.xz * 1.6 + 31.0));
@@ -305,7 +306,9 @@ void main() {
     col = mix(col, vec3(0.22, 0.33, 0.22), flat_ * coral * smoothstep(0.4, 0.7, n2) * 0.4);
     reefFoam = (1.0 - smoothstep(0.0, 0.014 + px * 0.7, abs(out_ - line - 0.02))) * gap * coral * smoothstep(0.42, 0.62, vnoise(vW.xz * 7.0)) * smoothstep(0.45, 0.65, n1) * (0.1 + 0.4 * open_) * (1.0 - smoothstep(0.012, 0.03, px));
   }
+#endif
   // Silt before the mouths of great rivers: torn, drawn out, never a round stain.
+#ifndef PLAIN
   if (kSilt.x > 0.02) {
     vec2 bent = vW.xz + vec2(vnoise(vW.xz * 0.55), vnoise(vW.xz * 0.55 + 9.0)) * 2.2;
     float silt = coastKind(bent - 1.1, KIND_SILT_ICE).x;
@@ -314,6 +317,7 @@ void main() {
     silt = smoothstep(0.5, 1.05, silt + (torn - 0.5) * 0.5);
     col = mix(col, vec3(0.215, 0.235, 0.155), silt * 0.55);
   }
+#endif
   // Currents and great patches of wind, so that the open sea is never one flat colour.
   float slow = vnoise(vW.xz * 0.047 + uTime * 0.004) * 0.6 + vnoise(vW.xz * 0.15 - uTime * 0.006) * 0.4;
   col *= 0.82 + 0.36 * slow;
@@ -366,6 +370,7 @@ void main() {
   float surfy = smoothstep(0.1, 0.5, open_) * (1.0 - kMud.x) * (1.0 - 0.45 * kSilt.y);
   float along = vnoise(vW.xz * 1.9 + 40.0) * 0.55 + vnoise(vW.xz * 5.3 + 8.0) * 0.45;
   float here = smoothstep(0.56 - 0.3 * open_, 0.78 - 0.3 * open_, along);
+#ifndef PLAIN
   if (surfy > 0.01) {
     float lace = vnoise(vW.xz * 23.0 + uTime * 0.25) * 0.6 + vnoise(vW.xz * 51.0 - uTime * 0.2) * 0.4;
     float wide = mix(0.2, 0.05, steep) * (0.6 + 0.8 * n1);
@@ -378,6 +383,9 @@ void main() {
     float thread = (1.0 - smoothstep(0.0, 0.02 + px * 1.3, out_)) * here * surfy;
     foam = max(foam, thread * 0.5 * (1.0 - closeIn) * (1.0 - smoothstep(0.08, 0.2, px)));
   }
+#else
+  foam = max(foam, (1.0 - smoothstep(0.0, 0.02 + px * 1.3, out_)) * here * surfy * 0.5 * (1.0 - smoothstep(0.08, 0.2, px)));
+#endif
   foam = max(foam, reefFoam * (0.5 + 0.5 * n2) * (1.0 - smoothstep(0.08, 0.2, px)));
   col = mix(col, vec3(0.66, 0.72, 0.73), clamp(foam, 0.0, 1.0) * 0.85);
   // Winter ice in the closed northern seas: fast along the shore, broken floes further out.
@@ -389,19 +397,23 @@ void main() {
     float rim = vnoise(vW.xz * 0.31 + 5.0) * 0.45 + vnoise(vW.xz * 0.09 + 31.0) * 0.3 + mix(vnoise(vW.xz * 0.8 + 9.0), n1, fineIce) * 0.25;
     float sheet = frost * 1.3 - 0.27 * (1.0 - nearLand) + (rim - 0.5) * 0.9;
     iced = smoothstep(0.46, 0.74, sheet);
+#ifndef PLAIN
     float crack = smoothstep(0.0, 0.03, abs(vnoise(vW.xz * 2.3 + 60.0) - 0.5)) * 0.5 + 0.5 * smoothstep(0.0, 0.05, abs(vnoise(vW.xz * 5.9 + 20.0) - 0.47));
     float floes = smoothstep(0.35, 0.55, vnoise(vW.xz * 3.4) * 0.6 + vnoise(vW.xz * 9.0) * 0.4 + iced - 0.5);
     iced *= mix(1.0, floes * mix(0.72, 1.0, crack), fineIce);
+#endif
     col = mix(col, vec3(0.50, 0.585, 0.64) * (0.93 + 0.12 * n1 + 0.08 * n2 * fineIce), iced * 0.9);
   }
   // The atlas, far out (atlas.ts).
   if (uPaper > 0.0) {
     col = mix(col, atlasSea(col, vW.xz, d, reach, iced), uPaper);
   }
+#ifndef LITE
   if (uCloudShade * (1.0 - uPaper) > 0.0) {
     vec2 cp = vW.xz + uSun.xz / max(0.2, uSun.y) * ${CLOUD_HEIGHT.toFixed(2)};
     col *= 1.0 - 0.3 * cloudCover(cp) * uCloudShade;
   }
+#endif
   if (uFogOn > 0.0) {
     float vis = texture(uFog, uv).r;
     float g = dot(col, vec3(0.3, 0.55, 0.15));

@@ -121,6 +121,9 @@ export const SHORE_GLSL = /* glsl */ `
 uniform sampler2D uCoast;
 /** The smooth curve (cubic spline) through the samples round texel position q, in four fetches. */
 vec2 coastCurve(vec2 q, vec2 size) {
+#ifdef PLAIN
+  return textureLod(uCoast, q / size, 0.0).rg;
+#else
   vec2 g = q - 0.5;
   vec2 f = fract(g);
   g -= f;
@@ -133,6 +136,7 @@ vec2 coastCurve(vec2 q, vec2 size) {
   vec2 pa = (g + w1 / a - 0.5) / size, pb = (g + w3 / b + 1.5) / size;
   return (textureLod(uCoast, pa, 0.0).rg * a.x + textureLod(uCoast, vec2(pb.x, pa.y), 0.0).rg * b.x) * a.y
        + (textureLod(uCoast, vec2(pa.x, pb.y), 0.0).rg * a.x + textureLod(uCoast, pb, 0.0).rg * b.x) * b.y;
+#endif
 }
 #define KIND_ROCK_SAND 1
 #define KIND_MUD_TONE 2
@@ -204,6 +208,11 @@ vec3 strand(vec3 ground, float S, vec2 tc, vec2 xz, float n, float slope, out fl
   beach = 0.0;
   if (S > 0.85) return ground;
   float in_ = max(S, 0.0) * ${SHORE_REACH.toFixed(2)};
+#ifdef PLAIN
+  // (Without a graphics chip: a plain strand of its own colour, sand or stone.)
+  beach = (1.0 - smoothstep(0.05, 0.11, in_)) * (1.0 - smoothstep(0.6, 0.9, slope));
+  return mix(ground, strandTone(coastKind(tc, KIND_MUD_TONE).y) * (0.88 + 0.24 * n), beach * 0.7);
+#else
   vec2 rs = coastKind(tc, KIND_ROCK_SAND), mt = coastKind(tc, KIND_MUD_TONE);
   float a = vnoise(xz * 1.7 + 51.0), b = vnoise(xz * 6.1 + 13.0), c = vnoise(xz * 19.0);
   vec3 col = ground;
@@ -232,6 +241,7 @@ vec3 strand(vec3 ground, float S, vec2 tc, vec2 xz, float n, float slope, out fl
   col = mix(col, stone, rock * 0.9);
   // Dark and wet where the waves have just been, uneven.
   return col * (1.0 - 0.32 * (1.0 - smoothstep(0.0, 0.03 + 0.03 * b, in_)));
+#endif
 }
 `;
 

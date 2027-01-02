@@ -651,7 +651,7 @@ if (uFogOn > 0.0) {
   float walls = max(face * max(smoothstep(0.12, 0.4, amp), stonyD), 0.8 * mtn * smoothstep(0.0, 0.5, climb)) * (1.0 - smoothstep(0.05, 0.11, px));
 #ifdef PLAIN
   walls = 0.0;
-#endif
+#else
   if (walls > 0.01) {
     float turn = smoothstep(0.4, 0.6, abs(fall.y) / max(abs(fall.x) + abs(fall.y), 0.001));
     // (On gentler slopes from above: from the side it would be drawn out into stripes there.)
@@ -670,6 +670,7 @@ if (uFogOn > 0.0) {
     gCragD = walls * mix(mix(d0, d1, turn), d2, lying);
     crag *= walls;
   }
+#endif
   // Fine ground detail: soft patches and grain.
   // Detail fades out where it would be smaller than a pixel (no shimmer or stripes far away).
 #ifdef LITE
@@ -716,6 +717,7 @@ if (uFogOn > 0.0) {
   float tuft = 0.5;
   // Close in: the ground's own texture. Tufts of grass in several greens, bare soil and worn
   // patches; only where it is larger than a pixel (no shimmer far away).
+#ifndef PLAIN
   if (fine > 0.01) {
     tuft = vnoise(xz * 38.0) * 0.6 + vnoise(xz * 83.0 + 5.0) * 0.4;
     float soil = smoothstep(0.62, 0.78, vnoise(xz * 9.0 + 3.0) * 0.6 + vnoise(xz * 19.0) * 0.4) * (1.0 - dry * 0.5);
@@ -723,6 +725,7 @@ if (uFogOn > 0.0) {
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * grassVar, green * fine * 0.9);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.26, 0.21, 0.14) * (0.8 + 0.4 * tuft), soil * fine * 0.35 * (green + dry * 0.4));
   }
+#endif
   // Lowland farmland: a faint patchwork of fields on flat moist plains, between the woods.
   // (No tree stands in the river or on the strand: forests.ts leaves the same places free.)
   // (From afar the clearings round the towns close: there they would be pale stains in the forest.)
@@ -847,6 +850,7 @@ if (uFogOn > 0.0) {
   }
   // Gullies of the steppe, moist and green; the pale beds of the desert's dead rivers, with a few
   // green dots; tables of darker rock with their broken edges; and the dunes, pale on their backs.
+#ifndef PLAIN
   if (drain > 0.01) {
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * mix(vec3(0.72, 0.9, 0.66), vec3(0.8, 0.92, 0.8), n), drain * grassy * 0.9);
     vec3 bed = open0 * vec3(1.2, 1.2, 1.24) * (0.94 + 0.12 * n);
@@ -862,6 +866,7 @@ if (uFogOn > 0.0) {
     diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.9, 0.87, 0.84), vec3(1.08, 1.08, 1.06), back), erg * near0);
     gW[5] = erg;
   }
+#endif
   gW[6] = dry * (1.0 - erg) * (1.0 - 0.5 * table);
   // The woods from above: a carpet of crowns in the colour of their kind and season, light on top and
   // dark in the gaps. The single trees close in stand in it, in the same places and colours, so that
@@ -870,6 +875,10 @@ if (uFogOn > 0.0) {
   float shown = treesShown(length(vViewPosition));
   if (woods > 0.004) {
     vec3 leaf = climeAt(4, cuv, latN);
+#ifdef PLAIN
+    canopy = smoothstep(0.25, 0.75, mix(0.5, vnoise(xz * 7.0), 1.0 - smoothstep(0.03, 0.08, px)));
+    leaf *= (0.69 + 0.38 * canopy) * (0.72 + 0.56 * vnoise(xz * 0.9 + 17.0)) * mix(vec3(1.0), shift, 0.5);
+#else
     // (Turned against the map's own lines, or the small waves would show as stripes from afar.)
     vec2 turned = mat2(0.8, -0.6, 0.6, 0.8) * xz;
     // (Each size of crown fades before it gets smaller than two pixels: no stripes from afar.)
@@ -884,6 +893,7 @@ if (uFogOn > 0.0) {
       float stands = vnoise(turned * 0.95 + 17.0) * 0.45 + mix(0.5, vnoise(turned * 2.6 + 9.0), 1.0 - smoothstep(0.08, 0.25, px)) * 0.35 + mix(0.5, vnoise(turned * 6.1 + 43.0), 1.0 - smoothstep(0.035, 0.1, px)) * 0.2;
       leaf *= mix(vec3(1.0), (0.45 + 1.1 * stands) * mix(vec3(0.92, 1.0, 1.06), vec3(1.1, 1.02, 0.86), stands), far_);
     }
+#endif
     diffuseColor.rgb = mix(diffuseColor.rgb, leaf, woods);
     canopy *= woods * mid;
   }
@@ -916,8 +926,12 @@ if (uFogOn > 0.0) {
   float peaks = mtn * smoothstep(0.3, 0.85, climb + ragged * 0.7 + max((steep - 0.75) * 0.9, -0.1));
   bare = max(bare, peaks) * gLand;
   if (bare > 0.004) {
+#ifdef PLAIN
+    vec3 rock = vec3(0.16, 0.15, 0.135);
+#else
     vec3 rock = vec3(textureLod(uClime, vec3(cuv0, 2.0), 0.0).a, textureLod(uClime, vec3(cuv0, 3.0), 0.0).a, textureLod(uClime, vec3(cuv0, 4.0), 0.0).a);
     rock = pow(rock, vec3(2.2)) * 0.48;
+#endif
     // Loose stones, paler, where it is less steep and in the gullies; walls darker, in beds, with
     // light edges and deep cracks.
     float wall = smoothstep(0.72, 1.05, steep + ragged * 0.4);
@@ -944,8 +958,12 @@ if (uFogOn > 0.0) {
     float dusted = 0.0;
     if (woods > 0.01) {
       vec2 tw = mat2(0.8, -0.6, 0.6, 0.8) * xz;
+#ifdef PLAIN
+      float big = vnoise(tw * 0.8 + 11.0), small = big;
+#else
       float big = vnoise(tw * 0.8 + 11.0) * 0.5 + mix(0.5, vnoise(tw * 2.1 + 3.0), 1.0 - smoothstep(0.1, 0.3, px)) * 0.5;
       float small = mix(0.5, vnoise(tw * 5.3 + 29.0), 1.0 - smoothstep(0.05, 0.13, px)) * 0.6 + mix(0.5, vnoise(tw * 12.0 + 51.0), 1.0 - smoothstep(0.02, 0.06, px)) * 0.4;
+#endif
       // (Close in the snow lies white between the trees; further off fewer trees are drawn, and the
       // ground itself is the wood.)
       float near_ = shown * (1.0 - smoothstep(0.007, 0.022, px));
@@ -1035,11 +1053,9 @@ if (uFogOn > 0.0) {
   // Weather (Phase 14a; seasons.ts; the seasons are in the ground's colours): weather fronts, river
   // mist in the cool seasons and heat haze over hot deserts in summer. All before the
   // political tint and the fog of war, which stay as they were.
+#ifndef LITE
   if (gLand > 0.0 && uPaper < 1.0) {
     float wsh = uWeatherShow * (1.0 - uPaper) * (1.0 - 0.8 * uPolitical) * gLand;
-#ifdef LITE
-    wsh = 0.0;
-#endif
     if (wsh > 0.0) {
       diffuseColor.rgb = mix(diffuseColor.rgb, underWeather(diffuseColor.rgb, weatherAt(vWPos.xz, latN, dry)), wsh);
       vec4 ws = seasonHere(latN);
@@ -1064,6 +1080,7 @@ if (uFogOn > 0.0) {
       }
     }
   }
+#endif
   // The atlas, far out: the land as a hand-painted page (atlas.ts).
   if (uPaper > 0.0) {
     vec2 far_ = (textureLod(uRelief, vec2(vWPos.x / uCols, uv.y), 1.0).rg * 255.0 - 128.0) / 31.75;
