@@ -1,7 +1,13 @@
 # PROGRESS
 
 ## Current phase
-**New soldiers on the map** (owner's job of 2 January 2027; branch `soldiers`, finished and checked, not yet live). Display only: no rule, balance or save change. Notes: `docs/ARCHITECTURE.md` §48, uncertain history in `docs/HISTORY_NOTES.md`.
+**The landscape, round 4** (owner's job of 1 January 2027; the owner approved publishing it on 2 January 2027). Display only: no rule, balance or save change. Notes: `docs/ARCHITECTURE.md` §57.
+  - *New:* snowy woods that read as trees, a wide thaw belt instead of a hard snow border, field patchwork, green rice, dunes and rock tables, towns in a pale ring, thinner roads as one web with gates and bridges, rivers with deltas, a calmer sea, clouds with light and shade, a ruled frame at the northern edge.
+  - *Scores:* three blind critics gave it 7.08 of 10 and the live map 6.43, and preferred it in 125 of 130 views. The goal is 9.
+  - *Known:* roads are now too faint from distance 50 to 150, above all in woods and snow; the steppe is still empty; winter woods from afar are still grey; forests from above look like carpet; an island south of Liguria has a round lagoon.
+  - *Speed:* pans on High are about as quick as before; single runs differ a good deal. Without a graphics chip one map opens 0 to 0.7 s slower (6 to 9 s).
+
+**New soldiers on the map** (owner's job of 2 January 2027; live since 2 January 2027). Display only: no rule, balance or save change. Notes: `docs/ARCHITECTURE.md` §48, uncertain history in `docs/HISTORY_NOTES.md`.
   - *New:* people, horses and beasts modelled in proportion, dressed and armed by culture, rank and age; formations, gaits, flags with emblems and number plates, agents and siege camps in the same manner.
   - *Clicks:* a left click on a flag or its number chooses the army. An order (right click) always goes to the land behind, and a town can still be chosen by its houses and its name, an agent by his figure.
   - *Numbers* stand in front of all flags from camera distance 9 to 20 outward.
