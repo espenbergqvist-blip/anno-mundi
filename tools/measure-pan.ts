@@ -15,9 +15,10 @@
  * CPU throttling and the first-load check need Chromium and are skipped in the others.
  *
  * Landscape work (January 2027): after the two fairly distant pans of old, also pans at camera
- * distance 8, 20, 33 and 50 over dense forest, high mountains and a coast with towns, with the whole
- * land in sight, and one zoom from 8 to 330 and back. --pans old|near|zoom (or several, with
- * commas) measures only these; --sec n: so long is each of the new pans (5); --no-load leaves out
+ * distance 8, 20, 33 and 50 over dense forest, high mountains, a coast with towns, fields and desert, with
+ * the whole land in sight, and one zoom from 8 to 330 and back. --pans old|near|zoom (or several, with
+ * commas) measures only these; --sec n: so long is each of the new pans (5); --lands fields|desert: only
+ * the near pans whose names match; --no-load leaves out
  * the first-load check; --dist dir: another build than dist/; --port n. To compare two builds, run
  * them in turns on a cool computer with nothing else going on.
  */
@@ -51,6 +52,7 @@ const PORT = Number(option('port') ?? 4174);
 const dist = option('dist');
 const pans = (option('pans') ?? 'old,near,zoom').split(',');
 const sec = Number(option('sec') ?? 5);
+const lands = option('lands') ? new RegExp(option('lands')!) : null;
 if (pans.some((p) => !['old', 'near', 'zoom'].includes(p)) || !(sec > 0))
   throw new Error('--pans takes old, near and zoom; --sec a number of seconds.');
 const HEIGHT = 1080;
@@ -159,6 +161,8 @@ const LANDS: [name: string, lon: number, lat: number][] = [
   ['dense forest (Russia)', 32, 60],
   ['high mountains (Karakoram and Himalaya)', 74, 34.5],
   ['coast with towns (Macedonia and northern Anatolia)', 23, 40.8],
+  ['fields and paddies (northern China)', 106, 34],
+  ['desert (Sahara)', 0, 27.5],
 ];
 if (pans.includes('near') || pans.includes('zoom')) {
   // (The two old pans are measured behind the New game window, as they always were.)
@@ -169,7 +173,7 @@ if (pans.includes('near') || pans.includes('zoom')) {
   );
 }
 if (pans.includes('near'))
-  for (const [name, lon, lat] of LANDS)
+  for (const [name, lon, lat] of LANDS.filter(([n]) => !lands || lands.test(n)))
     for (const d of [8, 20, 33, 50]) {
       const [col, row] = tileAt(lon, lat);
       const pic = shot?.replace(

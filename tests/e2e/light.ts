@@ -33,6 +33,20 @@ export function mapScript(): RegExp {
   return new RegExp(`/assets/${names[0]!.replaceAll('.', '\\.')}$`);
 }
 
+/** What is left of the machine's memory (GitHub's Linux machines): without any, all stands still. */
+function memory(): string {
+  try {
+    const lines = ['/proc/meminfo', '/proc/vmstat']
+      .flatMap((f) => readFileSync(f, 'utf8').split('\n'))
+      .filter((l) =>
+        /^(MemTotal|MemAvailable|SwapTotal|SwapFree|pswpin|pswpout|pgmajfault)/.test(l),
+      );
+    return lines.map((l) => l.replace(/\s+/g, ' ')).join(', ');
+  } catch {
+    return 'not told';
+  }
+}
+
 /**
  * The map shows. Until then a page without a graphics chip is busy with it for many seconds, and
  * hears little of what other pages do. Now and then, on a very busy machine, that took longer than
@@ -49,8 +63,24 @@ export async function mapShows(page: Page, timeout = 120_000): Promise<void> {
         requestAnimationFrame(count);
       };
       requestAnimationFrame(count);
+      // (What held the page up, and how many pictures of its own the map has drawn: whether it is
+      // slow or waits for something.)
+      const held: [number, number][] = [];
+      new PerformanceObserver((list) => {
+        for (const t of list.getEntries())
+          held.push([Math.round(t.startTime), Math.round(t.duration)]);
+      }).observe({ type: 'longtask', buffered: true });
+      const drawn = () =>
+        (
+          window as unknown as { __anno?: { view: { getStats(): { frames: number } } } }
+        ).__anno?.view.getStats().frames;
+      const before = drawn();
       await new Promise((go) => setTimeout(go, 2000));
       return {
+        drawn: [before, drawn()],
+        now: Math.round(performance.now()),
+        longest: held.sort((a, b) => b[1] - a[1]).slice(0, 8),
+        map: document.querySelector<HTMLElement>('.mapHost')?.dataset['map'],
         pictures,
         built: '__anno' in window,
         canvases: document.querySelectorAll('.mapHost canvas').length,
@@ -61,6 +91,8 @@ export async function mapShows(page: Page, timeout = 120_000): Promise<void> {
           .map((r) => r.name.split('/').pop()),
       };
     });
-    throw new Error(`the map does not show: ${JSON.stringify(state)}`, { cause: e });
+    throw new Error(`the map does not show: ${JSON.stringify({ ...state, machine: memory() })}`, {
+      cause: e,
+    });
   }
 }

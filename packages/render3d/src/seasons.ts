@@ -196,7 +196,9 @@ float seasonalSnow(vec2 tc, vec2 xz, float lift) {
   vec2 way = vec2(vnoise(xz * 0.7 + 17.0), vnoise(xz * 0.7 + 71.0)) * 1.4 - 0.7;
   // What the tiles say here, blended between their middles.
   float told = snowTiles(tc - 0.5 + way * 0.6 + (vec2(vnoise(xz * 2.6 + 91.0), vnoise(xz * 2.6 + 33.0)) - 0.5) * 0.55, level);
-#ifdef LITE
+#ifdef PLAIN
+  float covered = told;
+#elif defined(LITE)
   float covered = snowTiles(tc - 0.5 + way, level);
 #else
   vec2 wide = (vec2(vnoise(xz * 0.21 + 43.0), vnoise(xz * 0.21 + 5.0)) - 0.5) * 2.6;

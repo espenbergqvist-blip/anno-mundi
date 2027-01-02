@@ -33,21 +33,26 @@ export interface LandTextures {
 /** Slopes of the mountain tile up to this many (per unit of detail height) fit in a byte. */
 const SLOPE_MAX = 4;
 
-/** `fine`: from `fineAtlasSteps`; without it the shader finds no ridges anywhere. */
+/**
+ * `fine`: from `startFineAtlas`; without it the shader finds no ridges anywhere. `finer`: with the
+ * finer shoreline, which makes the texture much bigger (without it the coast is COAST_PER fine).
+ */
 export function makeLandTextures(
   l: Landform,
   raw: Uint8Array | undefined,
   fine?: THREE.DataTexture,
+  finer = true,
 ): LandTextures {
+  const shore = finer ? l.shore : undefined;
   const width = l.cols * COAST_PER;
   const table = l.rows * COAST_PER;
   const across = Math.floor(width / SHORE_CELL);
-  const blocks = l.shore ? l.shore.data.length / SHORE_CELL / SHORE_CELL : 0;
+  const blocks = shore ? shore.data.length / SHORE_CELL / SHORE_CELL : 0;
   const bands = Math.ceil(blocks / 2 / across);
   const first = table + l.rows / SHORE_BLOCK;
-  const bytes = new Uint8Array(width * (l.shore ? first + bands * SHORE_CELL : table) * 2);
-  if (l.shore) {
-    const { index, kinds, data } = l.shore;
+  const bytes = new Uint8Array(width * (shore ? first + bands * SHORE_CELL : table) * 2);
+  if (shore) {
+    const { index, kinds, data } = shore;
     const nx = l.cols / SHORE_BLOCK;
     for (let z = 0, i = 0; z < l.rows / SHORE_BLOCK; z++)
       for (let x = 0; x < nx; x++, i++) {
@@ -121,6 +126,9 @@ export const SHORE_GLSL = /* glsl */ `
 uniform sampler2D uCoast;
 /** The smooth curve (cubic spline) through the samples round texel position q, in four fetches. */
 vec2 coastCurve(vec2 q, vec2 size) {
+#ifdef PLAIN
+  return textureLod(uCoast, q / size, 0.0).rg;
+#else
   vec2 g = q - 0.5;
   vec2 f = fract(g);
   g -= f;
@@ -133,6 +141,7 @@ vec2 coastCurve(vec2 q, vec2 size) {
   vec2 pa = (g + w1 / a - 0.5) / size, pb = (g + w3 / b + 1.5) / size;
   return (textureLod(uCoast, pa, 0.0).rg * a.x + textureLod(uCoast, vec2(pb.x, pa.y), 0.0).rg * b.x) * a.y
        + (textureLod(uCoast, vec2(pa.x, pb.y), 0.0).rg * a.x + textureLod(uCoast, pb, 0.0).rg * b.x) * b.y;
+#endif
 }
 #define KIND_ROCK_SAND 1
 #define KIND_MUD_TONE 2
@@ -204,6 +213,11 @@ vec3 strand(vec3 ground, float S, vec2 tc, vec2 xz, float n, float slope, out fl
   beach = 0.0;
   if (S > 0.85) return ground;
   float in_ = max(S, 0.0) * ${SHORE_REACH.toFixed(2)};
+#ifdef PLAIN
+  // (Without a graphics chip: a plain strand of its own colour, sand or stone.)
+  beach = (1.0 - smoothstep(0.05, 0.11, in_)) * (1.0 - smoothstep(0.6, 0.9, slope));
+  return mix(ground, strandTone(coastKind(tc, KIND_MUD_TONE).y) * (0.88 + 0.24 * n), beach * 0.7);
+#else
   vec2 rs = coastKind(tc, KIND_ROCK_SAND), mt = coastKind(tc, KIND_MUD_TONE);
   float a = vnoise(xz * 1.7 + 51.0), b = vnoise(xz * 6.1 + 13.0), c = vnoise(xz * 19.0);
   vec3 col = ground;
@@ -232,6 +246,7 @@ vec3 strand(vec3 ground, float S, vec2 tc, vec2 xz, float n, float slope, out fl
   col = mix(col, stone, rock * 0.9);
   // Dark and wet where the waves have just been, uneven.
   return col * (1.0 - 0.32 * (1.0 - smoothstep(0.0, 0.03 + 0.03 * b, in_)));
+#endif
 }
 `;
 

@@ -259,20 +259,28 @@ export function* forestSteps(
       // (On the steppe single trees stand in the gullies, by their water; in the desert very few.)
       const arid = coverAt(cover, c + 0.5, r + 0.5, 1);
       const lone = arid < 0.3 || inTown(c + 0.5, r + 0.5) ? 0 : arid < 0.7 ? 1 : 0.18;
-      if (wood < 0.012 && !lone) continue;
+      const bare = wood < 0.012;
+      if (bare && !lone) continue;
       for (let k = 0; k < across * across; k++) {
+        // (Two numbers of its own: whether it stands here at all, and when it fades with distance.)
+        const luck = lot(i, k, 2);
+        if (bare && luck >= 0.3 * lone) continue;
         const own = lot(i, k, 0);
         const x = c + ((k % across) + own) / across;
         const z = r + (Math.floor(k / across) + lot(i, k, 1)) / across;
         const dry = coverAt(cover, x, z, 1);
         const closed = coverAt(cover, x, z, 0);
-        let share = woodShare(x, z, closed, dry);
-        // (Two numbers of its own: whether it stands here at all, and when it fades with distance.)
-        const luck = lot(i, k, 2);
+        let share = bare ? 0 : woodShare(x, z, closed, dry);
         if (lone && luck >= share && luck < 0.3 * lone)
           share = lone * Math.max(0.004, 0.3 * drainAt(x, z));
         if (luck >= share) continue;
         if (f.form && (shoreAt(f.form, x, z) < 0.22 || riverAt(f.form, x, z) > riverEdge(closed)))
+          continue;
+        // (On the near bank the crowns would hide the water from the eye, which looks north.)
+        if (
+          f.form &&
+          Math.max(riverAt(f.form, x, z - 0.1), riverAt(f.form, x, z - 0.2)) > riverEdge(closed)
+        )
           continue;
         const y = groundAt(f, x, z);
         if (y <= low) continue;

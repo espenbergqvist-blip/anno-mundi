@@ -193,10 +193,14 @@ export function landHeight(l: Landform, x: number, z: number, detail = true): nu
 /**
  * The height of the ground as it is drawn close in, for all that stands on it. In the mountains the
  * mesh has one corner to each sample of the real relief and flat triangles between them
- * (buildChunkGeometry), and a tree or a road on the true curve would float or sink.
+ * (buildChunkGeometry), and a tree or a road on the true curve would float or sink. `slope`, if given,
+ * takes how the triangle rises there, per tile east and south (nought on gentle land).
  */
-export function drawnHeight(l: Landform, x: number, z: number): number {
-  if (!l.fine || !fineThere(l.fine, x, z)) return landHeight(l, x, z);
+export function drawnHeight(l: Landform, x: number, z: number, slope?: [number, number]): number {
+  if (!l.fine || !fineThere(l.fine, x, z)) {
+    if (slope) slope[0] = slope[1] = 0;
+    return landHeight(l, x, z);
+  }
   const fx = x * FINE_PER - 0.5;
   const fz = z * FINE_PER - 0.5;
   const x0 = Math.floor(fx);
@@ -207,6 +211,11 @@ export function drawnHeight(l: Landform, x: number, z: number): number {
     landHeight(l, (x0 + i + 0.5) / FINE_PER, (z0 + j + 0.5) / FINE_PER);
   const b = at(1, 0);
   const c = at(0, 1);
-  if (u + v < 1) return at(0, 0) * (1 - u - v) + b * u + c * v;
-  return at(1, 1) * (u + v - 1) + b * (1 - v) + c * (1 - u);
+  const first = u + v < 1;
+  const a = first ? at(0, 0) : at(1, 1);
+  if (slope) {
+    slope[0] = (first ? b - a : a - c) * FINE_PER;
+    slope[1] = (first ? c - a : a - b) * FINE_PER;
+  }
+  return first ? a * (1 - u - v) + b * u + c * v : a * (u + v - 1) + b * (1 - v) + c * (1 - u);
 }

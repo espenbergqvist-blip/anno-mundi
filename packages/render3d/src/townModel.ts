@@ -17,6 +17,7 @@ const material = (wonder: boolean): THREE.MeshStandardMaterial => {
 const TOWN_MAT = material(false);
 /** Towns with a wonder or a hill also draw the ground there (the others need not pay for that). */
 const WONDER_MAT = material(true);
+export const TOWN_MATS: readonly THREE.Material[] = [TOWN_MAT, WONDER_MAT];
 
 /** A town as an object for the map, of the numbers it was worked out to. */
 export function townObject(s: TownShape): THREE.Object3D {

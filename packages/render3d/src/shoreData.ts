@@ -240,14 +240,23 @@ export function dryTowns(
   }
   for (const t of sites) {
     const own = t.col * 1.7 + t.row * 2.3;
+    const wall = t.great ? 1.4 : 1.03;
+    // (Further out the line says nothing of the round.)
+    const reach = wall + 0.21 + SHORE_REACH * 1.02;
     for (let bz = Math.floor((t.row - 2) / 2); bz <= Math.floor((t.row + 3) / 2); bz++)
       for (let bx = Math.floor((t.col - 2) / 2); bx <= Math.floor((t.col + 3) / 2); bx++) {
         const k = bz >= 0 && bz < ny ? s.index[bz * nx + round(bx, nx)]! : 0;
         if (!k) continue;
-        for (let j = 0; j < SHORE_CELL; j++)
+        for (let j = 0; j < SHORE_CELL; j++) {
+          const ez = bz * SHORE_BLOCK + (j - SHORE_PAD + 0.5) / SHORE_PER - t.row - 0.5;
+          if (Math.abs(ez) > reach) continue;
           for (let i = 0; i < SHORE_CELL; i++) {
             const ex = bx * SHORE_BLOCK + (i - SHORE_PAD + 0.5) / SHORE_PER - t.col - 0.5;
-            const ez = bz * SHORE_BLOCK + (j - SHORE_PAD + 0.5) / SHORE_PER - t.row - 0.5;
+            if (ex * ex + ez * ez > reach * reach) continue;
+            const at = (k - 1) * SHORE_CELL * SHORE_CELL + j * SHORE_CELL + i;
+            // (As far out as the round may reach at all, 0.21, it is land or as near already: most are.)
+            const most = 129 + (127 * (wall + 0.21 - Math.sqrt(ex * ex + ez * ez))) / SHORE_REACH;
+            if (most <= s.data[at]! || s.data[at] === 255) continue;
             const a = Math.atan2(ez, ex);
             const d =
               Math.hypot(ex, ez) -
@@ -255,10 +264,10 @@ export function dryTowns(
               0.07 * Math.sin(a * 5 + own * 3) -
               0.04 * Math.sin(a * 11 + own * 5);
             // (The distance from the round's edge, as everywhere on this line.)
-            const v = 128 + Math.round((127 * ((t.great ? 1.4 : 1.03) - d)) / SHORE_REACH);
-            const at = (k - 1) * SHORE_CELL * SHORE_CELL + j * SHORE_CELL + i;
+            const v = 128 + Math.round((127 * (wall - d)) / SHORE_REACH);
             if (v > s.data[at]!) s.data[at] = Math.min(255, v);
           }
+        }
       }
   }
 }

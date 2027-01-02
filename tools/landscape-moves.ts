@@ -55,6 +55,13 @@ interface Move {
 const STEPS = 30;
 const MOVES: Move[] = [
   { name: 'zoom_rhine_8_330', from: [8.3, 47.6, 8], to: [8.3, 47.6, 330], overview: true },
+  // (The open lands: dunes, gullies and fields fade into their own colours on the way up.)
+  { name: 'zoom_sahara_8_45', from: [7, 27.5, 8], to: [7, 27.5, 45] },
+  { name: 'zoom_sahara_40_130', from: [7, 27.5, 40], to: [7, 27.5, 130] },
+  { name: 'zoom_steppe_8_45', from: [75, 50, 8], to: [75, 50, 45] },
+  { name: 'zoom_steppe_40_130', from: [75, 50, 40], to: [75, 50, 130] },
+  { name: 'zoom_china_8_45', from: [114.3, 34.2, 8], to: [114.3, 34.2, 45] },
+  { name: 'zoom_china_40_130', from: [114.3, 34.2, 40], to: [114.3, 34.2, 130] },
   // (Trees change from single ones to woods in here.)
   { name: 'zoom_rhine_8_45', from: [8.3, 47.6, 8], to: [8.3, 47.6, 45] },
   { name: 'zoom_rhine_winter_8_45', from: [8.3, 47.6, 8], to: [8.3, 47.6, 45], winter: true },

@@ -32,6 +32,36 @@ float cloudCover(vec2 p) {
 }
 `;
 
+/** The clouds thin out over towns and armies: 0 open country, 1 somebody to be seen (see `calmOver`). */
+const CALM_W = 720;
+const CALM_H = 256;
+const calmBytes = new Uint8Array(CALM_W * CALM_H);
+const calm = new THREE.DataTexture(calmBytes, CALM_W, CALM_H, THREE.RedFormat);
+calm.wrapS = THREE.RepeatWrapping;
+calm.magFilter = calm.minFilter = THREE.LinearFilter;
+
+/** Tells the clouds where towns and armies stand (tiles), on a map of so many tiles. */
+export function calmOver(
+  places: readonly { col: number; row: number }[],
+  cols: number,
+  rows: number,
+): void {
+  calmBytes.fill(0);
+  const R = 5;
+  for (const p of places) {
+    const x = ((p.col + 0.5) / cols) * CALM_W;
+    const y = ((p.row + 0.5) / rows) * CALM_H;
+    for (let j = Math.max(0, Math.ceil(y - R)); j <= Math.min(CALM_H - 1, y + R); j++)
+      for (let i = Math.ceil(x - R); i <= x + R; i++) {
+        const d = Math.hypot(i + 0.5 - x, j + 0.5 - y) / R;
+        if (d >= 1) continue;
+        const at = j * CALM_W + (((i % CALM_W) + CALM_W) % CALM_W);
+        calmBytes[at] = Math.max(calmBytes[at]!, 255 * (1 - d * d * (3 - 2 * d)));
+      }
+  }
+  calm.needsUpdate = true;
+}
+
 export function makeClouds(noise: THREE.Texture, sun: THREE.Vector3): THREE.Mesh {
   const material = new THREE.ShaderMaterial({
     transparent: true,
@@ -40,6 +70,8 @@ export function makeClouds(noise: THREE.Texture, sun: THREE.Vector3): THREE.Mesh
       uNoise: { value: noise },
       uCloudTime: cloudTime,
       uShow: cloudShow,
+      uCalm: { value: calm },
+      uTiles: { value: new THREE.Vector2(1440, 512) },
       uSun: { value: sun.clone() },
     },
     vertexShader: `
@@ -50,7 +82,8 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * w;
 }`,
     fragmentShader: `
-uniform sampler2D uNoise;
+uniform sampler2D uNoise, uCalm;
+uniform vec2 uTiles;
 uniform float uCloudTime, uShow;
 uniform vec3 uSun;
 varying vec3 vW;
@@ -59,16 +92,21 @@ ${CLOUD_GLSL}
 void main() {
   float c = cloudCover(vW.xz);
   if (c < 0.01 || uShow < 0.01) discard;
-  // Billows and wisps: the soft bank is eaten away from its edges by finer and finer noise.
+  // Billows and wisps: a soft bank, worn thin from its edges inwards.
   vec2 q = vW.xz + vec2(uCloudTime * 0.25, uCloudTime * 0.08);
-  float billow = vnoise(q * 0.42) * 0.42 + vnoise(q * 0.97 + 11.0) * 0.28 + vnoise(q * 2.1 + 23.0) * 0.18 + vnoise(q * 4.6 + 5.0) * 0.12;
-  c = smoothstep(0.0, 0.75, c * 1.15 - (1.0 - billow) * 0.85);
+  float billow = vnoise(q * 0.31) * 0.46 + vnoise(q * 0.73 + 11.0) * 0.3 + vnoise(q * 1.7 + 23.0) * 0.16 + vnoise(q * 3.9 + 5.0) * 0.08;
+  float body = c * 1.25 - (1.0 - billow) * 0.8;
+  c = smoothstep(-0.1, 0.95, body);
+  // Over towns and armies there is only a haze. (Seen along the slanting view.)
+  vec3 look = normalize(vW - cameraPosition);
+  vec2 under = vW.xz - look.xz / min(look.y, -0.2) * vW.y;
+  c *= 1.0 - 0.72 * texture(uCalm, under / uTiles).r;
   if (c < 0.01) discard;
-  // Lit from the sun's side, greyer underneath and away from it.
+  // Lit from the sun's side, a little greyer away from it.
   float toward = cloudCover(vW.xz + normalize(uSun.xz) * 1.6);
-  float lit = clamp(0.62 + (c - toward) * 0.8 + (billow - 0.5) * 1.3, 0.35, 1.05);
-  vec3 col = mix(vec3(0.58, 0.63, 0.7), vec3(1.0, 0.98, 0.95), lit);
-  gl_FragColor = vec4(col, c * 0.72 * uShow);
+  float lit = clamp(0.72 + (cloudCover(vW.xz) - toward) * 0.35 + (billow - 0.5) * 0.9, 0.3, 1.0);
+  vec3 col = mix(vec3(0.76, 0.80, 0.85), vec3(0.98, 0.97, 0.95), lit);
+  gl_FragColor = vec4(col, c * 0.58 * uShow);
   #include <colorspace_fragment>
 }`,
   });

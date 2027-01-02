@@ -34,6 +34,8 @@ const uniforms = {
 
 /** Width of the ribbons against the water's own: the water's edge wanders inside. */
 const WATER_ROOM = 1.3;
+/** And room for the dark rim of its banks, half-widths of the water and picture points. */
+const RIM = 0.45;
 
 const vertexShader = /* glsl */ `
 attribute vec3 side; // across the river (x, z) and half its width
@@ -47,12 +49,14 @@ varying vec2 vHalf; // half the water's width as drawn, and how much of the rive
 #include <fog_pars_vertex>
 void main() {
   // Great rivers stay wide enough to see; brooks fade away instead.
-  float half_ = max(side.z, uMin * (0.3 + 9.5 * side.z));
-  float shown = smoothstep(0.2, 0.75, side.z / (min(uMin, 0.19) * 0.5));
+  // (uMin: about one picture point and a tenth. The smallest river that shows has two and a half
+  // of them across, the great ones up to six.)
+  float half_ = max(side.z, uMin * (0.5 + 11.0 * side.z) * smoothstep(0.0, 0.012, side.z));
+  float shown = smoothstep(0.1, 0.5, side.z / (min(uMin, 0.19) * 0.42));
 #ifdef BANKS
   float reach = half_ * 1.5 + 0.022;
 #else
-  float reach = half_ * ${WATER_ROOM.toFixed(2)};
+  float reach = half_ * ${(WATER_ROOM + RIM).toFixed(2)} + uMin * 0.9;
 #endif
   vec4 w = modelMatrix * vec4(position + vec3(side.x, 0.0, side.y) * reach * flow.x, 1.0);
   vW = w.xyz;
@@ -117,9 +121,9 @@ void main() {
   // Deep in midstream and under the outer bank, shallow over the bars.
   float deep = 1.0 - smoothstep(0.25, 1.0, e + 0.35 * inner * e);
   // (Less blue than its name: the light and the sky's shine add that themselves.)
-  vec3 col = vHue * vec3(1.0, 0.88, 0.76) * mix(1.25, 0.72, deep);
+  vec3 col = vHue * vec3(0.92, 0.94, 0.92) * mix(1.2, 0.78, deep);
   // (From afar only a thread of it is left, which has to stand out from woods and meadows.)
-  col = mix(col * 1.3 + vec3(0.018, 0.045, 0.072), col, smoothstep(0.0, 0.9, close));
+  col = mix(col * 0.6 + vec3(0.0, 0.036, 0.135), col, smoothstep(0.1, 1.0, close));
   col = mix(col, vec3(0.36, 0.33, 0.23), (1.0 - smoothstep(0.02, 0.35, 1.0 - e)) * max(inner, 0.0) * 0.5 * close);
   col *= 1.0 + 0.5 * (s.x + s.y) * close;
   float fres = 0.02 + 0.98 * pow(1.0 - max(dot(v, n), 0.0), 5.0);
@@ -128,8 +132,18 @@ void main() {
   // Ice along the banks in the cold of winter.
   col = mix(col, vec3(0.62, 0.70, 0.75), winter * smoothstep(0.35, 0.8, e + (shape - 0.5) * 0.8) * 0.75);
   col = mix(col, vec3(0.16, 0.24, 0.30), uPaper * 0.85);
-  float soft = clamp(fwidth(e) * 1.2, 0.06, 0.5);
+  // A sheen down the middle, as the sky lies on moving water, and the banks' dark rim: together
+  // they tell a river from a road on any ground, and in snow.
+  float far_ = 1.0 - close;
+  col += vec3(0.055, 0.085, 0.10) * (1.0 - smoothstep(0.05, 0.55, abs(vFlow.x + 0.18) / edge)) * far_ * (1.0 - uPaper) * (1.0 - 0.6 * winter);
+  float w_ = fwidth(e);
+  float soft = clamp(w_ * 1.2, 0.06, 0.5);
   float a = 1.0 - smoothstep(1.0 - soft, 1.0, e);
+  float rimW = max(${RIM.toFixed(2)} * 0.8, w_ * 1.1);
+  float rim = (1.0 - smoothstep(0.25, 1.0, (e - 1.0 + soft * 0.5) / rimW)) * 0.62 * far_ * (1.0 - uPaper);
+  vec3 bankTone = vec3(0.045, 0.062, 0.050);
+  col = mix(bankTone, col, a);
+  a = max(a, rim);
 #endif
   if (uFogOn > 0.0) {
     float vis = texture2D(uSight, uv).r;

@@ -35,6 +35,7 @@ import {
   snowLine,
   tillOf,
   srgb,
+  toLinear,
   treeLine,
   WOOD,
   woodOf,
@@ -79,8 +80,103 @@ const palette = <K extends string>(p: Record<K, readonly string[]>) =>
     (Object.keys(p) as K[]).map((k) => [k, Float32Array.from(p[k].flatMap((hex) => linear(hex)))]),
   );
 
-/** Worked out in steps, between which the page can paint and answer clicks. */
+/**
+ * The cover as the page loads it (cover.bin.gz, `npm run bake-cover`): working it out took a slow
+ * computer six seconds of its start. The numbers of one kind stand together, which packs best.
+ */
+const MAGIC = [0x43, 0x56, 0x31]; // "CV1"
+export function packCover(c: LandCover): Uint8Array<ArrayBuffer> {
+  const out = new Uint8Array(MAGIC.length + c.clime.length + c.cover.length);
+  out.set(MAGIC);
+  let at = MAGIC.length;
+  for (const list of [c.clime, c.cover])
+    for (let k = 0; k < 4; k++) for (let i = k; i < list.length; i += 4) out[at++] = list[i]!;
+  return out;
+}
+/** Null for a file that does not fit this map. */
+function* unpackCover(
+  bytes: Uint8Array,
+  climes: number,
+  covers: number,
+): Generator<void, Pick<LandCover, 'cover' | 'clime'> | null> {
+  if (bytes.length !== MAGIC.length + climes + covers || MAGIC.some((m, i) => bytes[i] !== m))
+    return null;
+  let at = MAGIC.length;
+  const lists: Uint8Array<ArrayBuffer>[] = [];
+  for (const n of [climes, covers]) {
+    const list = new Uint8Array(n);
+    for (let k = 0; k < 4; k++) {
+      for (let i = k; i < n; i += 4) list[i] = bytes[at++]!;
+      yield;
+    }
+    lists.push(list);
+  }
+  return { clime: lists[0]!, cover: lists[1]! };
+}
+
+/** What stands on the land takes the colour of the open ground in summer (groundColour.ts). */
+function* ownColours(clime: Uint8Array, map: MapInput, f: HeightField): Generator<void, void> {
+  const { cols, rows } = map;
+  const { per, w, h } = f;
+  const own = new Float32Array(w * h * 3);
+  const summer = clime.subarray(cols * rows * 4, cols * rows * 8);
+  const light = Float32Array.from({ length: 256 }, (_, i) => toLinear(i));
+  // (Where each sample lies between its two columns of tiles: the same in every row.)
+  const left = new Uint16Array(w);
+  const right = new Uint16Array(w);
+  const share = new Float32Array(w);
+  for (let sx = 0; sx < w; sx++) {
+    const fx = (sx + 0.5) / per - 0.5;
+    const c = Math.floor(fx);
+    left[sx] = ((c + cols) % cols) * 4;
+    right[sx] = ((c + 1) % cols) * 4;
+    share[sx] = fx - c;
+  }
+  const line = (sy: number) => {
+    const fy = Math.min(rows - 1, Math.max(0, (sy + 0.5) / per - 0.5));
+    const v = fy % 1;
+    const r0 = Math.floor(fy) * cols * 4;
+    const r1 = Math.min(rows - 1, Math.floor(fy) + 1) * cols * 4;
+    for (let sx = 0; sx < w; sx++) {
+      const p = r0 + left[sx]!;
+      const q = r0 + right[sx]!;
+      const r = r1 + left[sx]!;
+      const s = r1 + right[sx]!;
+      // (Out at sea there is none. No land is without green.)
+      if (!(summer[p + 1]! | summer[q + 1]! | summer[r + 1]! | summer[s + 1]!)) continue;
+      const u = share[sx]!;
+      const o = (sy * w + sx) * 3;
+      for (let k = 0; k < 3; k++)
+        own[o + k] =
+          (light[summer[p + k]!]! * (1 - u) + light[summer[q + k]!]! * u) * (1 - v) +
+          (light[summer[r + k]!]! * (1 - u) + light[summer[s + k]!]! * u) * v;
+    }
+  };
+  for (let sy = 0; sy < h; sy++) {
+    line(sy);
+    if (sy % 128 === 127) yield;
+  }
+  colorCache.set(f, own);
+}
+
+/** From the file, or else worked out: in steps, between which the page can paint and answer clicks. */
 export function* coverSteps(map: MapInput, f: HeightField): Generator<void, LandCover> {
+  const { cols, rows } = map;
+  const { per, w, h } = f;
+  const ready = map.cover && (yield* unpackCover(map.cover, cols * rows * 4 * SHEETS, w * h * 4));
+  // (Unpacked, the file is of no more use: 35 MB.)
+  if (ready) delete map.cover;
+  const { cover, clime } = ready || (yield* workOut(map, f));
+  yield* ownColours(clime, map, f);
+  const out: LandCover = { w, h, per, cols, rows, cover, clime };
+  cache.set(f, out);
+  return out;
+}
+
+function* workOut(
+  map: MapInput,
+  f: HeightField,
+): Generator<void, Pick<LandCover, 'cover' | 'clime'>> {
   const { cols, rows } = map;
   const { per, w, h } = f;
   const n = cols * rows;
@@ -113,8 +209,9 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
     wood[i] = coverOf(p);
     dry[i] = drynessOf(p);
     sand[i] = sandAt(p)[0];
-    farms[i] = farmOf(p) * 60;
-    till[i] = tillOf(p);
+    const farm = farmOf(p);
+    farms[i] = farm * 60;
+    till[i] = tillOf(p, farm);
     high[0]![i] = treeLine(p.lat, p.code) / METRES_MAX;
     high[1]![i] = snowLine(p.lat, p.code) / METRES_MAX;
     rockAt(p).forEach((v, j) => (high[2 + j]![i] = v));
@@ -272,14 +369,17 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
   }
   yield;
   const cover = new Uint8Array(w * h * 4);
-  const own = new Float32Array(w * h * 3);
   const [river, coast] = [f.form?.river, f.form?.coast];
   const fine = COAST_PER / per;
   const W = cols * COAST_PER;
+  // (Everywhere out at sea all of this is nought: two thirds of the world are passed over.)
+  const empty = Uint8Array.from(woodS, (v, i) => (v || dryS[i] || sandS[i] ? 0 : 1));
   const row = (sy: number) => {
     const fy = Math.min(rows - 1, Math.max(0, (sy + 0.5) / per - 0.5));
-    const [r0, v] = [Math.floor(fy), fy % 1];
+    const r0 = Math.floor(fy);
+    const v = fy % 1;
     const r1 = Math.min(rows - 1, r0 + 1);
+    const cones = lifts.filter((k) => Math.abs((sy + 0.5) / per - k.z) < 1.5 * k.r);
     const north = (map.equatorRow - (sy + 0.5) / per) / 4;
     const poleward =
       Math.sign(north) * smooth(15, 30, Math.abs(north)) * (1 - smooth(48, 58, Math.abs(north)));
@@ -287,12 +387,24 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
       const fx = (sx + 0.5) / per - 0.5;
       const c0 = Math.floor(fx);
       const u = fx - c0;
-      const [a, b] = [(c0 + cols) % cols, (c0 + 1) % cols];
+      const a = (c0 + cols) % cols;
+      const b = (c0 + 1) % cols;
+      const i = sy * w + sx;
+      const m = metresAt(land[i]!);
+      if (
+        empty[r0 * cols + a] &&
+        empty[r0 * cols + b] &&
+        empty[r1 * cols + a] &&
+        empty[r1 * cols + b] &&
+        !cones.length
+      ) {
+        cover[i * 4 + 2] = 128 - 127 * towns[i]!;
+        cover[i * 4 + 3] = 255 * Math.min(1, m / METRES_MAX);
+        continue;
+      }
       const at = (g: Float32Array) =>
         (g[r0 * cols + a]! * (1 - u) + g[r0 * cols + b]! * u) * (1 - v) +
         (g[r1 * cols + a]! * (1 - u) + g[r1 * cols + b]! * u) * v;
-      const i = sy * w + sx;
-      const m = metresAt(land[i]!);
       const d = at(dryS);
       let k = at(woodS);
       if (k > 0.005 || d > 0.3) {
@@ -325,23 +437,18 @@ export function* coverSteps(map: MapInput, f: HeightField): Generator<void, Land
       // (No sand sea beside a town: there the wells are.)
       cover[i * 4 + 2] = 128 + 127 * (at(sandS) * (1 - towns[i]!) - towns[i]!);
       let up = m;
-      for (const k of lifts) {
+      for (const k of cones) {
         const d = Math.hypot((sx + 0.5) / per - k.x, (sy + 0.5) / per - k.z) / k.r;
         if (d < 1.5) up = Math.max(up, m + k.by * (1 - smooth(0.9, 1.5, d)));
       }
       cover[i * 4 + 3] = 255 * Math.min(1, up / METRES_MAX);
-      // (What stands on the land takes the colour of the open ground in summer.)
-      for (let j = 0; j < 3; j++) own[i * 3 + j] = at(colour[3 + j]!);
     }
   };
   for (let sy = 0; sy < h; sy++) {
     row(sy);
     if (sy % 32 === 31) yield;
   }
-  colorCache.set(f, own);
-  const out: LandCover = { w, h, per, cols, rows, cover, clime };
-  cache.set(f, out);
-  return out;
+  return { cover, clime };
 }
 
 export interface CoverTextures {
@@ -509,7 +616,15 @@ const num = (v: number) => (Number.isInteger(v) ? v.toFixed(1) : String(v));
 export const COVER_GLSL = /* glsl */ `
 uniform sampler2D uCover;
 uniform highp sampler2DArray uClime;
-float bits(ivec2 c, int k) { return texelFetch(uNoise, (c + ivec2(37, 91) * k) & 255, 0).r; }
+// A chance number (0-1) for a place in a grid, worked out in whole numbers: alike on every graphics
+// chip, and far quicker than asking a picture for each.
+uint mixed(ivec2 c, int k) {
+  uint h = uint(c.x) * 0x9E3779B1u ^ uint(c.y) * 0x85EBCA77u ^ uint(k) * 0xC2B2AE3Du;
+  h = (h ^ (h >> 15)) * 0x2C1B3C6Du;
+  return (h ^ (h >> 12)) * 0x297A2D39u;
+}
+float bits(ivec2 c, int k) { return float(mixed(c, k) >> 16) / 65535.0; }
+vec2 bits2(ivec2 c) { uint h = mixed(c, 1); return vec2(h >> 16, h & 0xFFFFu) / 65535.0; }
 // (Turned out of the grid and eased between its samples, or hills and rock would look like brickwork.)
 float roundNoise(vec2 p) {
   p = mat2(0.79, -0.61, 0.61, 0.79) * p;
@@ -518,8 +633,9 @@ float roundNoise(vec2 p) {
 }
 // Dry river beds in the desert, grassy gullies on the steppe (drainAt).
 float drainAt(vec2 p, float px) {
-  vec2 w = p + 1.5 * vec2(vnoise(p * 0.55 + 11.0), vnoise(p * 0.55 + 83.0)) + 0.4 * vec2(vnoise(p * 2.1 + 5.0), vnoise(p * 2.1 + 47.0));
   float goes = smoothstep(0.38, 0.6, vnoise(p * 0.21 + 151.0));
+  if (goes <= 0.0 || px > 0.12) return 0.0;
+  vec2 w = p + 1.5 * vec2(vnoise(p * 0.55 + 11.0), vnoise(p * 0.55 + 83.0)) + 0.4 * vec2(vnoise(p * 2.1 + 5.0), vnoise(p * 2.1 + 47.0));
   float trunk = abs(roundNoise(w * 0.33 + 23.0) - 0.5);
   float branch = abs(roundNoise(w * 0.9 + 71.0) - 0.5);
   return max(1.0 - smoothstep(0.006, 0.02 * goes + 0.006 + px * 0.12, trunk), 0.8 * (1.0 - smoothstep(0.008, 0.022 * goes + 0.008 + px * 0.3, branch + 0.25 * trunk))) * smoothstep(0.0, 0.3, goes) * (1.0 - smoothstep(0.05, 0.12, px));
@@ -537,6 +653,9 @@ vec3 tinted(vec3 c, vec4 owner, float cover, float on, float paper) {
 vec3 openLand(vec3 c, vec2 p, float g, float px) {
   float grassy = smoothstep(0.1, 0.24, g) * (1.0 - smoothstep(0.55, 0.8, g));
   float stony = smoothstep(0.6, 0.85, g);
+#ifdef PLAIN
+  return c;
+#endif
   if (grassy + stony < 0.01) return c;
   float small = 1.0 - smoothstep(0.03, 0.11, px);
   float a = roundNoise(p * 0.43 + 7.0) * 0.62 + mix(0.5, roundNoise(p * 1.37 + 31.0), 1.0 - smoothstep(0.1, 0.3, px)) * 0.26 + mix(0.5, vnoise(p * 5.3 + 3.0), small) * 0.12;
@@ -547,6 +666,13 @@ vec3 openLand(vec3 c, vec2 p, float g, float px) {
   grass = mix(grass, vec3(1.18, 1.06, 0.98), (1.0 - smoothstep(0.27, 0.37, b)) * 0.6);
   vec3 stones = mix(vec3(0.8, 0.77, 0.76), vec3(1.0), smoothstep(0.36, 0.5, a));
   stones = mix(stones, vec3(1.13, 1.12, 1.12), smoothstep(0.6, 0.68, b));
+  // (From afar the small patches would be camouflage: wide soft ones take over.)
+  float far = smoothstep(0.034, 0.072, px);
+  if (far > 0.0) {
+    float wide = roundNoise(p * 0.075 + 17.0) * 0.6 + vnoise(p * 0.19 + 61.0) * 0.4;
+    stones = mix(stones, mix(vec3(0.88, 0.86, 0.85), vec3(1.07, 1.06, 1.05), smoothstep(0.3, 0.7, wide)), far);
+    grass = mix(grass, vec3(1.0), far * 0.5);
+  }
   return c * mix(vec3(1.0), grass, grassy) * mix(vec3(1.0), stones, stony);
 }
 vec3 climeAt(int first, vec2 uv, float lat) {
@@ -559,7 +685,7 @@ vec3 climeAt(int first, vec2 uv, float lat) {
 float woodShare(vec2 p, float wood, float dry, float copses) {
   float n = ${SHAPE.map(([f, o, k]) => `vnoise(p * ${num(f)} + ${num(o)}) * ${num(k)}`).join(' + ')};
   n = clamp((n - 0.5) * 2.0 + 0.5, 0.0, 1.0);
-  float copse = (0.022 + 0.6 * smoothstep(0.75, 0.84, vnoise(p * 2.7 + 133.0))) * copses;
+  float copse = wood > 0.02 && wood < 0.9 ? (0.022 + 0.6 * smoothstep(0.75, 0.84, vnoise(p * 2.7 + 133.0))) * copses : 0.0;
   float block = max(smoothstep(-0.11, 0.11, wood * 1.24 - 0.12 - n), copse * smoothstep(0.02, 0.1, wood));
   float apart = min(1.0, wood * (0.35 + 1.3 * n));
   return mix(block, apart, smoothstep(0.15, 0.32, dry));

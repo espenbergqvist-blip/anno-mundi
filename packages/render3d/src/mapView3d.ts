@@ -48,7 +48,7 @@ import {
 import { makeDepthTexture, makeWater, waveTexture } from './water.ts';
 import { fineShoreSteps } from './landform.ts';
 import { makeLandTextures, refreshLandTextures } from './shore.ts';
-import { fineAtlasSteps } from './fineRelief.ts';
+import { startFineAtlas } from './fineAtlas.ts';
 import { reliefSteps } from './relief.ts';
 import { loadGroundTextures } from './groundTextures.ts';
 import { linkTownSeasons, setTownSurfaces } from './townSurfaces.ts';
@@ -76,7 +76,8 @@ import { RoadNetwork, roadLift, roadShow, roadWidth } from './roads.ts';
 import { signRole, signShare, TownSigns, type SignRole } from './townSigns.ts';
 import { Traffic } from './merchants.ts';
 import { Wildlife } from './wildlife.ts';
-import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds.ts';
+import { askShaders, laterShaders } from './warmup.ts';
+import { calmOver, cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds.ts';
 import { siegeRing } from './townModel.ts';
 import { townCovering, townRadius } from './townSize.ts';
 import { Towns, type Town } from './towns.ts';
@@ -209,6 +210,10 @@ async function buildMapView3D(
   // anything (see "in the page" below); from there on it is one piece.
   const { breathe, inSteps } = pacer(opts.stopped);
   const field: HeightField = await inSteps(heightSteps(map));
+  // (Beside the page, while the page goes on with the rest.)
+  const atlas =
+    !opts.light && field.form!.fine ? startFineAtlas(field.form!.fine, inSteps) : undefined;
+  if (atlas) undo.push(atlas.stop);
   await inSteps(fineShoreSteps(map, field.form!));
 
   // ---- renderer, scene, lights ----
@@ -223,11 +228,23 @@ async function buildMapView3D(
     renderer.forceContextLoss();
   });
   const coarse = opts.light ? 0.25 : 1; // (light: browser tests only)
+  const noChip = softwareDrawn(renderer.getContext());
+  /**
+   * No graphics chip, or a test that asks for little work: every picture takes long here. The ground
+   * and the sea go without their finest drawing (`PLAIN` in the shaders) and without photographs, the
+   * mountains without their finest mesh, nothing is made ready that may not be needed, and each
+   * picture builds more. (Who asks for High or Medium all the same gets it whole.)
+   */
+  const isSoft = (level = opts.graphics) =>
+    opts.light === true || (noChip && level !== 'high' && level !== 'medium');
+  let soft = isSoft();
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1) * coarse);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   setTone(renderer);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // (Not the soft kind: three.js no longer has it and takes this one from its first picture on, so
+  // every shader with shadows that had been prepared for the soft one was made a second time in play.)
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   const canvas = renderer.domElement;
   canvas.style.display = 'block';
   canvas.setAttribute('aria-label', 'World map');
@@ -313,11 +330,31 @@ async function buildMapView3D(
   // ---- terrain ----
   const overlays = makeOverlays(map);
   await breathe();
+  // (Without a graphics chip the processor sends and shrinks these pictures itself: the two biggest,
+  // the real ridges and the finer shoreline, held the whole browser up for many seconds.)
+  let landWhole = !soft;
+  if (soft) atlas?.stop();
   const landTex = makeLandTextures(
     field.form!,
     map.mountains,
-    field.form!.fine && (await inSteps(fineAtlasSteps(field.form!.fine))),
+    soft ? undefined : atlas && (await atlas.ready()),
+    !soft,
   );
+  /** Fetches them after all: the player has chosen a level that shows them. */
+  async function wholeLand(): Promise<void> {
+    landWhole = true;
+    const form = field.form!;
+    const late = form.fine && startFineAtlas(form.fine, inSteps);
+    if (late) undo.push(late.stop);
+    const fine = late && (await late.ready());
+    if (gone.signal.aborted) return fine?.dispose();
+    const next = makeLandTextures(form, map.mountains, fine);
+    for (const k of ['uCoast', 'uFine'] as const) {
+      landTex[k].value.dispose();
+      landTex[k].value = next[k].value;
+    }
+    dirty = true;
+  }
   await breathe();
   const relief = await inSteps(reliefSteps(field));
   const cover = coverTextures(await inSteps(coverSteps(map, field)));
@@ -338,8 +375,8 @@ async function buildMapView3D(
   linkTownSeasons(terrain.uniforms as unknown as Record<string, unknown>);
   // The photographed ground materials arrive after the map is shown (art upgrade, step 1). (Used
   // further below, once the map is there; a fault is told there too.)
-  const groundTextures = loadGroundTextures();
-  groundTextures.catch(() => {});
+  const groundTextures = soft ? null : loadGroundTextures();
+  groundTextures?.catch(() => {});
   // Photographed building surfaces for the towns (Phase 14a): after the ground, and not on Low.
   const townSurfaces = (on: boolean): Promise<void> =>
     setTownSurfaces(on)
@@ -452,6 +489,15 @@ async function buildMapView3D(
   let markers: Marker[] = [];
   const markerObjs = new Map<string, Town>();
   let armies: ArmyMarker[] = [];
+  /** The clouds thin out over whoever stands on the map now (clouds.ts). */
+  let calmFor = '';
+  const calmClouds = () => {
+    const at = [...markers, ...armies].map((m) => ({ col: m.col, row: m.row }));
+    const key = at.map((m) => m.row * map.cols + m.col).join();
+    if (key === calmFor) return;
+    calmFor = key;
+    calmOver(at, map.cols, map.rows);
+  };
   const armyObjs = new Map<string, { obj: THREE.Object3D; x: number; z: number; y: number }>();
   /** The map has been told of armies before (a map just opened shows them all in place). */
   let armiesTold = false;
@@ -778,7 +824,15 @@ async function buildMapView3D(
     sc.near = 1;
     sc.far = 220;
     sc.updateProjectionMatrix();
-    sun.castShadow = cam.dist < 60;
+    // (Shadows fade out with the distance. They used to be switched off at 60, and every shader of the
+    // map was made anew for it: a fifth of a second, in the middle of a zoom.)
+    // (Without a graphics chip there are none: making the big shaders again for them, in the middle
+    // of the game, can hold such a computer up for a minute and more.)
+    sun.castShadow = !soft;
+    sun.shadow.intensity = 1 - THREE.MathUtils.smoothstep(cam.dist, 48, 60);
+    // (Out there every place lies outside the shadows' picture, so that none is looked up in it. It
+    // gets its real place back with the next shadows drawn.)
+    if (cam.dist >= 60) sun.shadow.matrix.makeScale(0, 0, 0).setPosition(9, 9, 9);
     (scene.fog as THREE.Fog).near = cam.dist * 2.2;
     (scene.fog as THREE.Fog).far = cam.dist * 6 + 200;
     water.uniforms.uHazeNear.value = cam.dist * 2.2;
@@ -796,7 +850,7 @@ async function buildMapView3D(
     borderLift.value = 0.015 + cam.dist * 0.004;
     riverMin.value = cam.dist * 0.0011;
     names.look(ppt());
-    roadWidth.value = Math.min(0.2, Math.max(0.026, cam.dist * 0.0014));
+    roadWidth.value = Math.min(0.2, Math.max(0.026, cam.dist * 0.00145));
     roadLift.value = 0.01 + cam.dist * 0.003;
     sky.position.copy(camera.position);
     sky.scale.setScalar(camera.far * 0.9);
@@ -805,7 +859,8 @@ async function buildMapView3D(
     clouds.position.z = cam.tz;
     // Clouds from the middle zoom outward; thin enough far out to read the map through them.
     // Far out the map becomes the parchment atlas; the clouds clear away for it.
-    paperMix.value = smoothstep(215, 320, cam.dist);
+    // (Over a long stretch, so that it is never the whole picture that changes at once.)
+    paperMix.value = smoothstep(165, 335, cam.dist);
     roadShow.value = 1 - smoothstep(90, 180, cam.dist);
     cloudShow.value = politicalOn
       ? 0
@@ -821,21 +876,27 @@ async function buildMapView3D(
   /** Speed pass 5: who waits for a finished picture, and whether a loading picture hides the map. */
   const settling = new Settling();
   /** The photographs of the ground and of the houses are there, or will not come. */
-  let photosThere = false;
-  void groundTextures
-    .then((g) => {
-      terrain.uniforms.uGroundA.value = g.albedo;
-      terrain.uniforms.uGroundN.value = g.normal;
-      terrain.uniforms.uGroundMean.value = g.means;
-      terrain.uniforms.uGroundOn.value = 1;
-      dirty = true;
-      return isLow() ? undefined : townSurfaces(true);
-    })
-    .catch((e: unknown) => console.warn('ground textures not loaded', e))
-    .finally(() => {
-      photosThere = true;
-      dirty = true;
-    });
+  let photosThere = true;
+  let photosAsked = false;
+  function showPhotos(photos: ReturnType<typeof loadGroundTextures>): void {
+    photosAsked = true;
+    photosThere = false;
+    void photos
+      .then((g) => {
+        terrain.uniforms.uGroundA.value = g.albedo;
+        terrain.uniforms.uGroundN.value = g.normal;
+        terrain.uniforms.uGroundMean.value = g.means;
+        terrain.uniforms.uGroundOn.value = 1;
+        dirty = true;
+        return isLow() ? undefined : townSurfaces(true);
+      })
+      .catch((e: unknown) => console.warn('ground textures not loaded', e))
+      .finally(() => {
+        photosThere = true;
+        dirty = true;
+      });
+  }
+  if (groundTextures) showPhotos(groundTextures);
 
   // ---- resizing ----
   function resize(): void {
@@ -1126,13 +1187,15 @@ async function buildMapView3D(
   const BUILD_MS = 6;
   /** Speed pass 5: behind a loading picture nobody sees the map stand still. */
   const COVERED_MS = 40;
+  /** Without a graphics chip a share of the picture's own time (see `workTime`). */
+  let buildMs = BUILD_MS;
   let buildBegan = 0;
   let built = 0;
   const timeToBuild = (): boolean =>
-    built === 0 || performance.now() - buildBegan < (settling.covered ? COVERED_MS : BUILD_MS);
+    built === 0 || performance.now() - buildBegan < (settling.covered ? COVERED_MS : buildMs);
   function manageChunks(): void {
     const camPos = camera.position;
-    const most = settling.covered ? 40 : BUILDS_PER_FRAME;
+    const most = settling.covered || soft ? 40 : BUILDS_PER_FRAME;
     let budget = most;
     buildBegan = performance.now();
     built = 0;
@@ -1152,7 +1215,8 @@ async function buildMapView3D(
         Math.max(0, camPos.y - 1.5),
         Math.max(0, Math.abs(camPos.z - centerZ) - CHUNK / 2),
       );
-      const wantClose = c.rugged && nearest < CLOSE_LOD;
+      // (Low does without the finest mountains, as it did before them: they are its heaviest part.)
+      const wantClose = !soft && !isLow() && c.rugged && nearest < CLOSE_LOD;
       const lacking = wantClose && !c.close ? 'close' : wantNear && !c.near ? 'near' : null;
       // (The finer mesh waits for the near one, or the land would stand without ridges meanwhile.)
       const make = lacking === 'close' && !c.near ? 'near' : lacking;
@@ -1167,7 +1231,9 @@ async function buildMapView3D(
             field,
             c.cx,
             c.cy,
-            make === 'close' ? CLOSE : isLow() && !c.rugged ? 1 : NEAR_STEP,
+            // (Without a graphics chip every corner is worked out by the processor: the mountains
+            // are as coarse there as they were before the real ones came.)
+            make === 'close' ? CLOSE : soft || (isLow() && !c.rugged) ? 1 : NEAR_STEP,
           ),
         };
         let step = c.shaping.steps.next();
@@ -1469,7 +1535,7 @@ async function buildMapView3D(
       smokeMeshes[0]!.position.x = near;
       smokeMeshes[1]!.position.x = near + (cam.tx - near > cols / 2 ? cols : -cols);
     }
-    roads.place(cam.tx);
+    roads.place(cam.tx, cam.tz);
     names.place(cam.tx);
     if (borderMeshes.length === 2) {
       // The copy nearest the camera, and the next one on the side the camera looks toward.
@@ -1785,7 +1851,7 @@ async function buildMapView3D(
    * itself: at once when the browser draws without a graphics chip, else after two groups of
    * slow frames in a row (not for a single stall while something loads).
    */
-  let struggling = softwareDrawn(renderer.getContext());
+  let struggling = noChip;
   let groupFrames = 0;
   let groupSlow = 0;
   let slowGroups = 0;
@@ -1805,17 +1871,39 @@ async function buildMapView3D(
   function setLite(on: boolean): void {
     for (const m of [terrain.material, water.mesh.material as THREE.Material]) {
       m.defines ??= {};
-      if ('LITE' in m.defines === on) continue;
-      if (on) m.defines['LITE'] = 1;
-      else delete m.defines['LITE'];
-      m.needsUpdate = true;
+      for (const [name, want] of [
+        ['LITE', on],
+        ['PLAIN', soft],
+      ] as const) {
+        if (name in m.defines === want) continue;
+        if (want) m.defines[name] = 1;
+        else delete m.defines[name];
+        m.needsUpdate = true;
+      }
     }
     for (const c of chunks) for (const m of [c.near, c.close]) if (m) m.castShadow = !on;
   }
   let townsLow: boolean | null = null;
   function applyGraphics(): void {
     const low = isLow();
+    const wasSoft = soft;
+    soft = isSoft(graphics);
+    if (!soft && !landWhole)
+      wholeLand().catch((e: unknown) => console.warn('the finer land did not come', e));
+    // (The mountains were built coarsely: they are made again as finely as this level has them.)
+    if (wasSoft && !soft)
+      for (const c of chunks) {
+        if (!c.rugged) continue;
+        if (c.shaping && !c.shaping.close) c.shaping = null;
+        if (!c.near) continue;
+        dropMesh(c, 'near');
+        nearCache.splice(nearCache.indexOf(c), 1);
+      }
+    // (At once, not with the camera's next move: the shaders would be made a second time then.)
+    sun.castShadow = !soft;
+    if (!soft) buildMs = BUILD_MS;
     setLite(low);
+    if (!soft && !photosAsked) showPhotos(loadGroundTextures());
     // Towns are plainer on Low: those already built are made again (Phase 18c).
     if (townsLow !== null && townsLow !== low) for (const [, o] of markerObjs) towns.renew(o);
     townsLow = low;
@@ -1889,6 +1977,7 @@ async function buildMapView3D(
     // What a picture takes without such work of its own, or each would make the next one longer.
     const pictureMs = Math.max(0, passed - workedMs);
     workedMs = 0;
+    if (soft) buildMs = workTime(pictureMs, 0.25);
     /** Does work that is spread over pictures, for its share of the time. */
     const spread = <T>(
       work: (until: number) => T,
@@ -2069,7 +2158,8 @@ async function buildMapView3D(
       !sun.shadow.map
     ) {
       lastShadows = now;
-      sun.shadow.needsUpdate = true;
+      // (Beyond that nothing of them is seen, see `updateCamera`.)
+      sun.shadow.needsUpdate = cam.dist < 60 || !sun.shadow.map;
     }
     if (dirty) {
       // Cleared first: the steps below may ask for another pass (work spread over frames).
@@ -2331,6 +2421,7 @@ async function buildMapView3D(
       rebuildSmoke(list);
       wildlife.setTowns(list);
       markers = [...list];
+      calmClouds();
       waysStale = true;
       const keep = new Set(list.map((m) => m.id));
       for (const [id, o] of markerObjs)
@@ -2458,6 +2549,7 @@ async function buildMapView3D(
       told = list;
       pendingHover ??= resting;
       armies = [...list];
+      calmClouds();
       const now = performance.now() / 1000;
       const keep = new Set(list.map((a) => a.id));
       for (const [id, o] of armyObjs) {
@@ -2660,7 +2752,11 @@ async function buildMapView3D(
       refreshLandTextures(landTex, field.form!);
       for (const c of chunks) {
         c.planting = null;
-        for (const k of ['rivers', 'near', 'trees', 'under'] as const) {
+        // (A mesh half built, and the finest one of the mountains, know only the old valleys.)
+        c.shaping = null;
+        dropMesh(c, 'near');
+        dropMesh(c, 'close');
+        for (const k of ['rivers', 'trees', 'under'] as const) {
           const o = c[k];
           if (!o) continue;
           chunkRoot.remove(o);
@@ -2670,6 +2766,7 @@ async function buildMapView3D(
         }
       }
       nearCache.length = 0;
+      closeCache.length = 0;
       wildlife.forgetTowns();
       wildlife.setTowns(markers);
       roads.relay();
@@ -3086,15 +3183,21 @@ async function buildMapView3D(
   // (The level is known from the start, so that the first shaders are the right ones.)
   applyGraphics();
   setTimeout(beginDrawing, SHADERS_LIMIT_MS);
+  // (With those of what comes later: asked for in the middle of the game they held it up, warmup.ts.)
+  // Without a graphics chip the map would only come later for it: it has to show first.
+  const first = [
+    chunks[0]!.far,
+    water.mesh,
+    sky,
+    // (`samples`: the soldiers and their standards.)
+    ...(soft ? [] : [laterShaders(), ...armyField.samples()]),
+    ...(isLow() ? [] : [cloudGroup]),
+  ];
   void post
-    // (and the soldiers')
-    .prepare([
-      chunks[0]!.far,
-      water.mesh,
-      sky,
-      ...armyField.samples(),
-      ...(isLow() ? [] : [cloudGroup]),
-    ])
+    .prepare(first)
+    .then(() => {
+      if (!gone.signal.aborted) askShaders(renderer, first);
+    })
     .catch((e: unknown) => console.warn('shaders not prepared', e))
     .then(beginDrawing);
   return view;

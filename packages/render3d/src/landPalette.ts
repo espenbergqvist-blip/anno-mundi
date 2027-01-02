@@ -352,16 +352,18 @@ const RANGES: [number, number, number, number, RockKey, number][] = [
   [95, 126, -11, 6, 'BAS', 0.75],
   [103, 113, 34.5, 39.5, 'LOS', 0.7],
 ];
+const ROCK_LINEAR = new Map(Object.entries(ROCK).map(([key, hex]) => [key, linear(hex)]));
 /** The colour of the bare rock at a place (linear). */
 export function rockAt(p: Place): [number, number, number] {
-  const mix = linear(ROCK.GRA);
+  const mix: [number, number, number] = [...ROCK_LINEAR.get('GRA')!];
   const towards = (key: RockKey, k: number) => {
-    const c = linear(ROCK[key]);
+    const c = ROCK_LINEAR.get(key)!;
     for (let j = 0; j < 3; j++) mix[j]! += (c[j]! - mix[j]!) * k;
   };
   if (p.code.startsWith('B')) towards('DRY', p.code.startsWith('BW') ? 0.85 : 0.5);
   for (const [w, e, s, n, key, k] of RANGES)
-    towards(key, k * inside(p.lon, w, e, 1) * inside(p.lat, s, n, 1));
+    if (p.lon > w - 1 && p.lon < e + 1 && p.lat > s - 1 && p.lat < n + 1)
+      towards(key, k * inside(p.lon, w, e, 1) * inside(p.lat, s, n, 1));
   return mix;
 }
 
@@ -486,25 +488,31 @@ const PLOUGHLANDS: [lon: number, lat: number, rx: number, ry: number, share: num
   [-91.5, 31.5, 1, 3, 0.25],
 ];
 /** How much of a place is under the plough, towns apart (0–1). */
-export function tillOf(p: Place): number {
+export function tillOf(p: Place, farm = farmOf(p)): number {
   const { code, terrain, lat, lon } = p;
-  if (farmOf(p) === FARM.none || farmOf(p) === FARM.canals) return 0;
+  if (terrain === 'mountains' || terrain === 'high_mountains') return 0;
+  if (farm === FARM.none || farm === FARM.canals) return 0;
   let most = lon < -30 || lat < -11 ? 0.05 : /^[CD][fw][ab]|^Cs/.test(code) ? 0.22 : 0.1;
   for (const [x, z, rx, ry, k] of PLOUGHLANDS)
-    most = Math.max(most, k * (1 - smooth(0.7, 1.35, Math.hypot((lon - x) / rx, (lat - z) / ry))));
+    if (Math.abs(lon - x) < 1.35 * rx && Math.abs(lat - z) < 1.35 * ry)
+      most = Math.max(
+        most,
+        k * (1 - smooth(0.7, 1.35, Math.hypot((lon - x) / rx, (lat - z) / ry))),
+      );
   const ease =
     terrain === 'plains' || terrain === 'grassland' ? 1 : terrain === 'hills' ? 0.45 : 0.25;
-  return terrain === 'mountains' || terrain === 'high_mountains' ? 0 : most * ease;
+  return most * ease;
 }
 
 /** sRGB (hex) to linear light. */
 export function linear(hex: string): [number, number, number] {
   const n = parseInt(hex, 16);
-  const one = (v: number) => {
-    const c = v / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  return [one(n >> 16), one((n >> 8) & 255), one(n & 255)];
+  return [toLinear(n >> 16), toLinear((n >> 8) & 255), toLinear(n & 255)];
+}
+/** A byte of sRGB to linear light. */
+export function toLinear(byte: number): number {
+  const c = byte / 255;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 }
 /** Linear light to a byte of sRGB. */
 export const srgb = (v: number): number =>

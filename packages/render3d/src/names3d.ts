@@ -41,7 +41,7 @@ const COLOURS = {
 } as const;
 const STYLES = ['realm', 'water', 'land'] as const;
 
-function nameMaterial(): THREE.ShaderMaterial {
+export function nameMaterial(): THREE.ShaderMaterial {
   const colours = STYLES.flatMap((s) => COLOURS[s].map((c) => new THREE.Color(c)));
   return new THREE.ShaderMaterial({
     transparent: true,

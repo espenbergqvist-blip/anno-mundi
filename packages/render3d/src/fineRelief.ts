@@ -8,9 +8,9 @@
  * else the difference is nought, and it fades to nought towards those places, so no edge shows.
  * The heights are used twice: for the shape of the ground (`fineAt`) and, as slopes and hollows, for
  * its light (`fineAtlasSteps`, `FINE_GLSL`). Display only: the tiles still decide every rule.
+ *
+ * Without three.js, so that the light can be worked out beside the page (fineAtlasWorker.ts).
  */
-import * as THREE from 'three';
-
 /** Samples per tile edge. */
 export const FINE_PER = 8;
 /** Tiles along the edge of a block, and samples. */
@@ -222,6 +222,8 @@ export function floorAt(f: FineRelief, x: number, z: number): number {
   );
 }
 
+/** No town's level ground reaches further than this from its middle part. */
+const LEVEL_REACH = 1.19;
 /**
  * How level the ground is at a place beside a town (1 level, 0 as it was), dx and dz tiles from its
  * middle. Level out to the walls and a little beyond; from there the slopes begin sooner on one side
@@ -234,6 +236,7 @@ export function townLevel(
 ): number {
   const d = Math.hypot(dx, dz) - (s.great ? 1.3 : 0.95);
   if (d <= 0) return 1;
+  if (d >= LEVEL_REACH) return 0;
   const a = Math.atan2(dz, dx);
   const own = s.col * 1.7 + s.row * 2.3;
   const wide = 0.72 + 0.27 * Math.sin(a * 2 + own) + 0.2 * Math.sin(a * 3 - own * 1.9);
@@ -267,18 +270,22 @@ export function levelTowns(
   sites.forEach((s, n) => {
     const x0 = (s.col + 0.5) * FINE_PER;
     const z0 = (s.row + 0.5) * FINE_PER;
-    for (let dz = -R; dz < R; dz++)
-      for (let dx = -R; dx < R; dx++) {
-        const e = townLevel(s, (dx + 0.5) / FINE_PER, (dz + 0.5) / FINE_PER);
-        const z = z0 + dz;
-        if (e <= 0 || z < 0 || z >= h) continue;
+    const most = ((s.great ? 1.3 : 0.95) + LEVEL_REACH) * FINE_PER;
+    for (let dz = -R; dz < R; dz++) {
+      const z = z0 + dz;
+      if (z < 0 || z >= h || Math.abs(dz + 0.5) >= most) continue;
+      const wide = Math.ceil(Math.sqrt(most * most - (dz + 0.5) * (dz + 0.5)));
+      for (let dx = -Math.min(R, wide + 1); dx < Math.min(R, wide + 1); dx++) {
         const x = (x0 + dx + w) % w;
         const b = f.index[Math.floor(z / FINE_SIDE) * nx + Math.floor(x / FINE_SIDE)]!;
         if (!b) continue;
+        const e = townLevel(s, (dx + 0.5) / FINE_PER, (dz + 0.5) / FINE_PER);
+        if (e <= 0) continue;
         const i = (b - 1) * CELLS + (z % FINE_SIDE) * FINE_SIDE + (x % FINE_SIDE);
         const m = WORLD[f.data[i]! & 255]! / PER_METRE;
         f.data[i] = encodeFine(m + (at[n]! - m) * e);
       }
+    }
   });
 }
 
@@ -390,13 +397,23 @@ const WIDE = FINE_SIDE + 2 * PAD;
 /** A slope of any steepness in a byte, closest together where the ground is gentle. */
 const slopeByte = (s: number): number => Math.round(128 + (s / (1 + Math.abs(s))) * 127);
 
+/** The two levels of the picture that `fineAtlasSteps` makes. */
+export interface FineAtlas {
+  width: number;
+  height: number;
+  full: Uint8Array<ArrayBuffer>;
+  half: Uint8Array<ArrayBuffer>;
+}
+
 /**
- * One texture for the ground's light: every block side by side, with a second, half-size level.
+ * One picture for the ground's light: every block side by side, with a second, half-size level.
  * R, G: slope of the ridges and valleys east–west and north–south; B: how open the point lies
  * (255 open, lower in valleys); A: height above (over 128) or below the smooth relief, ±1 unit.
  * The first rows say where each block of the map lies. In steps.
  */
-export function* fineAtlasSteps(f: FineRelief): Generator<void, THREE.DataTexture> {
+export function* fineAtlasSteps(
+  f: Pick<FineRelief, 'cols' | 'rows' | 'index' | 'data'>,
+): Generator<void, FineAtlas> {
   const n = f.data.length / CELLS;
   const nx = f.cols / FINE_BLOCK;
   const ny = f.rows / FINE_BLOCK;
@@ -409,6 +426,12 @@ export function* fineAtlasSteps(f: FineRelief): Generator<void, THREE.DataTextur
     out[i * 4 + 1] = f.index[i]! >> 8;
   }
   const g = new Float32Array(WIDE * WIDE);
+  const codes = new Uint8Array(WIDE * WIDE);
+  // (Heights come in 256 codes only: the byte of every slope between two of them is worked out once.)
+  const slopes = new Uint8Array(65536);
+  for (let a = 0, i = 0; a < 256; a++)
+    for (let b = 0; b < 256; b++) slopes[i++] = slopeByte(((WORLD[a]! - WORLD[b]!) * FINE_PER) / 2);
+  const heights = Uint8Array.from(WORLD, (v) => Math.round(128 + Math.min(1, v) * 127));
   const mid = new Float32Array(WIDE * WIDE);
   const soft = new Float32Array(WIDE * WIDE);
   /** Samples x0…x1 and z0…z1 (counted from the block's own first) out of one block into `g`. */
@@ -421,10 +444,15 @@ export function* fineAtlasSteps(f: FineRelief): Generator<void, THREE.DataTextur
     for (let z = za; z < zb; z++) {
       if (!s) {
         g.fill(0, z * WIDE + xa, z * WIDE + xb);
+        codes.fill(0, z * WIDE + xa, z * WIDE + xb);
         continue;
       }
       const row = (s - 1) * CELLS + (z - PAD - dz * FINE_SIDE) * FINE_SIDE - PAD - dx * FINE_SIDE;
-      for (let x = xa; x < xb; x++) g[z * WIDE + x] = WORLD[f.data[row + x]! & 255]!;
+      for (let x = xa; x < xb; x++) {
+        const code = f.data[row + x]! & 255;
+        codes[z * WIDE + x] = code;
+        g[z * WIDE + x] = WORLD[code]!;
+      }
     }
   };
   const B = PAD - 1;
@@ -455,11 +483,11 @@ export function* fineAtlasSteps(f: FineRelief): Generator<void, THREE.DataTextur
       for (let x = 0; x < CELL; x++) {
         const i = (z + PAD - 1) * WIDE + x + PAD - 1;
         const o = ((oz + z) * W + ox + x) * 4;
-        const v = g[i]!;
-        out[o] = slopeByte(((g[i + 1]! - g[i - 1]!) * FINE_PER) / 2);
-        out[o + 1] = slopeByte(((g[i + WIDE]! - g[i - WIDE]!) * FINE_PER) / 2);
-        out[o + 2] = Math.round(255 / (1 + 2.2 * Math.max(0, soft[i]! - v)));
-        out[o + 3] = Math.round(128 + Math.max(-1, Math.min(1, v)) * 127);
+        out[o] = slopes[(codes[i + 1]! << 8) | codes[i - 1]!]!;
+        out[o + 1] = slopes[(codes[i + WIDE]! << 8) | codes[i - WIDE]!]!;
+        const low = soft[i]! - g[i]!;
+        out[o + 2] = low > 0 ? (0.5 + 255 / (1 + 2.2 * low)) | 0 : 255;
+        out[o + 3] = heights[codes[i]!]!;
       }
   };
   for (let by = 0, i = 0; by < ny; by++) {
@@ -484,16 +512,7 @@ export function* fineAtlasSteps(f: FineRelief): Generator<void, THREE.DataTextur
     }
     if (z % 512 === 511) yield;
   }
-  const t = new THREE.DataTexture(out, W, H, THREE.RGBAFormat);
-  t.mipmaps = [
-    { data: out, width: W, height: H },
-    { data: half, width: w, height: h },
-  ];
-  t.generateMipmaps = false;
-  t.magFilter = THREE.LinearFilter;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.needsUpdate = true;
-  return t;
+  return { width: W, height: H, full: out, half };
 }
 
 /**
