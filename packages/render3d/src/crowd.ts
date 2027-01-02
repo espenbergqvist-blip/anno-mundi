@@ -344,6 +344,8 @@ export interface Picture {
   tz: number;
   /** Low graphics: never the finest figures. */
   low: boolean;
+  /** Browser tests without a graphics chip: none but the plain ones. */
+  plain?: boolean;
   ground: (x: number, z: number) => number;
   /** Milliseconds that may go into making new shapes (one is always made). */
   spare: number;
@@ -407,6 +409,7 @@ export class Crowd {
     const to = (limit: number, level: Detail) => limit * (this.detail <= level ? 1.06 : 1);
     this.detail =
       d < to(NEAR_TO, 0) && !p.low ? 0 : d < to(MIDDLE_TO, 1) ? 1 : d < to(FAR_TO, 2) ? 2 : 3;
+    if (p.plain && this.detail < 2) this.detail = 2;
     // (Places are counted from near the camera, or a far longitude would make limbs tremble.)
     const [x, z] = [Math.round(p.tx / 8) * 8, Math.round(p.tz / 8) * 8];
     this.near.x = x;

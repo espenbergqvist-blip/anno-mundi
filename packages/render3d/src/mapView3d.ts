@@ -1422,6 +1422,7 @@ async function buildMapView3D(
       tx: cam.tx,
       tz: cam.tz,
       low: isLow(),
+      plain: opts.light === true,
       ground: (x, z) => groundAt(field, x, z),
       spare: settling.covered ? COVERED_MS : 3,
     });
